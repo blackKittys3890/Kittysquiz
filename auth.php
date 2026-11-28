@@ -1,5 +1,5 @@
 <?php
-// Version 1.6
+// Version 1.12
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 // Gemeinsame Anmelde-Hilfen: „Angemeldet bleiben“ und E-Mail-Pflicht.
@@ -235,4 +235,25 @@ function badge_imgs(array $badges): string
     }
     return $html;
 }
-// Version 1.11
+// Gesperrte Konten mit laufendem Löschantrag: Sitzung beenden und Hinweis zeigen
+function loeschung_sperre_pruefen(): void
+{
+    $u = $_SESSION['discord_user'] ?? null;
+    if (!$u) return;
+    $script = basename((string)($_SERVER['SCRIPT_NAME'] ?? ''));
+    if (in_array($script, ['einspruch.php', 'gesperrt.php'], true)) return;
+    try {
+        $st = db()->prepare("SELECT 1 FROM kr_deletion_requests WHERE user_key = ? AND status = 'pending' LIMIT 1");
+        $st->execute([(string)$u['id']]);
+        if ($st->fetchColumn()) {
+            $_SESSION = [];
+            session_destroy();
+            header('Location: /loeschung/gesperrt.php');
+            exit;
+        }
+    } catch (Throwable $e) {
+        // Tabelle fehlt noch: Anmeldung bleibt möglich
+    }
+}
+loeschung_sperre_pruefen();
+// Version 1.12
