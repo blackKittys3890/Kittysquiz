@@ -1,9 +1,5 @@
 <?php
-// Version 7.17
-// Debug: Fehlermeldungen anzeigen. Nach der Fehlersuche wieder entfernen.
-ini_set('display_errors', '1');
-ini_set('display_startup_errors', '1');
-error_reporting(E_ALL);
+// Version 7.14
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once __DIR__ . '/teams.php';
@@ -45,7 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$isHost) fail(403, 'host');
         $mode = $_POST['mode'] ?? 'points';
         // Hier sind jetzt alle 4 Modi erlaubt:
-        if (!in_array($mode, ['points', 'hearts', 'eingestuhlt', 'dumm_drauf', 'schnellmodus'], true)) {
+        if (!in_array($mode, ['points', 'hearts', 'eingestuhlt', 'dumm_drauf'], true)) {
             fail(400, 'input');
         }
         q('UPDATE kr_rooms SET mode = ? WHERE id = ?', [$mode, $rid]);
@@ -56,7 +52,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // --- Runde wechseln ---
     if ($action === 'set_round') {
         if (!$isHost) fail(403, 'host');
-        if ($room['mode'] === 'schnellmodus') fail(409, 'schnellmodus'); // Schnellmodus hat nur eine Runde
         $round = (int)($_POST['round'] ?? 1) === 2 ? 2 : 1;
         q('UPDATE kr_rooms SET board_round = ? WHERE id = ?', [$round, $rid]);
         q('DELETE FROM kr_active WHERE room_id = ?', [$rid]); // Aktive Frage abbrechen
@@ -126,7 +121,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (!$qid) fail(400, 'noquestion');
 
-        q('INSERT INTO kr_active (room_id, slot, points, question_id, revealed, buzz_open, timer_used, timer_paused, tried) VALUES (?, ?, ?, ?, 0, 0, 0, 0, \'\')', [$rid, $slot, $points, $qid]);
+        q('INSERT INTO kr_active (room_id, slot, points, question_id, revealed, buzz_open, timer_used, timer_paused) VALUES (?, ?, ?, ?, 0, 0, 0, 0)', [$rid, $slot, $points, $qid]);
         echo json_encode(['ok' => true]);
         exit;
     }
@@ -409,4 +404,4 @@ echo json_encode([
     'myTeamId' => $myTeamId,
     'myJokerAvailable' => false, // Vereinfacht
 ]);
-// Version 7.17
+// Version 7.14
