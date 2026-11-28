@@ -2,7 +2,7 @@
 ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
-// Version 8.21
+// Version 8.23
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -833,16 +833,21 @@ db()->prepare('
         // Ereignisse vom Song-Teilen in eine Textdatei auf dem Server schreiben (statt Meldungen)
         function logShare(msg) {
             try {
-                fetch('/modes/punkte/log_share.php', { method: 'POST', cache: 'no-store',
-                    body: new URLSearchParams({ msg: String(msg), code: roomCode, ua: navigator.userAgent }) });
+                const body = new URLSearchParams({ msg: String(msg), code: roomCode, ua: navigator.userAgent });
+                // sendBeacon kommt auch dann noch durch, wenn die Seite gerade verlassen oder neu geladen wird
+                if (navigator.sendBeacon) navigator.sendBeacon('/modes/punkte/log_share.php', body);
+                else fetch('/modes/punkte/log_share.php', { method: 'POST', cache: 'no-store', body });
             } catch (e) {}
         }
+        logShare('Seite geladen');
+        window.addEventListener('pagehide', () => logShare('Seite wird verlassen oder neu geladen'));
 
         if (isHost && shareAudioBtn) {
             shareAudioBtn.addEventListener('click', async () => {
                 if (!room) { logShare('Nicht mit LiveKit verbunden'); return; }
 
                 if (shareAudioTrack) {
+                    logShare('Freigabe manuell beendet (Button gedrückt)');
                     try { await room.localParticipant.unpublishTrack(shareAudioTrack); } catch (e) {}
                     try { shareAudioTrack.stop(); } catch (e) {}
                     if (shareDisplayStream) shareDisplayStream.getTracks().forEach(t => t.stop());
@@ -885,6 +890,7 @@ db()->prepare('
                     shareAudioPub = await room.localParticipant.publishTrack(audioTrack, {
                         name: 'shared-audio', source: LK.Track.Source.Unknown,
                     });
+                    logShare('Freigabe gestartet, Spur: ' + audioTrack.label);
                     shareAudioBtn.textContent = '⏹ Song-Teilen beenden';
                     shareAudioBtn.classList.add('active');
 
@@ -1206,4 +1212,4 @@ db()->prepare('
 <script src="/js/bigtext.js"></script>
 </body>
 </html>
-<!-- Version 8.21 -->
+<!-- Version 8.23 -->
