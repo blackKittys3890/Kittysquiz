@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Developer-Modus: Schalter und Panel in den Modi, um Testkonten mit einem Klick in den eigenen Raum zu holen.
 // Nur für Developer und Admins. Das Panel erscheint nur, wenn der Developer-Modus eingeschaltet ist.
 
@@ -90,6 +90,12 @@ function dev_panel(string $code, string $back): string
             }
         }
         $html .= '</div>';
+        if ($isHost && $tests) {
+            // Herzschlag: hält die Testkonten im Raum sichtbar, solange diese Seite offen ist
+            $html .= '<script>(function(){var c=' . json_encode($code) . ',k=' . json_encode($csrf) . ';'
+                . 'function p(){fetch("/dev_room.php",{method:"POST",cache:"no-store",body:new URLSearchParams({csrf:k,code:c,action:"ping",back:"/"})}).catch(function(){});}'
+                . 'p();setInterval(p,4000);})();</script>';
+        }
     }
     $html .= '</div>';
     return $html;
