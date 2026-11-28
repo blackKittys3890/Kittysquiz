@@ -3,7 +3,7 @@ ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 
-// Version 3.36
+// Version 3.37
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
@@ -258,9 +258,7 @@ try {
             <a class="nav-tile" href="/modes/rueckblick/rueckblick.php"><span class="nav-icon">📊</span>Lehrer-Rückblick</a>
         <?php endif; ?>
         <?php if (auth_is_admin()): ?>
-            <a class="nav-tile" href="/admin/admin_modes.php"><span class="nav-icon">⚙️</span>Modi verwalten</a>
-            <a class="nav-tile" href="/admin/admin_users.php"><span class="nav-icon">🎓</span>Benutzer &amp; Lehrer</a>
-            <a class="nav-tile" href="/admin/admin_ideen.php"><span class="nav-icon">🗂️</span>Ideen verwalten</a>
+            <a class="nav-tile" href="/admin/index.php"><span class="nav-icon">🛠️</span>Admin-Features</a>
         <?php endif; ?>
     </nav>
 </div>
@@ -332,4 +330,4 @@ try {
 </script>
 </body>
 </html>
-<!-- Version 3.36 -->
+<!-- Version 3.37 -->
