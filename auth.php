@@ -1,9 +1,5 @@
 <?php
-<<<<<<< HEAD
 // Version 1.19
-=======
-// Version 1.18
->>>>>>> f761d31521f6c99467452ba50b586024ffe9c424
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 // Gemeinsame Anmelde-Hilfen: „Angemeldet bleiben“ und E-Mail-Pflicht.
