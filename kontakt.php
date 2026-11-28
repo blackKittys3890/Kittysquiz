@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Kontaktformular (zweite Kontaktmöglichkeit neben der E-Mail).
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/invite/mail_helper.php';
@@ -46,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <input type="email" name="email" required maxlength="190" placeholder="Deine E-Mail-Adresse">
                 <textarea name="message" required minlength="10" maxlength="3000" rows="6" placeholder="Deine Nachricht"></textarea>
                 <input type="text" name="website" autocomplete="off" tabindex="-1" style="display:none;">
-                <p class="muted">Deine Angaben nutzen wir nur, um dir zu antworten. Mehr dazu in der <a href="/datenschutz.php">Datenschutzerklärung</a>.</p>
+                <p class="muted">Deine Angaben nutzen wir nur, um dir zu antworten. Mehr dazu in der <a href="/datenschutz.php">Datenschutzerklärung</a>. Impressum: <a href="/impressum.php">hier</a>.</p>
                 <button type="submit" class="btn btn-block">Senden</button>
             </form>
         <?php endif; ?>
@@ -54,4 +54,4 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </div>
 </body>
 </html>
-<!-- Version 1.0 -->
+<!-- Version 1.1 -->
