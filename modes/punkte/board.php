@@ -2,7 +2,7 @@
 ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
-// Version 8.20
+// Version 8.21
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -888,7 +888,11 @@ db()->prepare('
                     shareAudioBtn.textContent = '⏹ Song-Teilen beenden';
                     shareAudioBtn.classList.add('active');
 
+                    const vTrack = stream.getVideoTracks()[0];
+                    if (vTrack) vTrack.addEventListener('ended', () => logShare('Video-Spur beendet (Firefox-Freigabe gestoppt?)'));
+                    audioTrack.addEventListener('mute', () => logShare('Ton-Spur stumm geschaltet'));
                     audioTrack.addEventListener('ended', async () => {
+                        logShare('Ton-Spur beendet, readyState=' + audioTrack.readyState + ', Video=' + (vTrack ? vTrack.readyState : 'keine'));
                         try { await room.localParticipant.unpublishTrack(audioTrack); } catch (e) {}
                         shareAudioTrack = null; shareAudioPub = null;
                         if (shareDisplayStream) shareDisplayStream.getTracks().forEach(t => t.stop());
@@ -1202,4 +1206,4 @@ db()->prepare('
 <script src="/js/bigtext.js"></script>
 </body>
 </html>
-<!-- Version 8.20 -->
+<!-- Version 8.21 -->
