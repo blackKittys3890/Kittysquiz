@@ -67,7 +67,7 @@ $back = $user ? '/lobby.php' : '/index.php';
     <h2>Eigene Fragen</h2>
     <p>Unter „Kategorien &amp; Fragen“ legst du eigene Kategorien an oder kopierst fremde über den Teil-Link. Fragen kannst du auch per KI erstellen lassen, dafür hinterlegst du deinen eigenen Schlüssel im Profil.</p>
 
-    <p class="muted">Fragen? Melde dich über die Kontaktseite.</p>
+    <p class="muted">Fragen? Melde dich über die Kontaktseite. Etwas funktioniert nicht? <a href="/bug_melden.php">Fehler melden</a>.</p>
 </div>
 </body>
 </html>

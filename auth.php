@@ -1,5 +1,5 @@
 <?php
-// Version 1.13
+// Version 1.14
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 // Gemeinsame Anmelde-Hilfen: „Angemeldet bleiben“ und E-Mail-Pflicht.
@@ -217,6 +217,15 @@ function user_badges(string $key): array
     $list = array_values(array_intersect(array_filter(explode(',', $b)), ['discord', 'google', 'vector']));
     // Lehrer-Badge: nur vom Admin vergeben, nicht selbst wählbar
     if (!empty($row['is_teacher'])) array_unshift($list, 'teacher');
+    // Rollen-Badges (vom Admin vergeben): Developer und Supporter. Fehlt die Tabelle, bleibt die Liste unverändert.
+    try {
+        $rs = db()->prepare('SELECT role FROM kr_roles WHERE user_key = ?');
+        $rs->execute([$key]);
+        foreach ($rs->fetchAll(PDO::FETCH_COLUMN) as $role) {
+            if (in_array($role, ['developer', 'supporter'], true) && !in_array($role, $list, true)) $list[] = $role;
+        }
+    } catch (Throwable $e) {
+    }
     return $list;
 }
 
