@@ -1,5 +1,5 @@
 <?php
-// Version 1.7
+// Version 1.8
 ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
@@ -932,7 +932,8 @@ root.addEventListener('click', async (e) => {
 
 poll();
 </script>
+<?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
 
-<!-- Version 1.7 -->
+<!-- Version 1.8 -->
