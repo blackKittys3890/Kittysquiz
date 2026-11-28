@@ -1,5 +1,5 @@
 <?php
-// Version 1.2
+// Version 1.3
 // Öffentliche Profilseite eines Spielers (nur für angemeldete Nutzer): Name, @-Name, Profilbild, Badges.
 // Erfolge folgen später.
 require_once dirname(__DIR__) . '/config.php';
@@ -31,8 +31,8 @@ $name   = $p ? ($p['display_name'] ?: 'Spieler') : '';
 // Erfolge aus der Spielhistorie: Runden, Siege und Gesamtpunkte
 $achievements = [];
 if ($p) {
-    $rounds = 0; $wins = 0; $total = 0;
-    $hs = db()->prepare('SELECT results FROM kr_history WHERE results LIKE ?');
+    $rounds = 0; $wins = 0; $total = 0; $verlauf = [];
+    $hs = db()->prepare('SELECT results FROM kr_history WHERE results LIKE ? ORDER BY id DESC');
     $hs->execute(['%"id":"' . addcslashes((string)$p['user_key'], '%_\\') . '"%']);
     foreach ($hs->fetchAll() as $row) {
         $teams = json_decode((string)$row['results'], true) ?: [];
@@ -50,6 +50,7 @@ if ($p) {
             $pts = (int)($t['points'] ?? 0);
             $total += $pts;
             if ($pts === $max) $wins++;
+            $verlauf[] = ['pts' => $pts, 'win' => $pts === $max];
             break;
         }
     }
@@ -94,7 +95,7 @@ if ($p) {
                     <span style="display:inline-block;width:96px;height:96px;border-radius:50%;background:var(--card-strong);text-align:center;line-height:96px;font-size:36px;font-weight:700;"><?= htmlspecialchars(mb_strtoupper(mb_substr($name, 0, 1))) ?></span>
                 <?php endif; ?>
                 <div>
-                    <h2 style="margin:0;"><?= htmlspecialchars($name) ?> <?= badge_imgs($badges) ?></h2>
+                    <h2 style="margin:0;"><?= htmlspecialchars($name) ?></h2>
                     <div class="muted">@<?= htmlspecialchars((string)$p['handle']) ?></div>
                     <?php if ($isMe): ?>
                         <p style="margin:10px 0 0;"><a class="btn btn-ghost btn-small" href="/profile/index.php">Mein Profil bearbeiten</a></p>
@@ -102,6 +103,43 @@ if ($p) {
                         <p style="margin:10px 0 0;"><a class="btn btn-ghost btn-small" href="/profile/freunde.php">Freunde</a></p>
                     <?php endif; ?>
                 </div>
+            </section>
+
+            <section class="card">
+                <h2>Abzeichen</h2>
+                <?php if (!$badges): ?>
+                    <p class="muted">Noch keine Abzeichen.</p>
+                <?php else: ?>
+                    <div style="display:flex;gap:16px;flex-wrap:wrap;">
+                        <?php foreach ($badges as $b): ?>
+                            <div style="text-align:center;min-width:90px;">
+                                <img src="/img/badges/<?= htmlspecialchars($b) ?>-badge.png" alt="<?= htmlspecialchars(ucfirst($b)) ?>" style="width:72px;height:72px;object-fit:contain;">
+                                <div class="muted" style="margin-top:6px;"><?= htmlspecialchars(ucfirst($b)) ?></div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+            </section>
+
+            <section class="card">
+                <h2>Statistik</h2>
+                <?php $quote = $rounds > 0 ? round($wins * 100 / $rounds) : 0; ?>
+                <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px;">
+                    <div><strong style="font-size:26px;"><?= (int)$rounds ?></strong><div class="muted">Runden</div></div>
+                    <div><strong style="font-size:26px;"><?= (int)$wins ?></strong><div class="muted">Siege</div></div>
+                    <div><strong style="font-size:26px;"><?= (int)$quote ?> %</strong><div class="muted">Siegquote</div></div>
+                    <div><strong style="font-size:26px;"><?= (int)$total ?></strong><div class="muted">Punkte gesamt</div></div>
+                </div>
+                <?php if ($verlauf): ?>
+                    <h3 style="margin:14px 0 6px;">Letzte Runden</h3>
+                    <ul style="list-style:none;padding:0;margin:0;">
+                        <?php foreach (array_slice($verlauf, 0, 10) as $v): ?>
+                            <li style="padding:4px 0;">
+                                <?= $v['win'] ? '🏆' : '•' ?> <?= (int)$v['pts'] ?> Punkte<?= $v['win'] ? ' (Sieg)' : '' ?>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                <?php endif; ?>
             </section>
 
             <section class="card">
@@ -119,4 +157,4 @@ if ($p) {
 </div>
 </body>
 </html>
-<!-- Version 1.2 -->
+<!-- Version 1.3 -->
