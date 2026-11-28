@@ -1,5 +1,5 @@
-// Version 1.5
 <?php
+// Version 1.5 --- IGNORE ---
 ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
@@ -78,5 +78,5 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 });
+// Version 1.5 --- IGNORE ---
 </script>
-// Version 1.5
