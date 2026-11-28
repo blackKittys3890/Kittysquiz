@@ -1,5 +1,5 @@
 <?php
-// Version 1.18
+// Version 1.20
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -145,15 +145,39 @@ const IS_TEST = <?= json_encode(!empty($user['test'])) ?>;
 const kiEiAsked = {};
 
 // KI-Testspieler: beantwortet die Frage einmal pro Runde, wenn das Testkonto noch im Spiel ist
+// Testkonto malt seine Antwort live: erst die Striche (ei_api draw), dann das fertige Bild (ei_api answer)
+async function kiEiPlay(who, s) {
+    const extra = who ? { as: who } : {};
+    const r = await fetch('/modes/eingestuhlt/ki_testspieler.php' + (who ? '?as=' + encodeURIComponent(who) : ''), { method: 'POST', body: new URLSearchParams({ code }), cache: 'no-store' });
+    const j = await r.json();
+    if (!j.ok) return;
+    const segs = j.strokes || [];
+    for (let i = 0; i < segs.length; i += 8) {
+        if (!S || S.phase !== 'ask' || S.round !== s.round) return;
+        await fetch('ei_api.php', { method: 'POST', body: new URLSearchParams({ code, action: 'draw', data: JSON.stringify(segs.slice(i, i + 8)), ...extra }), cache: 'no-store' });
+        await new Promise(res => setTimeout(res, 150));
+    }
+    if (!S || S.phase !== 'ask' || S.round !== s.round) return;
+    await fetch('ei_api.php', { method: 'POST', body: new URLSearchParams({ code, action: 'answer', answer: j.image, ...extra }), cache: 'no-store' });
+}
+
 async function kiEi(s) {
-    if (!IS_TEST || isHost || !s || s.phase !== 'ask' || !s.me || s.me.out || s.me.answered) return;
+    if (!s || s.phase !== 'ask') return;
+    // Host: eigene Testkonten im Raum spielen mit (Developer-Modus); Testkonto selbst: nur sich selbst
+    if (isHost) {
+        for (const who of (window.DEV_TESTS || [])) {
+            const key = s.round + '|' + s.mode + '|' + who;
+            if (kiEiAsked[key]) continue;
+            kiEiAsked[key] = true;
+            setTimeout(() => kiEiPlay(who, s).catch(() => {}), 2000 + Math.random() * 3000);
+        }
+        return;
+    }
+    if (!IS_TEST || !s.me || s.me.out || s.me.answered) return;
     const key = s.round + '|' + s.mode;
     if (kiEiAsked[key]) return;
     kiEiAsked[key] = true;
-    await new Promise(r => setTimeout(r, 2000 + Math.random() * 3000));
-    try {
-        await fetch('/modes/eingestuhlt/ki_testspieler.php', { method: 'POST', body: new URLSearchParams({ code }), cache: 'no-store' });
-    } catch (e) {}
+    setTimeout(() => kiEiPlay(null, s).catch(() => {}), 2000 + Math.random() * 3000);
 }
 const $ = (id) => document.getElementById(id);
 let S = null;
@@ -793,6 +817,7 @@ connectLiveKit();
 </script>
 <script>(function(){try{var c=new URLSearchParams(location.search).get('code');if(c)localStorage.setItem('kr_last_room',JSON.stringify({code:c.toUpperCase(),t:Date.now()}));}catch(e){}})();</script>
 <script src="/js/bigtext.js"></script>
+<?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 1.18 -->
+<!-- Version 1.20 -->

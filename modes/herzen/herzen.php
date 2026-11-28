@@ -1,5 +1,5 @@
 <?php
-// Version 2.8
+// Version 3.0
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -96,14 +96,20 @@ db()->prepare('
 
         // KI-Testspieler: wenn das Testkonto an der Reihe ist, beantwortet die KI die Frage (einmal pro Frage)
         async function kiHearts(s) {
-            if (!IS_TEST || isHost || s.phase !== 'asking' || !s.question) return;
-            const key = s.question;
-            if (kiAsked[key]) return;
-            kiAsked[key] = true;
-            await new Promise(r => setTimeout(r, 2000 + Math.random() * 3000));
-            try {
-                await fetch('/modes/herzen/ki_testspieler.php', { method: 'POST', body: new URLSearchParams({ code }), cache: 'no-store' });
-            } catch (e) {}
+            if (!s || s.phase !== 'asking' || !s.question) return;
+            // Host: eigene Testkonten im Raum spielen mit (Developer-Modus); Testkonto selbst: nur sich selbst
+            const players = isHost ? (window.DEV_TESTS || []) : (IS_TEST ? [null] : []);
+            for (const who of players) {
+                const key = s.question + '|' + (who || 'self');
+                if (kiAsked[key]) continue;
+                kiAsked[key] = true;
+                setTimeout(async () => {
+                    try {
+                        const q = who ? '?as=' + encodeURIComponent(who) : '';
+                        await fetch('/modes/herzen/ki_testspieler.php' + q, { method: 'POST', body: new URLSearchParams({ code }), cache: 'no-store' });
+                    } catch (e) {}
+                }, 2000 + Math.random() * 3000);
+            }
         }
         // Host sieht die KI-Antwort zur aktuellen Frage (nur für den Host, nicht im Overlay)
         async function kiShowForHost() {
@@ -202,6 +208,7 @@ db()->prepare('
 </script>
 <script>(function(){try{var c=new URLSearchParams(location.search).get('code');if(c)localStorage.setItem('kr_last_room',JSON.stringify({code:c.toUpperCase(),t:Date.now()}));}catch(e){}})();</script>
 <script src="/js/bigtext.js"></script>
+<?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 2.8 -->
+<!-- Version 3.0 -->

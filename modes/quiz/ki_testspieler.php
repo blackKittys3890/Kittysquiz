@@ -6,6 +6,7 @@
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
+require_once dirname(__DIR__, 2) . '/dev_panel_lib.php';
 require_once dirname(__DIR__, 2) . '/api_keys_lib.php';
 
 header('Content-Type: application/json; charset=utf-8');
@@ -19,11 +20,13 @@ function ki_qz_fail(int $code, string $msg): void
 }
 
 $u = $_SESSION['discord_user'] ?? null;
-if (!$u || empty($u['test'])) ki_qz_fail(403, 'Nur für Testkonten.');
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') ki_qz_fail(405, 'Nur POST.');
 
 $me = (string)$u['id'];
 $code = strtoupper(trim((string)($_POST['code'] ?? '')));
+$asKey = dev_act_as($code);
+if ($asKey !== null) $me = $asKey;
+if ($asKey === null && (!$u || empty($u['test']))) ki_qz_fail(403, 'Nur für Testkonten.');
 $question = trim((string)($_POST['question'] ?? ''));
 $options = json_decode((string)($_POST['options'] ?? ''), true);
 if ($code === '' || $question === '' || mb_strlen($question) > 2000 || !is_array($options) || count($options) !== 4) {

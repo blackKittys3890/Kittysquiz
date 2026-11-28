@@ -1,8 +1,9 @@
 <?php
-// Version 1.8
+// Version 1.9
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
+require_once dirname(__DIR__, 2) . '/dev_panel_lib.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -24,6 +25,9 @@ $st->execute([$code]);
 $room = $st->fetch();
 if (!$room) { http_response_code(404); echo json_encode(['error' => 'room']); exit; }
 $rid    = (int)$room['id'];
+// Developer-Modus: der Host handelt für ein eigenes Testkonto (Parameter as)
+$asKey = dev_act_as($code);
+if ($asKey !== null) $me = $asKey;
 $isHost = $room['host_id'] === $me;
 
 function q(string $sql, array $p = []): PDOStatement { $s = db()->prepare($sql); $s->execute($p); return $s; }
@@ -334,4 +338,4 @@ echo json_encode([
     'winner'      => ($phase === 'over' && count(array_filter($players, fn($p) => !$p['out'])) === 1)
                         ? current(array_filter($players, fn($p) => !$p['out']))['name'] : null,
 ]);
-// Version 1.8
+// Version 1.9

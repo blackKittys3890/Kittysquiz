@@ -1,5 +1,5 @@
 <?php
-// Version 2.8
+// Version 2.9
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -109,13 +109,17 @@ db()->prepare('
 
         // KI-Testspieler: rät den Begriff, sobald ein Tipp offen ist (einmal pro Tipp-Stufe)
         async function kiDd(s) {
-            if (!IS_TEST || isHost || !s || s.phase !== 'play' || !s.term) return;
+            if (!s || s.phase !== 'play' || !s.term) return;
             const key = s.term.word + '|' + s.tipLevel;
-            if (kiAsked[key]) return;
-            kiAsked[key] = true;
+            // Host: ein eigenes Testkonto im Raum rät mit (Developer-Modus, nur das erste, weil nur eine Vermutung angezeigt wird)
+            const who = isHost ? ((window.DEV_TESTS || [])[0] || null) : null;
+            if (!IS_TEST && !who) return;
+            if (kiAsked[key + '|' + (who || 'self')]) return;
+            kiAsked[key + '|' + (who || 'self')] = true;
             await new Promise(r => setTimeout(r, 2000 + Math.random() * 3000));
             try {
-                await fetch('/modes/hau_drauf/ki_testspieler.php', { method: 'POST', body: new URLSearchParams({ code }), cache: 'no-store' });
+                const q = who ? '?as=' + encodeURIComponent(who) : '';
+                await fetch('/modes/hau_drauf/ki_testspieler.php' + q, { method: 'POST', body: new URLSearchParams({ code }), cache: 'no-store' });
             } catch (e) {}
         }
 
@@ -307,6 +311,7 @@ db()->prepare('
     </script>
 <script>(function(){try{var c=new URLSearchParams(location.search).get('code');if(c)localStorage.setItem('kr_last_room',JSON.stringify({code:c.toUpperCase(),t:Date.now()}));}catch(e){}})();</script>
 <script src="/js/bigtext.js"></script>
+<?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 2.8 -->
+<!-- Version 2.9 -->

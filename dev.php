@@ -1,5 +1,5 @@
 <?php
-// Version 1.3
+// Version 1.4
 // Entwickler-Bereich: Testkonten (Fake-User) anlegen, eigene API-Keys an Testkonten hinterlegen,
 // zwischen Testkonto und eigenem Konto wechseln, Fehlerberichte lesen. Rollen vergibt nur der Admin.
 require_once __DIR__ . '/config.php';
@@ -95,6 +95,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ak_save((string)$key, (string)($_POST['provider'] ?? ''), $plain);
             $_SESSION['dv_flash'] = 'Schlüssel beim Testkonto hinterlegt.';
         }
+        elseif ($action === 'set_password') {
+            $pw = (string)($_POST['password'] ?? '');
+            if (mb_strlen($pw) < 8) throw new RuntimeException('Das Passwort muss mindestens 8 Zeichen haben.');
+            $st = db()->prepare('SELECT 1 FROM kr_test_users WHERE id = ? AND owner_key = ?');
+            $st->execute([$tid, $me]);
+            if (!$st->fetchColumn()) throw new RuntimeException('Testkonto nicht gefunden.');
+            db()->prepare('UPDATE kr_test_users SET pw_hash = ? WHERE id = ? AND owner_key = ?')
+                ->execute([password_hash($pw, PASSWORD_DEFAULT), $tid, $me]);
+            $_SESSION['dv_flash'] = 'Passwort gesetzt. Anmeldung über testlogin.php möglich.';
+        }
         elseif ($action === 'toggle_owner_key') {
             $st = db()->prepare('SELECT use_owner_key FROM kr_test_users WHERE id = ? AND owner_key = ?');
             $st->execute([$tid, $me]);
@@ -142,7 +152,7 @@ $tests = [];
 $bugs = [];
 $roles = [];
 if (!$switched) {
-    $st = db()->prepare('SELECT id, user_key, display_name, created_at, use_owner_key FROM kr_test_users WHERE owner_key = ? ORDER BY id DESC');
+    $st = db()->prepare('SELECT id, user_key, display_name, created_at, use_owner_key, (pw_hash IS NOT NULL) AS has_pw FROM kr_test_users WHERE owner_key = ? ORDER BY id DESC');
     $st->execute([$realKey]);
     $tests = $st->fetchAll();
     $bugs = db()->query("SELECT b.id, b.reporter_key, b.room_code, b.page, b.text, b.created_at FROM kr_bug_reports b WHERE b.status = 'offen' ORDER BY b.id DESC LIMIT 200")->fetchAll();
@@ -241,6 +251,13 @@ if (!$switched) {
                                 <span class="muted"><?= (int)($t['use_owner_key'] ?? 0) ? 'Nutzt deinen Schlüssel, wenn kein eigener da ist: an' : 'Deinen Schlüssel nutzen: aus' ?></span>
                                 <button type="submit" class="grey">umschalten</button>
                             </form>
+                            <form method="post" style="margin-top:6px;">
+                                <input type="hidden" name="action" value="set_password">
+                                <input type="hidden" name="csrf" value="<?= dv_h($_SESSION['dv_csrf']) ?>">
+                                <input type="hidden" name="id" value="<?= (int)$t['id'] ?>">
+                                <input type="password" name="password" placeholder="Neues Passwort (min. 8)" autocomplete="new-password" required>
+                                <button type="submit" class="grey"><?= !empty($t['has_pw']) ? 'Passwort ändern' : 'Passwort setzen' ?></button>
+                            </form>
                         </td>
                         <td>
                             <form method="post" class="inline">
@@ -294,4 +311,4 @@ if (!$switched) {
 </div>
 </body>
 </html>
-<!-- Version 1.3 -->
+<!-- Version 1.4 -->
