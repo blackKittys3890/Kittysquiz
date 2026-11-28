@@ -1,5 +1,5 @@
 <?php
-// Version 1.16
+// Version 1.17
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 // Gemeinsame Anmelde-Hilfen: „Angemeldet bleiben“ und E-Mail-Pflicht.
@@ -217,9 +217,10 @@ const KR_BADGE_LABELS = [
     'gruender' => 'Erste 100 Konten',
     'vip' => 'VIP',
     'raetsel_meister' => 'Rätsel-Meister',
+    'stammspieler' => 'Stammspieler',
 ];
 // Alle Abzeichen außer Admin werden nur vom Admin vergeben.
-const KR_BADGE_MANUAL = ['developer', 'supporter', 'bug_hunter', 'gruender', 'vip', 'raetsel_meister'];
+const KR_BADGE_MANUAL = ['developer', 'supporter', 'bug_hunter', 'gruender', 'vip', 'raetsel_meister', 'stammspieler'];
 
 // Badges eines Profils (Liste wie ['discord', 'google', 'admin', ...])
 function user_badges(string $key): array

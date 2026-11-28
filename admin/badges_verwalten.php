@@ -1,5 +1,5 @@
 <?php
-// Version 1.1
+// Version 1.2
 // Admin: Abzeichen von Nutzern verwalten. Manuell vergeben werden developer, supporter, bug_hunter und gruender.
 // Admin und VIP werden automatisch vergeben und hier nur angezeigt.
 require_once dirname(__DIR__) . '/config.php';
@@ -53,6 +53,13 @@ if ($q !== '') {
         WHERE display_name LIKE ? OR handle LIKE ? OR user_key = ? ORDER BY display_name LIMIT 50');
     $st->execute([$like, $like, $q]);
     $rows = $st->fetchAll();
+}
+// Gespielte Runden je Nutzer (Entscheidungshilfe, z. B. für den Stammspieler)
+$rounds = [];
+foreach ($rows as $r) {
+    $hs = db()->prepare('SELECT COUNT(*) FROM kr_history WHERE results LIKE ?');
+    $hs->execute(['%"id":"' . addcslashes((string)$r['user_key'], '%_\\') . '"%']);
+    $rounds[(string)$r['user_key']] = (int)$hs->fetchColumn();
 }
 // Manuelle Abzeichen für die gefundenen Nutzer
 $manual = [];
@@ -111,7 +118,7 @@ if ($rows) {
                     <tr>
                         <td>
                             <?= bv_h($r['display_name'] ?: 'Spieler') ?>
-                            <div class="muted">@<?= bv_h($r['handle']) ?> · <?= bv_h($key) ?></div>
+                            <div class="muted">@<?= bv_h($r['handle']) ?> · <?= bv_h($key) ?> · <?= (int)($rounds[$key] ?? 0) ?> Runden</div>
                         </td>
                         <td><?= $auto ? bv_h(implode(', ', array_map(fn($b) => KR_BADGE_LABELS[$b], $auto))) : '<span class="muted">–</span>' ?></td>
                         <td>
@@ -133,4 +140,4 @@ if ($rows) {
     </div>
 </body>
 </html>
-<!-- Version 1.1 -->
+<!-- Version 1.2 -->
