@@ -1,5 +1,5 @@
 <?php
-// Version 1.6
+// Version 1.7
 ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
@@ -692,6 +692,7 @@ const CODE = <?= json_encode($code) ?>;
 const JOIN_LINK = <?= json_encode($joinLink) ?>;
 const IS_HOST = <?= $isHost ? 'true' : 'false' ?>;
 const IS_SPEC = <?= $isSpectator ? 'true' : 'false' ?>;
+const IS_TEST = <?= !empty($_SESSION['discord_user']['test']) ? 'true' : 'false' ?>;
 const URL_ROOM = '/modes/quiz/quiz.php?code=' + encodeURIComponent(CODE);
 const COLORS = ['#e74c3c', '#3498db', '#f1c40f', '#2ecc71'];
 const LETTERS = ['A', 'B', 'C', 'D'];
@@ -716,6 +717,7 @@ async function poll() {
             st = j; recvAt = Date.now();
             render();
             if (IS_HOST) hostTick();
+            kiQuizTick();
         }
     } catch (e) { /* Netz kurz weg, nächster Versuch folgt */ }
     setTimeout(poll, 1000);
@@ -857,6 +859,33 @@ function renderDone() {
     return h + '</div>';
 }
 
+// KI-Testspieler (nur Testkonten): drückt nach kurzer Zeit den Buzzer und beantwortet die Frage über die KI
+let kiQ = { qno: null, buzzT: null, ansT: null };
+function kiQuizTick() {
+    if (!IS_TEST || IS_HOST || IS_SPEC || !st || st.phase !== 'question' || !st.question) return;
+    const qno = st.qno;
+    if (kiQ.qno !== qno) { clearTimeout(kiQ.buzzT); clearTimeout(kiQ.ansT); kiQ = { qno, buzzT: null, ansT: null }; }
+    if (st.buzzer && !st.buzz && !st.can_answer && !kiQ.buzzT) {
+        kiQ.buzzT = setTimeout(async () => { await post({ act: 'buzz' }); }, 2000 + Math.random() * 3000);
+    }
+    const answered = st.my && st.my.answered;
+    const left = remainingNow() / 1000;
+    if (st.can_answer && !answered && !kiQ.ansT && left > 4) {
+        kiQ.ansT = 'geplant';
+        setTimeout(() => kiQuizAnswer(qno), 3000 + Math.random() * 4000);
+    }
+}
+async function kiQuizAnswer(qno) {
+    if (!st || st.phase !== 'question' || st.qno !== qno) return;
+    const body = new URLSearchParams({ code: CODE, question: st.question.text, options: JSON.stringify(st.question.options) });
+    try {
+        const r = await fetch('/modes/quiz/ki_testspieler.php', { method: 'POST', body, cache: 'no-store' });
+        const j = await r.json();
+        if (!j.ok) return;
+        await post({ act: 'answer', choice: String(j.choice) });
+    } catch (e) { /* nächster Durchlauf */ }
+}
+
 function render() {
     if (st.phase === 'lobby') root.innerHTML = renderLobby();
     else if (st.phase === 'question') root.innerHTML = renderQuestion();
@@ -906,4 +935,4 @@ poll();
 </body>
 </html>
 
-<!-- Version 1.6 -->
+<!-- Version 1.7 -->

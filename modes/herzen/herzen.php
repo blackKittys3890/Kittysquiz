@@ -1,5 +1,5 @@
 <?php
-// Version 2.7
+// Version 2.8
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -90,6 +90,30 @@ db()->prepare('
     <script>
         const code = <?= json_encode($code) ?>;
         const isHost = <?= json_encode($isHost) ?>;
+        const IS_TEST = <?= json_encode(!empty($user['test'])) ?>;
+        const kiAsked = {};
+        let kiShown = null;
+
+        // KI-Testspieler: wenn das Testkonto an der Reihe ist, beantwortet die KI die Frage (einmal pro Frage)
+        async function kiHearts(s) {
+            if (!IS_TEST || isHost || s.phase !== 'asking' || !s.question) return;
+            const key = s.question;
+            if (kiAsked[key]) return;
+            kiAsked[key] = true;
+            await new Promise(r => setTimeout(r, 2000 + Math.random() * 3000));
+            try {
+                await fetch('/modes/herzen/ki_testspieler.php', { method: 'POST', body: new URLSearchParams({ code }), cache: 'no-store' });
+            } catch (e) {}
+        }
+        // Host sieht die KI-Antwort zur aktuellen Frage (nur für den Host, nicht im Overlay)
+        async function kiShowForHost() {
+            if (!isHost) return;
+            try {
+                const r = await fetch('/modes/herzen/ki_testspieler.php?show=1&code=' + encodeURIComponent(code), { cache: 'no-store' });
+                const j = await r.json();
+                kiShown = j.ok ? j.answer : null;
+            } catch (e) { kiShown = null; }
+        }
 
         async function api(action) {
             if (!isHost) return;
@@ -115,10 +139,13 @@ db()->prepare('
             const qBox = document.getElementById('questionBox');
             if (s.question) {
                 qBox.style.display = 'block';
-                document.getElementById('qText').textContent = s.question;
+                document.getElementById('qText').textContent = s.question + (isHost && kiShown ? '\n\nKI-Antwort: ' + kiShown : '');
             } else {
                 qBox.style.display = 'none';
+                kiShown = null;
             }
+            kiHearts(s);
+            kiShowForHost();
 
             const grid = document.getElementById('playersGrid');
             grid.innerHTML = '';
@@ -177,4 +204,4 @@ db()->prepare('
 <script src="/js/bigtext.js"></script>
 </body>
 </html>
-<!-- Version 2.7 -->
+<!-- Version 2.8 -->

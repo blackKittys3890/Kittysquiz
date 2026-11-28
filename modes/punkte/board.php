@@ -2,7 +2,7 @@
 ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
-// Version 8.24
+// Version 8.25
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -287,6 +287,7 @@ db()->prepare('
         const myId = <?= json_encode($user['id']) ?>;
         const myName = <?= json_encode($user['name'] ?? $user['username']) ?>;
         const isHost = <?= json_encode($isHost) ?>;
+        const IS_TEST = <?= json_encode(!empty($user['test'])) ?>;
 
         const POINTS_BOARD_1 = [100, 200, 300, 500];
         const POINTS_BOARD_2 = [200, 400, 600, 1000];
@@ -515,6 +516,33 @@ db()->prepare('
 
         function qKey() { const a = state && state.active; return a ? a.slot + ':' + a.points + ':' + a.category : ''; }
 
+        // KI-Testspieler (nur Testkonten): drückt nach kurzer Zeit den Buzzer und antwortet über die KI
+        let kiAnswer = null;
+        let kiBuzzTimer = null;
+        let kiAnsweredKey = null;
+        function kiMaybe() {
+            if (!IS_TEST || isHost || !state || !state.active) return;
+            if (canBuzz() && !kiBuzzTimer) {
+                kiBuzzTimer = setTimeout(() => { kiBuzzTimer = null; if (canBuzz()) sendBuzz(); }, 2000 + Math.random() * 3000);
+            }
+            if (buzzWinner && buzzWinner.id === myId && kiAnsweredKey !== qKey()) {
+                kiAnsweredKey = qKey();
+                kiAnswerNow();
+            }
+        }
+        async function kiAnswerNow() {
+            const key = qKey();
+            const body = new URLSearchParams({ code: roomCode, question: state.active.question || '' });
+            try {
+                const res = await fetch('/modes/punkte/ki_testspieler.php', { method: 'POST', body, cache: 'no-store' });
+                const j = await res.json();
+                if (!j.ok) { logShare('KI-Testspieler: ' + j.error); return; }
+                kiAnswer = { key, text: j.answer };
+                if (room) room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify({ t: 'ki_answer', key, text: j.answer })), { reliable: true }).catch(() => {});
+                renderQuestion();
+            } catch (e) { logShare('KI-Testspieler: ' + e.message); }
+        }
+
         function renderQuestion() {
             const a = state.active;
             const key = qKey();
@@ -525,6 +553,8 @@ db()->prepare('
             overlay.style.display = 'flex';
             document.getElementById('qCategory').textContent = `${a.category} · ${a.points} Punkte`;
             document.getElementById('qText').textContent = a.question || '';
+            if (isHost && kiAnswer && kiAnswer.key === qKey()) document.getElementById('qText').textContent += '\n\nKI-Antwort: ' + kiAnswer.text;
+            kiMaybe();
 
             const img = document.getElementById('qImage');
             const oldMedia = document.getElementById('qMedia'); if (oldMedia) oldMedia.remove();
@@ -674,6 +704,7 @@ db()->prepare('
                 const msg = JSON.parse(new TextDecoder().decode(payload));
                 if (msg.t === 'buzz') onBuzz(msg);
                 else if (msg.t === 'refresh') refresh();
+                else if (msg.t === 'ki_answer') { kiAnswer = { key: msg.key, text: msg.text }; if (state) renderQuestion(); }
             } catch (e) {}
         }
 
@@ -1218,4 +1249,4 @@ db()->prepare('
 <script src="/js/bigtext.js"></script>
 </body>
 </html>
-<!-- Version 8.24 -->
+<!-- Version 8.25 -->

@@ -1,5 +1,5 @@
 <?php
-// Version 2.7
+// Version 2.8
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -102,7 +102,33 @@ db()->prepare('
         const code = <?= json_encode($code) ?>;
         const myId = <?= json_encode((string)$user['id']) ?>;
         const isHost = <?= json_encode($isHost) ?>;
+        const IS_TEST = <?= json_encode(!empty($user['test'])) ?>;
+        const kiAsked = {};
+        let kiGuess = null;
         let S = null;
+
+        // KI-Testspieler: rät den Begriff, sobald ein Tipp offen ist (einmal pro Tipp-Stufe)
+        async function kiDd(s) {
+            if (!IS_TEST || isHost || !s || s.phase !== 'play' || !s.term) return;
+            const key = s.term.word + '|' + s.tipLevel;
+            if (kiAsked[key]) return;
+            kiAsked[key] = true;
+            await new Promise(r => setTimeout(r, 2000 + Math.random() * 3000));
+            try {
+                await fetch('/modes/hau_drauf/ki_testspieler.php', { method: 'POST', body: new URLSearchParams({ code }), cache: 'no-store' });
+            } catch (e) {}
+        }
+
+        // Host sieht die KI-Vermutung während des Begriffs
+        async function kiShowHost(s) {
+            if (!isHost || !s || s.phase !== 'play') { if (kiGuess !== null) { kiGuess = null; lastSig = ''; } return; }
+            try {
+                const r = await fetch('/modes/hau_drauf/ki_testspieler.php?show=1&code=' + encodeURIComponent(code), { cache: 'no-store' });
+                const j = await r.json();
+                const g = j.ok ? j.guess : null;
+                if (g !== kiGuess) { kiGuess = g; lastSig = ''; draw(); }
+            } catch (e) {}
+        }
         let lastSig = '';
         let lastPl = '';
 
@@ -121,7 +147,7 @@ db()->prepare('
         async function load() {
             try {
                 const res = await fetch('dd_api.php?code=' + encodeURIComponent(code), { cache: 'no-store' });
-                if (res.ok) { S = await res.json(); draw(); renderPlayers(); }
+                if (res.ok) { S = await res.json(); draw(); renderPlayers(); kiDd(S); kiShowHost(S); }
                 else { document.getElementById('card').textContent = 'Serverfehler beim Laden (HTTP ' + res.status + ').'; }
             } catch (e) {
                 document.getElementById('card').textContent = 'Verbindungsfehler beim Laden.';
@@ -167,6 +193,7 @@ db()->prepare('
                 if (S.phase === 'play') {
                     card.append(el('div', 'hint', `Wert bei richtiger Lösung jetzt: ${S.nextValue} Punkte`));
                     if (isHost) {
+                        if (kiGuess) card.append(el('div', 'hint', 'KI-Vermutung: ' + kiGuess));
                         const row = el('div');
                         row.append(
                             btn(S.tipLevel >= 3 ? 'Keine Tipps mehr' : `Tipp ${S.tipLevel + 1} zeigen`, 'grey',
@@ -282,4 +309,4 @@ db()->prepare('
 <script src="/js/bigtext.js"></script>
 </body>
 </html>
-<!-- Version 2.7 -->
+<!-- Version 2.8 -->

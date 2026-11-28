@@ -1,5 +1,5 @@
 <?php
-// Version 1.17
+// Version 1.18
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -141,6 +141,20 @@ db()->prepare('
 const code = <?= json_encode($code) ?>;
 const isHost = <?= json_encode($isHost) ?>;
 const myId = <?= json_encode($user['id']) ?>;
+const IS_TEST = <?= json_encode(!empty($user['test'])) ?>;
+const kiEiAsked = {};
+
+// KI-Testspieler: beantwortet die Frage einmal pro Runde, wenn das Testkonto noch im Spiel ist
+async function kiEi(s) {
+    if (!IS_TEST || isHost || !s || s.phase !== 'ask' || !s.me || s.me.out || s.me.answered) return;
+    const key = s.round + '|' + s.mode;
+    if (kiEiAsked[key]) return;
+    kiEiAsked[key] = true;
+    await new Promise(r => setTimeout(r, 2000 + Math.random() * 3000));
+    try {
+        await fetch('/modes/eingestuhlt/ki_testspieler.php', { method: 'POST', body: new URLSearchParams({ code }), cache: 'no-store' });
+    } catch (e) {}
+}
 const $ = (id) => document.getElementById(id);
 let S = null;
 let marks = {};           
@@ -173,7 +187,7 @@ function btn(label, cls, fn, disabled = false) { const b = el('button', 'btn ' +
 async function load() {
     try {
         const res = await fetch('ei_api.php?code=' + encodeURIComponent(code) + '&after=' + lastStroke, { cache: 'no-store' });
-        if (res.ok) { S = await res.json(); draw(); }
+        if (res.ok) { S = await res.json(); draw(); kiEi(S); }
     } catch (e) {}
     setTimeout(load, 1000);
 }
@@ -781,4 +795,4 @@ connectLiveKit();
 <script src="/js/bigtext.js"></script>
 </body>
 </html>
-<!-- Version 1.17 -->
+<!-- Version 1.18 -->
