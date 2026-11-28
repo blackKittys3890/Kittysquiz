@@ -1,5 +1,5 @@
 <?php
-// Version 7.14
+// Version 7.15
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once __DIR__ . '/teams.php';
@@ -41,7 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$isHost) fail(403, 'host');
         $mode = $_POST['mode'] ?? 'points';
         // Hier sind jetzt alle 4 Modi erlaubt:
-        if (!in_array($mode, ['points', 'hearts', 'eingestuhlt', 'dumm_drauf'], true)) {
+        if (!in_array($mode, ['points', 'hearts', 'eingestuhlt', 'dumm_drauf', 'schnellmodus'], true)) {
             fail(400, 'input');
         }
         q('UPDATE kr_rooms SET mode = ? WHERE id = ?', [$mode, $rid]);
@@ -52,6 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // --- Runde wechseln ---
     if ($action === 'set_round') {
         if (!$isHost) fail(403, 'host');
+        if ($room['mode'] === 'schnellmodus') fail(409, 'schnellmodus'); // Schnellmodus hat nur eine Runde
         $round = (int)($_POST['round'] ?? 1) === 2 ? 2 : 1;
         q('UPDATE kr_rooms SET board_round = ? WHERE id = ?', [$round, $rid]);
         q('DELETE FROM kr_active WHERE room_id = ?', [$rid]); // Aktive Frage abbrechen
@@ -404,4 +405,4 @@ echo json_encode([
     'myTeamId' => $myTeamId,
     'myJokerAvailable' => false, // Vereinfacht
 ]);
-// Version 7.14
+// Version 7.15
