@@ -1,5 +1,5 @@
 <?php
-// Version 1.19
+// Version 1.21
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 // Gemeinsame Anmelde-Hilfen: „Angemeldet bleiben“ und E-Mail-Pflicht.
@@ -220,12 +220,22 @@ const KR_BADGE_LABELS = [
     'vip' => 'VIP',
     'raetsel_meister' => 'Rätsel-Meister',
     'stammspieler' => 'Stammspieler',
+    'raetsel_serie' => 'Rätsel-Serie',
+    'scharfschuetze' => 'Scharfschütze',
+    'punktejaeger' => 'Punktejäger',
+    'testpilot' => 'Testpilot',
+    'hilfsbereit' => 'Hilfsbereit',
+    'ki_pionier' => 'KI-Pionier',
+    'ki_sammler' => 'KI-Sammler',
 ];
 // Vom Admin vergeben. VIP und Bug Hunter gibt es nur auf diesem Weg.
-const KR_BADGE_MANUAL = ['developer', 'supporter', 'bug_hunter', 'gruender', 'vip'];
+const KR_BADGE_MANUAL = ['developer', 'supporter', 'bug_hunter', 'gruender', 'vip', 'testpilot', 'hilfsbereit'];
 // Vom System vergeben (Berechnung aus den Daten): admin, stammspieler, raetsel_meister.
-const KR_BADGE_AUTO = ['admin', 'stammspieler', 'raetsel_meister'];
+const KR_BADGE_AUTO = ['admin', 'stammspieler', 'raetsel_meister', 'raetsel_serie', 'scharfschuetze', 'punktejaeger', 'ki_pionier', 'ki_sammler'];
 const KR_STAMMSPIELER_RUNDEN = 20;
+const KR_RAETSEL_SERIE_TAGE = 7;
+const KR_SCHARFSCHUETZE_TREFFER = 10;
+const KR_PUNKTEJAEGER_PUNKTE = 1000;
 
 // Badges eines Profils (Liste wie ['discord', 'google', 'admin', ...])
 function user_badges(string $key): array
@@ -260,6 +270,11 @@ function badge_auto_list(string $key): array
         if (badge_is_admin($key)) $out[] = 'admin';
         if (badge_is_stammspieler($key)) $out[] = 'stammspieler';
         if (badge_is_raetsel_meister($key)) $out[] = 'raetsel_meister';
+        if (badge_is_raetsel_serie($key)) $out[] = 'raetsel_serie';
+        if (badge_is_scharfschuetze($key)) $out[] = 'scharfschuetze';
+        if (badge_is_punktejaeger($key)) $out[] = 'punktejaeger';
+        if (badge_is_ki_pionier($key)) $out[] = 'ki_pionier';
+        if (badge_is_ki_sammler($key)) $out[] = 'ki_sammler';
     } catch (Throwable $e) {
     }
     return $out;
@@ -296,6 +311,66 @@ function badge_is_raetsel_meister(string $key): bool
     $st = db()->prepare($sql);
     $st->execute([$key]);
     return (bool)$st->fetchColumn();
+}
+
+// Rätsel-Serie: das Tagesrätsel mindestens KR_RAETSEL_SERIE_TAGE Tage hintereinander beantwortet
+function badge_is_raetsel_serie(string $key): bool
+{
+    $st = db()->prepare('SELECT DISTINCT day FROM kr_daily_answers WHERE user_key = ? ORDER BY day');
+    $st->execute([$key]);
+    $lauf = 0;
+    $vorher = null;
+    foreach ($st->fetchAll(PDO::FETCH_COLUMN) as $tag) {
+        $t = strtotime((string)$tag);
+        $lauf = ($vorher !== null && $t - $vorher === 86400) ? $lauf + 1 : 1;
+        $vorher = $t;
+        if ($lauf >= KR_RAETSEL_SERIE_TAGE) return true;
+    }
+    return false;
+}
+
+// Scharfschütze: KR_SCHARFSCHUETZE_TREFFER richtige Tagesrätsel
+function badge_is_scharfschuetze(string $key): bool
+{
+    $st = db()->prepare('SELECT COUNT(*) FROM kr_daily_answers WHERE user_key = ? AND correct = 1');
+    $st->execute([$key]);
+    return (int)$st->fetchColumn() >= KR_SCHARFSCHUETZE_TREFFER;
+}
+
+// Punktejäger: insgesamt KR_PUNKTEJAEGER_PUNKTE Punkte mit dem eigenen Team in der Historie
+function badge_is_punktejaeger(string $key): bool
+{
+    $st = db()->prepare('SELECT results FROM kr_history WHERE results LIKE ?');
+    $st->execute(['%"id":"' . addcslashes($key, '%_\\') . '"%']);
+    $summe = 0;
+    foreach ($st->fetchAll(PDO::FETCH_COLUMN) as $json) {
+        foreach ((array)json_decode((string)$json, true) as $team) {
+            foreach ((array)($team['members'] ?? []) as $m) {
+                if ((string)($m['id'] ?? '') === $key) {
+                    $summe += (int)($team['points'] ?? 0);
+                    break;
+                }
+            }
+        }
+        if ($summe >= KR_PUNKTEJAEGER_PUNKTE) return true;
+    }
+    return false;
+}
+
+// KI-Pionier: mindestens einen eigenen KI-Schlüssel hinterlegt
+function badge_is_ki_pionier(string $key): bool
+{
+    $st = db()->prepare('SELECT COUNT(*) FROM kr_api_keys WHERE user_key = ?');
+    $st->execute([$key]);
+    return (int)$st->fetchColumn() >= 1;
+}
+
+// KI-Sammler: Schlüssel bei drei verschiedenen Anbietern hinterlegt
+function badge_is_ki_sammler(string $key): bool
+{
+    $st = db()->prepare('SELECT COUNT(DISTINCT provider) FROM kr_api_keys WHERE user_key = ?');
+    $st->execute([$key]);
+    return (int)$st->fetchColumn() >= 3;
 }
 
 function badge_is_admin(string $key): bool
