@@ -3,7 +3,7 @@ ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 
-// Version 3.34
+// Version 3.35
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
@@ -147,6 +147,7 @@ try {
             <a class="top-icon" href="/profile/freunde.php" data-label="Freunde" aria-label="Freunde"><span>👥</span></a>
             <a class="top-icon" href="/updates/updates.php" data-label="Blog" aria-label="Blog"><span>📖</span></a>
             <a class="top-icon" href="/shared/fragen/fragen.php" data-label="Kategorien &amp; Fragen" aria-label="Kategorien und Fragen"><span>📚</span></a>
+            <a class="top-icon" href="/hilfe.php" data-label="Hilfe" aria-label="Hilfe für Neulinge"><span>❓</span></a>
             <a class="top-icon" href="/raetsel_des_tages.php" data-label="Rätsel des Tages" aria-label="Rätsel des Tages"><span>🧩</span></a>
             <a class="top-icon" href="verfuegbarkeit.php" data-label="Verfügbarkeit" aria-label="Verfügbarkeit planen"><span>📅</span></a>
             <details class="bell">
@@ -330,4 +331,4 @@ try {
 </script>
 </body>
 </html>
-<!-- Version 3.34 -->
+<!-- Version 3.35 -->
