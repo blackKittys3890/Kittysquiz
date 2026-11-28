@@ -1,5 +1,5 @@
 <?php
-// Version 7.21
+// Version 7.22
 // Debug: Fehlermeldungen anzeigen. Nach der Fehlersuche wieder entfernen.
 ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
@@ -205,6 +205,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         require_once dirname(__DIR__, 2) . '/dev_panel_lib.php';
         if (!dev_mode_on()) fail(403, 'dev');
         q('REPLACE INTO kr_ai_host (room_id, active) VALUES (?, ?)', [$rid, !empty($_POST['on']) ? 1 : 0]);
+        echo json_encode(['ok' => true]);
+        exit;
+    }
+
+    // --- Host spielt in einem Team mit (nur Host) ---
+    if ($action === 'host_team_set') {
+        if (!$isHost) fail(403, 'host');
+        $tid = (int)($_POST['team_id'] ?? 0);
+        if ($tid && !q('SELECT 1 FROM kr_teams WHERE id = ? AND room_id = ?', [$tid, $rid])->fetchColumn()) fail(400, 'team');
+        q('UPDATE kr_room_players SET team_id = ? WHERE room_id = ? AND discord_id = ?', [$tid ?: null, $rid, $me]);
         echo json_encode(['ok' => true]);
         exit;
     }

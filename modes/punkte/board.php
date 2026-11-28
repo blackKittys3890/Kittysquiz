@@ -2,7 +2,7 @@
 ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
-// Version 8.29
+// Version 8.30
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -185,7 +185,9 @@ db()->prepare('
 <body>
 <?php if ($isHost && dev_mode_on()): ?>
 <button id="aiHostBtn" type="button" style="position:fixed;left:10px;bottom:10px;z-index:9999;padding:8px 12px;border-radius:8px;border:0;background:#6d28d9;color:#fff;font-weight:bold;cursor:pointer">🤖 KI-Moderation: aus</button>
+<select id="hostTeamSel" style="position:fixed;left:250px;bottom:10px;z-index:9999;padding:8px;border-radius:8px;font-weight:bold"></select>
 <?php endif; ?>
+<img id="aiHostPic" src="/img/ai-host.png" alt="KI-Moderation" style="display:none;position:fixed;right:12px;top:12px;width:96px;height:96px;z-index:9998;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.5)">
     <?php require dirname(__DIR__, 2) . '/modus_auswahl.php'; ?>
 
     <div class="topbar" style="margin-top: 50px;">
@@ -379,7 +381,9 @@ db()->prepare('
         }
         function markWrong(key, teamId) { (wrongTeams[key] = wrongTeams[key] || new Set()).add(teamId); }
         function sendAnswer(text) {
-            publish({ t: 'answer', key: qKey(), id: myId, name: myName, team_id: state.myTeamId, text });
+            const ans = { t: 'answer', key: qKey(), id: myId, name: myName, team_id: state.myTeamId, text };
+            publish(ans);
+            if (isHost) kiRichten(ans);   // Host spielt selbst: der Host-Browser bewertet die eigene Antwort
             answerSent = qKey();
             renderQuestion();
         }
@@ -421,6 +425,9 @@ db()->prepare('
         }
         // Host (Developer): meldet sich, damit die Spieler das Textfeld sehen
         if (DEV_JUDGE) setInterval(() => publish({ t: 'judge' }), 3000);
+        // Host spielt mit: nur wenn die KI moderiert und der Host einem Team zugeordnet ist
+        function hostPlays() { return isHost && !!state && !!state.aiHost && state.myTeamId > 0; }
+        function viewAsPlayer() { return !isHost || hostPlays(); }
 
         // KI-Moderation (Test): der Host-Browser spielt die Moderation, solange er offen ist
         let aiStep = { key: null, phase: null, t: 0 };
@@ -464,12 +471,37 @@ db()->prepare('
         }
         if (DEV_JUDGE) setInterval(aiTick, 1500);
 
+        // Bild der KI oben rechts: für alle Spieler, sobald die KI moderiert
+        setInterval(() => {
+            const pic = document.getElementById('aiHostPic');
+            if (pic && state) pic.style.display = state.aiHost ? 'block' : 'none';
+        }, 1000);
+
         // Toggle für Host (Developer)
         document.addEventListener('DOMContentLoaded', () => {
             const ab = document.getElementById('aiHostBtn');
             if (!ab) return;
-            const sync = () => { if (state) ab.textContent = '🤖 KI-Moderation: ' + (state.aiHost ? 'an' : 'aus'); };
+            const sel = document.getElementById('hostTeamSel');
+            let teamSig = '';
+            const sync = () => {
+                if (!state) return;
+                ab.textContent = state.aiHost ? '🤖 KI-Moderation an (klicken = übernehmen)' : '🤖 KI-Moderation: aus';
+                document.getElementById('aiHostPic').style.display = state.aiHost ? 'block' : 'none';
+                const sig = JSON.stringify(state.teams.map(t => [t.id, t.name]));
+                if (sig !== teamSig) {
+                    teamSig = sig;
+                    sel.innerHTML = '';
+                    sel.append(new Option('Ich spiele nicht mit', '0'));
+                    for (const t of state.teams) sel.append(new Option('Ich spiele mit: ' + t.name, String(t.id)));
+                }
+                sel.value = String(state.myTeamId || 0);
+            };
             setInterval(sync, 1000);
+            sel.addEventListener('change', async () => {
+                const r = await api('host_team_set', { team_id: sel.value });
+                if (!r.ok) alert(r.error || 'Nicht möglich.');
+                refresh();
+            });
             ab.addEventListener('click', async () => {
                 const on = state && state.aiHost ? '' : '1';
                 const r = await api('ai_host_set', { on });
@@ -716,7 +748,7 @@ db()->prepare('
             document.getElementById('qWait').style.display = 'none';
 
             qButtons.innerHTML = ''; qButtons.style.display = 'flex';
-            if (isHost) {
+            if (isHost && !hostPlays()) {
                 if (!a.revealed) qButtons.append(makeBtn('Für alle anzeigen', 'btn', revealQuestion));
                 else {
                     if (!a.timer_started_at && !a.timerPaused) qButtons.append(makeBtn('⏱ 20s Timer starten', 'btn hostBtn', startTimer));
@@ -810,7 +842,7 @@ db()->prepare('
         }
         function canBuzz() {
             const wr = wrongTeams[qKey()];
-            return !isHost && !!state.active && state.active.revealed && !!state.active.buzzOpen && !buzzWinner && !!state.myTeamId && state.myTeamId !== state.turnTeamId && !(wr && wr.has(state.myTeamId));
+            return viewAsPlayer() && !!state.active && state.active.revealed && !!state.active.buzzOpen && !buzzWinner && !!state.myTeamId && state.myTeamId !== state.turnTeamId && !(wr && wr.has(state.myTeamId));
         }
         function sendBuzz() {
             if (!canBuzz() || !room) return;
@@ -868,7 +900,7 @@ db()->prepare('
         }
 
         document.addEventListener('keydown', (e) => {
-            if (e.code !== 'Space' || e.repeat || isHost) return;
+            if (e.code !== 'Space' || e.repeat || !viewAsPlayer()) return;
             const tag = (e.target.tagName || '').toUpperCase();
             if (['INPUT','SELECT','TEXTAREA','BUTTON'].includes(tag)) return;
             e.preventDefault(); sendBuzz();
@@ -1410,4 +1442,4 @@ db()->prepare('
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 8.29 -->
+<!-- Version 8.30 -->
