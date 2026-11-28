@@ -2,7 +2,7 @@
 ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
-// Version 8.14
+// Version 8.16
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -863,7 +863,9 @@ db()->prepare('
                     const audioTrack = stream.getAudioTracks()[0];
                     if (!audioTrack) {
                         stream.getTracks().forEach(t => t.stop());
-                        alert('Kein Audio im geteilten Stream. Bitte im Dialog "Audio teilen" aktivieren.');
+                        // Kein Alarm-Fenster: der Button zeigt kurz den Hinweis und bleibt benutzbar
+                        shareAudioBtn.textContent = '⚠ Kein Ton erkannt, nochmal teilen';
+                        setTimeout(() => { if (!shareAudioTrack) shareAudioBtn.textContent = '🔊 Song für alle teilen'; }, 6000);
                         return;
                     }
                     stream.getVideoTracks().forEach(t => t.stop());
@@ -1195,4 +1197,4 @@ db()->prepare('
 <script src="/js/bigtext.js"></script>
 </body>
 </html>
-<!-- Version 8.14 -->
+<!-- Version 8.16 -->
