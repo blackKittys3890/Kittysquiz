@@ -1,5 +1,5 @@
 <?php
-// Version 1.1
+// Version 1.2
 // Developer-Modus: Schalter und Panel in den Modi, um Testkonten mit einem Klick in den eigenen Raum zu holen.
 // Nur für Developer und Admins. Das Panel erscheint nur, wenn der Developer-Modus eingeschaltet ist.
 
@@ -36,6 +36,32 @@ function dev_mode_on(): bool
 function dev_h(string $s): string
 {
     return htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
+}
+
+// Testkonto, in dessen Namen der Host gerade handelt (Parameter as). Nur wenn der Developer-Modus an ist,
+// der Nutzer Host dieses Raums ist und das Testkonto ihm gehört und im Raum sitzt. Sonst null.
+function dev_act_as(string $code): ?string
+{
+    $as = (string)($_REQUEST['as'] ?? '');
+    if ($as === '' || !dev_mode_on()) return null;
+    $st = db()->prepare('SELECT r.id FROM kr_rooms r
+        JOIN kr_test_users t ON t.owner_key = ? AND t.user_key = ?
+        JOIN kr_room_players p ON p.room_id = r.id AND p.discord_id = t.user_key
+        WHERE r.code = ? AND r.host_id = ?');
+    $st->execute([dev_real_key(), $as, strtoupper($code), dev_real_key()]);
+    return $st->fetchColumn() ? $as : null;
+}
+
+// Liste der eigenen Testkonten im Raum als JSON, für die Steuerung durch den Host
+function dev_test_keys_json(string $code): string
+{
+    if (!dev_mode_on()) return '[]';
+    $st = db()->prepare('SELECT t.user_key FROM kr_rooms r
+        JOIN kr_test_users t ON t.owner_key = r.host_id
+        JOIN kr_room_players p ON p.room_id = r.id AND p.discord_id = t.user_key
+        WHERE r.code = ? AND r.host_id = ? ORDER BY t.id');
+    $st->execute([strtoupper($code), dev_real_key()]);
+    return json_encode($st->fetchAll(PDO::FETCH_COLUMN), JSON_UNESCAPED_UNICODE);
 }
 
 // Panel für eine Seite. $back ist die aktuelle URL, zu der nach der Aktion zurückgeleitet wird.
@@ -90,6 +116,9 @@ function dev_panel(string $code, string $back): string
             }
         }
         $html .= '</div>';
+        if ($isHost) {
+            $html .= '<script>window.DEV_TESTS = ' . dev_test_keys_json($code) . ';</script>';
+        }
         if ($isHost && $tests) {
             // Herzschlag: hält die Testkonten im Raum sichtbar, solange diese Seite offen ist
             $html .= '<script>(function(){var c=' . json_encode($code) . ',k=' . json_encode($csrf) . ';'

@@ -146,7 +146,22 @@ const kiEiAsked = {};
 
 // KI-Testspieler: beantwortet die Frage einmal pro Runde, wenn das Testkonto noch im Spiel ist
 async function kiEi(s) {
-    if (!IS_TEST || isHost || !s || s.phase !== 'ask' || !s.me || s.me.out || s.me.answered) return;
+    if (!s || s.phase !== 'ask') return;
+    // Host: eigene Testkonten im Raum spielen mit (Developer-Modus); Testkonto selbst: nur sich selbst
+    if (isHost) {
+        for (const who of (window.DEV_TESTS || [])) {
+            const key = s.round + '|' + s.mode + '|' + who;
+            if (kiEiAsked[key]) continue;
+            kiEiAsked[key] = true;
+            setTimeout(async () => {
+                try {
+                    await fetch('/modes/eingestuhlt/ki_testspieler.php?as=' + encodeURIComponent(who), { method: 'POST', body: new URLSearchParams({ code }), cache: 'no-store' });
+                } catch (e) {}
+            }, 2000 + Math.random() * 3000);
+        }
+        return;
+    }
+    if (!IS_TEST || !s.me || s.me.out || s.me.answered) return;
     const key = s.round + '|' + s.mode;
     if (kiEiAsked[key]) return;
     kiEiAsked[key] = true;

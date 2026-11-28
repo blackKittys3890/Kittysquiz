@@ -1,11 +1,12 @@
 <?php
-// Version 1.8
+// Version 2.0
 ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 // modes/quiz/quiz.php – Quiz-Duell (Kahoot-artig). NUR Lehrkräfte können Räume starten, Fragen anlegen und steuern.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
+require_once dirname(__DIR__, 2) . '/dev_panel_lib.php';
 
 const QUIZ_GRACE_MS = 500;      // Kulanzzeit nach Ablauf der Zeit
 const QUIZ_REVEAL_MS = 6000;    // Anzeige der Auflösung, bevor es weitergeht
@@ -588,6 +589,13 @@ if (!$room) {
 }
 $rid = (int)$room['id'];
 $hostId = (string)$room['host_id'];
+// Developer-Modus: der Host handelt für ein eigenes Testkonto (Parameter as)
+$asKey = dev_act_as($code);
+if ($asKey !== null) {
+    $me = $asKey;
+    $isTeacher = false;
+    $myName = (string)(qq('SELECT display_name FROM kr_test_users WHERE user_key = ?', [$asKey])->fetchColumn() ?: 'Testkonto');
+}
 $isHost = $isTeacher && $hostId === $me;
 // Zuschauer: sehen alles, werden aber nicht als Mitspieler geführt
 $isSpectator = !$isHost && isset($_GET['zuschauer']);
@@ -718,6 +726,7 @@ async function poll() {
             render();
             if (IS_HOST) hostTick();
             kiQuizTick();
+            devQuizTick();
         }
     } catch (e) { /* Netz kurz weg, nächster Versuch folgt */ }
     setTimeout(poll, 1000);
@@ -861,6 +870,37 @@ function renderDone() {
 
 // KI-Testspieler (nur Testkonten): drückt nach kurzer Zeit den Buzzer und beantwortet die Frage über die KI
 let kiQ = { qno: null, buzzT: null, ansT: null };
+// Developer-Modus: der Host lässt eigene Testkonten mitspielen (Buzzer und Antwort in deren Namen)
+const devQ = {};
+function devQuizTick() {
+    if (!IS_HOST || !st || st.phase !== 'question' || !st.question || !window.DEV_TESTS) return;
+    for (const key of window.DEV_TESTS) {
+        const k = key + '|' + st.qno;
+        if (devQ[k]) continue;
+        devQ[k] = true;
+        setTimeout(() => devQuizPlay(key, st.qno), 2000 + Math.random() * 4000);
+    }
+}
+async function devQuizPlay(key, qno) {
+    try {
+        const r = await fetch(URL_ROOM + '&api=state&as=' + encodeURIComponent(key), { cache: 'no-store' });
+        const ps = await r.json();
+        if (!ps || ps.phase === undefined) return;
+        if (ps.phase !== 'question' || ps.qno !== qno || !ps.question) return;
+        if (ps.buzzer && !ps.buzz && !ps.can_answer) {
+            await fetch(URL_ROOM + '&as=' + encodeURIComponent(key), { method: 'POST', body: new URLSearchParams({ act: 'buzz' }), cache: 'no-store' });
+            setTimeout(() => devQuizPlay(key, qno), 2000);
+            return;
+        }
+        if (ps.can_answer && !(ps.my && ps.my.answered)) {
+            const body = new URLSearchParams({ code: CODE, question: ps.question.text, options: JSON.stringify(ps.question.options) });
+            const kr = await fetch('/modes/quiz/ki_testspieler.php?as=' + encodeURIComponent(key), { method: 'POST', body, cache: 'no-store' });
+            const kj = await kr.json();
+            if (kj.ok) await fetch(URL_ROOM + '&as=' + encodeURIComponent(key), { method: 'POST', body: new URLSearchParams({ act: 'answer', choice: String(kj.choice) }), cache: 'no-store' });
+        }
+    } catch (e) { /* nächster Durchlauf */ }
+}
+
 function kiQuizTick() {
     if (!IS_TEST || IS_HOST || IS_SPEC || !st || st.phase !== 'question' || !st.question) return;
     const qno = st.qno;
@@ -936,4 +976,4 @@ poll();
 </body>
 </html>
 
-<!-- Version 1.8 -->
+<!-- Version 2.0 -->

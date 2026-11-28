@@ -6,6 +6,7 @@
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
+require_once dirname(__DIR__, 2) . '/dev_panel_lib.php';
 require_once dirname(__DIR__, 2) . '/api_keys_lib.php';
 
 header('Content-Type: application/json; charset=utf-8');
@@ -43,11 +44,13 @@ function ki_ei_bild(string $text): string
 
 $u = $_SESSION['discord_user'] ?? null;
 if (!$u) ki_ei_out(401, ['ok' => false, 'error' => 'login']);
-if (empty($u['test'])) ki_ei_out(403, ['ok' => false, 'error' => 'Nur für Testkonten.']);
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') ki_ei_out(405, ['ok' => false, 'error' => 'Nur POST.']);
 
 $me = (string)$u['id'];
 $code = strtoupper(trim((string)($_POST['code'] ?? '')));
+$asKey = dev_act_as($code);
+if ($asKey !== null) $me = $asKey;
+if ($asKey === null && (!$u || empty($u['test']))) ki_ei_out(403, ['ok' => false, 'error' => 'Nur für Testkonten.']);
 $st = db()->prepare('SELECT id FROM kr_rooms WHERE code = ?');
 $st->execute([$code]);
 $rid = (int)$st->fetchColumn();

@@ -5,6 +5,7 @@
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
+require_once dirname(__DIR__, 2) . '/dev_panel_lib.php';
 require_once dirname(__DIR__, 2) . '/api_keys_lib.php';
 
 header('Content-Type: application/json; charset=utf-8');
@@ -21,6 +22,9 @@ $u = $_SESSION['discord_user'] ?? null;
 if (!$u) ki_hz_out(403, ['ok' => false, 'error' => 'Nicht angemeldet.']);
 $me = (string)$u['id'];
 $code = strtoupper(trim((string)($_REQUEST['code'] ?? '')));
+$asKey = dev_act_as($code);
+if ($asKey !== null) $me = $asKey;
+if ($asKey === null && (!$u || empty($u['test']))) ki_hz_out(403, ['ok' => false, 'error' => 'Nur für Testkonten.']);
 
 $st = db()->prepare('SELECT id, host_id FROM kr_rooms WHERE code = ?');
 $st->execute([$code]);
@@ -39,7 +43,6 @@ if (isset($_GET['show'])) {
     ki_hz_out(200, ['ok' => true, 'answer' => $a->fetchColumn() ?: null]);
 }
 
-if (empty($u['test'])) ki_hz_out(403, ['ok' => false, 'error' => 'Nur für Testkonten.']);
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') ki_hz_out(405, ['ok' => false, 'error' => 'Nur POST.']);
 
 $g = db()->prepare('SELECT phase, current_player, question_id FROM kr_hearts_game WHERE room_id = ?');
