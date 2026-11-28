@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // KI-Antwort für ein Testkonto im Herzen-Modus. Nur wenn das Testkonto gerade an der Reihe ist (phase asking).
 // Die Antwort sieht nur der Host (show=1). Die Bewertung macht der Host wie bei jedem Spieler.
 require_once dirname(__DIR__, 2) . '/config.php';
@@ -34,7 +34,7 @@ $rid = (int)$room['id'];
 
 // Host sieht die Antwort zur aktuellen Frage
 if (isset($_GET['show'])) {
-    if ((string)$room['host_id'] !== $me) ki_hz_out(403, ['ok' => false]);
+    if ((string)$room['host_id'] !== $me) ki_hz_out(200, ['ok' => true, 'answer' => null]);
     $g = db()->prepare('SELECT question_id FROM kr_hearts_game WHERE room_id = ?');
     $g->execute([$rid]);
     $qid = (int)$g->fetchColumn();

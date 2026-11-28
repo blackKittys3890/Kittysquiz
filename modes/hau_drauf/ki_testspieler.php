@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // KI-Testspieler bei "Hau drauf". Das Testkonto rät den Begriff anhand der offenen Tipps.
 // Die Vermutung wird in kr_dd_ki gespeichert und nur dem Host angezeigt (GET ?show=1).
 require_once dirname(__DIR__, 2) . '/config.php';
@@ -33,7 +33,7 @@ $rid = (int)$room['id'];
 
 // Host liest die aktuelle Vermutung zum laufenden Begriff
 if (isset($_GET['show'])) {
-    if ((string)$room['host_id'] !== $me) ki_dd_out(403, ['ok' => false]);
+    if ((string)$room['host_id'] !== $me) ki_dd_out(200, ['ok' => true, 'guess' => null]);
     $g = db()->prepare('SELECT term_id, tip_level, phase FROM kr_dd_game WHERE room_id = ?');
     $g->execute([$rid]);
     $game = $g->fetch();
