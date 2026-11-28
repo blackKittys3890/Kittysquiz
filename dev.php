@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Entwickler-Bereich: Testkonten (Fake-User) anlegen, eigene API-Keys an Testkonten hinterlegen,
 // zwischen Testkonto und eigenem Konto wechseln, Fehlerberichte lesen. Rollen vergibt nur der Admin.
 require_once __DIR__ . '/config.php';
@@ -115,7 +115,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
         elseif ($action === 'bug_done') {
+            $rep = db()->prepare('SELECT reporter_key FROM kr_bug_reports WHERE id = ?');
+            $rep->execute([$tid]);
+            $reporter = $rep->fetchColumn();
             db()->prepare("UPDATE kr_bug_reports SET status = 'erledigt' WHERE id = ?")->execute([$tid]);
+            // Wer einen bestätigten Fehler meldet, bekommt das Bug-Hunter-Abzeichen
+            if ($reporter) db()->prepare("INSERT IGNORE INTO kr_roles (user_key, role) VALUES (?, 'bug_hunter')")->execute([$reporter]);
             $_SESSION['dv_flash'] = 'Fehlerbericht als erledigt markiert.';
         }
     } catch (Throwable $e) {
@@ -268,39 +273,11 @@ if (!$switched) {
         <?php endif; ?>
 
         <?php if ($isAdmin): ?>
-            <h2>Rollen (nur Admin)</h2>
-            <p class="muted">Developer und Supporter bekommen ein Abzeichen auf dem Profil. Nutzer-ID ist die Discord- oder Konto-ID.</p>
-            <form method="post">
-                <input type="hidden" name="action" value="set_role">
-                <input type="hidden" name="csrf" value="<?= dv_h($_SESSION['dv_csrf']) ?>">
-                <input type="text" name="user_key" placeholder="Nutzer-ID" required>
-                <select name="role"><option value="developer">Developer</option><option value="supporter">Supporter</option></select>
-                <button type="submit">Vergeben</button>
-            </form>
-            <?php if ($roles): ?>
-                <table>
-                    <tr><th>Rolle</th><th>Nutzer-ID</th><th></th></tr>
-                    <?php foreach ($roles as $r): ?>
-                        <tr>
-                            <td><?= dv_h($r['role']) ?></td>
-                            <td><?= dv_h($r['user_key']) ?></td>
-                            <td>
-                                <form method="post" class="inline">
-                                    <input type="hidden" name="action" value="set_role">
-                                    <input type="hidden" name="csrf" value="<?= dv_h($_SESSION['dv_csrf']) ?>">
-                                    <input type="hidden" name="user_key" value="<?= dv_h($r['user_key']) ?>">
-                                    <input type="hidden" name="role" value="<?= dv_h($r['role']) ?>">
-                                    <input type="hidden" name="remove" value="1">
-                                    <button type="submit" class="grey">entfernen</button>
-                                </form>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                </table>
-            <?php endif; ?>
+            <h2>Abzeichen</h2>
+            <p><a href="/admin/badges_verwalten.php">Abzeichen von Nutzern verwalten</a></p>
         <?php endif; ?>
     <?php endif; ?>
 </div>
 </body>
 </html>
-<!-- Version 1.0 -->
+<!-- Version 1.1 -->

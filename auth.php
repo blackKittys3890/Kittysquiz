@@ -1,5 +1,5 @@
 <?php
-// Version 1.14
+// Version 1.15
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 // Gemeinsame Anmelde-Hilfen: „Angemeldet bleiben“ und E-Mail-Pflicht.
@@ -207,7 +207,19 @@ function auth_link_login(string $loginKey, ?string $avatarUrl): string
     return 'Konto verbunden.';
 }
 
-// Badges eines Profils (Liste wie ['discord', 'google'])
+// Alle Rollen-Abzeichen mit Anzeigename. Manuell vergeben (Admin-Seite): developer, supporter, bug_hunter, gruender.
+// Automatisch: admin (in kr_admins) und vip (accepted Freund eines Admins).
+const KR_BADGE_LABELS = [
+    'admin' => 'Admin',
+    'developer' => 'Developer',
+    'supporter' => 'Supporter',
+    'bug_hunter' => 'Bug Hunter',
+    'gruender' => 'Erste 100 Konten',
+    'vip' => 'VIP',
+];
+const KR_BADGE_MANUAL = ['developer', 'supporter', 'bug_hunter', 'gruender'];
+
+// Badges eines Profils (Liste wie ['discord', 'google', 'admin', ...])
 function user_badges(string $key): array
 {
     $st = db()->prepare('SELECT badge, is_teacher FROM kr_profiles WHERE user_key = ?');
@@ -217,16 +229,37 @@ function user_badges(string $key): array
     $list = array_values(array_intersect(array_filter(explode(',', $b)), ['discord', 'google', 'vector']));
     // Lehrer-Badge: nur vom Admin vergeben, nicht selbst wählbar
     if (!empty($row['is_teacher'])) array_unshift($list, 'teacher');
-    // Rollen-Badges (vom Admin vergeben): Developer und Supporter. Fehlt die Tabelle, bleibt die Liste unverändert.
+    // Rollen und automatische Abzeichen. Fehlen die Tabellen, bleibt die Liste unverändert.
     try {
         $rs = db()->prepare('SELECT role FROM kr_roles WHERE user_key = ?');
         $rs->execute([$key]);
         foreach ($rs->fetchAll(PDO::FETCH_COLUMN) as $role) {
-            if (in_array($role, ['developer', 'supporter'], true) && !in_array($role, $list, true)) $list[] = $role;
+            if (isset(KR_BADGE_LABELS[$role]) && !in_array($role, $list, true)) $list[] = $role;
         }
+        if (badge_is_admin($key) && !in_array('admin', $list, true)) array_unshift($list, 'admin');
+        if (!in_array('vip', $list, true) && badge_is_vip($key)) $list[] = 'vip';
     } catch (Throwable $e) {
     }
     return $list;
+}
+
+function badge_is_admin(string $key): bool
+{
+    $st = db()->prepare('SELECT 1 FROM kr_admins WHERE user_key = ?');
+    $st->execute([$key]);
+    return (bool)$st->fetchColumn();
+}
+
+// VIP: accepted Freundschaft mit einem Admin
+function badge_is_vip(string $key): bool
+{
+    $st = db()->prepare("SELECT 1 FROM kr_friends f
+        WHERE f.status = 'accepted' AND (
+            (f.user_a = ? AND f.user_b IN (SELECT user_key FROM kr_admins)) OR
+            (f.user_b = ? AND f.user_a IN (SELECT user_key FROM kr_admins)))
+        LIMIT 1");
+    $st->execute([$key, $key]);
+    return (bool)$st->fetchColumn();
 }
 
 // Gast über den Lehrer-Link (kein Konto, nur Name für die Runde)
@@ -240,7 +273,8 @@ function badge_imgs(array $badges): string
 {
     $html = '';
     foreach ($badges as $b) {
-        $html .= '<img class="badge-icon" src="/img/badges/' . htmlspecialchars($b) . '-badge.png" alt="' . htmlspecialchars(ucfirst($b)) . '" title="' . htmlspecialchars(ucfirst($b)) . '">';
+        $label = KR_BADGE_LABELS[$b] ?? ucfirst($b);
+        $html .= '<img class="badge-icon" src="/img/badges/' . htmlspecialchars($b) . '-badge.png" alt="' . htmlspecialchars($label) . '" title="' . htmlspecialchars($label) . '">';
     }
     return $html;
 }

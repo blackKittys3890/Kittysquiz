@@ -1,5 +1,5 @@
 <?php
-// Version 1.3
+// Version 1.4
 // Öffentliche Profilseite eines Spielers (nur für angemeldete Nutzer): Name, @-Name, Profilbild, Badges.
 // Erfolge folgen später.
 require_once dirname(__DIR__) . '/config.php';
@@ -113,8 +113,8 @@ if ($p) {
                     <div style="display:flex;gap:16px;flex-wrap:wrap;">
                         <?php foreach ($badges as $b): ?>
                             <div style="text-align:center;min-width:90px;">
-                                <img src="/img/badges/<?= htmlspecialchars($b) ?>-badge.png" alt="<?= htmlspecialchars(ucfirst($b)) ?>" style="width:72px;height:72px;object-fit:contain;">
-                                <div class="muted" style="margin-top:6px;"><?= htmlspecialchars(ucfirst($b)) ?></div>
+                                <img src="/img/badges/<?= htmlspecialchars($b) ?>-badge.png" alt="<?= htmlspecialchars(KR_BADGE_LABELS[$b] ?? ucfirst($b)) ?>" style="width:72px;height:72px;object-fit:contain;">
+                                <div class="muted" style="margin-top:6px;"><?= htmlspecialchars(KR_BADGE_LABELS[$b] ?? ucfirst($b)) ?></div>
                             </div>
                         <?php endforeach; ?>
                     </div>
@@ -157,4 +157,4 @@ if ($p) {
 </div>
 </body>
 </html>
-<!-- Version 1.3 -->
+<!-- Version 1.4 -->
