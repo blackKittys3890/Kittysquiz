@@ -1,5 +1,5 @@
 <?php
-// Version 1.3
+// Version 1.4
 // API-Schlüssel pro Konto: verschlüsselt speichern (AES-256-GCM), nur serverseitig verwenden.
 // Benötigt in config.php: define('API_KEY_SECRET', 'langer-zufälliger-text-mindestens-32-zeichen');
 // Modelle (Standard, im Code änderbar): Groq openai/gpt-oss-120b, Gemini gemini-3.5-flash,
@@ -93,7 +93,24 @@ function ak_get(string $userKey, string $provider): ?string
     $st = db()->prepare('SELECT key_enc FROM kr_api_keys WHERE user_key = ? AND provider = ?');
     $st->execute([$userKey, $provider]);
     $enc = $st->fetchColumn();
-    return $enc ? ak_decrypt((string)$enc) : null;
+    if ($enc) return ak_decrypt((string)$enc);
+    // Testkonto ohne eigenen Schlüssel: den Schlüssel des Entwicklers nutzen, wenn das aktiviert ist
+    $owner = ak_owner_for_test($userKey);
+    return $owner !== null ? ak_get($owner, $provider) : null;
+}
+
+// Bei Testkonten mit aktivierter Option: das Konto des Entwicklers, sonst null
+function ak_owner_for_test(string $userKey): ?string
+{
+    if (!str_starts_with($userKey, 'test_')) return null;
+    try {
+        $st = db()->prepare('SELECT owner_key FROM kr_test_users WHERE user_key = ? AND use_owner_key = 1');
+        $st->execute([$userKey]);
+        $o = $st->fetchColumn();
+        return $o ? (string)$o : null;
+    } catch (Throwable $e) {
+        return null;
+    }
 }
 
 // Übersicht ohne Klartext: Anbieter => letzte 4 Zeichen und Zeitpunkt
@@ -104,6 +121,13 @@ function ak_overview(string $userKey): array
     $out = [];
     foreach ($st->fetchAll() as $r) {
         $out[$r['provider']] = ['hint' => $r['key_hint'], 'created' => $r['created_at']];
+    }
+    // Testkonten mit aktivierter Option zeigen zusätzlich die Schlüssel des Entwicklers
+    $owner = ak_owner_for_test($userKey);
+    if ($owner !== null) {
+        foreach (ak_overview($owner) as $prov => $info) {
+            if (!isset($out[$prov])) $out[$prov] = $info + ['shared' => true];
+        }
     }
     return $out;
 }

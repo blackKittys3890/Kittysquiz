@@ -1,5 +1,5 @@
 <?php
-// Version 1.2
+// Version 1.3
 // Entwickler-Bereich: Testkonten (Fake-User) anlegen, eigene API-Keys an Testkonten hinterlegen,
 // zwischen Testkonto und eigenem Konto wechseln, Fehlerberichte lesen. Rollen vergibt nur der Admin.
 require_once __DIR__ . '/config.php';
@@ -90,8 +90,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $st->execute([$tid, $me]);
             $key = $st->fetchColumn();
             if (!$key) throw new RuntimeException('Testkonto nicht gefunden.');
-            ak_save((string)$key, (string)($_POST['provider'] ?? ''), (string)($_POST['api_key'] ?? ''));
+            $plain = trim((string)($_POST['api_key'] ?? ''));
+            if ($plain === '') throw new RuntimeException('Bitte einen Schlüssel eintragen, oder die Option „Meinen Schlüssel nutzen“ aktivieren.');
+            ak_save((string)$key, (string)($_POST['provider'] ?? ''), $plain);
             $_SESSION['dv_flash'] = 'Schlüssel beim Testkonto hinterlegt.';
+        }
+        elseif ($action === 'toggle_owner_key') {
+            $st = db()->prepare('SELECT use_owner_key FROM kr_test_users WHERE id = ? AND owner_key = ?');
+            $st->execute([$tid, $me]);
+            $cur = $st->fetchColumn();
+            if ($cur === false) throw new RuntimeException('Testkonto nicht gefunden.');
+            $new = (int)$cur ? 0 : 1;
+            db()->prepare('UPDATE kr_test_users SET use_owner_key = ? WHERE id = ? AND owner_key = ?')->execute([$new, $tid, $me]);
+            $_SESSION['dv_flash'] = $new ? 'Testkonto nutzt jetzt deinen Schlüssel, wenn es keinen eigenen hat.' : 'Option ausgeschaltet.';
         }
         elseif ($action === 'uninvite_key') {
             $st = db()->prepare('SELECT user_key FROM kr_test_users WHERE id = ? AND owner_key = ?');
@@ -131,7 +142,7 @@ $tests = [];
 $bugs = [];
 $roles = [];
 if (!$switched) {
-    $st = db()->prepare('SELECT id, user_key, display_name, created_at FROM kr_test_users WHERE owner_key = ? ORDER BY id DESC');
+    $st = db()->prepare('SELECT id, user_key, display_name, created_at, use_owner_key FROM kr_test_users WHERE owner_key = ? ORDER BY id DESC');
     $st->execute([$realKey]);
     $tests = $st->fetchAll();
     $bugs = db()->query("SELECT b.id, b.reporter_key, b.room_code, b.page, b.text, b.created_at FROM kr_bug_reports b WHERE b.status = 'offen' ORDER BY b.id DESC LIMIT 200")->fetchAll();
@@ -220,8 +231,15 @@ if (!$switched) {
                                         <option value="<?= dv_h($pid) ?>"><?= dv_h($p['label']) ?></option>
                                     <?php endforeach; ?>
                                 </select>
-                                <input type="password" name="api_key" placeholder="API-Key" autocomplete="off" required>
+                                <input type="password" name="api_key" placeholder="API-Key (optional)" autocomplete="off">
                                 <button type="submit">Schlüssel einladen</button>
+                            </form>
+                            <form method="post" style="margin-top:6px;">
+                                <input type="hidden" name="action" value="toggle_owner_key">
+                                <input type="hidden" name="csrf" value="<?= dv_h($_SESSION['dv_csrf']) ?>">
+                                <input type="hidden" name="id" value="<?= (int)$t['id'] ?>">
+                                <span class="muted"><?= (int)($t['use_owner_key'] ?? 0) ? 'Nutzt deinen Schlüssel, wenn kein eigener da ist: an' : 'Deinen Schlüssel nutzen: aus' ?></span>
+                                <button type="submit" class="grey">umschalten</button>
                             </form>
                         </td>
                         <td>
@@ -276,4 +294,4 @@ if (!$switched) {
 </div>
 </body>
 </html>
-<!-- Version 1.2 -->
+<!-- Version 1.3 -->
