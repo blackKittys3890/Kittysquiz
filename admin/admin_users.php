@@ -1,7 +1,8 @@
 <?php
-// Version 1.1
+// Version 1.2
 // Admin-Seite: Benutzer suchen und die Rolle „Lehrer“ vergeben oder entziehen.
 // Lehrer bekommen automatisch das Lehrer-Badge (nicht selbst wählbar).
+// Neu: Link zum Löschantrag und unten die Konten, die zur Löschung vorgemerkt sind.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
 require_once dirname(__DIR__) . '/auth.php';
@@ -52,6 +53,18 @@ $sql .= ' ORDER BY display_name LIMIT 100';
 $st = db()->prepare($sql);
 $st->execute($params);
 $rows = $st->fetchAll();
+
+// Konten mit offenem Löschantrag (unten angezeigt)
+$zurLoeschung = [];
+try {
+    $zurLoeschung = db()->query("SELECT r.user_key, r.ends_at, r.created_at, p.display_name
+                                 FROM kr_deletion_requests r
+                                 LEFT JOIN kr_profiles p ON p.user_key COLLATE utf8mb4_unicode_ci = r.user_key COLLATE utf8mb4_unicode_ci
+                                 WHERE r.status = 'pending'
+                                 ORDER BY r.ends_at ASC")->fetchAll();
+} catch (Throwable $e) {
+    $zurLoeschung = []; // Tabelle fehlt noch
+}
 ?>
 <!DOCTYPE html>
 <html lang="de">
@@ -97,14 +110,31 @@ $rows = $st->fetchAll();
                     <?php if (!empty($r['handle'])): ?><span class="muted">@<?= htmlspecialchars((string)$r['handle']) ?></span><?php endif; ?>
                     <div class="muted" style="font-size:13px;">zuletzt in der Lobby: <?= !empty($r['last_seen_at']) ? htmlspecialchars(date('d.m.Y H:i', strtotime((string)$r['last_seen_at']))) : 'nie' ?></div>
                 </div>
-                <div style="display:flex;gap:10px;align-items:center;">
+                <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
                     <label><input type="checkbox" name="teacher" value="1" <?= !empty($r['is_teacher']) ? 'checked' : '' ?>> Lehrer</label>
                     <button type="submit" class="btn btn-small">Speichern</button>
+                    <a class="btn btn-ghost btn-small" href="/admin/admin_loeschantraege.php?q=<?= urlencode((string)($r['display_name'] ?: '')) ?>">Löschantrag</a>
                 </div>
             </form>
+        <?php endforeach; ?>
+    </section>
+
+    <section class="card">
+        <h2>Zur Löschung vorgemerkt</h2>
+        <?php if (!$zurLoeschung): ?>
+            <p class="muted">Keine Konten mit offenem Löschantrag.</p>
+        <?php endif; ?>
+        <?php foreach ($zurLoeschung as $z): ?>
+            <div class="room" style="margin-bottom:8px;">
+                <strong><?= htmlspecialchars($z['display_name'] ?: $z['user_key']) ?></strong>
+                <div class="muted" style="font-size:13px;">
+                    Antrag: <?= htmlspecialchars(date('d.m.Y', strtotime((string)$z['created_at']))) ?>,
+                    Löschung ab: <?= htmlspecialchars(date('d.m.Y', strtotime((string)$z['ends_at']))) ?>
+                </div>
+            </div>
         <?php endforeach; ?>
     </section>
 </div>
 </body>
 </html>
-<!-- Version 1.1 -->
+<!-- Version 1.2 -->

@@ -1,5 +1,5 @@
 <?php
-// Version 1.12
+// Version 1.13
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 // Gemeinsame Anmelde-Hilfen: „Angemeldet bleiben“ und E-Mail-Pflicht.
@@ -246,6 +246,12 @@ function loeschung_sperre_pruefen(): void
         $st = db()->prepare("SELECT 1 FROM kr_deletion_requests WHERE user_key = ? AND status = 'pending' LIMIT 1");
         $st->execute([(string)$u['id']]);
         if ($st->fetchColumn()) {
+            // Mit E-Mail: Sitzung beenden, der Einspruch läuft über den Mail-Link.
+            // Ohne E-Mail: Sitzung bleibt, die Sperrseite bietet den Einspruch an.
+            if (auth_email_for((string)$u['id']) === null) {
+                header('Location: /loeschung/gesperrt.php');
+                exit;
+            }
             $_SESSION = [];
             session_destroy();
             header('Location: /loeschung/gesperrt.php');
@@ -256,4 +262,4 @@ function loeschung_sperre_pruefen(): void
     }
 }
 loeschung_sperre_pruefen();
-// Version 1.12
+// Version 1.13

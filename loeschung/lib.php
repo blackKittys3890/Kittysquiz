@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Löschanträge: Antrag anlegen, Einspruchsfrist, Löschung nach Fristende.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
@@ -35,6 +35,10 @@ function loeschung_antrag(string $key, string $email, string $name, string $grun
           . "Einspruch: $url\n\n"
           . "Legst du keinen Einspruch ein, wird dein Konto nach Ablauf der Frist am " . date('d.m.Y', strtotime($ends)) . " gelöscht.\n\n"
           . "Fragen? Über das Kontaktformular: https://kittysquiz.app/kontakt.php\n";
+    if ($email === '') {
+        // Ohne E-Mail: der Nutzer sieht den Hinweis beim nächsten Anmelden
+        return null;
+    }
     if (!send_app_mail($email, 'Löschantrag für dein KittysRätsel-Konto', $text)) {
         // Antrag bleibt bestehen, der Admin sieht den Fehler
         return 'Antrag gespeichert, aber die E-Mail konnte nicht verschickt werden.';
@@ -63,4 +67,4 @@ function loeschung_loeschen(string $key): void
         throw $e;
     }
 }
-// Version 1.0
+// Version 1.1

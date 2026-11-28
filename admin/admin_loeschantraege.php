@@ -1,5 +1,5 @@
 <?php
-// Version 1.1
+// Version 1.2
 // Admin: Löschanträge stellen, Einspruchsfristen sehen, abgelaufene Konten löschen.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
@@ -36,11 +36,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $p = db()->prepare('SELECT display_name FROM kr_profiles WHERE user_key = ?');
                 $p->execute([$key]);
                 $name = (string)$p->fetchColumn();
-                if ($email === '') {
-                    $_SESSION['lo_msg'] = 'Für diesen Account ist keine E-Mail-Adresse hinterlegt. Der Antrag ist nicht möglich.';
+                $fehler = loeschung_antrag($key, $email, $name, $grund, $me);
+                if ($fehler) {
+                    $_SESSION['lo_msg'] = $fehler;
+                } elseif ($email === '') {
+                    $_SESSION['lo_msg'] = 'Antrag gestellt. Ohne E-Mail sieht der Nutzer den Hinweis beim Anmelden, Frist 30 Tage.';
                 } else {
-                    $fehler = loeschung_antrag($key, $email, $name, $grund, $me);
-                    $_SESSION['lo_msg'] = $fehler ?? 'Löschantrag gestellt, die E-Mail mit dem Einspruchs-Link ist raus.';
+                    $_SESSION['lo_msg'] = 'Löschantrag gestellt, die E-Mail mit dem Einspruchs-Link ist raus.';
                 }
             }
         } elseif ($aktion === 'zurueckziehen') {
@@ -164,4 +166,4 @@ $antraege = db()->query("SELECT r.*, p.display_name FROM kr_deletion_requests r
 </div>
 </body>
 </html>
-<!-- Version 1.1 -->
+<!-- Version 1.2 -->
