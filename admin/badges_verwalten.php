@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Admin: Abzeichen von Nutzern verwalten. Manuell vergeben werden developer, supporter, bug_hunter und gruender.
 // Admin und VIP werden automatisch vergeben und hier nur angezeigt.
 require_once dirname(__DIR__) . '/config.php';
@@ -93,7 +93,7 @@ if ($rows) {
             <input type="text" name="q" value="<?= bv_h($q) ?>" placeholder="Name, @Handle oder Nutzer-ID">
             <button type="submit">Suchen</button>
         </form>
-        <p class="muted">Admin und VIP werden automatisch vergeben (Admin-Liste bzw. Freundschaft mit einem Admin) und sind hier nur zur Anzeige. Die anderen kannst du setzen.</p>
+        <p class="muted">Admin wird automatisch über die Admin-Liste vergeben. Alle anderen Abzeichen setzt nur der Admin hier.</p>
 
         <?php if ($q === ''): ?>
             <p class="muted">Suche nach einem Nutzer, um Abzeichen zu setzen.</p>
@@ -107,7 +107,6 @@ if ($rows) {
                     $mine = $manual[$key] ?? [];
                     $auto = [];
                     if (badge_is_admin($key)) $auto[] = 'admin';
-                    if (badge_is_vip($key)) $auto[] = 'vip';
                 ?>
                     <tr>
                         <td>
@@ -134,4 +133,4 @@ if ($rows) {
     </div>
 </body>
 </html>
-<!-- Version 1.0 -->
+<!-- Version 1.1 -->

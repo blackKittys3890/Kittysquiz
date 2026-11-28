@@ -1,5 +1,5 @@
 <?php
-// Version 1.15
+// Version 1.16
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 // Gemeinsame Anmelde-Hilfen: „Angemeldet bleiben“ und E-Mail-Pflicht.
@@ -208,7 +208,7 @@ function auth_link_login(string $loginKey, ?string $avatarUrl): string
 }
 
 // Alle Rollen-Abzeichen mit Anzeigename. Manuell vergeben (Admin-Seite): developer, supporter, bug_hunter, gruender.
-// Automatisch: admin (in kr_admins) und vip (accepted Freund eines Admins).
+// Automatisch: nur admin (in kr_admins). Alle anderen Rollen vergibt der Admin.
 const KR_BADGE_LABELS = [
     'admin' => 'Admin',
     'developer' => 'Developer',
@@ -216,8 +216,10 @@ const KR_BADGE_LABELS = [
     'bug_hunter' => 'Bug Hunter',
     'gruender' => 'Erste 100 Konten',
     'vip' => 'VIP',
+    'raetsel_meister' => 'Rätsel-Meister',
 ];
-const KR_BADGE_MANUAL = ['developer', 'supporter', 'bug_hunter', 'gruender'];
+// Alle Abzeichen außer Admin werden nur vom Admin vergeben.
+const KR_BADGE_MANUAL = ['developer', 'supporter', 'bug_hunter', 'gruender', 'vip', 'raetsel_meister'];
 
 // Badges eines Profils (Liste wie ['discord', 'google', 'admin', ...])
 function user_badges(string $key): array
@@ -237,7 +239,6 @@ function user_badges(string $key): array
             if (isset(KR_BADGE_LABELS[$role]) && !in_array($role, $list, true)) $list[] = $role;
         }
         if (badge_is_admin($key) && !in_array('admin', $list, true)) array_unshift($list, 'admin');
-        if (!in_array('vip', $list, true) && badge_is_vip($key)) $list[] = 'vip';
     } catch (Throwable $e) {
     }
     return $list;
@@ -247,18 +248,6 @@ function badge_is_admin(string $key): bool
 {
     $st = db()->prepare('SELECT 1 FROM kr_admins WHERE user_key = ?');
     $st->execute([$key]);
-    return (bool)$st->fetchColumn();
-}
-
-// VIP: accepted Freundschaft mit einem Admin
-function badge_is_vip(string $key): bool
-{
-    $st = db()->prepare("SELECT 1 FROM kr_friends f
-        WHERE f.status = 'accepted' AND (
-            (f.user_a = ? AND f.user_b IN (SELECT user_key FROM kr_admins)) OR
-            (f.user_b = ? AND f.user_a IN (SELECT user_key FROM kr_admins)))
-        LIMIT 1");
-    $st->execute([$key, $key]);
     return (bool)$st->fetchColumn();
 }
 

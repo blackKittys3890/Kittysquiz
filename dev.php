@@ -1,5 +1,5 @@
 <?php
-// Version 1.1
+// Version 1.2
 // Entwickler-Bereich: Testkonten (Fake-User) anlegen, eigene API-Keys an Testkonten hinterlegen,
 // zwischen Testkonto und eigenem Konto wechseln, Fehlerberichte lesen. Rollen vergibt nur der Admin.
 require_once __DIR__ . '/config.php';
@@ -115,12 +115,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
         elseif ($action === 'bug_done') {
-            $rep = db()->prepare('SELECT reporter_key FROM kr_bug_reports WHERE id = ?');
-            $rep->execute([$tid]);
-            $reporter = $rep->fetchColumn();
+            // Bug-Hunter-Abzeichen vergibt nur der Admin auf der Abzeichen-Seite
             db()->prepare("UPDATE kr_bug_reports SET status = 'erledigt' WHERE id = ?")->execute([$tid]);
-            // Wer einen bestätigten Fehler meldet, bekommt das Bug-Hunter-Abzeichen
-            if ($reporter) db()->prepare("INSERT IGNORE INTO kr_roles (user_key, role) VALUES (?, 'bug_hunter')")->execute([$reporter]);
             $_SESSION['dv_flash'] = 'Fehlerbericht als erledigt markiert.';
         }
     } catch (Throwable $e) {
@@ -280,4 +276,4 @@ if (!$switched) {
 </div>
 </body>
 </html>
-<!-- Version 1.1 -->
+<!-- Version 1.2 -->
