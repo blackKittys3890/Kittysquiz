@@ -3,7 +3,7 @@ ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 
-// Version 3.32
+// Version 3.33
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
@@ -86,7 +86,7 @@ try {
         $pst = db()->prepare('SELECT display_name, handle FROM kr_profiles WHERE user_key = ?');
         $pst->execute([$fk]);
         $pp = $pst->fetch() ?: [];
-        $friendList[] = ['key' => $fk, 'name' => ($pp['display_name'] ?? '') ?: ($pp['handle'] ?? '') ?: 'Spieler'];
+        $friendList[] = ['key' => $fk, 'name' => trim((string)($pp['display_name'] ?? '')) ?: 'Spieler'];
     }
 } catch (Throwable $e) {
     $notes = []; // Tabellen fehlen noch, Lobby bleibt trotzdem benutzbar
@@ -214,6 +214,15 @@ try {
                         </div>
                         <details class="invite-box">
                             <summary>Einladen oder erinnern</summary>
+                            <?php if ($friendList): ?>
+                            <form method="post" action="/invite/invite_friends.php" class="invite-form">
+                                <input type="hidden" name="code" value="<?= htmlspecialchars($r['code']) ?>">
+                                <?php foreach ($friendList as $fr): ?>
+                                    <label class="friend-pick"><input type="checkbox" name="friends[]" value="<?= htmlspecialchars($fr['key']) ?>"> <?= htmlspecialchars($fr['name']) ?></label>
+                                <?php endforeach; ?>
+                                <button type="submit" class="btn btn-small">Freunde einladen</button>
+                            </form>
+                            <?php endif; ?>
                             <form method="post" action="/invite/invite.php" class="invite-form">
                                 <input type="hidden" name="code" value="<?= htmlspecialchars($r['code']) ?>">
                                 <textarea name="emails" rows="2" placeholder="E-Mail-Adressen, mit Komma oder Leerzeichen getrennt" required></textarea>
@@ -225,15 +234,6 @@ try {
                                 <button type="submit" class="btn btn-small">Senden</button>
                                 <span class="muted">Max. 20 Mails pro Tag.</span>
                             </form>
-                            <?php if ($friendList): ?>
-                            <form method="post" action="/invite/invite_friends.php" class="invite-form">
-                                <input type="hidden" name="code" value="<?= htmlspecialchars($r['code']) ?>">
-                                <?php foreach ($friendList as $fr): ?>
-                                    <label class="friend-pick"><input type="checkbox" name="friends[]" value="<?= htmlspecialchars($fr['key']) ?>"> <?= htmlspecialchars($fr['name']) ?></label>
-                                <?php endforeach; ?>
-                                <button type="submit" class="btn btn-small">Freunde einladen</button>
-                            </form>
-                            <?php endif; ?>
                         </details>
                     <?php endforeach; ?>
                 </div>
@@ -329,4 +329,4 @@ try {
 </script>
 </body>
 </html>
-<!-- Version 3.32 -->
+<!-- Version 3.33 -->
