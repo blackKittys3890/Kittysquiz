@@ -1,5 +1,5 @@
 <?php
-// Version 7.16
+// Version 7.17
 // Debug: Fehlermeldungen anzeigen. Nach der Fehlersuche wieder entfernen.
 ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
@@ -126,7 +126,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (!$qid) fail(400, 'noquestion');
 
-        q('INSERT INTO kr_active (room_id, slot, points, question_id, revealed, buzz_open, timer_used, timer_paused) VALUES (?, ?, ?, ?, 0, 0, 0, 0)', [$rid, $slot, $points, $qid]);
+        q('INSERT INTO kr_active (room_id, slot, points, question_id, revealed, buzz_open, timer_used, timer_paused, tried) VALUES (?, ?, ?, ?, 0, 0, 0, 0, \'\')', [$rid, $slot, $points, $qid]);
         echo json_encode(['ok' => true]);
         exit;
     }
@@ -409,4 +409,4 @@ echo json_encode([
     'myTeamId' => $myTeamId,
     'myJokerAvailable' => false, // Vereinfacht
 ]);
-// Version 7.16
+// Version 7.17
