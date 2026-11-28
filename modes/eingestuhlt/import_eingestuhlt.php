@@ -11,7 +11,7 @@ if (!$user) {
 }
 $owner = $user['id'];
 
-$file = basename($_GET['datei'] ?? 'eingestuhlt_fragen_klasse1.csv');
+$file = basename($_GET['datei'] ?? 'eingestuhlt_vorlage.xlsx');
 $path = __DIR__ . '/' . $file;
 if (!is_file($path)) {
     die('Datei nicht gefunden: ' . htmlspecialchars($file));
