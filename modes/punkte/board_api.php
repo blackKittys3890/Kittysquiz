@@ -1,5 +1,5 @@
 <?php
-// Version 7.19
+// Version 7.20
 // Debug: Fehlermeldungen anzeigen. Nach der Fehlersuche wieder entfernen.
 ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
@@ -383,7 +383,7 @@ if ($active) {
         'base' => (int)$active['points'],
         'category' => $active['category'],
         'question' => $active['question'],
-        'answer' => $active['answer'],
+        'answer' => $isHost ? $active['answer'] : null,
         'image_url' => $active['image_url'],
         'spotify_url' => $active['spotify_url'] ?? null,
         'revealed' => (bool)$active['revealed'],
@@ -416,4 +416,4 @@ echo json_encode([
     'myTeamId' => $myTeamId,
     'myJokerAvailable' => false, // Vereinfacht
 ]);
-// Version 7.19
+// Version 7.20

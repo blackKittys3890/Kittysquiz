@@ -2,7 +2,7 @@
 ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
-// Version 8.27
+// Version 8.28
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -291,6 +291,7 @@ db()->prepare('
         const myId = <?= json_encode($user['id']) ?>;
         const myName = <?= json_encode($user['name'] ?? $user['username']) ?>;
         const isHost = <?= json_encode($isHost) ?>;
+        const DEV_JUDGE = <?= json_encode(dev_mode_on() && $isHost) ?>;
         const IS_TEST = <?= json_encode(!empty($user['test'])) ?>;
 
         const POINTS_BOARD_1 = [100, 200, 300, 500];
@@ -366,6 +367,58 @@ db()->prepare('
 
         let buzzKey = '';
         let buzzWinner = null;
+        // KI-Richter (Test): getippte Antworten werden automatisch bewertet
+        const wrongTeams = {};   // qKey -> Set(team_id), die falsch lagen
+        let judgeSeen = 0, answerSent = null, judgeTimer = null, judgeBusy = false;
+        function judgeOn() { return Date.now() - judgeSeen < 8000; }
+        function publish(msg) {
+            if (room) room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify(msg)), { reliable: true }).catch(() => {});
+        }
+        function markWrong(key, teamId) { (wrongTeams[key] = wrongTeams[key] || new Set()).add(teamId); }
+        function sendAnswer(text) {
+            publish({ t: 'answer', key: qKey(), id: myId, name: myName, team_id: state.myTeamId, text });
+            answerSent = qKey();
+            renderQuestion();
+        }
+        // Host: richtet die Antwort des Buzzer-Gewinners und sendet Ergebnis
+        async function kiRichten(msg) {
+            if (!isHost || judgeBusy || !state || !state.active) return;
+            judgeBusy = true;
+            clearTimeout(judgeTimer);
+            try {
+                const body = new URLSearchParams({ code: roomCode, question: state.active.question || '', solution: state.active.answer || '', answer: msg.text || '' });
+                const r = await fetch('/ki_richter.php', { method: 'POST', body, cache: 'no-store' });
+                const j = await r.json();
+                if (j.ok && j.richtig) {
+                    await fetch('/modes/punkte/board_api.php', { method: 'POST', body: new URLSearchParams({ code: roomCode, action: 'resolve', mode: 'none', steal_team_id: String(msg.team_id), steal_mode: 'right' }), cache: 'no-store' });
+                    publish({ t: 'ki_result', richtig: true, name: msg.name, grund: j.grund || '' });
+                    buzzWinner = null;
+                    refresh();
+                } else {
+                    markWrong(msg.key, msg.team_id);
+                    publish({ t: 'buzz_wrong', key: msg.key, id: msg.id, team_id: msg.team_id, name: msg.name, grund: j.grund || '' });
+                    buzzWinner = null;
+                    renderQuestion();
+                }
+            } catch (e) {
+            } finally { judgeBusy = false; }
+        }
+        // Host: kein Ergebnis nach 25 Sekunden zählt als falsch
+        function startJudgeTimeout(msg) {
+            if (!isHost || !DEV_JUDGE) return;
+            clearTimeout(judgeTimer);
+            judgeTimer = setTimeout(() => {
+                if (buzzWinner && buzzWinner.id === msg.id && buzzWinner.key === msg.key) {
+                    markWrong(msg.key, msg.team_id);
+                    publish({ t: 'buzz_wrong', key: msg.key, id: msg.id, team_id: msg.team_id, name: msg.name, grund: 'Zeit abgelaufen' });
+                    buzzWinner = null;
+                    renderQuestion();
+                }
+            }, 25000);
+        }
+        // Host (Developer): meldet sich, damit die Spieler das Textfeld sehen
+        if (DEV_JUDGE) setInterval(() => publish({ t: 'judge' }), 3000);
+
         let resolveMain = null;
         let resolveSteal = 'none';
         let resolveStealTeam = null;
@@ -618,7 +671,18 @@ db()->prepare('
                 }
                 qButtons.append(makeBtn('Abbrechen', 'btn grey', cancelQuestion));
             } else {
-                if (buzzWinner) {
+                if (buzzWinner && buzzWinner.id === myId && judgeOn()) {
+                    if (answerSent === qKey()) qButtons.append(el('div', 'buzzInfo', 'Antwort gesendet – die KI bewertet …'));
+                    else {
+                        const inp = document.createElement('input');
+                        inp.id = 'kiAntwortInput';
+                        inp.maxLength = 200;
+                        inp.placeholder = 'Deine Antwort';
+                        inp.style.cssText = 'padding:10px;border-radius:8px;border:0;font-size:18px;min-width:220px';
+                        inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && inp.value.trim()) sendAnswer(inp.value.trim()); });
+                        qButtons.append(inp, makeBtn('Abschicken', 'btn', () => { if (inp.value.trim()) sendAnswer(inp.value.trim()); }));
+                    }
+                } else if (buzzWinner) {
                     const text = buzzWinner.id === myId ? '🔔 Du hast zuerst gedrückt!' : `🔔 ${buzzWinner.name} (${buzzWinner.team}) hat zuerst gedrückt`;
                     qButtons.append(el('div', 'buzzInfo', text));
                 } else if (canBuzz()) {
@@ -686,7 +750,8 @@ db()->prepare('
             const r = await api('use_joker'); if (!r.ok) alert(r.error); broadcastRefresh(); refresh();
         }
         function canBuzz() {
-            return !isHost && !!state.active && state.active.revealed && !!state.active.buzzOpen && !buzzWinner && !!state.myTeamId && state.myTeamId !== state.turnTeamId;
+            const wr = wrongTeams[qKey()];
+            return !isHost && !!state.active && state.active.revealed && !!state.active.buzzOpen && !buzzWinner && !!state.myTeamId && state.myTeamId !== state.turnTeamId && !(wr && wr.has(state.myTeamId));
         }
         function sendBuzz() {
             if (!canBuzz() || !room) return;
@@ -698,7 +763,8 @@ db()->prepare('
         function onBuzz(msg) {
             if (!state || msg.key !== qKey() || buzzWinner) return;
             if (msg.team_id === state.turnTeamId) return;
-            buzzWinner = { id: msg.id, name: msg.name, team_id: msg.team_id, team: msg.team };
+            buzzWinner = { id: msg.id, name: msg.name, team_id: msg.team_id, team: msg.team, key: msg.key };
+            startJudgeTimeout(msg);
             renderQuestion();
         }
 
@@ -731,6 +797,14 @@ db()->prepare('
                 else if (msg.t === 'refresh') refresh();
                 else if (msg.t === 'ki_say') kiSprechen(msg.text);
                 else if (msg.t === 'ki_answer') { kiAnswer = { key: msg.key, text: msg.text }; if (state) renderQuestion(); }
+                else if (msg.t === 'judge') { judgeSeen = Date.now(); }
+                else if (msg.t === 'answer') { if (isHost && buzzWinner && buzzWinner.id === msg.id && msg.key === qKey()) kiRichten(msg); }
+                else if (msg.t === 'buzz_wrong') {
+                    markWrong(msg.key, msg.team_id);
+                    if (buzzWinner && buzzWinner.id === msg.id) buzzWinner = null;
+                    if (state) renderQuestion();
+                }
+                else if (msg.t === 'ki_result') refresh();
             } catch (e) {}
         }
 
@@ -1276,4 +1350,4 @@ db()->prepare('
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 8.27 -->
+<!-- Version 8.28 -->
