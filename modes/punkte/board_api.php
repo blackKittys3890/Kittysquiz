@@ -1,5 +1,16 @@
 <?php
-// Version 7.14
+// Version 7.18
+// Debug: Fehlermeldungen anzeigen. Nach der Fehlersuche wieder entfernen.
+ini_set('display_errors', '1');
+ini_set('display_startup_errors', '1');
+error_reporting(E_ALL);
+// Fehler in eine Textdatei schreiben (Test). Danach im Browser öffnen: /modes/punkte/board_api_fehler.txt
+register_shutdown_function(function () {
+    $e = error_get_last();
+    if ($e && in_array($e['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR], true)) {
+        @file_put_contents(__DIR__ . '/board_api_fehler.txt', date('Y-m-d H:i:s') . "\n" . $e['message'] . "\nDatei: " . $e['file'] . " Zeile: " . $e['line'] . "\n");
+    }
+});
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once __DIR__ . '/teams.php';
@@ -41,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$isHost) fail(403, 'host');
         $mode = $_POST['mode'] ?? 'points';
         // Hier sind jetzt alle 4 Modi erlaubt:
-        if (!in_array($mode, ['points', 'hearts', 'eingestuhlt', 'dumm_drauf'], true)) {
+        if (!in_array($mode, ['points', 'hearts', 'eingestuhlt', 'dumm_drauf', 'schnellmodus'], true)) {
             fail(400, 'input');
         }
         q('UPDATE kr_rooms SET mode = ? WHERE id = ?', [$mode, $rid]);
@@ -52,6 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // --- Runde wechseln ---
     if ($action === 'set_round') {
         if (!$isHost) fail(403, 'host');
+        if ($room['mode'] === 'schnellmodus') fail(409, 'schnellmodus'); // Schnellmodus hat nur eine Runde
         $round = (int)($_POST['round'] ?? 1) === 2 ? 2 : 1;
         q('UPDATE kr_rooms SET board_round = ? WHERE id = ?', [$round, $rid]);
         q('DELETE FROM kr_active WHERE room_id = ?', [$rid]); // Aktive Frage abbrechen
@@ -121,7 +133,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (!$qid) fail(400, 'noquestion');
 
-        q('INSERT INTO kr_active (room_id, slot, points, question_id, revealed, buzz_open, timer_used, timer_paused) VALUES (?, ?, ?, ?, 0, 0, 0, 0)', [$rid, $slot, $points, $qid]);
+        q('INSERT INTO kr_active (room_id, slot, points, question_id, revealed, buzz_open, timer_used, timer_paused, tried) VALUES (?, ?, ?, ?, 0, 0, 0, 0, \'\')', [$rid, $slot, $points, $qid]);
         echo json_encode(['ok' => true]);
         exit;
     }
@@ -404,4 +416,4 @@ echo json_encode([
     'myTeamId' => $myTeamId,
     'myJokerAvailable' => false, // Vereinfacht
 ]);
-// Version 7.14
+// Version 7.18
