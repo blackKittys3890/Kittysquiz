@@ -1,5 +1,5 @@
 <?php
-// Version 1.6
+// Version 1.7
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 
@@ -265,7 +265,7 @@ $isOwner = $selected && $selected['owner_id'] === $me;
                 <a class="ki-btn" href="fragen_ki.php?kategorie=<?= urlencode($selected['name']) ?>">KI-Fragen für „<?= htmlspecialchars($selected['name']) ?>“ generieren</a>
             <?php endif; ?>
             <p class="muted">Teil-Link (wer den Link öffnet, kann die Kategorie kopieren):</p>
-            <input type="text" readonly onclick="this.select()" value="<?= htmlspecialchars('https://' . $_SERVER['HTTP_HOST'] . strtok($_SERVER['REQUEST_URI'], '?') . '?cat=' . (int)$selected['id']) ?>">
+            <input type="text" readonly onclick="this.select()" value="<?= htmlspecialchars('https://' . $_SERVER['HTTP_HOST'] . '/shared/fragen/vorschau.php?cat=' . (int)$selected['id']) ?>">
 
             <?php if ($isOwner): ?>
                 <?php if ($editQ): ?>
@@ -378,4 +378,4 @@ $isOwner = $selected && $selected['owner_id'] === $me;
 </script>
 </body>
 </html>
-<!-- Version 1.6 -->
+<!-- Version 1.7 -->
