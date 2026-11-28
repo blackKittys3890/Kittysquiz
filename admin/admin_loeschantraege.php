@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Admin: Löschanträge stellen, Einspruchsfristen sehen, abgelaufene Konten löschen.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
@@ -83,7 +83,7 @@ if ($q !== '') {
 
 // Laufende und abgeschlossene Anträge
 $antraege = db()->query("SELECT r.*, p.display_name FROM kr_deletion_requests r
-                         LEFT JOIN kr_profiles p ON p.user_key = r.user_key
+                         LEFT JOIN kr_profiles p ON p.user_key COLLATE utf8mb4_unicode_ci = r.user_key COLLATE utf8mb4_unicode_ci
                          ORDER BY (r.status = 'pending') DESC, r.id DESC LIMIT 100")->fetchAll();
 ?>
 <!DOCTYPE html>
@@ -164,4 +164,4 @@ $antraege = db()->query("SELECT r.*, p.display_name FROM kr_deletion_requests r
 </div>
 </body>
 </html>
-<!-- Version 1.0 -->
+<!-- Version 1.1 -->
