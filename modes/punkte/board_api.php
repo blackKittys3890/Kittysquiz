@@ -1,5 +1,9 @@
 <?php
-// Version 7.15
+// Version 7.16
+// Debug: Fehlermeldungen anzeigen. Nach der Fehlersuche wieder entfernen.
+ini_set('display_errors', '1');
+ini_set('display_startup_errors', '1');
+error_reporting(E_ALL);
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once __DIR__ . '/teams.php';
@@ -405,4 +409,4 @@ echo json_encode([
     'myTeamId' => $myTeamId,
     'myJokerAvailable' => false, // Vereinfacht
 ]);
-// Version 7.15
+// Version 7.16
