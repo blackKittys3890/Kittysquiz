@@ -2,7 +2,7 @@
 ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
-// Version 8.28
+// Version 8.29
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -183,6 +183,9 @@ db()->prepare('
     </style>
 </head>
 <body>
+<?php if ($isHost && dev_mode_on()): ?>
+<button id="aiHostBtn" type="button" style="position:fixed;left:10px;bottom:10px;z-index:9999;padding:8px 12px;border-radius:8px;border:0;background:#6d28d9;color:#fff;font-weight:bold;cursor:pointer">🤖 KI-Moderation: aus</button>
+<?php endif; ?>
     <?php require dirname(__DIR__, 2) . '/modus_auswahl.php'; ?>
 
     <div class="topbar" style="margin-top: 50px;">
@@ -419,6 +422,62 @@ db()->prepare('
         // Host (Developer): meldet sich, damit die Spieler das Textfeld sehen
         if (DEV_JUDGE) setInterval(() => publish({ t: 'judge' }), 3000);
 
+        // KI-Moderation (Test): der Host-Browser spielt die Moderation, solange er offen ist
+        let aiStep = { key: null, phase: null, t: 0 };
+        async function aiSay(kind, fallback, context) {
+            let text = fallback;
+            try {
+                const r = await fetch('/ki_text.php', { method: 'POST', body: new URLSearchParams({ code: roomCode, kind, context, fallback }), cache: 'no-store' });
+                const j = await r.json();
+                if (j.ok && j.text) text = j.text;
+            } catch (e) {}
+            kiSprechen(text);
+            publish({ t: 'ki_say', text });
+        }
+        async function aiTick() {
+            if (!(DEV_JUDGE && state && state.aiHost)) return;
+            const a = state.active;
+            if (!a) { aiStep = { key: null, phase: null, t: 0 }; return; }
+            const k = qKey();
+            if (aiStep.key !== k) aiStep = { key: k, phase: 'open', t: Date.now() };
+            const age = Date.now() - aiStep.t;
+            if (aiStep.phase === 'open' && age > 1500) {
+                aiStep = { key: k, phase: 'busy', t: Date.now() };
+                await aiSay('Frage ankündigen', `Die Frage für ${a.points} Punkte kommt.`, `Kategorie ${a.category}, ${a.points} Punkte`);
+                await revealQuestion();
+                aiStep = { key: k, phase: 'revealed', t: Date.now() };
+            } else if (aiStep.phase === 'revealed' && age > 2500) {
+                aiStep = { key: k, phase: 'busy', t: Date.now() };
+                kiSprechen(a.question || '');
+                publish({ t: 'ki_say', text: a.question || '' });
+                await new Promise(r => setTimeout(r, 2500));
+                await openBuzzer();
+                aiStep = { key: k, phase: 'buzzing', t: Date.now() };
+            } else if (aiStep.phase === 'buzzing' && !buzzWinner && age > 20000) {
+                aiStep = { key: k, phase: 'busy', t: Date.now() };
+                await aiSay('Zeit ist um', `Die Zeit ist um. Die Lösung lautet: ${a.answer || ''}`, `Lösung: ${a.answer || ''}`);
+                await fetch('/modes/punkte/board_api.php', { method: 'POST', body: new URLSearchParams({ code: roomCode, action: 'resolve', mode: 'none', steal_mode: 'none' }), cache: 'no-store' });
+                broadcastRefresh();
+                aiStep = { key: k, phase: 'done', t: Date.now() };
+                refresh();
+            }
+        }
+        if (DEV_JUDGE) setInterval(aiTick, 1500);
+
+        // Toggle für Host (Developer)
+        document.addEventListener('DOMContentLoaded', () => {
+            const ab = document.getElementById('aiHostBtn');
+            if (!ab) return;
+            const sync = () => { if (state) ab.textContent = '🤖 KI-Moderation: ' + (state.aiHost ? 'an' : 'aus'); };
+            setInterval(sync, 1000);
+            ab.addEventListener('click', async () => {
+                const on = state && state.aiHost ? '' : '1';
+                const r = await api('ai_host_set', { on });
+                if (!r.ok) alert(r.error || 'Nicht möglich.');
+                refresh();
+            });
+        });
+
         let resolveMain = null;
         let resolveSteal = 'none';
         let resolveStealTeam = null;
@@ -608,7 +667,7 @@ db()->prepare('
             if (!a || (!isHost && !a.revealed)) { overlay.style.display = 'none'; return; }
 
             overlay.style.display = 'flex';
-            document.getElementById('qCategory').textContent = `${a.category} · ${a.points} Punkte`;
+            document.getElementById('qCategory').textContent = `${a.category} · ${a.points} Punkte` + (state.aiHost ? ' · 🤖 KI-Moderation' : '');
             document.getElementById('qText').textContent = a.question || '';
             if (isHost && kiAnswer && kiAnswer.key === qKey()) document.getElementById('qText').textContent += '\n\nKI-Antwort: ' + kiAnswer.text;
             kiMaybe();
@@ -816,6 +875,7 @@ db()->prepare('
         });
 
         async function openQuestion(slot, base, cellElement) {
+            if (!isHost && state && state.aiHost && !confirm(`Feld mit ${base} Punkten bestätigen? Danach moderiert die KI.`)) return;
             const r = await api('open_question', { slot, points: base });
             if (!r.ok) {
                 if (r.code === 'noquestion' && cellElement) { cellElement.classList.add('error-missing'); cellElement.textContent = 'Keine Frage!'; }
@@ -1350,4 +1410,4 @@ db()->prepare('
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 8.28 -->
+<!-- Version 8.29 -->
