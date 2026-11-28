@@ -2,7 +2,7 @@
 ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
-// Version 8.19
+// Version 8.20
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -870,9 +870,7 @@ db()->prepare('
                     }
                     const audioTrack = stream.getAudioTracks()[0];
                     if (!audioTrack) {
-                        // Kein Ton: still beenden und den Abbruch protokollieren
-                        logShare('Abbruch: kein Ton im Stream');
-                        stream.getTracks().forEach(t => t.stop());
+                        // Kein Ton-Check mehr: Firefox fragt die Freigabe erst nach dem Start, daher nichts abbrechen
                         return;
                     }
                     // Video-Spur nicht stoppen: in Firefox beendet das die ganze Freigabe und damit auch den Ton
@@ -1204,4 +1202,4 @@ db()->prepare('
 <script src="/js/bigtext.js"></script>
 </body>
 </html>
-<!-- Version 8.19 -->
+<!-- Version 8.20 -->
