@@ -1,5 +1,5 @@
 <?php
-// Version 1.4
+// Version 1.5
 // API-Schlüssel pro Konto: verschlüsselt speichern (AES-256-GCM), nur serverseitig verwenden.
 // Benötigt in config.php: define('API_KEY_SECRET', 'langer-zufälliger-text-mindestens-32-zeichen');
 // Modelle (Standard, im Code änderbar): Groq openai/gpt-oss-120b, Gemini gemini-3.5-flash,
@@ -60,7 +60,20 @@ const AK_PROVIDERS = [
             'Den Key kopieren und hier einfügen.',
         ],
     ],
+    'elevenlabs' => [
+        'label' => 'ElevenLabs (Stimme)',
+        'url' => 'https://elevenlabs.io/app/settings/api-keys',
+        'used_by' => 'Stimme der KI-Moderation (Text-zu-Sprache)',
+        'steps' => [
+            'Auf elevenlabs.io ein Konto anlegen oder anmelden.',
+            'Unter „API Keys“ einen neuen Schlüssel erstellen.',
+            'Den Key kopieren und hier einfügen. Die kostenlose Stufe hat ein kleines Zeichenkontingent.',
+        ],
+    ],
 ];
+
+// Anbieter, die nur für die Stimme gebraucht werden und keine Text-KI sind
+const AK_VOICE_PROVIDERS = ['elevenlabs'];
 
 function ak_material(): string
 {
@@ -160,7 +173,8 @@ const AK_MODELS = [
 
 function ak_is_ki_provider(string $provider): bool
 {
-    return isset(AK_PROVIDERS[$provider]) && AK_PROVIDERS[$provider]['used_by'] !== null;
+    return isset(AK_PROVIDERS[$provider]) && AK_PROVIDERS[$provider]['used_by'] !== null
+        && !in_array($provider, AK_VOICE_PROVIDERS, true);
 }
 
 function ak_post(string $url, array $headers, array $body): string
