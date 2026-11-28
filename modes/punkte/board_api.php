@@ -1,5 +1,5 @@
 <?php
-// Version 7.18
+// Version 7.19
 // Debug: Fehlermeldungen anzeigen. Nach der Fehlersuche wieder entfernen.
 ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
@@ -127,7 +127,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $qid = q('
             SELECT id FROM kr_questions 
             WHERE category_id = ? AND points = ? 
-            AND id NOT IN (SELECT question_id FROM kr_played p JOIN kr_active a ON a.question_id = p.question_id WHERE p.room_id = ?)
+            AND id NOT IN (SELECT question_id FROM kr_active WHERE room_id = ?)
             ORDER BY RAND() LIMIT 1
         ', [$catId, $points, $rid])->fetchColumn();
 
@@ -416,4 +416,4 @@ echo json_encode([
     'myTeamId' => $myTeamId,
     'myJokerAvailable' => false, // Vereinfacht
 ]);
-// Version 7.18
+// Version 7.19
