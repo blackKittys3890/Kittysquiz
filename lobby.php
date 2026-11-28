@@ -3,7 +3,7 @@ ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 
-// Version 3.30
+// Version 3.31
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
@@ -115,7 +115,7 @@ try {
             .bell-menu { min-width: 220px; right: -40px; }
             .topbar { gap: 8px; margin-bottom: 16px; }
             .topbar .brand { font-size: 20px; }
-            .topbar .who { gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+            .topbar .who { gap: 6px; flex-wrap: wrap; justify-content: center; width: 100%; }
             .top-icon { width: 32px; height: 32px; font-size: 15px; margin-right: 0; }
             .bell-btn { width: 32px; height: 32px; }
         }
@@ -309,4 +309,4 @@ try {
 </script>
 </body>
 </html>
-<!-- Version 3.30 -->
+<!-- Version 3.31 -->
