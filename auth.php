@@ -1,5 +1,5 @@
 <?php
-// Version 1.13
+// Version 1.19
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 // Gemeinsame Anmelde-Hilfen: „Angemeldet bleiben“ und E-Mail-Pflicht.
@@ -18,6 +18,8 @@ function auth_email_for(string $key): ?string
 function auth_has_email(): bool
 {
     $u = $_SESSION['discord_user'] ?? null;
+    // Testkonten brauchen keine E-Mail (sie werden über das Entwickler-Konto angemeldet)
+    if ($u && !empty($u['test'])) return true;
     return $u && auth_email_for((string)$u['id']) !== null;
 }
 
@@ -207,7 +209,25 @@ function auth_link_login(string $loginKey, ?string $avatarUrl): string
     return 'Konto verbunden.';
 }
 
-// Badges eines Profils (Liste wie ['discord', 'google'])
+// Alle Rollen-Abzeichen mit Anzeigename. Manuell vergeben (Admin-Seite): developer, supporter, bug_hunter, gruender.
+// Automatisch: nur admin (in kr_admins). Alle anderen Rollen vergibt der Admin.
+const KR_BADGE_LABELS = [
+    'admin' => 'Admin',
+    'developer' => 'Developer',
+    'supporter' => 'Supporter',
+    'bug_hunter' => 'Bug Hunter',
+    'gruender' => 'Erste 100 Konten',
+    'vip' => 'VIP',
+    'raetsel_meister' => 'Rätsel-Meister',
+    'stammspieler' => 'Stammspieler',
+];
+// Vom Admin vergeben. VIP und Bug Hunter gibt es nur auf diesem Weg.
+const KR_BADGE_MANUAL = ['developer', 'supporter', 'bug_hunter', 'gruender', 'vip'];
+// Vom System vergeben (Berechnung aus den Daten): admin, stammspieler, raetsel_meister.
+const KR_BADGE_AUTO = ['admin', 'stammspieler', 'raetsel_meister'];
+const KR_STAMMSPIELER_RUNDEN = 20;
+
+// Badges eines Profils (Liste wie ['discord', 'google', 'admin', ...])
 function user_badges(string $key): array
 {
     $st = db()->prepare('SELECT badge, is_teacher FROM kr_profiles WHERE user_key = ?');
@@ -217,7 +237,72 @@ function user_badges(string $key): array
     $list = array_values(array_intersect(array_filter(explode(',', $b)), ['discord', 'google', 'vector']));
     // Lehrer-Badge: nur vom Admin vergeben, nicht selbst wählbar
     if (!empty($row['is_teacher'])) array_unshift($list, 'teacher');
+    // Rollen und automatische Abzeichen. Fehlen die Tabellen, bleibt die Liste unverändert.
+    try {
+        $rs = db()->prepare('SELECT role FROM kr_roles WHERE user_key = ?');
+        $rs->execute([$key]);
+        foreach ($rs->fetchAll(PDO::FETCH_COLUMN) as $role) {
+            if (in_array($role, KR_BADGE_MANUAL, true) && !in_array($role, $list, true)) $list[] = $role;
+        }
+    } catch (Throwable $e) {
+    }
+    foreach (badge_auto_list($key) as $auto) {
+        if (!in_array($auto, $list, true)) array_unshift($list, $auto);
+    }
     return $list;
+}
+
+// Automatisch berechnete Abzeichen eines Nutzers
+function badge_auto_list(string $key): array
+{
+    $out = [];
+    try {
+        if (badge_is_admin($key)) $out[] = 'admin';
+        if (badge_is_stammspieler($key)) $out[] = 'stammspieler';
+        if (badge_is_raetsel_meister($key)) $out[] = 'raetsel_meister';
+    } catch (Throwable $e) {
+    }
+    return $out;
+}
+
+// Stammspieler: mindestens KR_STAMMSPIELER_RUNDEN gespielte Runden in der Historie
+function badge_is_stammspieler(string $key): bool
+{
+    $st = db()->prepare('SELECT COUNT(*) FROM kr_history WHERE results LIKE ?');
+    $st->execute(['%"id":"' . addcslashes($key, '%_\\') . '"%']);
+    return (int)$st->fetchColumn() >= KR_STAMMSPIELER_RUNDEN;
+}
+
+// Rätsel-Meister: war in mindestens einer abgeschlossenen Woche Platz 1 der Wochen-Rangliste
+function badge_is_raetsel_meister(string $key): bool
+{
+    $sql = "
+        SELECT 1 FROM (
+            SELECT user_key, YEARWEEK(day, 1) AS wk, SUM(points) AS pts
+            FROM kr_daily_answers
+            WHERE YEARWEEK(day, 1) < YEARWEEK(CURDATE(), 1)
+            GROUP BY user_key, wk
+        ) t
+        JOIN (
+            SELECT wk, MAX(pts) AS mx FROM (
+                SELECT user_key, YEARWEEK(day, 1) AS wk, SUM(points) AS pts
+                FROM kr_daily_answers
+                WHERE YEARWEEK(day, 1) < YEARWEEK(CURDATE(), 1)
+                GROUP BY user_key, wk
+            ) w GROUP BY wk
+        ) m ON m.wk = t.wk AND m.mx = t.pts
+        WHERE t.user_key = ? AND t.pts > 0
+        LIMIT 1";
+    $st = db()->prepare($sql);
+    $st->execute([$key]);
+    return (bool)$st->fetchColumn();
+}
+
+function badge_is_admin(string $key): bool
+{
+    $st = db()->prepare('SELECT 1 FROM kr_admins WHERE user_key = ?');
+    $st->execute([$key]);
+    return (bool)$st->fetchColumn();
 }
 
 // Gast über den Lehrer-Link (kein Konto, nur Name für die Runde)
@@ -231,7 +316,8 @@ function badge_imgs(array $badges): string
 {
     $html = '';
     foreach ($badges as $b) {
-        $html .= '<img class="badge-icon" src="/img/badges/' . htmlspecialchars($b) . '-badge.png" alt="' . htmlspecialchars(ucfirst($b)) . '" title="' . htmlspecialchars(ucfirst($b)) . '">';
+        $label = KR_BADGE_LABELS[$b] ?? ucfirst($b);
+        $html .= '<img class="badge-icon" src="/img/badges/' . htmlspecialchars($b) . '-badge.png" alt="' . htmlspecialchars($label) . '" title="' . htmlspecialchars($label) . '">';
     }
     return $html;
 }
