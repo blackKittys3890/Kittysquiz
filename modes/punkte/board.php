@@ -2,10 +2,11 @@
 ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
-// Version 8.26
+// Version 8.27
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
+require_once dirname(__DIR__, 2) . '/dev_panel_lib.php';
 require_once __DIR__ . '/teams.php';
 
 $user = $_SESSION['discord_user'] ?? null;
@@ -225,6 +226,9 @@ db()->prepare('
         <div class="qbox">
             <div class="qCategory" id="qCategory"></div>
             <div class="qText" id="qText"></div>
+            <?php if ($isHost && dev_mode_on()): ?>
+            <button id="kiSayBtn" type="button" style="margin-top:12px;padding:8px 14px;border-radius:8px;border:0;background:#15803d;color:#fff;font-weight:bold;cursor:pointer;pointer-events:auto">🔊 Frage vorlesen (Test)</button>
+            <?php endif; ?>
             <img id="qImage" class="qImage" style="display:none" alt="Frage Bild" onclick="openImageZoom(this.src)">
             <div class="qPreview" id="qPreview" style="display:none">Vorschau – nur du siehst die Frage, bis du sie anzeigst.</div>
             <div class="qAnswer" id="qAnswer" style="display:none"></div>
@@ -698,12 +702,34 @@ db()->prepare('
             renderQuestion();
         }
 
+        // KI-Stimme (Test, nur Developer): kostenlos über die Browser-Stimme. Jeder Spieler spricht den Text lokal.
+        function kiSprechen(text) {
+            if (!text || !('speechSynthesis' in window)) return;
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'de-DE';
+            const v = speechSynthesis.getVoices().find(x => /^de/i.test(x.lang));
+            if (v) u.voice = v;
+            speechSynthesis.cancel();
+            speechSynthesis.speak(u);
+        }
+        function kiSayQuestion() {
+            const a = state && state.active;
+            if (!a || !a.question) return;
+            kiSprechen(a.question);
+            if (room) room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify({ t: 'ki_say', text: a.question })), { reliable: true }).catch(() => {});
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            const b = document.getElementById('kiSayBtn');
+            if (b) b.addEventListener('click', kiSayQuestion);
+        });
+
         // Datenempfang: Buzzer + Refresh-Signal
         function onData(payload) {
             try {
                 const msg = JSON.parse(new TextDecoder().decode(payload));
                 if (msg.t === 'buzz') onBuzz(msg);
                 else if (msg.t === 'refresh') refresh();
+                else if (msg.t === 'ki_say') kiSprechen(msg.text);
                 else if (msg.t === 'ki_answer') { kiAnswer = { key: msg.key, text: msg.text }; if (state) renderQuestion(); }
             } catch (e) {}
         }
@@ -1250,4 +1276,4 @@ db()->prepare('
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 8.26 -->
+<!-- Version 8.27 -->
