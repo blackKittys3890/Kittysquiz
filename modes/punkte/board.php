@@ -2,7 +2,7 @@
 ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
-// Version 8.23
+// Version 8.24
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -955,8 +955,14 @@ db()->prepare('
             return v;
         }
         async function restoreMedia() {
-            if (wasFlagOn('kr_cam')) await room.localParticipant.setCameraEnabled(true).catch(() => {});
-            if (wasFlagOn('kr_mic')) await room.localParticipant.setMicrophoneEnabled(true).catch(() => {});
+            if (wasFlagOn('kr_cam')) {
+                logShare('Kamera wird beim Laden eingeschaltet');
+                await room.localParticipant.setCameraEnabled(true).catch(e => logShare('Kamera-Fehler: ' + (e && e.name) + ' ' + (e && e.message)));
+            }
+            if (wasFlagOn('kr_mic')) {
+                logShare('Mikrofon wird beim Laden eingeschaltet');
+                await room.localParticipant.setMicrophoneEnabled(true).catch(e => logShare('Mikrofon-Fehler: ' + (e && e.name) + ' ' + (e && e.message)));
+            }
         }
         async function connectLiveKit() {
             if (!LK) { setStatus('LiveKit konnte nicht geladen werden.'); return; }
@@ -995,7 +1001,7 @@ db()->prepare('
                 room.on(E.ActiveSpeakersChanged, (sp) => { speakingSet = new Set(sp.map(s => s.identity)); paintSpeaking(); });
                 room.on(E.Reconnecting, () => setStatus('Verbindung wird wiederhergestellt …'));
                 room.on(E.Reconnected, () => { setStatus(''); drawCams(); });
-                room.on(E.Disconnected, () => setStatus('getrennt, bitte Seite neu laden'));
+                room.on(E.Disconnected, (reason) => { logShare('LiveKit getrennt, Grund: ' + reason); setStatus('getrennt, bitte Seite neu laden'); });
 
                 await room.connect(data.url, data.token);
                 setStatus('');
@@ -1212,4 +1218,4 @@ db()->prepare('
 <script src="/js/bigtext.js"></script>
 </body>
 </html>
-<!-- Version 8.23 -->
+<!-- Version 8.24 -->
