@@ -3,7 +3,7 @@ ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 
-// Version 3.31
+// Version 3.32
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
@@ -53,6 +53,7 @@ $myRooms = $stmt->fetchAll();
 
 // Benachrichtigungen (Glocke): offene Freundschaftsanfragen, weitere Arten können hier ergänzt werden
 $notes = [];
+$friendList = [];
 try {
     $st = db()->prepare('SELECT k.requester, p.display_name, p.handle FROM kr_friends k
                          LEFT JOIN kr_profiles p ON p.user_key = k.requester
@@ -76,6 +77,16 @@ try {
         $page = $pages[(string)($inv['mode'] ?? 'points')] ?? '/modes/punkte/board.php';
         $notes[] = ['text' => ($inv['display_name'] ?: 'Ein Freund') . ' lädt dich in Raum ' . $inv['room_code'] . ' ein',
                     'href' => $page . '?code=' . urlencode($inv['room_code'])];
+    }
+    // Freunde für die Einladung im Raum
+    $st = db()->prepare("SELECT user_a, user_b FROM kr_friends WHERE (user_a = ? OR user_b = ?) AND status = 'accepted'");
+    $st->execute([$me, $me]);
+    foreach ($st->fetchAll() as $fr) {
+        $fk = $fr['user_a'] === $me ? $fr['user_b'] : $fr['user_a'];
+        $pst = db()->prepare('SELECT display_name, handle FROM kr_profiles WHERE user_key = ?');
+        $pst->execute([$fk]);
+        $pp = $pst->fetch() ?: [];
+        $friendList[] = ['key' => $fk, 'name' => ($pp['display_name'] ?? '') ?: ($pp['handle'] ?? '') ?: 'Spieler'];
     }
 } catch (Throwable $e) {
     $notes = []; // Tabellen fehlen noch, Lobby bleibt trotzdem benutzbar
@@ -214,6 +225,15 @@ try {
                                 <button type="submit" class="btn btn-small">Senden</button>
                                 <span class="muted">Max. 20 Mails pro Tag.</span>
                             </form>
+                            <?php if ($friendList): ?>
+                            <form method="post" action="/invite/invite_friends.php" class="invite-form">
+                                <input type="hidden" name="code" value="<?= htmlspecialchars($r['code']) ?>">
+                                <?php foreach ($friendList as $fr): ?>
+                                    <label class="friend-pick"><input type="checkbox" name="friends[]" value="<?= htmlspecialchars($fr['key']) ?>"> <?= htmlspecialchars($fr['name']) ?></label>
+                                <?php endforeach; ?>
+                                <button type="submit" class="btn btn-small">Freunde einladen</button>
+                            </form>
+                            <?php endif; ?>
                         </details>
                     <?php endforeach; ?>
                 </div>
@@ -309,4 +329,4 @@ try {
 </script>
 </body>
 </html>
-<!-- Version 3.31 -->
+<!-- Version 3.32 -->
