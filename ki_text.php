@@ -1,11 +1,11 @@
 <?php
-// Version 1.0
+// Version 1.1
 // KI-Moderation: formuliert einen kurzen Moderationssatz mit dem Schlüssel des Raum-Hosts.
 // Nur Mitglieder des Raums. Bei Fehlern gibt es eine feste Ersatzzeile (der Browser spricht sie trotzdem).
-require_once dirname(__DIR__, 1) . '/config.php';
-require_once dirname(__DIR__, 1) . '/db.php';
-require_once dirname(__DIR__, 1) . '/auth.php';
-require_once dirname(__DIR__, 1) . '/api_keys_lib.php';
+require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/api_keys_lib.php';
 
 header('Content-Type: application/json; charset=utf-8');
 

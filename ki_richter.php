@@ -1,11 +1,11 @@
 <?php
-// Version 1.4
+// Version 1.5
 // KI-Richter: bewertet eine getippte Antwort gegen die hinterlegte Lösung.
 // Nutzt den Schlüssel des Raum-Hosts (Standard-KI). Schnell: nur ein kurzer Aufruf, keine Erklärung.
-require_once dirname(__DIR__, 1) . '/config.php';
-require_once dirname(__DIR__, 1) . '/db.php';
-require_once dirname(__DIR__, 1) . '/auth.php';
-require_once dirname(__DIR__, 1) . '/api_keys_lib.php';
+require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/api_keys_lib.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -114,4 +114,4 @@ $grund = is_array($json) ? mb_substr((string)($json['grund'] ?? ''), 0, 200) : '
 ki_richter_log(['raum' => $code, 'methode' => 'ki', 'anbieter' => $provider, 'ms' => round((microtime(true) - $kr_start) * 1000), 'richtig' => $richtig, 'antwort' => $antwort, 'loesung' => $loesung, 'grund' => $grund]);
 ki_richter_out(200, ['ok' => true, 'richtig' => $richtig, 'grund' => $grund]);
 
-// Version 1.4
+// Version 1.5
