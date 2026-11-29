@@ -1,0 +1,17 @@
+/* Version 1.0 – Höher oder tiefer */
+body { margin:0; min-height:100vh; padding:20px; box-sizing:border-box; font-family: system-ui, sans-serif; color:#fff;
+    background: linear-gradient(160deg, #1d1b3a, #2c1046 60%, #14233b); text-align:center; }
+a { color:#9ff0ff; }
+.hl-stand { margin:10px 0 18px; opacity:.85; }
+.hl-karten { display:flex; gap:16px; justify-content:center; flex-wrap:wrap; }
+.hl-karte { width:220px; min-height:260px; background: rgba(255,255,255,.08); border-radius:16px; padding:14px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; }
+.hl-karte img { width:150px; height:150px; object-fit:contain; image-rendering:pixelated; }
+.hl-platz { width:150px; height:150px; border-radius:12px; background:rgba(255,255,255,.06); display:flex; align-items:center; justify-content:center; font-size:48px; }
+.hl-herzen { font-size:20px; letter-spacing:2px; color:#ff6b8a; }
+.hl-verdeckt { font-size:28px; opacity:.6; }
+.hl-knoepfe { margin-top:18px; display:flex; gap:12px; justify-content:center; }
+.hl-btn { padding:12px 22px; border:none; border-radius:12px; background:#3ddbc4; color:#1f1438; font-weight:bold; font-size:16px; cursor:pointer; }
+.hl-btn.grau { background:#555; color:#fff; margin-top:14px; }
+.hl-btn:disabled { opacity:.4; cursor:default; }
+.hl-info { min-height:24px; font-weight:bold; margin-top:14px; }
