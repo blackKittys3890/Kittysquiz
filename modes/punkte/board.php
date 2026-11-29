@@ -2,7 +2,7 @@
 ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
-// Version 8.30
+// Version 8.31
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -412,7 +412,7 @@ db()->prepare('
         }
         // Host: kein Ergebnis nach 25 Sekunden zählt als falsch
         function startJudgeTimeout(msg) {
-            if (!isHost || !DEV_JUDGE) return;
+            if (!isHost) return;
             clearTimeout(judgeTimer);
             judgeTimer = setTimeout(() => {
                 if (buzzWinner && buzzWinner.id === msg.id && buzzWinner.key === msg.key) {
@@ -762,7 +762,7 @@ db()->prepare('
                 }
                 qButtons.append(makeBtn('Abbrechen', 'btn grey', cancelQuestion));
             } else {
-                if (buzzWinner && buzzWinner.id === myId && judgeOn()) {
+                if (buzzWinner && buzzWinner.id === myId) {
                     if (answerSent === qKey()) qButtons.append(el('div', 'buzzInfo', 'Antwort gesendet – die KI bewertet …'));
                     else {
                         const inp = document.createElement('input');
@@ -1442,4 +1442,4 @@ db()->prepare('
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 8.30 -->
+<!-- Version 8.31 -->
