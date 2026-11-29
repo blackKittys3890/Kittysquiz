@@ -1,10 +1,11 @@
 <?php
-// Version 1.15
+// Version 1.25
 // Profil: Konto-Übersicht, E-Mail ändern (mit Bestätigung), Passwort ändern (nur lokal), Konto löschen.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
 require_once dirname(__DIR__) . '/auth.php';
 require_once dirname(__DIR__) . '/invite/mail_helper.php';
+require_once dirname(__DIR__) . '/referral_lib.php';
 
 $user = $_SESSION['discord_user'] ?? null;
 if (!$user) { header('Location: /index.php'); exit; }
@@ -339,6 +340,18 @@ $email = auth_email_for($key);
                 <?php endforeach; ?>
                 <button type="submit" class="btn btn-block">Badge speichern</button>
             </form>
+        </section>
+
+        <section class="card">
+            <h2>Freunde einladen</h2>
+            <?php
+            $refKey = (string)($user['id'] ?? '');
+            $refCode = referral_code_for($refKey);
+            $refUrl = 'https://kittysquiz.app/index.php?ref=' . $refCode;
+            ?>
+            <p class="muted">Lade Freunde ein. Sobald jemand über deinen Link angemeldet ist und mindestens <?= REFERRAL_MIN_QUIZ ?> verschiedene Quiz gespielt hat, bekommst du <?= REFERRAL_TAGE ?> Tage Premium.</p>
+            <p><input type="text" readonly value="<?= htmlspecialchars($refUrl, ENT_QUOTES, 'UTF-8') ?>" style="width:100%" onclick="this.select()"></p>
+            <p class="muted"><?= premium_active($refKey) ? 'Premium ist gerade aktiv.' : 'Kein Premium aktiv.' ?></p>
         </section>
 
         <section class="card">

@@ -8,6 +8,8 @@ if (parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) === '/') {
 }
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/referral_lib.php';
+referral_capture();
 remember_restore();
 
 // Vector schickt den Token an diese Seite zurück: weiter zur Prüfung

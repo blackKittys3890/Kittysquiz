@@ -1,5 +1,5 @@
 <?php
-// Version 2.1
+// Version 2.2
 ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
@@ -7,6 +7,7 @@ error_reporting(E_ALL);
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/dev_panel_lib.php';
+require_once dirname(__DIR__, 2) . '/referral_lib.php';
 
 const QUIZ_GRACE_MS = 500;      // Kulanzzeit nach Ablauf der Zeit
 const QUIZ_REVEAL_MS = 6000;    // Anzeige der Auflösung, bevor es weitergeht
@@ -224,6 +225,8 @@ function quiz_answer(int $rid, string $me, int $choice): array
     $ins = qq('INSERT IGNORE INTO kr_quiz_answers (room_id, discord_id, qno, choice, points, ms) VALUES (?, ?, ?, ?, ?, ?)',
         [$rid, $me, $qno, $choice, $points, $elapsed]);
     if ($ins->rowCount() === 0) return ['ok' => false, 'error' => 'Schon beantwortet.'];
+    // Empfehlung: nach dem fünften verschiedenen Quiz wird dem Werbenden gutgeschrieben
+    referral_check($me);
     return ['ok' => true];
 }
 

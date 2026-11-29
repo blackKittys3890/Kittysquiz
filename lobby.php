@@ -3,10 +3,14 @@ ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 
-// Version 3.37
+// Version 3.38
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/referral_lib.php';
+
+// Empfehlung verknüpfen, sobald der Nutzer angemeldet ist
+if (!empty($_SESSION['discord_user']) && !is_guest()) referral_attach((string)$_SESSION['discord_user']['id']);
 
 // Gäste (über den Lehrer-Link) haben keine Lobby: direkt zurück in ihren Raum
 if (is_guest()) {
