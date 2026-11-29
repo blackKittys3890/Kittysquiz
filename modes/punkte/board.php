@@ -2,7 +2,7 @@
 ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
-// Version 8.35
+// Version 8.36
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -468,11 +468,13 @@ db()->prepare('
             const k = qKey();
             if (aiStep.key !== k) aiStep = { key: k, phase: 'open', t: Date.now() };
             const age = Date.now() - aiStep.t;
-            if (aiStep.phase === 'open' && age > 1500) {
-                aiStep = { key: k, phase: 'busy', t: Date.now() };
-                await aiSay('Frage ankündigen', `Die Frage für ${a.points} Punkte kommt.`, `Kategorie ${a.category}, ${a.points} Punkte`);
-                await revealQuestion();
-                aiStep = { key: k, phase: 'revealed', t: Date.now() };
+            if (aiStep.phase === 'open') {
+                // Warten auf den Confirm-Button: erst dann wird die Frage für alle gezeigt
+                if (a.revealed) {
+                    aiStep = { key: k, phase: 'busy', t: Date.now() };
+                    await aiSay('Frage ankündigen', `Die Frage für ${a.points} Punkte kommt.`, `Kategorie ${a.category}, ${a.points} Punkte`);
+                    aiStep = { key: k, phase: 'revealed', t: Date.now() };
+                }
             } else if (aiStep.phase === 'revealed' && age > 2500) {
                 aiStep = { key: k, phase: 'busy', t: Date.now() };
                 kiSprechen(a.question || '');
@@ -800,7 +802,7 @@ db()->prepare('
             // Eingetippte Antwort merken, damit sie beim Neuzeichnen nicht verschwindet
             qButtons.innerHTML = ''; qButtons.style.display = 'flex';
             if (isHost && !hostPlays()) {
-                if (!a.revealed) qButtons.append(makeBtn('Für alle anzeigen', 'btn', revealQuestion));
+                if (!a.revealed) qButtons.append(state.aiHost ? makeBtn('✅ Confirm – Frage anzeigen', 'btn hostBtn', revealQuestion) : makeBtn('Für alle anzeigen', 'btn', revealQuestion));
                 else {
                     if (!a.timer_started_at && !a.timerPaused) qButtons.append(makeBtn('⏱ 20s Timer starten', 'btn hostBtn', startTimer));
                     else if (a.timerPaused) qButtons.append(makeBtn('▶ Timer weiter', 'btn hostBtn', () => timerAction('timer_resume')));
@@ -1489,4 +1491,4 @@ db()->prepare('
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 8.35 -->
+<!-- Version 8.36 -->
