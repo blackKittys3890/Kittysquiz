@@ -62,6 +62,9 @@ function remember_restore(): void
     $user['id'] = canonical_key((string)$user['id']);
     session_regenerate_id(true);
     $_SESSION['discord_user'] = $user;
+    // Rotation: der alte Merk-Eintrag wird ersetzt, ein gestohlenes Cookie ist danach wertlos
+    db()->prepare('DELETE FROM kr_remember WHERE token_hash = ?')->execute([hash('sha256', $_COOKIE[REMEMBER_COOKIE])]);
+    remember_set($user);
 }
 
 // Beim Abmelden: Merk-Eintrag und Cookie löschen
@@ -423,4 +426,4 @@ function loeschung_sperre_pruefen(): void
     }
 }
 loeschung_sperre_pruefen();
-// Version 1.13
+// Version 1.23
