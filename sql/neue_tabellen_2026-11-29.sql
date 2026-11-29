@@ -1,0 +1,48 @@
+-- KittysRätsel: neue Tabellen (einmalig ausführen)
+-- Version 1.0
+
+CREATE TABLE IF NOT EXISTS kr_rate_limit (
+  bucket VARCHAR(190) NOT NULL PRIMARY KEY,
+  zaehler INT NOT NULL DEFAULT 0,
+  fenster_start DATETIME NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS kr_referrals (
+  code CHAR(8) NOT NULL PRIMARY KEY,
+  owner_key VARCHAR(190) NOT NULL UNIQUE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS kr_referral_uses (
+  referred_key VARCHAR(190) NOT NULL PRIMARY KEY,
+  referrer_key VARCHAR(190) NOT NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  credited_at DATETIME NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS kr_premium (
+  user_key VARCHAR(190) NOT NULL PRIMARY KEY,
+  premium_until DATETIME NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS kr_achievements (
+  user_key VARCHAR(190) NOT NULL,
+  code VARCHAR(40) NOT NULL,
+  earned_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (user_key, code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS kr_advent_claims (
+  user_key VARCHAR(190) NOT NULL,
+  jahr SMALLINT NOT NULL,
+  tag TINYINT NOT NULL,
+  claimed_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (user_key, jahr, tag)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS kr_user_badges (
+  user_key VARCHAR(190) NOT NULL,
+  badge_code VARCHAR(40) NOT NULL,
+  earned_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (user_key, badge_code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+-- Version 1.0
