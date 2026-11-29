@@ -1,5 +1,5 @@
 <?php
-// Version 1.2
+// Version 1.3
 // KI-Richter: bewertet eine getippte Antwort gegen die hinterlegte Lösung.
 // Nutzt den Schlüssel des Raum-Hosts (Standard-KI). Schnell: nur ein kurzer Aufruf, keine Erklärung.
 require_once dirname(__DIR__, 1) . '/config.php';
@@ -22,6 +22,11 @@ $kr_start = microtime(true);
 
 function ki_richter_out(int $code, array $data): void
 {
+    // Jede Abweisung (Fehler, fehlender Schlüssel, nicht im Raum) wird ebenfalls protokolliert
+    if ($code !== 200) {
+        ki_richter_log(['raum' => (string)($GLOBALS['code'] ?? ''), 'methode' => 'abgewiesen', 'status' => $code,
+            'fehler' => (string)($data['error'] ?? ''), 'ms' => round((microtime(true) - $GLOBALS['kr_start']) * 1000)]);
+    }
     http_response_code($code);
     echo json_encode($data, JSON_UNESCAPED_UNICODE);
     exit;
@@ -97,4 +102,4 @@ $grund = is_array($json) ? mb_substr((string)($json['grund'] ?? ''), 0, 200) : '
 ki_richter_log(['raum' => $code, 'methode' => 'ki', 'anbieter' => $provider, 'ms' => round((microtime(true) - $kr_start) * 1000), 'richtig' => $richtig, 'antwort' => $antwort, 'loesung' => $loesung, 'grund' => $grund]);
 ki_richter_out(200, ['ok' => true, 'richtig' => $richtig, 'grund' => $grund]);
 
-// Version 1.2
+// Version 1.3
