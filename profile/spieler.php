@@ -69,6 +69,7 @@ if ($p) {
 <html lang="de">
 <head>
     <meta charset="UTF-8">
+    <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= htmlspecialchars($p ? $name : 'Spieler') ?> – <?= htmlspecialchars(defined('APP_NAME') ? APP_NAME : 'KittysRätsel') ?></title>
     <link rel="stylesheet" href="/css/base.css?v=1.6">

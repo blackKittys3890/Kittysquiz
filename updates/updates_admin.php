@@ -116,6 +116,7 @@ $webhookOk = defined('DISCORD_UPDATES_WEBHOOK') && DISCORD_UPDATES_WEBHOOK !== '
 <html lang="de">
 <head>
 <meta charset="UTF-8">
+<link rel="icon" href="/icon.ico" type="image/x-icon">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Updates verwalten</title>
 <style>

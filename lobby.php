@@ -97,6 +97,7 @@ try {
 <html lang="de">
 <head>
     <meta charset="UTF-8">
+    <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Lobby – <?= APP_NAME ?></title>
     <link rel="stylesheet" href="/css/base.css?v=1.4">
