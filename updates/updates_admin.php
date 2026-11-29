@@ -1,6 +1,5 @@
 <?php
 // Version 1.1
-ini_set('display_errors', '1');
 // Admin: Updates schreiben, bearbeiten, löschen und optional in den Discord-Kanal senden.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';

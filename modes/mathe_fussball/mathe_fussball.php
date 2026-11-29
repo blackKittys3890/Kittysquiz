@@ -1,6 +1,5 @@
 <?php
 // Version 1.1
-ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 // modes/mathe_fussball/mathe_fussball.php – Mathe-Fußball. NUR für Lehrkräfte, läuft auf einem Bildschirm (Tafel/Beamer).

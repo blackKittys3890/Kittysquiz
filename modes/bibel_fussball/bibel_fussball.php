@@ -1,6 +1,5 @@
 <?php
 // Version 1.1
-ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 // modes/bibel_fussball/bibel_fussball.php – Bibelfußball. NUR für Lehrkräfte, läuft auf einem Bildschirm (Tafel/Beamer).

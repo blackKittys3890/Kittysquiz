@@ -1,7 +1,6 @@
 <?php
 // Version 7.24
 // Debug: Fehlermeldungen anzeigen. Nach der Fehlersuche wieder entfernen.
-ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 // Fehler in eine Textdatei schreiben (Test). Danach im Browser öffnen: /modes/punkte/board_api_fehler.txt

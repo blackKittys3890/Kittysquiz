@@ -1,6 +1,5 @@
 <?php
 
-ini_set('display_errors', '1');
 error_reporting(E_ALL);
 // Version 1.1
 require_once dirname(__DIR__) . '/config.php';

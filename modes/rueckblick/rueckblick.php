@@ -1,6 +1,5 @@
 <?php
 // Version 1.0
-ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 // modes/rueckblick/rueckblick.php – Lehrer-Rückblick: vollständige Ergebnisse der eigenen Räume, CSV-Download. Nur Lehrkräfte.

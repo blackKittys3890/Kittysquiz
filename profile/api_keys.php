@@ -1,6 +1,5 @@
 <?php
 // Version 1.0
-ini_set('display_errors', '1');
 // Profil → API-Schlüssel: eigene Keys der KI-Anbieter verschlüsselt hinterlegen. Nur für angemeldete Konten (keine Gäste).
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
