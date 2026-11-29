@@ -1,17 +1,20 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Passwort vergessen: sendet einen Link zum Zurücksetzen an die hinterlegte E-Mail (nur lokale Konten).
 ini_set('display_errors', '0');
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
 require_once dirname(__DIR__) . '/invite/mail_helper.php';
+require_once dirname(__DIR__) . '/rate_lib.php';
 
 $sent = false;
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = strtolower(trim((string)($_POST['email'] ?? '')));
+    // Massen-Reset verhindern: höchstens 5 Anfragen pro IP pro Stunde (Antwort bleibt gleich)
+    $erlaubt = rate_hit('reset:ip:' . rate_ip(), 5, 3600);
     // Die Antwort ist immer gleich, damit man nicht herausfinden kann, wer ein Konto hat
     $sent = true;
-    if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    if ($erlaubt && filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $st = db()->prepare('SELECT user_key FROM kr_emails WHERE email = ?');
         $st->execute([$email]);
         $key = (string)$st->fetchColumn();
@@ -54,4 +57,4 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </div>
 </body>
 </html>
-<!-- Version 1.0 -->
+<!-- Version 1.1 -->

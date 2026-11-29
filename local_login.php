@@ -1,8 +1,9 @@
 <?php
-// Version 1.4
+// Version 1.5
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/rate_lib.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: index.php');
@@ -12,6 +13,13 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 $login = trim($_POST['login'] ?? '');
 $password = $_POST['password'] ?? '';
 $row = null;
+
+// Brute-Force-Schutz: 50 Anmeldeversuche pro IP in 15 Minuten (Schul-WLAN teilt sich eine IP)
+if (!rate_hit('login:ip:' . rate_ip(), 50, 900)) {
+    $_SESSION['login_error'] = 'Zu viele Versuche. Bitte warte ein paar Minuten.';
+    header('Location: index.php');
+    exit;
+}
 
 // Mit E-Mail oder Benutzername anmelden
 if (str_contains($login, '@')) {
@@ -61,4 +69,4 @@ $target = $_SESSION['after_login'] ?? 'lobby.php';
 unset($_SESSION['after_login']);
 header('Location: ' . $target);
 exit;
-// Version 1.4
+// Version 1.5
