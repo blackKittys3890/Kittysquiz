@@ -61,3 +61,11 @@ CREATE TABLE IF NOT EXISTS kr_weekly_done (
 -- Profilfarbe für den Verlauf auf dem Profil
 ALTER TABLE kr_profiles ADD COLUMN profil_farbe VARCHAR(7) NULL;
 -- Version 1.2
+
+-- Fragepakete: Freigabe, Tags und „Funktioniert gut“
+ALTER TABLE kr_categories ADD COLUMN geteilt TINYINT(1) NOT NULL DEFAULT 0, ADD COLUMN tags VARCHAR(200) NULL;
+CREATE TABLE IF NOT EXISTS kr_pack_feedback (
+  category_id INT NOT NULL,
+  user_key VARCHAR(190) NOT NULL,
+  PRIMARY KEY (category_id, user_key)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

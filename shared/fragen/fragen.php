@@ -1,5 +1,5 @@
 <?php
-// Version 1.7
+// Version 1.8
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 
@@ -9,6 +9,8 @@ if (!$user) {
     exit;
 }
 $me = $user['id'];
+// Fragepaket-Tags (feste Auswahl)
+const PAKET_TAGS = ['schwer' => 'Schwer', 'schnellrunde' => 'Schnellrunde', 'mathe' => 'Mathe', 'fussball' => 'Fußball'];
 $allowedPoints = [100, 200, 300, 400, 500, 600, 1000];
 
 // Vorschau für Bild, Audio oder Video
@@ -108,10 +110,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     }
+    elseif ($action === 'toggle_share') {
+        db()->prepare('UPDATE kr_categories SET geteilt = 1 - geteilt WHERE id = ? AND owner_id = ?')->execute([$catId, $me]);
+        flash('Freigabe geändert.');
+    }
+    elseif ($action === 'set_tags') {
+        // Nur bekannte Tags, durch Komma getrennt
+        $gewaehlt = array_values(array_intersect(array_keys(PAKET_TAGS), (array)($_POST['tags'] ?? [])));
+        db()->prepare('UPDATE kr_categories SET tags = ? WHERE id = ? AND owner_id = ?')
+            ->execute([$gewaehlt ? implode(',', $gewaehlt) : null, $catId, $me]);
+        flash('Tags gespeichert.');
+    }
+    elseif ($action === 'gut') {
+        // „Funktioniert gut“: jeder Nutzer einmal, nur bei geteilten Paketen oder eigenen
+        $ok = db()->prepare('SELECT 1 FROM kr_categories WHERE id = ? AND (owner_id = ? OR geteilt = 1)');
+        $ok->execute([$catId, $me]);
+        if ($ok->fetchColumn()) {
+            $del = db()->prepare('DELETE FROM kr_pack_feedback WHERE category_id = ? AND user_key = ?');
+            $del->execute([$catId, $me]);
+            if ($del->rowCount() === 0) {
+                db()->prepare('INSERT IGNORE INTO kr_pack_feedback (category_id, user_key) VALUES (?, ?)')->execute([$catId, $me]);
+            }
+        }
+    }
     elseif ($action === 'copy_category') {
         $src = (int)($_POST['id'] ?? 0);
-        $stmt = db()->prepare('SELECT name FROM kr_categories WHERE id = ?');
-        $stmt->execute([$src]);
+        $stmt = db()->prepare('SELECT name FROM kr_categories WHERE id = ? AND (owner_id = ? OR geteilt = 1)');
+        $stmt->execute([$src, $me]);
         $srcName = $stmt->fetchColumn();
         if ($srcName === false) {
             flash('Kategorie nicht gefunden.');
@@ -141,21 +166,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $msg = $_SESSION['flash'] ?? '';
 unset($_SESSION['flash']);
 
-$categories = db()->query('
-    SELECT c.id, c.name, c.owner_id, COUNT(q.id) AS qcount
+// Eigene Kategorien und die anderer Nutzer, die sie geteilt haben
+$stmt = db()->prepare('
+    SELECT c.id, c.name, c.owner_id, c.geteilt, c.tags, COUNT(DISTINCT q.id) AS qcount,
+           (SELECT COUNT(*) FROM kr_pack_feedback f WHERE f.category_id = c.id) AS gut,
+           (SELECT COUNT(*) FROM kr_pack_feedback f WHERE f.category_id = c.id AND f.user_key = ?) AS mein_gut
     FROM kr_categories c
     LEFT JOIN kr_questions q ON q.category_id = c.id
-    GROUP BY c.id, c.name, c.owner_id
+    WHERE c.owner_id = ? OR c.geteilt = 1
+    GROUP BY c.id, c.name, c.owner_id, c.geteilt, c.tags
     ORDER BY c.name
-')->fetchAll();
+');
+$stmt->execute([$me, $me]);
+$categories = $stmt->fetchAll();
 
 $selected = null;
 $questions = [];
 $editQ = null;
 
 if (!empty($_GET['cat'])) {
-    $stmt = db()->prepare('SELECT id, name, owner_id FROM kr_categories WHERE id = ?');
-    $stmt->execute([(int)$_GET['cat']]);
+    $stmt = db()->prepare('SELECT id, name, owner_id, geteilt, tags FROM kr_categories WHERE id = ? AND (owner_id = ? OR geteilt = 1)');
+    $stmt->execute([(int)$_GET['cat'], $me]);
     $selected = $stmt->fetch();
     if ($selected) {
         $stmt = db()->prepare('SELECT * FROM kr_questions WHERE category_id = ? ORDER BY points, id');
@@ -233,9 +264,14 @@ $isOwner = $selected && $selected['owner_id'] === $me;
                 <tr data-name="<?= htmlspecialchars(mb_strtolower($c['name'])) ?>">
                     <td>
                         <a href="?cat=<?= (int)$c['id'] ?>"><?= htmlspecialchars($c['name']) ?></a>
-                        <?php if ($c['owner_id'] === $me): ?><span class="muted">(deine)</span><?php endif; ?>
+                        <?php if ($c['owner_id'] === $me): ?><span class="muted">(deine<?= $c['geteilt'] ? ', geteilt' : '' ?>)</span><?php endif; ?>
+                        <?php if (!empty($c['tags'])): ?>
+                            <?php foreach (explode(',', $c['tags']) as $t): if (!isset(PAKET_TAGS[$t])) continue; ?>
+                                <span class="muted">[<?= htmlspecialchars(PAKET_TAGS[$t]) ?>]</span>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
                     </td>
-                    <td><?= (int)$c['qcount'] ?></td>
+                    <td><?= (int)$c['qcount'] ?><br><span class="muted">👍 <?= (int)$c['gut'] ?></span></td>
                     <td>
                         <?php if ($c['owner_id'] === $me): ?>
                             <div class="actions">
@@ -264,6 +300,29 @@ $isOwner = $selected && $selected['owner_id'] === $me;
             <h2>Fragen: <?= htmlspecialchars($selected['name']) ?></h2>
             <?php if ($isOwner): ?>
                 <a class="ki-btn" href="fragen_ki.php?kategorie=<?= urlencode($selected['name']) ?>">KI-Fragen für „<?= htmlspecialchars($selected['name']) ?>“ generieren</a>
+            <?php endif; ?>
+            <?php if ($isOwner): ?>
+                <form method="post" class="inline">
+                    <input type="hidden" name="action" value="toggle_share">
+                    <input type="hidden" name="cat" value="<?= (int)$selected['id'] ?>">
+                    <button class="small" type="submit"><?= $selected['geteilt'] ? 'Freigabe zurücknehmen' : 'Für alle freigeben' ?></button>
+                </form>
+                <form method="post">
+                    <input type="hidden" name="action" value="set_tags">
+                    <input type="hidden" name="cat" value="<?= (int)$selected['id'] ?>">
+                    <?php $aktiv = array_filter(explode(',', (string)$selected['tags'])); ?>
+                    <?php foreach (PAKET_TAGS as $k => $label): ?>
+                        <label style="display:inline-block;margin-right:12px"><input type="checkbox" name="tags[]" value="<?= $k ?>" <?= in_array($k, $aktiv, true) ? 'checked' : '' ?>> <?= htmlspecialchars($label) ?></label>
+                    <?php endforeach; ?>
+                    <button class="small" type="submit">Tags speichern</button>
+                </form>
+            <?php else: ?>
+                <p class="muted">Tags: <?= htmlspecialchars(implode(', ', array_map(fn($t) => PAKET_TAGS[$t] ?? '', array_filter(explode(',', (string)$selected['tags']))))) ?: '–' ?></p>
+                <form method="post">
+                    <input type="hidden" name="action" value="gut">
+                    <input type="hidden" name="cat" value="<?= (int)$selected['id'] ?>">
+                    <button class="small" type="submit">👍 Funktioniert gut</button>
+                </form>
             <?php endif; ?>
             <p class="muted">Teil-Link (wer den Link öffnet, kann die Kategorie kopieren):</p>
             <input type="text" readonly onclick="this.select()" value="<?= htmlspecialchars('https://' . $_SERVER['HTTP_HOST'] . '/shared/fragen/vorschau.php?cat=' . (int)$selected['id']) ?>">
