@@ -1,5 +1,5 @@
 <?php
-// Version 2.4
+// Version 2.5
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 // modes/quiz/quiz.php – Quiz-Duell (Kahoot-artig). NUR Lehrkräfte können Räume starten, Fragen anlegen und steuern.
@@ -707,6 +707,7 @@ td, th { padding:6px; border-bottom:1px solid rgba(255,255,255,.1); }
     <div id="root"></div>
     <div id="flash"></div>
 </div>
+<script src="/js/vendor/qrcode.js"></script>
 <script>
 const CODE = <?= json_encode($code) ?>;
 const JOIN_LINK = <?= json_encode($joinLink) ?>;
@@ -723,6 +724,8 @@ const SYMBOLS = ['▲', '●', '■', '★'];
 const root = document.getElementById('root');
 const flashEl = document.getElementById('flash');
 let st = null, recvAt = 0, busy = false, buzzOn = false;
+let hideCode = false;
+try { hideCode = localStorage.getItem('kr_hide_code') === '1'; } catch (e) {}
 
 function esc(s) { const d = document.createElement('div'); d.textContent = String(s ?? ''); return d.innerHTML; }
 function flash(t) { flashEl.textContent = t || ''; }
@@ -774,11 +777,23 @@ function list(arr, withScore) {
         `<li>${esc(r.name)}${withScore ? ' – ' + r.score : ''}</li>`).join('') + '</ul>';
 }
 
+// QR-Code für den Beitritt (lokal erzeugt, keine externe Seite)
+function qrSvg(text) {
+    const q = qrcode(0, 'M');
+    q.addData(text);
+    q.make();
+    return q.createSvgTag(4, 2, 'QR-Code zum Beitritt');
+}
+
 function renderLobby() {
     let h = '<div class="card"><h2>Warten auf den Start</h2>';
     if (IS_GUEST) h += `<p class="small"><strong>${esc(GAST_HINWEIS)}</strong></p>`;
     if (IS_HOST) {
-        h += `<p>Raum-Code: <span class="code">${esc(CODE)}</span></p>
+        const codeAnzeige = hideCode ? '<span class="code">•••••</span> <span class="small">(verborgen, Streamer-Modus)</span>' : `<span class="code">${esc(CODE)}</span>`;
+        h += `<p>Raum-Code: ${codeAnzeige}
+              <label class="small"><input type="checkbox" id="hideCodeOn" ${hideCode ? 'checked' : ''}> Raum-Code verbergen (Streamer)</label></p>
+              <div class="qr-beitritt" style="max-width:220px;background:#fff;padding:8px;border-radius:8px;">${qrSvg(JOIN_LINK)}</div>
+              <p class="small">Scanne den QR-Code oder öffne den Link.</p>
               <p><label><input type="checkbox" id="buzzOn" ${buzzOn ? 'checked' : ''}> Buzzer-Modus (nur ein Team antwortet)</label></p>
               <p class="small">Link für Schüler und Gäste:<br>${esc(JOIN_LINK)}</p>
               <p class="small">Zuschauer-Link (sieht alles, wird nicht gezählt):<br>${esc(JOIN_LINK + '&zuschauer=1')}</p>
@@ -953,6 +968,7 @@ function render() {
 
 root.addEventListener('change', (e) => {
     if (e.target && e.target.id === 'buzzOn') buzzOn = e.target.checked;
+    if (e.target && e.target.id === 'hideCodeOn') { hideCode = e.target.checked; try { localStorage.setItem('kr_hide_code', hideCode ? '1' : '0'); } catch (x) {} render(); }
 });
 
 // Tastatur: 1–4 wählt die Antwort, Leertaste drückt den Buzzer (nur wenn gerade möglich)
@@ -1007,4 +1023,4 @@ poll();
 </body>
 </html>
 
-<!-- Version 2.4 -->
+<!-- Version 2.5 -->
