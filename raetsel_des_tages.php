@@ -1,5 +1,5 @@
 <?php
-// Version 1.1
+// Version 1.2
 // Rätsel des Tages: eine feste Frage pro Tag (für alle gleich), jeder Spieler darf einmal antworten.
 // Punkte = Punktwert der Frage bei richtiger Antwort. Darunter die Wochen-Rangliste.
 require_once __DIR__ . '/config.php';
@@ -121,7 +121,7 @@ $ranking = $st->fetchAll();
         <p>Heute gibt es noch kein Rätsel.</p>
     <?php else: ?>
         <p class="frage"><?= nl2br(rd_h($question['question'])) ?></p>
-        <?php $bild = trim((string)($question['image_url'] ?? '')); if ($bild !== '' && preg_match('#^https?://#i', $bild)): ?>
+        <?php $bild = trim((string)($question['image_url'] ?? '')); if ($bild !== '' && !preg_match('#^(javascript|data):#i', $bild)): ?>
         <p><img src="<?= rd_h($bild) ?>" alt="Bild zur Frage" style="max-width:100%;border-radius:12px;margin:8px 0"></p>
         <?php endif; ?>
         <p><span class="pts"><?= (int)$question['points'] ?> Punkte</span></p>
@@ -162,4 +162,4 @@ $ranking = $st->fetchAll();
 </div>
 </body>
 </html>
-<!-- Version 1.1 -->
+<!-- Version 1.2 -->
