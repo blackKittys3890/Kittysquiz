@@ -57,3 +57,7 @@ CREATE TABLE IF NOT EXISTS kr_weekly_done (
   PRIMARY KEY (user_key, challenge, woche)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 -- Version 1.1
+
+-- Profilfarbe für den Verlauf auf dem Profil
+ALTER TABLE kr_profiles ADD COLUMN profil_farbe VARCHAR(7) NULL;
+-- Version 1.2

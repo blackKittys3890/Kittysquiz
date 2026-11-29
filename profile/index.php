@@ -1,5 +1,5 @@
 <?php
-// Version 1.25
+// Version 1.26
 // Profil: Konto-Übersicht, E-Mail ändern (mit Bestätigung), Passwort ändern (nur lokal), Konto löschen.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
@@ -47,7 +47,7 @@ function avatar_history_sync(string $key, array $links): void
 // Profil-Zeile holen, für Discord/Google beim ersten Aufruf anlegen
 function ensure_profile(string $key, string $name, bool $isLocal): array
 {
-    $st = db()->prepare('SELECT display_name, handle, badge FROM kr_profiles WHERE user_key = ?');
+    $st = db()->prepare('SELECT display_name, handle, badge, profil_farbe FROM kr_profiles WHERE user_key = ?');
     $st->execute([$key]);
     if ($r = $st->fetch()) return $r;
 
@@ -223,6 +223,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
+    elseif ($action === 'set_farbe') {
+        // Profilfarbe für den Verlauf: nur ein gültiger Hex-Wert
+        $farbe = strtolower(trim((string)($_POST['profil_farbe'] ?? '')));
+        if (!preg_match('/^#[0-9a-f]{6}$/', $farbe)) {
+            $err = 'Bitte eine gültige Farbe wählen.';
+        } else {
+            db()->prepare('UPDATE kr_profiles SET profil_farbe = ? WHERE user_key = ?')->execute([$farbe, $key]);
+            $profile['profil_farbe'] = $farbe;
+            $msg = 'Profilfarbe wurde gespeichert.';
+        }
+    }
+
     elseif ($action === 'unlink') {
         $login = $_POST['login_key'] ?? '';
         if (!in_array($login, linked_logins($key), true) || $login === $key) {
@@ -311,6 +323,18 @@ $email = auth_email_for($key);
             <p><strong>Anmeldung:</strong> <?= htmlspecialchars($provider) ?></p>
             <p><strong>E-Mail:</strong> <?= htmlspecialchars($email ?? 'nicht hinterlegt') ?></p>
             <p class="muted">Name und Profilbild bei Discord und Google kommen vom Anbieter.</p>
+        </section>
+
+        <section class="card">
+            <h2>Profilfarbe</h2>
+            <?php $farbe = preg_match('/^#[0-9a-f]{6}$/', (string)($profile['profil_farbe'] ?? '')) ? $profile['profil_farbe'] : '#7c3aed'; ?>
+            <p class="muted">Die Farbe bildet mit einer zweiten Farbe einen Verlauf auf deinem Profil.</p>
+            <div style="height:48px;border-radius:12px;background:linear-gradient(90deg,<?= htmlspecialchars($farbe) ?>,#14233b);margin-bottom:10px"></div>
+            <form method="post" class="invite-form">
+                <input type="hidden" name="action" value="set_farbe">
+                <input type="color" name="profil_farbe" value="<?= htmlspecialchars($farbe) ?>">
+                <button type="submit" class="btn">Farbe speichern</button>
+            </form>
         </section>
 
         <section class="card">

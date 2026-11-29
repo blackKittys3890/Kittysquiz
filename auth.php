@@ -221,6 +221,7 @@ const KR_BADGE_LABELS = [
     'bug_hunter' => 'Bug Hunter',
     'gruender' => 'Erste 100 Konten',
     'vip' => 'VIP',
+    'premium' => 'Premium',
     'raetsel_meister' => 'Rätsel-Meister',
     'stammspieler' => 'Stammspieler',
     'raetsel_serie' => 'Rätsel-Serie',
@@ -271,6 +272,10 @@ function badge_auto_list(string $key): array
     $out = [];
     try {
         if (badge_is_admin($key)) $out[] = 'admin';
+        // Premium: automatisch, solange die Premium-Tage laufen (durch Empfehlungen oder Adventskalender)
+        $pst = db()->prepare('SELECT 1 FROM kr_premium WHERE user_key = ? AND premium_until > NOW()');
+        $pst->execute([$key]);
+        if ($pst->fetchColumn()) $out[] = 'premium';
         if (badge_is_stammspieler($key)) $out[] = 'stammspieler';
         if (badge_is_raetsel_meister($key)) $out[] = 'raetsel_meister';
         if (badge_is_raetsel_serie($key)) $out[] = 'raetsel_serie';
