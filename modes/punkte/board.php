@@ -1,7 +1,7 @@
 <?php
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
-// Version 8.43
+// Version 8.44
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -12,12 +12,17 @@ $user = $_SESSION['discord_user'] ?? null;
 if (!$user) { header('Location: /index.php'); exit; }
 
 $code = strtoupper($_GET['code'] ?? $_POST['code'] ?? '');
-$stmt = db()->prepare('SELECT id, code, host_id, mode FROM kr_rooms WHERE code = ?');
+$stmt = db()->prepare('SELECT id, code, host_id, mode, guest_token FROM kr_rooms WHERE code = ?');
 $stmt->execute([$code]);
 $room = $stmt->fetch();
 if (!$room) die('Raum nicht gefunden. <a href="/lobby.php">Zurück</a>');
 $roomId = (int)$room['id'];
 $isHost = $room['host_id'] === $user['id'];
+$isGuest = !empty($user['guest']);
+// Gast-Link mit Geheimschlüssel: nur dieser Link lässt Gäste ins Board
+$gastLink = !empty($room['guest_token'])
+    ? 'https://kittysquiz.app/gast.php?code=' . urlencode((string)$room['code']) . '&t=' . urlencode((string)$room['guest_token'])
+    : '';
 $currentMode = $room['mode'] ?? 'points';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mode'])) {
@@ -202,7 +207,17 @@ db()->prepare('
         <a href="/lobby.php">← Lobby</a>
     </div>
 
-    <h1>Spielfeld – Raum <?= htmlspecialchars($code) ?></h1>
+    <h1>Spielfeld – Raum <span id="roomCodeTxt" data-code="<?= htmlspecialchars($code) ?>"><?= htmlspecialchars($code) ?></span></h1>
+    <?php if ($isGuest): ?>
+        <div class="card small" id="gastHinweis"><strong>🎓 Du spielst als Gast. Deine Ergebnisse werden nicht gespeichert. Melde dich an, damit deine Statistik zählt.</strong></div>
+    <?php endif; ?>
+    <?php if ($isHost && $gastLink !== ''): ?>
+        <div class="card small" id="joinBox" style="max-width:320px">
+            <div id="joinQr" style="max-width:220px;background:#fff;padding:8px;border-radius:8px"></div>
+            <p>Scanne den Code oder öffne den Gast-Link. Gäste können nur beitreten.</p>
+            <label><input type="checkbox" id="hideCodeOn"> Raum-Code verbergen (Streamer)</label>
+        </div>
+    <?php endif; ?>
 
     <div class="turnBar" id="turnBar"></div>
     <div class="boardInfo" id="boardInfo"></div>
@@ -290,12 +305,34 @@ db()->prepare('
         </div>
     </div>
 
+    <script src="/js/vendor/qrcode.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.js"></script>
     <script>
         const roomCode = <?= json_encode($code) ?>;
         const myId = <?= json_encode($user['id']) ?>;
         const myName = <?= json_encode($user['name'] ?? $user['username']) ?>;
         const isHost = <?= json_encode($isHost) ?>;
+        // Streamer-Modus: Raumcode ausblenden (Einstellung merkt sich der Browser)
+        (function () {
+            const txt = document.getElementById('roomCodeTxt');
+            let hide = false;
+            try { hide = localStorage.getItem('kr_hide_code') === '1'; } catch (e) {}
+            const box = document.getElementById('hideCodeOn');
+            const setHide = (on) => { if (txt) txt.textContent = on ? '•••••' : txt.dataset.code; };
+            if (box) box.checked = hide;
+            setHide(hide);
+            if (box) box.addEventListener('change', () => {
+                try { localStorage.setItem('kr_hide_code', box.checked ? '1' : '0'); } catch (e) {}
+                setHide(box.checked);
+            });
+            const qrEl = document.getElementById('joinQr');
+            if (qrEl && typeof qrcode === 'function') {
+                const q = qrcode(0, 'M');
+                q.addData(<?= json_encode($gastLink) ?>);
+                q.make();
+                qrEl.innerHTML = q.createSvgTag(4, 2, 'QR-Code zum Beitritt');
+            }
+        })();
         const DEV_JUDGE = <?= json_encode(dev_mode_on() && $isHost) ?>;
         const IS_TEST = <?= json_encode(!empty($user['test'])) ?>;
 
