@@ -2,7 +2,7 @@
 ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
-// Version 8.42
+// Version 8.43
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -806,7 +806,24 @@ db()->prepare('
             });
             document.body.appendChild(bar);
         }
+        // Sound-Stinger ohne Dateien: kurze Töne per Web Audio (erst nach einem Klick des Nutzers hörbar)
+        let audioCtx = null;
+        function stinger(freqs) {
+            try {
+                audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+                let t = audioCtx.currentTime;
+                freqs.forEach(f => {
+                    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+                    o.frequency.value = f; o.type = 'triangle';
+                    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.2, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+                    o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + 0.2);
+                    t += 0.12;
+                });
+            } catch (e) {}
+        }
+        const STINGER = { 'Applaus': [523, 659, 784], 'Zu knapp!': [440, 370], 'KI-Verdacht': [300, 260, 300] };
         function showReaction(emoji, text, name) {
+            if (STINGER[text]) stinger(STINGER[text]);
             const f = document.createElement('div');
             f.textContent = `${emoji} ${text}${name ? ' – ' + name : ''}`;
             f.style.cssText = 'position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:9999;background:rgba(0,0,0,.6);color:#fff;padding:10px 16px;border-radius:12px;font-size:22px;font-weight:bold;pointer-events:none;transition:opacity .6s';
@@ -1058,7 +1075,7 @@ db()->prepare('
                     if (buzzWinner && buzzWinner.id === msg.id) buzzWinner = null;
                     if (state) renderQuestion();
                 }
-                else if (msg.t === 'ki_result') { showJudgeBanner(msg); refresh(); }
+                else if (msg.t === 'ki_result') { showJudgeBanner(msg); stinger(msg.richtig ? [523, 659, 784] : [330, 262]); refresh(); }
                 else if (msg.t === 'ki_vote') onJudgeVote(msg);
                 else if (msg.t === 'react') showReaction(msg.emoji, msg.text, msg.name);
             } catch (e) {}
@@ -1607,4 +1624,4 @@ db()->prepare('
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 8.42 -->
+<!-- Version 8.43 -->

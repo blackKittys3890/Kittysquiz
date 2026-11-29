@@ -46,3 +46,14 @@ CREATE TABLE IF NOT EXISTS kr_user_badges (
   PRIMARY KEY (user_key, badge_code)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 -- Version 1.0
+
+-- Wochen-Herausforderungen (Zeitstempel für die Quiz-Antworten)
+ALTER TABLE kr_quiz_answers ADD COLUMN created_at DATETIME DEFAULT CURRENT_TIMESTAMP;
+
+CREATE TABLE IF NOT EXISTS kr_weekly_done (
+  user_key VARCHAR(190) NOT NULL,
+  challenge VARCHAR(40) NOT NULL,
+  woche DATETIME NOT NULL,
+  PRIMARY KEY (user_key, challenge, woche)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+-- Version 1.1

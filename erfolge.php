@@ -5,11 +5,13 @@ require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/achievements_lib.php';
+require_once __DIR__ . '/weekly_lib.php';
 
 $user = $_SESSION['discord_user'] ?? null;
 if (!$user) { header('Location: /index.php'); exit; }
 $me = (string)$user['id'];
 $verdient = achievements_of($me);
+$wochen = weekly_progress($me);
 $st = db()->prepare('SELECT badge_code FROM kr_user_badges WHERE user_key = ?');
 $st->execute([$me]);
 $badges = array_column($st->fetchAll(), 'badge_code');
@@ -45,6 +47,18 @@ function er_h($s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF
                 <div>
                     <strong><?= er_h($a['name']) ?></strong><?= $ok ? ' ✓' : '' ?><br>
                     <span class="muted"><?= er_h($a['desc']) ?></span>
+                </div>
+            </div>
+        <?php endforeach; ?>
+    </div>
+    <div class="card">
+        <h2>📅 Diese Woche</h2>
+        <?php foreach ($wochen as $w): ?>
+            <div class="item <?= $w['fertig'] ? '' : '' ?>">
+                <div class="ico"><?= $w['fertig'] ? '✅' : '⏳' ?></div>
+                <div>
+                    <strong><?= er_h($w['name']) ?></strong> · <?= (int)$w['stand'] ?>/<?= (int)$w['ziel'] ?><br>
+                    <span class="muted"><?= er_h($w['desc']) ?> · Belohnung: Wochenheld 🏅</span>
                 </div>
             </div>
         <?php endforeach; ?>

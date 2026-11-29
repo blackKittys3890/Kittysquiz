@@ -9,6 +9,8 @@ const ACHIEVEMENTS = [
     'nerven'       => ['name' => 'Nerven aus Stahl', 'desc' => 'Ein Duell nach Rückstand in der letzten Frage gedreht', 'icon' => '🧊'],
     'vielseitig'   => ['name' => 'Alleskönner', 'desc' => 'In mindestens fünf verschiedenen Spielmodi gespielt', 'icon' => '🎭'],
     'comeback'     => ['name' => 'Comeback', 'desc' => 'Nach Rückstand gewonnen', 'icon' => '🔥'],
+    'nachteule'    => ['name' => 'Nachteule', 'desc' => 'Eine richtige Antwort zwischen 0 und 4 Uhr nachts', 'icon' => '🦉'],
+    'frueh'        => ['name' => 'Frühaufsteher', 'desc' => 'Eine richtige Antwort zwischen 5 und 7 Uhr morgens', 'icon' => '🌅'],
 ];
 
 // Sonder-Badges aus dem Adventskalender (eigene Badges)
@@ -16,6 +18,7 @@ const ADVENT_BADGES = [
     'adventsheld' => ['name' => 'Adventsheld', 'icon' => '🎄'],
     'lebkuchen'   => ['name' => 'Lebkuchen-Profi', 'icon' => '🍪'],
     'schneeflocke' => ['name' => 'Schneeflocke', 'icon' => '❄️'],
+    'wochenheld'  => ['name' => 'Wochenheld', 'icon' => '🏅'],
 ];
 
 // Verleiht ein Achievement (nur einmal). Gibt true zurück, wenn es neu verliehen wurde.
@@ -41,6 +44,15 @@ function achievements_of(string $userKey): array
 function achievement_check_answer(string $userKey, bool $richtig, int $ms): void
 {
     if ($richtig && $ms > 0 && $ms < 1500) achievement_grant($userKey, 'blitzfinger');
+}
+
+// Uhrzeit: Nachteule und Frühaufsteher (Berliner Zeit)
+function achievement_check_time(string $userKey, bool $richtig): void
+{
+    if (!$richtig) return;
+    $h = (int)(new DateTime('now', new DateTimeZone('Europe/Berlin')))->format('G');
+    if ($h < 5) achievement_grant($userKey, 'nachteule');
+    elseif ($h < 8) achievement_grant($userKey, 'frueh');
 }
 
 // Gastgeber: zehn Räume erstellt
