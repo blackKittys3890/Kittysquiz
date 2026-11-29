@@ -1,5 +1,5 @@
 <?php
-// Version 1.6
+// Version 1.7
 // API-Schlüssel pro Konto: verschlüsselt speichern (AES-256-GCM), nur serverseitig verwenden.
 // Benötigt in config.php: define('API_KEY_SECRET', 'langer-zufälliger-text-mindestens-32-zeichen');
 // Modelle (Standard, im Code änderbar): Groq openai/gpt-oss-120b, Gemini gemini-3.5-flash,
@@ -206,7 +206,7 @@ function ak_post(string $url, array $headers, array $body): string
 }
 
 // Eine Anfrage an den gewählten Anbieter mit dem Key des Kontos. Gibt den Antworttext zurück.
-function ak_chat(string $provider, string $apiKey, string $system, string $userText, int $maxTokens = 2000): string
+function ak_chat(string $provider, string $apiKey, string $system, string $userText, int $maxTokens = 2000, array $extra = []): string
 {
     $model = AK_MODELS[$provider] ?? '';
     if ($model === '') throw new RuntimeException('Dieser Anbieter kann noch keine KI-Anfragen.');
@@ -237,9 +237,9 @@ function ak_chat(string $provider, string $apiKey, string $system, string $userT
         'deepseek' => 'https://api.deepseek.com/chat/completions',
     ];
     $raw = ak_post($urls[$provider], ['Authorization: Bearer ' . $apiKey],
-        ['model' => $model, 'temperature' => 0.7, 'max_tokens' => $maxTokens,
-         'messages' => [['role' => 'system', 'content' => $system], ['role' => 'user', 'content' => $userText]]]);
+        array_merge(['model' => $model, 'temperature' => 0.7, 'max_tokens' => $maxTokens,
+         'messages' => [['role' => 'system', 'content' => $system], ['role' => 'user', 'content' => $userText]]], $extra));
     $r = json_decode($raw, true);
     return (string)($r['choices'][0]['message']['content'] ?? '');
 }
-// Version 1.6
+// Version 1.7

@@ -1,5 +1,5 @@
 <?php
-// Version 1.1
+// Version 1.2
 // KI-Richter: bewertet eine getippte Antwort gegen die hinterlegte Lösung.
 // Nutzt den Schlüssel des Raum-Hosts (Standard-KI). Schnell: nur ein kurzer Aufruf, keine Erklärung.
 require_once dirname(__DIR__, 1) . '/config.php';
@@ -8,6 +8,17 @@ require_once dirname(__DIR__, 1) . '/auth.php';
 require_once dirname(__DIR__, 1) . '/api_keys_lib.php';
 
 header('Content-Type: application/json; charset=utf-8');
+
+// Protokoll: jede Bewertung mit Dauer, Anbieter und Ergebnis (logs/ki_richter.log)
+function ki_richter_log(array $zeile): void
+{
+    $dir = __DIR__ . '/logs';
+    if (!is_dir($dir)) @mkdir($dir, 0775, true);
+    if (!file_exists($dir . '/.htaccess')) @file_put_contents($dir . '/.htaccess', "Require all denied\nDeny from all\n");
+    $zeile['zeit'] = date('Y-m-d H:i:s');
+    @file_put_contents($dir . '/ki_richter.log', json_encode($zeile, JSON_UNESCAPED_UNICODE) . "\n", FILE_APPEND | LOCK_EX);
+}
+$kr_start = microtime(true);
 
 function ki_richter_out(int $code, array $data): void
 {
@@ -35,10 +46,17 @@ $host = $st->fetchColumn();
 if ($host === false) ki_richter_out(403, ['ok' => false, 'error' => 'Nicht im Raum.']);
 
 // Schlüssel des Hosts (Standard-KI), in Testkonten ggf. über den Eigentümer
+// Schnelle Anbieter zuerst (Groq ist meist am schnellsten, Claude am langsamsten)
+const KR_SCHNELL_REIHE = ['groq', 'deepseek', 'openai', 'gemini', 'claude'];
 $provider = null;
 $ov = ak_overview((string)$host);
-foreach (AK_PROVIDERS as $pid => $_p) {
+foreach (KR_SCHNELL_REIHE as $pid) {
     if (ak_is_ki_provider($pid) && isset($ov[$pid])) { $provider = $pid; break; }
+}
+if ($provider === null) {
+    foreach (AK_PROVIDERS as $pid => $_p) {
+        if (ak_is_ki_provider($pid) && isset($ov[$pid])) { $provider = $pid; break; }
+    }
 }
 if ($provider === null) ki_richter_out(400, ['ok' => false, 'error' => 'Der Host hat keinen KI-Schlüssel hinterlegt.']);
 $key = ak_get((string)$host, $provider);
@@ -54,7 +72,10 @@ function ki_richter_norm(string $t): string
 $normAntwort = ki_richter_norm($antwort);
 foreach (preg_split('/\s*(\/|;|\||,| oder )\s*/u', $loesung) as $teil) {
     $n = ki_richter_norm((string)$teil);
-    if ($n !== '' && $n === $normAntwort) ki_richter_out(200, ['ok' => true, 'richtig' => true, 'grund' => 'Stimmt.']);
+    if ($n !== '' && $n === $normAntwort) {
+        ki_richter_log(['raum' => $code, 'methode' => 'exakt', 'anbieter' => '-', 'ms' => round((microtime(true) - $kr_start) * 1000), 'richtig' => true, 'antwort' => $antwort, 'loesung' => $loesung]);
+        ki_richter_out(200, ['ok' => true, 'richtig' => true, 'grund' => 'Stimmt.']);
+    }
 }
 
 $system = 'Du bewertest eine Quizantwort auf Deutsch. Vergleiche die Antwort mit der Lösung. '
@@ -63,14 +84,17 @@ $system = 'Du bewertest eine Quizantwort auf Deutsch. Vergleiche die Antwort mit
 $user = "Frage: {$frage}\nLösung: {$loesung}\nAntwort: {$antwort}";
 
 try {
-    $raw = ak_chat($provider, $key, $system, $user, 60);
+    $extra = $provider === 'groq' ? ['reasoning_effort' => 'low'] : [];
+    $raw = ak_chat($provider, $key, $system, $user, 60, $extra);
 } catch (Throwable $e) {
+    ki_richter_log(['raum' => $code, 'methode' => 'ki', 'anbieter' => $provider, 'ms' => round((microtime(true) - $kr_start) * 1000), 'fehler' => $e->getMessage(), 'antwort' => $antwort, 'loesung' => $loesung]);
     ki_richter_out(502, ['ok' => false, 'error' => 'Die KI konnte nicht bewerten: ' . $e->getMessage()]);
 }
 $json = null;
 if (preg_match('/\{.*\}/s', $raw, $m)) $json = json_decode($m[0], true);
 $richtig = is_array($json) && !empty($json['richtig']);
 $grund = is_array($json) ? mb_substr((string)($json['grund'] ?? ''), 0, 200) : '';
+ki_richter_log(['raum' => $code, 'methode' => 'ki', 'anbieter' => $provider, 'ms' => round((microtime(true) - $kr_start) * 1000), 'richtig' => $richtig, 'antwort' => $antwort, 'loesung' => $loesung, 'grund' => $grund]);
 ki_richter_out(200, ['ok' => true, 'richtig' => $richtig, 'grund' => $grund]);
 
-// Version 1.1
+// Version 1.2
