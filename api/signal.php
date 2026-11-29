@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
 
@@ -22,6 +22,15 @@ if (!$room) {
     exit;
 }
 $roomId = $room['id'];
+
+// Nur Mitglieder des Raums dürfen Signale senden oder empfangen
+$m = db()->prepare('SELECT 1 FROM kr_room_players WHERE room_id = ? AND discord_id = ?');
+$m->execute([$roomId, (string)$me]);
+if (!$m->fetchColumn()) {
+    http_response_code(403);
+    echo '[]';
+    exit;
+}
 
 // Alte Signale aufräumen
 db()->exec('DELETE FROM kr_signals WHERE created_at < NOW() - INTERVAL 1 MINUTE');
@@ -52,4 +61,4 @@ echo json_encode(array_map(fn($r) => [
     'from_id' => $r['from_id'],
     'payload' => $r['payload'],
 ], $rows));
-// Version 1.0
+// Version 1.1

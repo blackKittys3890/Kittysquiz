@@ -2,7 +2,7 @@
 
 ini_set('display_errors', '1');
 error_reporting(E_ALL);
-// Version 1.0
+// Version 1.1
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
 
@@ -25,8 +25,19 @@ if (!$room) {
     exit;
 }
 
-// Der Host ist Konferenzleiter (kann andere stummschalten und entfernen)
+// Nur Mitglieder des Raums bekommen einen Zugang zum Audio/Video
 $isHost = $room['host_id'] === $user['id'];
+if (!$isHost) {
+    $m = db()->prepare('SELECT 1 FROM kr_room_players WHERE room_id = ? AND discord_id = ?');
+    $m->execute([(int)$room['id'], (string)$user['id']]);
+    if (!$m->fetchColumn()) {
+        http_response_code(403);
+        echo json_encode(['error' => 'not_member']);
+        exit;
+    }
+}
+
+// Der Host ist Konferenzleiter (kann andere stummschalten und entfernen)
 
 $token = livekit_token(
     (string)$user['id'],

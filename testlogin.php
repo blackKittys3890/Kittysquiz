@@ -1,9 +1,16 @@
 <?php
-// Version 1.1
+// Version 1.2
 // Anmeldung für Testkonten mit Passwort (Name oder Nutzer-ID plus Passwort). Gedacht für ein privates Fenster,
 // damit das eigene Konto im normalen Fenster offen bleibt. Das Passwort setzt der Entwickler im Entwickler-Bereich.
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
+
+// Nur mit ausdrücklicher Freigabe in config.php: define('TESTLOGIN_ERLAUBT', true);
+// Auf dem Live-Server ohne diese Zeile ist die Seite gesperrt.
+if (!defined('TESTLOGIN_ERLAUBT') || TESTLOGIN_ERLAUBT !== true) {
+    http_response_code(404);
+    exit('Nicht gefunden.');
+}
 
 function tl_h($s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 
