@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Rätsel des Tages: eine feste Frage pro Tag (für alle gleich), jeder Spieler darf einmal antworten.
 // Punkte = Punktwert der Frage bei richtiger Antwort. Darunter die Wochen-Rangliste.
 require_once __DIR__ . '/config.php';
@@ -31,7 +31,7 @@ $count = (int)db()->query('SELECT COUNT(*) FROM kr_questions')->fetchColumn();
 $question = null;
 if ($count > 0) {
     $idx = crc32($today) % $count;
-    $stmt = db()->prepare('SELECT id, points, question, answer FROM kr_questions ORDER BY id LIMIT 1 OFFSET ' . (int)$idx);
+    $stmt = db()->prepare('SELECT id, points, question, answer, image_url FROM kr_questions ORDER BY id LIMIT 1 OFFSET ' . (int)$idx);
     $stmt->execute();
     $question = $stmt->fetch() ?: null;
 }
@@ -121,6 +121,9 @@ $ranking = $st->fetchAll();
         <p>Heute gibt es noch kein Rätsel.</p>
     <?php else: ?>
         <p class="frage"><?= nl2br(rd_h($question['question'])) ?></p>
+        <?php $bild = trim((string)($question['image_url'] ?? '')); if ($bild !== '' && preg_match('#^https?://#i', $bild)): ?>
+        <p><img src="<?= rd_h($bild) ?>" alt="Bild zur Frage" style="max-width:100%;border-radius:12px;margin:8px 0"></p>
+        <?php endif; ?>
         <p><span class="pts"><?= (int)$question['points'] ?> Punkte</span></p>
 
         <?php if ($message): ?><p class="msg"><?= rd_h($message) ?></p><?php endif; ?>
@@ -159,4 +162,4 @@ $ranking = $st->fetchAll();
 </div>
 </body>
 </html>
-<!-- Version 1.0 -->
+<!-- Version 1.1 -->

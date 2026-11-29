@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // KI-Richter: bewertet eine getippte Antwort gegen die hinterlegte Lösung.
 // Nutzt den Schlüssel des Raum-Hosts (Standard-KI). Schnell: nur ein kurzer Aufruf, keine Erklärung.
 require_once dirname(__DIR__, 1) . '/config.php';
@@ -44,13 +44,26 @@ if ($provider === null) ki_richter_out(400, ['ok' => false, 'error' => 'Der Host
 $key = ak_get((string)$host, $provider);
 if (!$key) ki_richter_out(400, ['ok' => false, 'error' => 'Der Schlüssel konnte nicht gelesen werden.']);
 
+// Schneller Weg: stimmt die Antwort exakt mit einer Lösung überein (Groß-/Kleinschreibung und Satzzeichen egal), ohne KI
+function ki_richter_norm(string $t): string
+{
+    $t = mb_strtolower(trim($t));
+    $t = strtr($t, ['ä' => 'ae', 'ö' => 'oe', 'ü' => 'ue', 'ß' => 'ss']);
+    return preg_replace('/[^a-z0-9]+/', '', $t);
+}
+$normAntwort = ki_richter_norm($antwort);
+foreach (preg_split('/\s*(\/|;|\||,| oder )\s*/u', $loesung) as $teil) {
+    $n = ki_richter_norm((string)$teil);
+    if ($n !== '' && $n === $normAntwort) ki_richter_out(200, ['ok' => true, 'richtig' => true, 'grund' => 'Stimmt.']);
+}
+
 $system = 'Du bewertest eine Quizantwort auf Deutsch. Vergleiche die Antwort mit der Lösung. '
     . 'Kleine Schreibfehler, Groß-/Kleinschreibung, Artikel und gleichbedeutende Formulierungen zählen als richtig. '
     . 'Antworte NUR mit JSON in dieser Form: {"richtig": true oder false, "grund": "höchstens ein kurzer Satz"}';
 $user = "Frage: {$frage}\nLösung: {$loesung}\nAntwort: {$antwort}";
 
 try {
-    $raw = ak_chat($provider, $key, $system, $user);
+    $raw = ak_chat($provider, $key, $system, $user, 60);
 } catch (Throwable $e) {
     ki_richter_out(502, ['ok' => false, 'error' => 'Die KI konnte nicht bewerten: ' . $e->getMessage()]);
 }
@@ -59,3 +72,5 @@ if (preg_match('/\{.*\}/s', $raw, $m)) $json = json_decode($m[0], true);
 $richtig = is_array($json) && !empty($json['richtig']);
 $grund = is_array($json) ? mb_substr((string)($json['grund'] ?? ''), 0, 200) : '';
 ki_richter_out(200, ['ok' => true, 'richtig' => $richtig, 'grund' => $grund]);
+
+// Version 1.1

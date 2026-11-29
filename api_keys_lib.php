@@ -1,5 +1,5 @@
 <?php
-// Version 1.5
+// Version 1.6
 // API-Schlüssel pro Konto: verschlüsselt speichern (AES-256-GCM), nur serverseitig verwenden.
 // Benötigt in config.php: define('API_KEY_SECRET', 'langer-zufälliger-text-mindestens-32-zeichen');
 // Modelle (Standard, im Code änderbar): Groq openai/gpt-oss-120b, Gemini gemini-3.5-flash,
@@ -206,7 +206,7 @@ function ak_post(string $url, array $headers, array $body): string
 }
 
 // Eine Anfrage an den gewählten Anbieter mit dem Key des Kontos. Gibt den Antworttext zurück.
-function ak_chat(string $provider, string $apiKey, string $system, string $userText): string
+function ak_chat(string $provider, string $apiKey, string $system, string $userText, int $maxTokens = 2000): string
 {
     $model = AK_MODELS[$provider] ?? '';
     if ($model === '') throw new RuntimeException('Dieser Anbieter kann noch keine KI-Anfragen.');
@@ -214,7 +214,7 @@ function ak_chat(string $provider, string $apiKey, string $system, string $userT
     if ($provider === 'claude') {
         $raw = ak_post('https://api.anthropic.com/v1/messages',
             ['x-api-key: ' . $apiKey, 'anthropic-version: 2023-06-01'],
-            ['model' => $model, 'max_tokens' => 2000, 'system' => $system,
+            ['model' => $model, 'max_tokens' => $maxTokens, 'system' => $system,
              'messages' => [['role' => 'user', 'content' => $userText]]]);
         $r = json_decode($raw, true);
         return (string)($r['content'][0]['text'] ?? '');
@@ -225,7 +225,7 @@ function ak_chat(string $provider, string $apiKey, string $system, string $userT
             ['x-goog-api-key: ' . $apiKey],
             ['systemInstruction' => ['parts' => [['text' => $system]]],
              'contents' => [['role' => 'user', 'parts' => [['text' => $userText]]]],
-             'generationConfig' => ['temperature' => 0.7]]);
+             'generationConfig' => ['temperature' => 0.7, 'maxOutputTokens' => $maxTokens]]);
         $r = json_decode($raw, true);
         return (string)($r['candidates'][0]['content']['parts'][0]['text'] ?? '');
     }
@@ -237,8 +237,9 @@ function ak_chat(string $provider, string $apiKey, string $system, string $userT
         'deepseek' => 'https://api.deepseek.com/chat/completions',
     ];
     $raw = ak_post($urls[$provider], ['Authorization: Bearer ' . $apiKey],
-        ['model' => $model, 'temperature' => 0.7,
+        ['model' => $model, 'temperature' => 0.7, 'max_tokens' => $maxTokens,
          'messages' => [['role' => 'system', 'content' => $system], ['role' => 'user', 'content' => $userText]]]);
     $r = json_decode($raw, true);
     return (string)($r['choices'][0]['message']['content'] ?? '');
 }
+// Version 1.6
