@@ -1,0 +1,38 @@
+# Version 1.0
+# KI-Crawler und KI-Trainingsbots: kein Zugriff auf KittysRätsel.
+# Suchmaschinen (Google, Bing usw.) bleiben erlaubt.
+
+User-agent: GPTBot
+User-agent: ChatGPT-User
+User-agent: OAI-SearchBot
+User-agent: ClaudeBot
+User-agent: Claude-Web
+User-agent: Claude-User
+User-agent: Claude-SearchBot
+User-agent: anthropic-ai
+User-agent: Google-Extended
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: CCBot
+User-agent: Bytespider
+User-agent: Meta-ExternalAgent
+User-agent: Meta-ExternalFetcher
+User-agent: FacebookBot
+User-agent: Amazonbot
+User-agent: Applebot-Extended
+User-agent: cohere-ai
+User-agent: Diffbot
+User-agent: ImagesiftBot
+User-agent: Omgilibot
+User-agent: YouBot
+User-agent: DuckAssistBot
+Disallow: /
+
+User-agent: *
+Disallow: /admin/
+Disallow: /api/
+Disallow: /modes/
+Disallow: /profile/
+Disallow: /passwort/
+Disallow: /loeschung/
+# Version 1.0

@@ -1,0 +1,10 @@
+# Version 1.0
+# KI-Crawler per User-Agent sperren (Apache mit mod_rewrite).
+# Hinweis: Bots können ihren User-Agent fälschen, deshalb ist das nur ein Schutz gegen die bekannten Bots.
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteCond %{HTTP_USER_AGENT} (GPTBot|ChatGPT-User|OAI-SearchBot|ClaudeBot|Claude-Web|Claude-User|Claude-SearchBot|anthropic-ai|Google-Extended|PerplexityBot|Perplexity-User|CCBot|Bytespider|Meta-ExternalAgent|Meta-ExternalFetcher|FacebookBot|Amazonbot|Applebot-Extended|cohere-ai|Diffbot|ImagesiftBot|Omgilibot|YouBot|DuckAssistBot) [NC]
+RewriteRule .* - [F,L]
+</IfModule>
+
+# Version 1.0
