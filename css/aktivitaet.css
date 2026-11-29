@@ -1,0 +1,14 @@
+/* Version 1.0 – Aktivitäts-Modus */
+body { margin:0; min-height:100vh; padding:20px; box-sizing:border-box; font-family: system-ui, sans-serif; color:#fff;
+    background: linear-gradient(160deg, #1d1b3a, #2c1046 60%, #14233b); text-align:center; }
+a { color:#9ff0ff; }
+.akt-modus { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin:12px 0 20px; }
+.akt-karte { max-width:560px; margin:0 auto; background: rgba(255,255,255,.08); border-radius:16px; padding:20px; }
+.akt-kategorie { opacity:.7; font-size:14px; }
+.akt-begriff { font-size:34px; font-weight:bold; margin:12px 0; }
+.akt-tabu { color:#ffb3c6; margin-bottom:10px; }
+.akt-zeit { font-size:56px; font-weight:bold; margin:8px 0; }
+.akt-knoepfe { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+.akt-knoepfe button, .akt-btn { padding:12px 18px; border:none; border-radius:12px; background:#3ddbc4; color:#1f1438; font-weight:bold; font-size:16px; cursor:pointer; text-decoration:none; }
+.akt-knoepfe .grau, .akt-btn.grau { background:#555; color:#fff; }
+.akt-info { min-height:24px; font-weight:bold; }

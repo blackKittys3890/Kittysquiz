@@ -1,5 +1,5 @@
 <?php
-// Version 1.8
+// Version 1.9
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 
@@ -65,6 +65,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $answer   = trim($_POST['answer'] ?? '');
         $spotify  = trim($_POST['spotify_url'] ?? '');
         $spotifyUrl = $spotify !== '' ? $spotify : null;
+        // Tabu-Wörter für den Aktivitäts-Modus: kommagetrennt, max. 10, je 30 Zeichen
+        $tabuListe = array_values(array_filter(array_map(fn($t) => mb_substr(trim($t), 0, 30), explode(',', (string)($_POST['tabu'] ?? ''))), fn($t) => $t !== ''));
+        $tabu = $tabuListe ? implode(',', array_slice($tabuListe, 0, 10)) : null;
 
         $stmt = db()->prepare('SELECT owner_id FROM kr_categories WHERE id = ?');
         $stmt->execute([$catId]);
@@ -100,12 +103,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             if ($action === 'add_question') {
-                db()->prepare('INSERT INTO kr_questions (category_id, points, question, answer, image_url, spotify_url) VALUES (?, ?, ?, ?, ?, ?)')
-                    ->execute([$catId, $points, $question, $answer, $imageUrl, $spotifyUrl]);
+                db()->prepare('INSERT INTO kr_questions (category_id, points, question, answer, image_url, spotify_url, tabu) VALUES (?, ?, ?, ?, ?, ?, ?)')
+                    ->execute([$catId, $points, $question, $answer, $imageUrl, $spotifyUrl, $tabu]);
                 flash('Frage gespeichert.');
             } else {
-                db()->prepare('UPDATE kr_questions SET points = ?, question = ?, answer = ?, image_url = ?, spotify_url = ? WHERE id = ?')
-                    ->execute([$points, $question, $answer, $imageUrl, $spotifyUrl, $qid]);
+                db()->prepare('UPDATE kr_questions SET points = ?, question = ?, answer = ?, image_url = ?, spotify_url = ?, tabu = ? WHERE id = ?')
+                    ->execute([$points, $question, $answer, $imageUrl, $spotifyUrl, $tabu, $qid]);
                 flash('Frage aktualisiert.');
             }
         }
@@ -347,6 +350,9 @@ $isOwner = $selected && $selected['owner_id'] === $me;
                         <label>Antwort
                             <textarea name="answer" required><?= htmlspecialchars($editQ['answer']) ?></textarea>
                         </label>
+                        <label>Tabu-Wörter für den Aktivitäts-Modus (optional, durch Komma getrennt)
+                            <input type="text" name="tabu" maxlength="300" value="<?= htmlspecialchars((string)($editQ['tabu'] ?? '')) ?>" placeholder="Hund, bellen, Knochen">
+                        </label>
                         <label>Spotify-Link (optional, der Song ist die Frage)
                             <input type="url" name="spotify_url" value="<?= htmlspecialchars($editQ['spotify_url'] ?? '') ?>" placeholder="https://open.spotify.com/track/...">
                         </label>
@@ -376,6 +382,9 @@ $isOwner = $selected && $selected['owner_id'] === $me;
                         </label>
                         <label>Antwort
                             <textarea name="answer" required></textarea>
+                        </label>
+                        <label>Tabu-Wörter für den Aktivitäts-Modus (optional, durch Komma getrennt)
+                            <input type="text" name="tabu" maxlength="300" value="<?= htmlspecialchars((string)($editQ['tabu'] ?? '')) ?>" placeholder="Hund, bellen, Knochen">
                         </label>
                         <label>Spotify-Link (optional, der Song ist die Frage)
                             <input type="url" name="spotify_url" placeholder="https://open.spotify.com/track/...">

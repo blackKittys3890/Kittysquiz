@@ -69,3 +69,6 @@ CREATE TABLE IF NOT EXISTS kr_pack_feedback (
   user_key VARCHAR(190) NOT NULL,
   PRIMARY KEY (category_id, user_key)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Aktivitäts-Modus: Tabu-Wörter je Frage
+ALTER TABLE kr_questions ADD COLUMN tabu VARCHAR(300) NULL;
