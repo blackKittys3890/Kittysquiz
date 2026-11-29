@@ -2,7 +2,7 @@
 ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
-// Version 8.40
+// Version 8.41
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -372,6 +372,8 @@ db()->prepare('
         let zoomId = null;
 
         let buzzKey = '';
+        let serverOffset = 0;           // Server-Zeit minus Browser-Zeit (ms), kommt aus board_api
+        let buzzBatch = null;           // Buzzer, die innerhalb eines kurzen Fensters eintreffen
         let buzzWinner = null;
         // KI-Richter (Test): getippte Antworten werden automatisch bewertet
         const wrongTeams = {};   // qKey -> Set(team_id), die falsch lagen
@@ -627,7 +629,11 @@ db()->prepare('
                 const res = await fetch('/modes/punkte/board_api.php?code=' + encodeURIComponent(roomCode), { cache: 'no-store' });
                 if (res.ok) {
                     const text = await res.text();
-                    try { state = JSON.parse(text); render(); }
+                    try {
+                        state = JSON.parse(text);
+                        if (state.serverNow) serverOffset = state.serverNow - Date.now();
+                        render();
+                    }
                     catch (err) {
                         console.error("API JSON Fehler:", text);
                         if (!state) { state = { round: 1, teams: [], played: [], active: null, board: [], categories: [] }; render(); }
@@ -919,17 +925,30 @@ db()->prepare('
         function sendBuzz() {
             if (!canBuzz() || !room) return;
             const myTeam = state.teams.find(t => t.id === state.myTeamId);
-            const msg = { t: 'buzz', key: qKey(), id: myId, name: myName, team_id: state.myTeamId, team: myTeam ? myTeam.name : '' };
+            // Zeitstempel in Server-Zeit: entscheidet, wer zuerst gedrückt hat (nicht die Ankunft)
+            const msg = { t: 'buzz', key: qKey(), id: myId, name: myName, team_id: state.myTeamId, team: myTeam ? myTeam.name : '', ts: Date.now() + serverOffset };
             room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify(msg)), { reliable: true }).catch(() => {});
             onBuzz(msg);
         }
+        // Sammelfenster: alle Buzzer innerhalb von 400 ms werden verglichen, der früheste Zeitstempel gewinnt
         function onBuzz(msg) {
             if (!state || msg.key !== qKey() || buzzWinner) return;
             if (msg.team_id === state.turnTeamId) return;
-            buzzWinner = { id: msg.id, name: msg.name, team_id: msg.team_id, team: msg.team, key: msg.key };
+            if (!buzzBatch || buzzBatch.key !== msg.key) {
+                buzzBatch = { key: msg.key, list: [] };
+                setTimeout(finishBuzz, 400);
+            }
+            if (!buzzBatch.list.some(b => b.id === msg.id)) buzzBatch.list.push(msg);
+        }
+        function finishBuzz() {
+            const batch = buzzBatch;
+            buzzBatch = null;
+            if (!batch || batch.key !== qKey() || buzzWinner || !batch.list.length) return;
+            const first = batch.list.reduce((a, b) => ((b.ts ?? Infinity) < (a.ts ?? Infinity) ? b : a));
+            buzzWinner = { id: first.id, name: first.name, team_id: first.team_id, team: first.team, key: first.key };
             // Wer buzzert, bekommt das Textfeld sofort und mit Fokus
-            if (msg.id === myId) answerFocus = true;
-            startJudgeTimeout(msg);
+            if (first.id === myId) answerFocus = true;
+            startJudgeTimeout(first);
             renderQuestion();
         }
 
@@ -1516,4 +1535,4 @@ db()->prepare('
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 8.40 -->
+<!-- Version 8.41 -->

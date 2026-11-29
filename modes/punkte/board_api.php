@@ -1,5 +1,5 @@
 <?php
-// Version 7.23
+// Version 7.24
 // Debug: Fehlermeldungen anzeigen. Nach der Fehlersuche wieder entfernen.
 ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
@@ -434,6 +434,7 @@ echo json_encode([
     'active' => $activeData,
     'board' => $board,
     'categories' => $categories,
+    'serverNow' => (int)round(microtime(true) * 1000),
     'turnTeamId' => $turnTeamId,
     'canPick' => $canPick,
     'aiHost' => (function () use ($rid) {
@@ -447,4 +448,4 @@ echo json_encode([
     'myTeamId' => $myTeamId,
     'myJokerAvailable' => false, // Vereinfacht
 ]);
-// Version 7.23
+// Version 7.24
