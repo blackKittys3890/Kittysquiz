@@ -1,0 +1,128 @@
+/* Version 1.0 – Board-Styles (aus modes/punkte/board.php ausgelagert) */
+        body { font-family: system-ui, sans-serif; background: #1f1438; color: #f5f0ff; margin: 0; padding: 30px; }
+        a { color: #7fe7d9; }
+        h1 { margin: 14px 0 0; }
+        .muted { opacity: .6; font-size: 14px; }
+
+        .topbar { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+        .btn {
+            padding: 10px 16px; border: none; border-radius: 10px;
+            background: #7b2ff7; color: #fff; font-weight: bold; cursor: pointer; text-decoration: none; display: inline-block;
+        }
+        .btn:hover:not(:disabled) { filter: brightness(1.1); }
+        .btn:disabled { opacity: .4; cursor: default; }
+        .btn.danger { background: #ff3b5c; }
+        .btn.grey { background: #444; }
+        .btn.camBtn { background: #3ddbc4; color: #1f1438; }
+        .btn.camBtn.active { background: #ff3ea5; color: #fff; }
+        .btn.hostBtn { background: #f5b400; color: #1f1438; }
+        .btn.block { display: block; width: 100%; margin-top: 8px; box-sizing: border-box; }
+        .btn.small { padding: 6px 10px; font-size: 13px; }
+        .btn.buzz { background: #ff3ea5; font-size: 22px; padding: 18px 40px; min-width: 260px; }
+        .btn.sel { outline: 3px solid #fff; }
+        select.btn { background: #3b2a6b; }
+        .buzzInfo { font-size: 22px; font-weight: bold; color: #f5d000; width: 100%; text-align: center; }
+
+        .turnBar { display: none; margin-top: 14px; padding: 10px 16px; border-radius: 12px; font-weight: bold; color: #fff; text-align: center; text-shadow: 0 1px 3px rgba(0,0,0,.5); }
+        .boardInfo { margin-top: 14px; font-size: 16px; opacity: .85; text-align: center; }
+        .boardInfo b { color: #f5d000; }
+
+        .boardWrap { width: 100%; margin-top: 10px; }
+        .board { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+        .head { background: linear-gradient(180deg, #ff3b5c, #b0123a); border-radius: 12px; padding: 14px 8px; text-align: center; font-weight: bold; min-height: 52px; display: flex; align-items: center; justify-content: center; }
+        .head.clickable { cursor: pointer; }
+        .head.clickable:hover { filter: brightness(1.15); }
+
+        .pts { background: #2c1d52; border-radius: 10px; padding: 16px 8px; text-align: center; font-style: italic; font-weight: bold; color: #c9b8ff; min-height: 56px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .pts.clickable:hover { filter: brightness(1.2); }
+        .pts.open { outline: 3px solid #3ddbc4; }
+        .pts.played { background: #120b22; color: #3ddbc4; font-style: normal; font-size: 22px; cursor: default; }
+        .pts.error-missing { background: #7a1f2c !important; color: #fff; font-style: normal; font-size: 13px; }
+
+        .camBar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 22px; }
+        .lkStatus { font-size: 14px; opacity: .8; }
+
+        .arena { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; margin-top: 16px; }
+        .pcard { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; border: 3px solid #666; background: #1a1030; cursor: pointer; }
+        .pcam { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at top, #3b2a6b, #120b22); }
+        .pcam video { width: 100%; height: 100%; object-fit: cover; }
+        .pph { width: 42%; aspect-ratio: 1; border-radius: 50%; opacity: .9; }
+
+        .pscore { position: absolute; top: 8px; left: 8px; z-index: 2; padding: 3px 10px; border-radius: 12px; font-weight: bold; font-size: 13px; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+        .pscoreHost { background: #f5b400; color: #1f1438; text-shadow: none; }
+        .pmic { position: absolute; top: 8px; right: 8px; z-index: 2; width: 28px; height: 28px; border-radius: 50%; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; font-size: 15px; }
+        .pstate { position: absolute; bottom: 14px; left: 8px; z-index: 2; width: 14px; height: 14px; border-radius: 50%; }
+        .pstate.on { background: #38d26b; box-shadow: 0 0 6px #38d26b; }
+        .pstate.off { background: #f5a623; color: #1f1438; font-size: 10px; line-height: 14px; text-align: center; font-weight: bold; }
+
+        .pname { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); z-index: 2; display: flex; align-items: center; gap: 6px; padding: 3px 12px 3px 3px; border-radius: 20px; color: #fff; font-weight: bold; font-size: 13px; max-width: 90%; box-sizing: border-box; }
+        .pavwrap { position: relative; width: 22px; height: 22px; flex-shrink: 0; }
+        .pav { width: 22px; height: 22px; border-radius: 50%; background: #1a1030; display: block; border: 1px solid rgba(255,255,255,.6); box-sizing: border-box; }
+        .pdeco { position: absolute; left: -17%; top: -17%; width: 134%; height: 134%; pointer-events: none; }
+        .pnametext { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+        .zoom { position: fixed; inset: 0; background: rgba(0,0,0,.85); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 20px; z-index: 50; box-sizing: border-box; }
+        .zoomBox { width: min(92vw, 960px); }
+        .zoomBox .pcard { width: 100%; cursor: default; }
+        .zoomBox .pph { width: 30%; }
+        .zoomBox .pname { font-size: 18px; }
+        .zoomBox .pav { width: 36px; height: 36px; }
+        .zoomBox .pavwrap { width: 36px; height: 36px; }
+
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 40; }
+        .modal .box { background: #2c1d52; border-radius: 16px; padding: 24px; width: min(480px, 100%); max-height: 85vh; overflow: auto; box-sizing: border-box; }
+        .modal h3 { margin-top: 0; }
+        .modal .section { margin-top: 20px; }
+        .prow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.1); }
+        .swatch { width: 18px; height: 18px; border-radius: 50%; display: inline-block; margin-right: 8px; flex-shrink: 0; }
+        .tsel { padding: 6px 8px; border-radius: 8px; border: none; background: #3b2a6b; color: #fff; }
+        .addTeam { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; align-items: center; }
+        .addTeam input[type=text] { flex: 1; min-width: 140px; padding: 10px; border: none; border-radius: 10px; }
+        .addTeam input[type=color] { width: 52px; height: 42px; border: none; background: none; padding: 0; }
+        .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+
+        .question { position: fixed; inset: 0; background: rgba(10,5,25,.75); pointer-events: none; display: none; align-items: center; justify-content: center; padding: 30px; z-index: 30; }
+        .qbox { pointer-events: auto; background: linear-gradient(160deg, #2c1d52, #1a1030); border: 3px solid #3ddbc4; border-radius: 20px; padding: 36px; width: min(900px, 100%); text-align: center; box-sizing: border-box; }
+        .qCategory { font-size: 18px; opacity: .85; margin-bottom: 14px; }
+        .qText { font-size: 32px; font-weight: bold; white-space: pre-wrap; line-height: 1.3; }
+
+        .qImage { display: block; margin: 16px auto; max-width: 100%; max-height: 300px; border-radius: 12px; object-fit: contain; cursor: zoom-in; transition: transform 0.2s; }
+        .qImage:hover { transform: scale(1.02); }
+
+        .qPreview { margin-top: 16px; font-size: 14px; opacity: .7; }
+        .qAnswer { margin-top: 24px; padding: 14px; border-radius: 12px; background: rgba(255,210,0,.15); border: 2px dashed #f5b400; font-size: 20px; white-space: pre-wrap; }
+        .qWait { margin-top: 24px; opacity: .7; font-size: 18px; }
+        .qButtons { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 28px; }
+        .qButtons .btn { min-width: 170px; }
+        .resolve { width: 100%; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+        .rlabel { font-weight: bold; opacity: .85; margin-top: 6px; }
+
+        .image-zoom { position: fixed; inset: 0; background: rgba(0,0,0,.95); display: none; align-items: center; justify-content: center; z-index: 100; cursor: zoom-out; padding: 20px; box-sizing: border-box; }
+        .image-zoom img { max-width: 100%; max-height: 100%; border-radius: 8px; object-fit: contain; box-shadow: 0 0 40px rgba(255,255,255,0.1); }
+
+        @media (max-width: 700px) {
+            body { padding: 14px; }
+            h1 { font-size: 20px; }
+            .topbar { gap: 10px; margin-top: 50px; }
+            .boardWrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 10px -14px 0; padding: 0 14px 8px; }
+            .board { grid-template-columns: repeat(6, minmax(120px, 1fr)); gap: 6px; min-width: 760px; }
+            .head { font-size: 13px; padding: 10px 6px; min-height: 44px; }
+            .pts { font-size: 16px; min-height: 44px; padding: 10px 4px; }
+            .pts.played { font-size: 18px; }
+            .camBar { gap: 8px; }
+            .camBar .btn { flex: 1 1 auto; padding: 10px 12px; font-size: 14px; }
+            .arena { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+            .pname { font-size: 11px; }
+            .modal .box { padding: 16px; }
+            .qbox { padding: 20px; }
+            .qText { font-size: 22px; }
+            .qAnswer { font-size: 16px; }
+            .qButtons .btn { min-width: 0; flex: 1 1 45%; }
+        }
+        .pcard.speaking { box-shadow: 0 0 0 3px #38d26b, 0 0 18px #38d26b; border-color: #38d26b !important; }
+        .pcard { transition: box-shadow .12s ease, border-color .12s ease; }
+        .volRow { display: flex; gap: 10px; align-items: center; justify-content: center; margin-top: 10px; color: #fff; }
+        .volRow input { width: min(360px, 80%); }
+        .btn.active { outline: 3px solid #fff; }
+    
+/* Version 1.0 */
