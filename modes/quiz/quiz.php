@@ -1,5 +1,5 @@
 <?php
-// Version 2.3
+// Version 2.4
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 // modes/quiz/quiz.php – Quiz-Duell (Kahoot-artig). NUR Lehrkräfte können Räume starten, Fragen anlegen und steuern.
@@ -227,11 +227,14 @@ function quiz_answer(int $rid, string $me, int $choice): array
         [$rid, $me, $qno, $choice, $points, $elapsed]);
     if ($ins->rowCount() === 0) return ['ok' => false, 'error' => 'Schon beantwortet.'];
     // Empfehlung: nach dem fünften verschiedenen Quiz wird dem Werbenden gutgeschrieben
-    referral_check($me);
-    achievement_check_answer($me, $points > 0, $elapsed);
-    achievement_check_modes($me);
-    achievement_check_time($me, $points > 0);
-    weekly_check($me);
+    // Gäste sammeln keine Statistik, Empfehlungen, Erfolge oder Wochen-Ziele
+    if (!str_starts_with($me, 'guest_')) {
+        referral_check($me);
+        achievement_check_answer($me, $points > 0, $elapsed);
+        achievement_check_modes($me);
+        achievement_check_time($me, $points > 0);
+        weekly_check($me);
+    }
     return ['ok' => true];
 }
 
@@ -709,6 +712,8 @@ const CODE = <?= json_encode($code) ?>;
 const JOIN_LINK = <?= json_encode($joinLink) ?>;
 const IS_HOST = <?= $isHost ? 'true' : 'false' ?>;
 const IS_SPEC = <?= $isSpectator ? 'true' : 'false' ?>;
+const IS_GUEST = <?= $isGuest ? 'true' : 'false' ?>;
+const GAST_HINWEIS = '🎓 Du spielst als Gast. Deine Ergebnisse werden nicht gespeichert. Melde dich an, damit deine Statistik zählt.';
 const IS_TEST = <?= !empty($_SESSION['discord_user']['test']) ? 'true' : 'false' ?>;
 const URL_ROOM = '/modes/quiz/quiz.php?code=' + encodeURIComponent(CODE);
 const COLORS = ['#e74c3c', '#3498db', '#f1c40f', '#2ecc71'];
@@ -771,6 +776,7 @@ function list(arr, withScore) {
 
 function renderLobby() {
     let h = '<div class="card"><h2>Warten auf den Start</h2>';
+    if (IS_GUEST) h += `<p class="small"><strong>${esc(GAST_HINWEIS)}</strong></p>`;
     if (IS_HOST) {
         h += `<p>Raum-Code: <span class="code">${esc(CODE)}</span></p>
               <p><label><input type="checkbox" id="buzzOn" ${buzzOn ? 'checked' : ''}> Buzzer-Modus (nur ein Team antwortet)</label></p>
@@ -865,6 +871,7 @@ function renderReveal() {
 
 function renderDone() {
     let h = '<div class="card"><h2>Ergebnis</h2>';
+    if (IS_GUEST) h += `<p class="small"><strong>${esc(GAST_HINWEIS)}</strong></p>`;
     if (IS_HOST || IS_SPEC) {
         h += '<table><tr><th>Platz</th><th>Name</th><th>Punkte</th></tr>' +
             (st.ranking || []).map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.name)}</td><td>${r.score}</td></tr>`).join('') +
@@ -1000,4 +1007,4 @@ poll();
 </body>
 </html>
 
-<!-- Version 2.1 -->
+<!-- Version 2.4 -->
