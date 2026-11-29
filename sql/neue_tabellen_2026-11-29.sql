@@ -72,3 +72,6 @@ CREATE TABLE IF NOT EXISTS kr_pack_feedback (
 
 -- Aktivitäts-Modus: Tabu-Wörter je Frage
 ALTER TABLE kr_questions ADD COLUMN tabu VARCHAR(300) NULL;
+
+-- Zweite Profilfarbe (Premium)
+ALTER TABLE kr_profiles ADD COLUMN profil_farbe2 VARCHAR(7) NULL;

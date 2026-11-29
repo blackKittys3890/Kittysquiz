@@ -1,5 +1,5 @@
 <?php
-// Version 1.26
+// Version 1.27
 // Profil: Konto-Übersicht, E-Mail ändern (mit Bestätigung), Passwort ändern (nur lokal), Konto löschen.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
@@ -47,7 +47,7 @@ function avatar_history_sync(string $key, array $links): void
 // Profil-Zeile holen, für Discord/Google beim ersten Aufruf anlegen
 function ensure_profile(string $key, string $name, bool $isLocal): array
 {
-    $st = db()->prepare('SELECT display_name, handle, badge, profil_farbe FROM kr_profiles WHERE user_key = ?');
+    $st = db()->prepare('SELECT display_name, handle, badge, profil_farbe, profil_farbe2 FROM kr_profiles WHERE user_key = ?');
     $st->execute([$key]);
     if ($r = $st->fetch()) return $r;
 
@@ -224,13 +224,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     elseif ($action === 'set_farbe') {
-        // Profilfarbe für den Verlauf: nur ein gültiger Hex-Wert
+        // Profilfarbe für den Verlauf: nur gültige Hex-Werte. Die zweite Farbe ist Premium vorbehalten.
         $farbe = strtolower(trim((string)($_POST['profil_farbe'] ?? '')));
+        $farbe2 = strtolower(trim((string)($_POST['profil_farbe2'] ?? '')));
         if (!preg_match('/^#[0-9a-f]{6}$/', $farbe)) {
             $err = 'Bitte eine gültige Farbe wählen.';
         } else {
-            db()->prepare('UPDATE kr_profiles SET profil_farbe = ? WHERE user_key = ?')->execute([$farbe, $key]);
+            $zweite = null;
+            if (preg_match('/^#[0-9a-f]{6}$/', $farbe2) && premium_active($key)) $zweite = $farbe2;
+            db()->prepare('UPDATE kr_profiles SET profil_farbe = ?, profil_farbe2 = ? WHERE user_key = ?')->execute([$farbe, $zweite, $key]);
             $profile['profil_farbe'] = $farbe;
+            $profile['profil_farbe2'] = $zweite;
             $msg = 'Profilfarbe wurde gespeichert.';
         }
     }
@@ -329,10 +333,19 @@ $email = auth_email_for($key);
             <h2>Profilfarbe</h2>
             <?php $farbe = preg_match('/^#[0-9a-f]{6}$/', (string)($profile['profil_farbe'] ?? '')) ? $profile['profil_farbe'] : '#7c3aed'; ?>
             <p class="muted">Die Farbe bildet mit einer zweiten Farbe einen Verlauf auf deinem Profil.</p>
-            <div style="height:48px;border-radius:12px;background:linear-gradient(90deg,<?= htmlspecialchars($farbe) ?>,#14233b);margin-bottom:10px"></div>
+            <?php
+            $farbe2 = preg_match('/^#[0-9a-f]{6}$/', (string)($profile['profil_farbe2'] ?? '')) ? $profile['profil_farbe2'] : '#14233b';
+            $istPremium = premium_active($key);
+            ?>
+            <div style="height:48px;border-radius:12px;background:linear-gradient(90deg,<?= htmlspecialchars($farbe) ?>,<?= htmlspecialchars($farbe2) ?>);margin-bottom:10px"></div>
             <form method="post" class="invite-form">
                 <input type="hidden" name="action" value="set_farbe">
-                <input type="color" name="profil_farbe" value="<?= htmlspecialchars($farbe) ?>">
+                <label>Farbe 1 <input type="color" name="profil_farbe" value="<?= htmlspecialchars($farbe) ?>"></label>
+                <?php if ($istPremium): ?>
+                    <label>Farbe 2 (Premium) <input type="color" name="profil_farbe2" value="<?= htmlspecialchars($farbe2) ?>"></label>
+                <?php else: ?>
+                    <p class="muted">Die zweite Farbe ist für Premium-Mitglieder. Freunde einladen bringt Premium-Tage.</p>
+                <?php endif; ?>
                 <button type="submit" class="btn">Farbe speichern</button>
             </form>
         </section>
