@@ -2,7 +2,7 @@
 ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
-// Version 8.31
+// Version 8.32
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -701,7 +701,7 @@ db()->prepare('
             overlay.style.display = 'flex';
             document.getElementById('qCategory').textContent = `${a.category} · ${a.points} Punkte` + (state.aiHost ? ' · 🤖 KI-Moderation' : '');
             document.getElementById('qText').textContent = a.question || '';
-            if (isHost && kiAnswer && kiAnswer.key === qKey()) document.getElementById('qText').textContent += '\n\nKI-Antwort: ' + kiAnswer.text;
+            if (isHost && !hostPlays() && kiAnswer && kiAnswer.key === qKey()) document.getElementById('qText').textContent += '\n\nKI-Antwort: ' + kiAnswer.text;
             kiMaybe();
 
             const img = document.getElementById('qImage');
@@ -741,12 +741,15 @@ db()->prepare('
             }
 
             const ans = document.getElementById('qAnswer');
-            if (isHost && a.answer) { ans.style.display = ''; ans.textContent = 'Antwort: ' + a.answer; }
+            if (isHost && !hostPlays() && a.answer) { ans.style.display = ''; ans.textContent = 'Antwort: ' + a.answer; }
             else ans.style.display = 'none';
 
             document.getElementById('qPreview').style.display = (isHost && !a.revealed) ? '' : 'none';
             document.getElementById('qWait').style.display = 'none';
 
+            // Eingetippte Antwort merken, damit sie beim Neuzeichnen nicht verschwindet
+            const prevInp = document.getElementById('kiAntwortInput');
+            const keep = prevInp && prevInp.dataset.key === key ? { v: prevInp.value, focus: document.activeElement === prevInp } : null;
             qButtons.innerHTML = ''; qButtons.style.display = 'flex';
             if (isHost && !hostPlays()) {
                 if (!a.revealed) qButtons.append(makeBtn('Für alle anzeigen', 'btn', revealQuestion));
@@ -767,6 +770,8 @@ db()->prepare('
                     else {
                         const inp = document.createElement('input');
                         inp.id = 'kiAntwortInput';
+                        inp.dataset.key = key;
+                        if (keep) { inp.value = keep.v; if (keep.focus) setTimeout(() => inp.focus(), 0); }
                         inp.maxLength = 200;
                         inp.placeholder = 'Deine Antwort';
                         inp.style.cssText = 'padding:10px;border-radius:8px;border:0;font-size:18px;min-width:220px';
@@ -1442,4 +1447,4 @@ db()->prepare('
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 8.31 -->
+<!-- Version 8.32 -->
