@@ -2,7 +2,7 @@
 ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
-// Version 8.39
+// Version 8.40
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -927,6 +927,8 @@ db()->prepare('
             if (!state || msg.key !== qKey() || buzzWinner) return;
             if (msg.team_id === state.turnTeamId) return;
             buzzWinner = { id: msg.id, name: msg.name, team_id: msg.team_id, team: msg.team, key: msg.key };
+            // Wer buzzert, bekommt das Textfeld sofort und mit Fokus
+            if (msg.id === myId) answerFocus = true;
             startJudgeTimeout(msg);
             renderQuestion();
         }
@@ -1514,4 +1516,4 @@ db()->prepare('
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 8.39 -->
+<!-- Version 8.40 -->
