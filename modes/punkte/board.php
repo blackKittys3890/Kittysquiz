@@ -2,7 +2,7 @@
 ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
-// Version 8.38
+// Version 8.39
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -404,13 +404,16 @@ db()->prepare('
                     const r = await fetch('/ki_richter.php', { method: 'POST', body, cache: 'no-store', signal: ctrl.signal });
                     j = await r.json();
                 } catch (err) {
-                    j = { ok: false };
+                    j = { ok: false, error: 'Keine gültige Antwort vom Server: ' + (err && err.message ? err.message : 'unbekannt') };
                 } finally { clearTimeout(to); }
                 if (!j || !j.ok) {
                     // Bewertung ist fehlgeschlagen: niemand wird bestraft, das Team darf nochmal abschicken
                     judgeBusy = false;
                     if (answerSent === msg.key || answerSent === qKey()) answerSent = null;
+                    const grund = (j && j.error) ? j.error : 'unbekannt';
+                    console.error('KI-Richter Fehler:', grund);
                     publish({ t: 'ki_say', text: 'Die Bewertung hat gerade nicht geklappt. Bitte nochmal abschicken.' });
+                    judgeError = grund;
                     renderQuestion();
                     return;
                 }
@@ -739,6 +742,7 @@ db()->prepare('
 
         // Antwortfeld: dasselbe Element bleibt über alle Neuzeichnungen erhalten (Text und Fokus bleiben)
         let answerInp = null;
+        let judgeError = '';   // letzter Fehler der KI-Bewertung (wird dem Host angezeigt)
         let answerFocus = false;
         function answerField(key, onSend) {
             if (!answerInp || answerInp.dataset.key !== key) {
@@ -770,6 +774,7 @@ db()->prepare('
             overlay.style.display = 'flex';
             document.getElementById('qCategory').textContent = `${a.category} · ${a.points} Punkte` + (state.aiHost ? ' · 🤖 KI-Moderation' : '');
             document.getElementById('qText').textContent = a.question || '';
+            if (isHost && judgeError) document.getElementById('qText').textContent += '\n\nKI-Fehler: ' + judgeError;
             if (isHost && !hostPlays() && kiAnswer && kiAnswer.key === qKey()) document.getElementById('qText').textContent += '\n\nKI-Antwort: ' + kiAnswer.text;
             kiMaybe();
 
@@ -1509,4 +1514,4 @@ db()->prepare('
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 8.38 -->
+<!-- Version 8.39 -->
