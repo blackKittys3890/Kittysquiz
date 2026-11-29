@@ -1,5 +1,5 @@
 <?php
-// Version 1.1
+// Version 1.2
 // Übersicht: Achievements, eigene Badges und Wochen-Ziele (Anzeige)
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
@@ -10,6 +10,7 @@ require_once __DIR__ . '/weekly_lib.php';
 $user = $_SESSION['discord_user'] ?? null;
 if (!$user) { header('Location: /index.php'); exit; }
 $me = (string)$user['id'];
+achievement_check_lazy($me);
 $verdient = achievements_of($me);
 $wochen = weekly_progress($me);
 $st = db()->prepare('SELECT badge_code FROM kr_user_badges WHERE user_key = ?');
@@ -76,4 +77,4 @@ function er_h($s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF
     </div>
 </body>
 </html>
-<!-- Version 1.1 -->
+<!-- Version 1.2 -->

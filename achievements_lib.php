@@ -1,12 +1,15 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Achievements: einmal verdient, für immer sichtbar im Profil.
 // Tabelle kr_achievements (user_key, code, earned_at), siehe SQL unten.
 
 const ACHIEVEMENTS = [
     'blitzfinger'  => ['name' => 'Blitzfinger', 'desc' => 'Eine Frage richtig in unter 1,5 Sekunden beantwortet', 'icon' => '⚡'],
     'gastgeber'    => ['name' => 'Gastgeber', 'desc' => 'Zehn Räume erstellt', 'icon' => '🏠'],
-    'nerven'       => ['name' => 'Nerven aus Stahl', 'desc' => 'Ein Duell nach Rückstand in der letzten Frage gedreht', 'icon' => '🧊'],
+    'nerven'       => ['name' => 'Nerven aus Stahl', 'desc' => 'Fünf richtige Antworten in Folge in einem Raum', 'icon' => '🧊'],
+    'teamkapitaen' => ['name' => 'Teamkapitän', 'desc' => 'Als Gastgeber einen Raum mit mindestens drei Teilnehmern gespielt', 'icon' => '👑'],
+    'architekt'    => ['name' => 'Architekt', 'desc' => 'Fünf eigene Fragen-Kategorien angelegt', 'icon' => '🏛️'],
+    'contentcreator' => ['name' => 'Content Creator', 'desc' => 'Fünfzig eigene Fragen angelegt', 'icon' => '🎬'],
     'vielseitig'   => ['name' => 'Alleskönner', 'desc' => 'In mindestens fünf verschiedenen Spielmodi gespielt', 'icon' => '🎭'],
     'comeback'     => ['name' => 'Comeback', 'desc' => 'Nach Rückstand gewonnen', 'icon' => '🔥'],
     'nachteule'    => ['name' => 'Nachteule', 'desc' => 'Eine richtige Antwort zwischen 0 und 4 Uhr nachts', 'icon' => '🦉'],
@@ -79,3 +82,32 @@ function achievement_check_modes(string $userKey): void
 //   PRIMARY KEY (user_key, code)
 // ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 // Version 1.0
+
+// Nerven aus Stahl: fünf richtige Antworten in Folge in einem Raum (Gäste werden vorher ausgeschlossen)
+function achievement_check_streak(string $userKey, int $rid): void
+{
+    $st = db()->prepare('SELECT points FROM kr_quiz_answers WHERE room_id = ? AND discord_id = ? ORDER BY qno');
+    $st->execute([$rid, $userKey]);
+    $lauf = 0;
+    foreach ($st->fetchAll(PDO::FETCH_COLUMN) as $p) {
+        $lauf = ((int)$p > 0) ? $lauf + 1 : 0;
+        if ($lauf >= 5) { achievement_grant($userKey, 'nerven'); return; }
+    }
+}
+
+// Achievements, die aus dem Datenbestand berechnet werden (beim Öffnen der Erfolge-Seite geprüft)
+function achievement_check_lazy(string $userKey): void
+{
+    $st = db()->prepare('SELECT COUNT(*) FROM kr_categories WHERE owner_id = ?');
+    $st->execute([$userKey]);
+    if ((int)$st->fetchColumn() >= 5) achievement_grant($userKey, 'architekt');
+
+    $st = db()->prepare('SELECT COUNT(*) FROM kr_questions q JOIN kr_categories c ON c.id = q.category_id WHERE c.owner_id = ?');
+    $st->execute([$userKey]);
+    if ((int)$st->fetchColumn() >= 50) achievement_grant($userKey, 'contentcreator');
+
+    $st = db()->prepare('SELECT COUNT(*) FROM kr_rooms r JOIN (SELECT room_id, COUNT(*) AS c FROM kr_room_players GROUP BY room_id) p ON p.room_id = r.id WHERE r.host_id = ? AND p.c >= 3');
+    $st->execute([$userKey]);
+    if ((int)$st->fetchColumn() >= 1) achievement_grant($userKey, 'teamkapitaen');
+}
+// Version 1.1

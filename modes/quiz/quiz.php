@@ -1,5 +1,5 @@
 <?php
-// Version 2.5
+// Version 2.6
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 // modes/quiz/quiz.php – Quiz-Duell (Kahoot-artig). NUR Lehrkräfte können Räume starten, Fragen anlegen und steuern.
@@ -233,6 +233,7 @@ function quiz_answer(int $rid, string $me, int $choice): array
         achievement_check_answer($me, $points > 0, $elapsed);
         achievement_check_modes($me);
         achievement_check_time($me, $points > 0);
+        achievement_check_streak($me, $rid);
         weekly_check($me);
     }
     return ['ok' => true];
@@ -1023,4 +1024,4 @@ poll();
 </body>
 </html>
 
-<!-- Version 2.5 -->
+<!-- Version 2.6 -->
