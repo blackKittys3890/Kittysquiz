@@ -2,7 +2,7 @@
 ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
-// Version 8.36
+// Version 8.37
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -801,7 +801,8 @@ db()->prepare('
 
             // Eingetippte Antwort merken, damit sie beim Neuzeichnen nicht verschwindet
             qButtons.innerHTML = ''; qButtons.style.display = 'flex';
-            if (isHost && !hostPlays()) {
+            // Host, der nicht mitspielt – oder mitspielt, aber vor dem Aufdecken bei KI-Moderation (Confirm-Button)
+            if (isHost && (!hostPlays() || (state.aiHost && !a.revealed))) {
                 if (!a.revealed) qButtons.append(state.aiHost ? makeBtn('✅ Confirm – Frage anzeigen', 'btn hostBtn', revealQuestion) : makeBtn('Für alle anzeigen', 'btn', revealQuestion));
                 else {
                     if (!a.timer_started_at && !a.timerPaused) qButtons.append(makeBtn('⏱ 20s Timer starten', 'btn hostBtn', startTimer));
@@ -1491,4 +1492,4 @@ db()->prepare('
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 8.36 -->
+<!-- Version 8.37 -->
