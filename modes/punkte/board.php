@@ -2,7 +2,7 @@
 ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
-// Version 8.41
+// Version 8.42
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -746,6 +746,76 @@ db()->prepare('
             } catch (e) { logShare('KI-Testspieler: ' + e.message); }
         }
 
+        // ---- Richter-Ergebnis mit Abstimmung, Live-Reaktionen ----
+        const judgeVotes = {};   // key => { gnaedig: Set, streng: Set }
+        function showJudgeBanner(msg) {
+            let box = document.getElementById('judgeBanner');
+            if (!box) {
+                box = document.createElement('div');
+                box.id = 'judgeBanner';
+                box.style.cssText = 'position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:9998;background:#2c1f55;color:#fff;padding:12px 16px;border-radius:14px;max-width:92%;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.4)';
+                document.body.appendChild(box);
+            }
+            const key = qKey() + ':' + (msg.name || '') + ':' + Date.now();
+            judgeVotes[key] = { gnaedig: new Set(), streng: new Set() };
+            const titel = msg.richtig ? `✅ Richtig, ${msg.name || ''}!` : `❌ Leider daneben, ${msg.name || ''}`;
+            box.innerHTML = '';
+            const t1 = document.createElement('div'); t1.style.fontWeight = 'bold'; t1.textContent = titel;
+            const t2 = document.createElement('div'); t2.style.opacity = '.9'; t2.style.margin = '6px 0'; t2.textContent = msg.grund ? '🤖 ' + msg.grund : '';
+            const row = document.createElement('div'); row.style.display = 'flex'; row.style.gap = '8px'; row.style.justifyContent = 'center';
+            const counts = { gnaedig: 0, streng: 0 };
+            const bG = document.createElement('button'), bS = document.createElement('button');
+            bG.className = 'btn grey'; bS.className = 'btn grey';
+            const paint = () => {
+                bG.textContent = `🙏 Gnädig (${judgeVotes[key].gnaedig.size})`;
+                bS.textContent = `😤 Zu streng (${judgeVotes[key].streng.size})`;
+            };
+            const vote = (v) => { publish({ t: 'ki_vote', key, v, id: myId }); };
+            bG.onclick = () => vote('gnaedig');
+            bS.onclick = () => vote('streng');
+            paint();
+            row.append(bG, bS);
+            box.append(t1, t2, row);
+            box.dataset.key = key;
+            clearTimeout(box._hide);
+            box._hide = setTimeout(() => box.remove(), 20000);
+        }
+        function onJudgeVote(msg) {
+            const box = document.getElementById('judgeBanner');
+            if (!box || box.dataset.key !== msg.key || !judgeVotes[msg.key]) return;
+            const other = msg.v === 'gnaedig' ? 'streng' : 'gnaedig';
+            judgeVotes[msg.key][other].delete(msg.id);
+            judgeVotes[msg.key][msg.v].add(msg.id);
+            const btns = box.querySelectorAll('button');
+            if (btns[0]) btns[0].textContent = `🙏 Gnädig (${judgeVotes[msg.key].gnaedig.size})`;
+            if (btns[1]) btns[1].textContent = `😤 Zu streng (${judgeVotes[msg.key].streng.size})`;
+        }
+        const REAKTIONEN = [['👏', 'Applaus'], ['😅', 'Zu knapp!'], ['🤖', 'KI-Verdacht']];
+        function createReactionBar() {
+            if (document.getElementById('reactBar')) return;
+            const bar = document.createElement('div');
+            bar.id = 'reactBar';
+            bar.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:9997;display:flex;gap:6px';
+            REAKTIONEN.forEach(([emoji, text]) => {
+                const b = document.createElement('button');
+                b.className = 'btn grey';
+                b.textContent = emoji;
+                b.title = text;
+                b.onclick = () => { publish({ t: 'react', emoji, text, name: myName }); showReaction(emoji, text, myName); };
+                bar.appendChild(b);
+            });
+            document.body.appendChild(bar);
+        }
+        function showReaction(emoji, text, name) {
+            const f = document.createElement('div');
+            f.textContent = `${emoji} ${text}${name ? ' – ' + name : ''}`;
+            f.style.cssText = 'position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:9999;background:rgba(0,0,0,.6);color:#fff;padding:10px 16px;border-radius:12px;font-size:22px;font-weight:bold;pointer-events:none;transition:opacity .6s';
+            document.body.appendChild(f);
+            setTimeout(() => { f.style.opacity = '0'; }, 1800);
+            setTimeout(() => f.remove(), 2500);
+        }
+        createReactionBar();
+
         // Antwortfeld: dasselbe Element bleibt über alle Neuzeichnungen erhalten (Text und Fokus bleiben)
         let answerInp = null;
         let judgeError = '';   // letzter Fehler der KI-Bewertung (wird dem Host angezeigt)
@@ -988,7 +1058,9 @@ db()->prepare('
                     if (buzzWinner && buzzWinner.id === msg.id) buzzWinner = null;
                     if (state) renderQuestion();
                 }
-                else if (msg.t === 'ki_result') refresh();
+                else if (msg.t === 'ki_result') { showJudgeBanner(msg); refresh(); }
+                else if (msg.t === 'ki_vote') onJudgeVote(msg);
+                else if (msg.t === 'react') showReaction(msg.emoji, msg.text, msg.name);
             } catch (e) {}
         }
 
@@ -1535,4 +1607,4 @@ db()->prepare('
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 8.41 -->
+<!-- Version 8.42 -->

@@ -1,0 +1,65 @@
+<?php
+// Version 1.0
+// Übersicht: Achievements, eigene Badges und Wochen-Ziele (Anzeige)
+require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/achievements_lib.php';
+
+$user = $_SESSION['discord_user'] ?? null;
+if (!$user) { header('Location: /index.php'); exit; }
+$me = (string)$user['id'];
+$verdient = achievements_of($me);
+$st = db()->prepare('SELECT badge_code FROM kr_user_badges WHERE user_key = ?');
+$st->execute([$me]);
+$badges = array_column($st->fetchAll(), 'badge_code');
+function er_h($s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
+?>
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="/icon.ico" type="image/x-icon">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Erfolge – KittysRätsel</title>
+    <style>
+        body { margin:0; min-height:100vh; font-family: system-ui, sans-serif; color:#fff; padding:20px; box-sizing:border-box;
+            background: linear-gradient(160deg, #1d1b3a, #2c1046 60%, #14233b); }
+        .card { max-width:720px; margin:14px auto; background: rgba(255,255,255,.08); border-radius:16px; padding:16px; }
+        .item { display:flex; gap:12px; align-items:center; padding:8px 0; border-bottom:1px solid rgba(255,255,255,.08); }
+        .item:last-child { border-bottom:none; }
+        .ico { font-size:28px; width:40px; text-align:center; }
+        .aus { opacity:.4; }
+        .muted { opacity:.75; font-size:14px; }
+        a { color:#9ff0ff; }
+    </style>
+</head>
+<body>
+    <p style="max-width:720px;margin:0 auto"><a href="/lobby.php">← Zur Lobby</a> · <a href="/advent.php">🎄 Adventskalender</a></p>
+    <div class="card">
+        <h2>🏆 Achievements</h2>
+        <?php foreach (ACHIEVEMENTS as $code => $a):
+            $ok = isset($verdient[$code]); ?>
+            <div class="item <?= $ok ? '' : 'aus' ?>">
+                <div class="ico"><?= $a['icon'] ?></div>
+                <div>
+                    <strong><?= er_h($a['name']) ?></strong><?= $ok ? ' ✓' : '' ?><br>
+                    <span class="muted"><?= er_h($a['desc']) ?></span>
+                </div>
+            </div>
+        <?php endforeach; ?>
+    </div>
+    <div class="card">
+        <h2>🎖️ Eigene Badges</h2>
+        <?php if (!$badges): ?>
+            <p class="muted">Noch keine Badges. Der Adventskalender verteilt welche. 🎄</p>
+        <?php endif; ?>
+        <?php foreach ($badges as $code):
+            $b = ADVENT_BADGES[$code] ?? null;
+            if (!$b) continue; ?>
+            <div class="item"><div class="ico"><?= $b['icon'] ?></div><div><strong><?= er_h($b['name']) ?></strong></div></div>
+        <?php endforeach; ?>
+    </div>
+</body>
+</html>
+<!-- Version 1.0 -->

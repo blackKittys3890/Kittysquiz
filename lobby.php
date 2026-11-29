@@ -3,11 +3,12 @@ ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 
-// Version 3.38
+// Version 3.39
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/referral_lib.php';
+require_once __DIR__ . '/achievements_lib.php';
 
 // Empfehlung verknüpfen, sobald der Nutzer angemeldet ist
 if (!empty($_SESSION['discord_user']) && !is_guest()) referral_attach((string)$_SESSION['discord_user']['id']);
@@ -46,6 +47,7 @@ db()->prepare("DELETE FROM kr_room_players WHERE LEFT(discord_id, 6) = 'guest_' 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'create') {
     $code = strtoupper(substr(str_shuffle('ABCDEFGHJKLMNPQRSTUVWXYZ23456789'), 0, 6));
     db()->prepare('INSERT INTO kr_rooms (code, host_id) VALUES (?, ?)')->execute([$code, $me]);
+    achievement_check_rooms($me);
     header('Location: /modes/punkte/board.php?code=' . $code);
     exit;
 }
