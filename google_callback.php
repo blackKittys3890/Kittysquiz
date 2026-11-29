@@ -1,5 +1,5 @@
 <?php
-// Version 1.4
+// Version 1.5
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
@@ -75,6 +75,9 @@ $_SESSION['discord_user'] = [
 ];
 
 $_SESSION['discord_user'] = auth_apply_profile($_SESSION['discord_user']);
+// Kurze Begrüßung nach dem Anmelden (wird in der Lobby einmal angezeigt)
+$_SESSION['begruessung'] = (string)($_SESSION['discord_user']['name'] ?? $_SESSION['discord_user']['username'] ?? '');
+
 
 // E-Mail von Google übernehmen (nur wenn bestätigt und frei)
 auth_store_provider_email($main, (string)($info['email'] ?? ''), !empty($info['email_verified']));
@@ -89,4 +92,4 @@ $target = $_SESSION['after_login'] ?? 'lobby.php';
 unset($_SESSION['after_login']);
 header('Location: ' . $target);
 exit;
-// Version 1.4
+// Version 1.5

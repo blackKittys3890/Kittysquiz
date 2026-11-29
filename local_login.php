@@ -1,5 +1,5 @@
 <?php
-// Version 1.5
+// Version 1.6
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
@@ -60,6 +60,9 @@ $user = [
     'decoration' => null,
 ];
 $_SESSION['discord_user'] = $user;
+// Kurze Begrüßung nach dem Anmelden (wird in der Lobby einmal angezeigt)
+$_SESSION['begruessung'] = (string)($_SESSION['discord_user']['name'] ?? $_SESSION['discord_user']['username'] ?? '');
+
 
 if (!empty($_POST['remember'])) {
     remember_set($user);
@@ -69,4 +72,4 @@ $target = $_SESSION['after_login'] ?? 'lobby.php';
 unset($_SESSION['after_login']);
 header('Location: ' . $target);
 exit;
-// Version 1.5
+// Version 1.6

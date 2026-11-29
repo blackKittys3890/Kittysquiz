@@ -138,6 +138,10 @@ try {
         .nav-icon { font-size: 22px; line-height: 1; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; background: rgba(255, 255, 255, .08); flex-shrink: 0; }    </style>
 </head>
 <body>
+<?php if (!empty($_SESSION['begruessung'])): $bg = htmlspecialchars((string)$_SESSION['begruessung'], ENT_QUOTES, 'UTF-8'); unset($_SESSION['begruessung']); ?>
+<div id="begruessung" style="position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:9999;background:#2c1f55;color:#fff;padding:12px 20px;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.35);font-weight:bold;max-width:90%;text-align:center">Schön dich wieder zu sehen, <?= $bg ?>! 👋</div>
+<script>setTimeout(() => { const b = document.getElementById('begruessung'); if (b) b.remove(); }, 4000);</script>
+<?php endif; ?>
 <div class="page">
 
     <header class="topbar">
