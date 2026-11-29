@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Übersicht: Achievements, eigene Badges und Wochen-Ziele (Anzeige)
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
@@ -37,7 +37,7 @@ function er_h($s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF
     </style>
 </head>
 <body>
-    <p style="max-width:720px;margin:0 auto"><a href="/lobby.php">← Zur Lobby</a> · <a href="/advent.php">🎄 Adventskalender</a></p>
+    <p style="max-width:720px;margin:0 auto"><a href="/lobby.php">← Zur Lobby</a> · <a href="/advent.php">🎄 Adventskalender</a> · <a href="/meine_statistik.php">📊 Meine Statistik</a></p>
     <div class="card">
         <h2>🏆 Achievements</h2>
         <?php foreach (ACHIEVEMENTS as $code => $a):
@@ -76,4 +76,4 @@ function er_h($s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF
     </div>
 </body>
 </html>
-<!-- Version 1.0 -->
+<!-- Version 1.1 -->
