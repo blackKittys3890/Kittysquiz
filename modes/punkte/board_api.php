@@ -1,5 +1,5 @@
 <?php
-// Version 7.22
+// Version 7.23
 // Debug: Fehlermeldungen anzeigen. Nach der Fehlersuche wieder entfernen.
 ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
@@ -229,13 +229,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // --- Auflösen (Punkte vergeben) ---
     if ($action === 'resolve') {
         if (!$isHost) fail(403, 'host');
+        // Transaktion mit Sperre: zwei gleichzeitige Auflösungen vergeben die Punkte nur einmal
+        db()->beginTransaction();
         $active = q('
             SELECT a.*, q.answer 
             FROM kr_active a 
             JOIN kr_questions q ON q.id = a.question_id 
             WHERE a.room_id = ?
+            FOR UPDATE
         ', [$rid])->fetch();
-        if (!$active) fail(400, 'noactive');
+        if (!$active) { db()->rollBack(); fail(400, 'noactive'); }
 
         $mode = $_POST['mode'] ?? 'none'; // right, wrong, none
         $stealTeamId = (int)($_POST['steal_team_id'] ?? 0);
@@ -268,6 +271,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             q('UPDATE kr_rooms SET turn_team_id = ? WHERE id = ?', [$teamIds[$nextIdx], $rid]);
         }
 
+        db()->commit();
         echo json_encode(['ok' => true]);
         exit;
     }
@@ -443,4 +447,4 @@ echo json_encode([
     'myTeamId' => $myTeamId,
     'myJokerAvailable' => false, // Vereinfacht
 ]);
-// Version 7.21
+// Version 7.23
