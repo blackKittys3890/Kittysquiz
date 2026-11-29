@@ -2,7 +2,7 @@
 ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
-// Version 8.34
+// Version 8.35
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -380,7 +380,6 @@ db()->prepare('
             if (room) room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify(msg)), { reliable: true }).catch(() => {});
         }
         function markWrong(key, teamId) { (wrongTeams[key] = wrongTeams[key] || new Set()).add(teamId); }
-        let mainKey = null;   // Frage, für die das Team am Zug bestätigt hat
         function sendAnswer(text, mode = 'steal') {
             const ans = { t: 'answer', mode, key: qKey(), id: myId, name: myName, team_id: state.myTeamId, text };
             publish(ans);
@@ -719,6 +718,29 @@ db()->prepare('
             } catch (e) { logShare('KI-Testspieler: ' + e.message); }
         }
 
+        // Antwortfeld: dasselbe Element bleibt über alle Neuzeichnungen erhalten (Text und Fokus bleiben)
+        let answerInp = null;
+        let answerFocus = false;
+        function answerField(key, onSend) {
+            if (!answerInp || answerInp.dataset.key !== key) {
+                const inp = document.createElement('input');
+                inp.dataset.key = key;
+                inp.maxLength = 200;
+                inp.placeholder = 'Deine Antwort';
+                inp.autocomplete = 'off';
+                inp.style.cssText = 'padding:10px;border-radius:8px;border:0;font-size:18px;min-width:220px';
+                inp.addEventListener('focus', () => { answerFocus = true; });
+                inp.addEventListener('blur', () => { answerFocus = false; });
+                inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && inp.value.trim()) inp._send(inp.value.trim()); });
+                answerInp = inp;
+            }
+            const inp = answerInp;
+            inp._send = onSend;
+            const btn = makeBtn('Abschicken', 'btn', () => { if (inp.value.trim()) inp._send(inp.value.trim()); });
+            if (answerFocus) setTimeout(() => inp.focus(), 0);
+            return [inp, btn];
+        }
+
         function renderQuestion() {
             const a = state.active;
             const key = qKey();
@@ -776,8 +798,6 @@ db()->prepare('
             document.getElementById('qWait').style.display = 'none';
 
             // Eingetippte Antwort merken, damit sie beim Neuzeichnen nicht verschwindet
-            const prevInp = document.getElementById('kiAntwortInput');
-            const keep = prevInp && prevInp.dataset.key === key ? { v: prevInp.value, focus: document.activeElement === prevInp } : null;
             qButtons.innerHTML = ''; qButtons.style.display = 'flex';
             if (isHost && !hostPlays()) {
                 if (!a.revealed) qButtons.append(makeBtn('Für alle anzeigen', 'btn', revealQuestion));
@@ -793,40 +813,13 @@ db()->prepare('
                 }
                 qButtons.append(makeBtn('Abbrechen', 'btn grey', cancelQuestion));
             } else {
-                // Team am Zug: bestätigen, dann Antwort tippen (ohne Buzzer)
+                // Team am Zug: die Auswahl wurde schon beim Wählen bestätigt, also direkt tippen (ohne Buzzer)
                 if (state.aiHost && a.revealed && !buzzWinner && state.myTeamId && state.myTeamId === state.turnTeamId && resolveMain !== 'wrong') {
                     if (answerSent === qKey()) qButtons.append(el('div', 'buzzInfo', 'Antwort gesendet – die KI bewertet …'));
-                    else if (mainKey === qKey()) {
-                        const prevM = document.getElementById('kiAntwortInput');
-                        const keepM = prevM && prevM.dataset.key === key ? { v: prevM.value, focus: document.activeElement === prevM } : null;
-                        const inpM = document.createElement('input');
-                        inpM.id = 'kiAntwortInput';
-                        inpM.dataset.key = key;
-                        inpM.maxLength = 200;
-                        inpM.placeholder = 'Deine Antwort';
-                        inpM.style.cssText = 'padding:10px;border-radius:8px;border:0;font-size:18px;min-width:220px';
-                        if (keepM) { inpM.value = keepM.v; if (keepM.focus) setTimeout(() => inpM.focus(), 0); }
-                        const send = () => { if (inpM.value.trim()) sendAnswer(inpM.value.trim(), 'main'); };
-                        inpM.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
-                        qButtons.append(inpM, makeBtn('Abschicken', 'btn', send));
-                    } else {
-                        qButtons.append(makeBtn('✋ Wir antworten (bestätigen)', 'btn hostBtn', () => {
-                            if (confirm('Antwort für euer Team jetzt abgeben?')) { mainKey = qKey(); renderQuestion(); }
-                        }));
-                    }
+                    else qButtons.append(...answerField(key, (t) => sendAnswer(t, 'main')));
                 } else if (buzzWinner && buzzWinner.id === myId) {
                     if (answerSent === qKey()) qButtons.append(el('div', 'buzzInfo', 'Antwort gesendet – die KI bewertet …'));
-                    else {
-                        const inp = document.createElement('input');
-                        inp.id = 'kiAntwortInput';
-                        inp.dataset.key = key;
-                        if (keep) { inp.value = keep.v; if (keep.focus) setTimeout(() => inp.focus(), 0); }
-                        inp.maxLength = 200;
-                        inp.placeholder = 'Deine Antwort';
-                        inp.style.cssText = 'padding:10px;border-radius:8px;border:0;font-size:18px;min-width:220px';
-                        inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && inp.value.trim()) sendAnswer(inp.value.trim()); });
-                        qButtons.append(inp, makeBtn('Abschicken', 'btn', () => { if (inp.value.trim()) sendAnswer(inp.value.trim()); }));
-                    }
+                    else qButtons.append(...answerField(key, (t) => sendAnswer(t)));
                 } else if (buzzWinner) {
                     const text = buzzWinner.id === myId ? '🔔 Du hast zuerst gedrückt!' : `🔔 ${buzzWinner.name} (${buzzWinner.team}) hat zuerst gedrückt`;
                     qButtons.append(el('div', 'buzzInfo', text));
@@ -1496,4 +1489,4 @@ db()->prepare('
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 8.34 -->
+<!-- Version 8.35 -->
