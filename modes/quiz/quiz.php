@@ -1,5 +1,5 @@
 <?php
-// Version 2.0
+// Version 2.1
 ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
@@ -705,6 +705,8 @@ const IS_TEST = <?= !empty($_SESSION['discord_user']['test']) ? 'true' : 'false'
 const URL_ROOM = '/modes/quiz/quiz.php?code=' + encodeURIComponent(CODE);
 const COLORS = ['#e74c3c', '#3498db', '#f1c40f', '#2ecc71'];
 const LETTERS = ['A', 'B', 'C', 'D'];
+// Formen zusätzlich zu den Farben (für Farbenblinde)
+const SYMBOLS = ['▲', '●', '■', '★'];
 const root = document.getElementById('root');
 const flashEl = document.getElementById('flash');
 let st = null, recvAt = 0, busy = false, buzzOn = false;
@@ -821,7 +823,7 @@ function renderQuestion() {
         const hidden = st.hidden || [];
         h += `<div class="opts">${q.options.map((o, i) => hidden.includes(i)
                 ? `<div class="opt" style="visibility:hidden"></div>`
-                : `<button class="opt" style="background:${COLORS[i]}" data-choice="${i}" ${(answered || left <= 0 || !st.can_answer || IS_SPEC) ? 'disabled' : ''}>${LETTERS[i]}: ${esc(o)}</button>`).join('')}</div>`;
+                : `<button class="opt" style="background:${COLORS[i]}" data-choice="${i}" ${(answered || left <= 0 || !st.can_answer || IS_SPEC) ? 'disabled' : ''}>${SYMBOLS[i]} ${LETTERS[i]}: ${esc(o)}</button>`).join('')}</div>`;
         if (answered) h += '<p>Antwort abgegeben. Die Auflösung folgt.</p>';
         if (st.buzzer && !st.can_answer && !IS_SPEC) {
             h += st.buzz ? `<p>${esc(st.buzz.name)} hat gebuzzt.</p>` : `<button class="btn ok" data-buzz="1">BUZZER</button>`;
@@ -938,6 +940,19 @@ root.addEventListener('change', (e) => {
     if (e.target && e.target.id === 'buzzOn') buzzOn = e.target.checked;
 });
 
+// Tastatur: 1–4 wählt die Antwort, Leertaste drückt den Buzzer (nur wenn gerade möglich)
+document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (/^[1-4]$/.test(e.key)) {
+        const b = root.querySelector(`button[data-choice="${Number(e.key) - 1}"]`);
+        if (b && !b.disabled) { e.preventDefault(); b.click(); }
+    } else if (e.key === ' ') {
+        const b = root.querySelector('button[data-buzz]');
+        if (b && !b.disabled) { e.preventDefault(); b.click(); }
+    }
+});
+
 root.addEventListener('click', async (e) => {
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
@@ -977,4 +992,4 @@ poll();
 </body>
 </html>
 
-<!-- Version 2.0 -->
+<!-- Version 2.1 -->
