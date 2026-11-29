@@ -2,7 +2,7 @@
 ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
-// Version 8.37
+// Version 8.38
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -396,9 +396,25 @@ db()->prepare('
             const mode = msg.mode || 'steal';
             try {
                 const body = new URLSearchParams({ code: roomCode, question: state.active.question || '', solution: state.active.answer || '', answer: msg.text || '' });
-                const r = await fetch('/ki_richter.php', { method: 'POST', body, cache: 'no-store' });
-                const j = await r.json();
-                const richtig = !!(j.ok && j.richtig);
+                // Mit Zeitlimit: hängt die Bewertung, bleibt die Sperre sonst für immer aktiv
+                const ctrl = new AbortController();
+                const to = setTimeout(() => ctrl.abort(), 20000);
+                let j;
+                try {
+                    const r = await fetch('/ki_richter.php', { method: 'POST', body, cache: 'no-store', signal: ctrl.signal });
+                    j = await r.json();
+                } catch (err) {
+                    j = { ok: false };
+                } finally { clearTimeout(to); }
+                if (!j || !j.ok) {
+                    // Bewertung ist fehlgeschlagen: niemand wird bestraft, das Team darf nochmal abschicken
+                    judgeBusy = false;
+                    if (answerSent === msg.key || answerSent === qKey()) answerSent = null;
+                    publish({ t: 'ki_say', text: 'Die Bewertung hat gerade nicht geklappt. Bitte nochmal abschicken.' });
+                    renderQuestion();
+                    return;
+                }
+                const richtig = !!j.richtig;
                 if (mode === 'main') {
                     if (richtig) {
                         await fetch('/modes/punkte/board_api.php', { method: 'POST', body: new URLSearchParams({ code: roomCode, action: 'resolve', mode: 'right', steal_mode: 'none' }), cache: 'no-store' });
@@ -1493,4 +1509,4 @@ db()->prepare('
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 8.37 -->
+<!-- Version 8.38 -->
