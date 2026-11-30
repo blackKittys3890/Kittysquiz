@@ -1,5 +1,5 @@
 <?php
-// Version 1.29
+// Version 1.30
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -83,7 +83,7 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
         .qbox { margin: 16px 0; padding: 24px; min-height: 160px; display: flex; flex-direction: column; align-items: center; justify-content: center;
             background: radial-gradient(ellipse at top, #3f6b4d, #2e5139 75%); border: 10px solid #b8864b; border-radius: 14px;
             box-shadow: inset 0 0 40px rgba(0,0,0,.45), 0 8px 20px rgba(0,0,0,.4); font-size: 26px; text-align: center; white-space: pre-wrap; }
-        .qans { color: #ffe27a; font-size: 18px; margin-top: 8px; }
+        .qans { color: #ffe27a; font-size: 26px; margin-top: 14px; padding-bottom: 4px; border-bottom: 3px solid #ffe27a; }
         .btn { padding: 10px 16px; border: 2px solid #f2f2ee; border-radius: 10px; background: #3f5a42; color: #fff;
             font-weight: bold; cursor: pointer; font-size: 15px; margin: 4px; }
         .btn:disabled { opacity: .4; cursor: default; }
@@ -120,6 +120,15 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
         .dots span.on { background: #ff6b8a; border: 2px solid #fff; }
         .pl { position: relative; border: 6px solid var(--c, #f2f2ee); border-radius: 22px; padding: 18px 10px 30px; min-height: 190px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #20262e; text-align: center; }
         .pl.me { box-shadow: 0 0 0 3px #ffe27a; }
+        .pl { z-index: 1; }
+        .players { position: relative; }
+        .players::before { content: ''; position: absolute; left: -30px; right: -30px; bottom: 6px; height: 36px; z-index: 0; pointer-events: none; transform: rotate(-2.5deg);
+            background: repeating-linear-gradient(90deg, #d9d9d9 0 1px, transparent 1px 14px), linear-gradient(#cfcfcf, #9d9d9d); border-radius: 4px; box-shadow: 0 3px 6px rgba(0,0,0,.35); opacity: .9; }
+        .pl.reveal { background: #ffffff; min-height: 250px; justify-content: center; padding: 18px 14px 34px; }
+        .pl.reveal > :not(.nametag):not(.ans):not(.ans-img):not(.mark) { display: none; }
+        .pl.reveal .ans-img { display: block; width: 100%; max-width: none; height: auto; margin: 0; border-radius: 10px; }
+        .pl.reveal .ans { color: #111; font-family: 'Comic Sans MS', cursive, system-ui; font-size: 26px; min-height: 0; }
+        .pl.reveal .mark { color: #444; font-size: 13px; margin-top: 6px; }
         .nametag::before, .nametag::after { content: ''; position: absolute; top: -7px; width: 36px; height: 13px; background: rgba(230, 220, 190, .8); }
         .nametag::before { left: -10px; transform: rotate(-22deg); }
         .nametag::after { right: -10px; transform: rotate(22deg); }
@@ -624,8 +633,9 @@ function drawPlayers() {
         else if (p.answer) card.append(answerNode(p.answer));
 
         if (isHost && S.phase === 'reveal' && p.answered && !p.out) {
-            card.append(el('div', 'sm', marks[p.id] ? '✓ richtig markiert' : '✗ falsch markiert'));
+            card.append(el('div', 'sm mark', marks[p.id] ? '✓ richtig markiert' : '✗ falsch markiert'));
         }
+        if (['reveal', 'result'].includes(S.phase) && p.answer) card.classList.add('reveal');
         box.append(card);
     }
 }
@@ -1095,4 +1105,4 @@ connectLiveKit();
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 1.29 -->
+<!-- Version 1.30 -->
