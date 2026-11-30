@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Aktivitäts-Modus (Solo-Übung): Ein Begriff aus deinen Fragen oder geteilten Paketen wird gezeigt.
 // Zeichnen, Pantomime oder Beschreiben (dann mit Tabu-Wörtern). 60 Sekunden pro Begriff.
 require_once dirname(__DIR__, 2) . '/config.php';
@@ -13,7 +13,7 @@ $me = (string)$user['id'];
 $modus = in_array($_GET['modus'] ?? '', ['zeichnen', 'pantomime', 'beschreiben'], true) ? $_GET['modus'] : 'zeichnen';
 $st = db()->prepare("SELECT q.id, q.answer, q.tabu, c.name AS kategorie
     FROM kr_questions q JOIN kr_categories c ON c.id = q.category_id
-    WHERE (c.owner_id = ? OR c.geteilt = 1) AND q.answer <> ''
+    WHERE c.modus = 'aktivitaet' AND (c.owner_id = ? OR c.geteilt = 1) AND q.answer <> ''
     ORDER BY RAND() LIMIT 1");
 $st->execute([$me]);
 $begriff = $st->fetch() ?: null;

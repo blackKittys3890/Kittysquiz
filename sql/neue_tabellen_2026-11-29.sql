@@ -75,3 +75,6 @@ ALTER TABLE kr_questions ADD COLUMN tabu VARCHAR(300) NULL;
 
 -- Zweite Profilfarbe (Premium)
 ALTER TABLE kr_profiles ADD COLUMN profil_farbe2 VARCHAR(7) NULL;
+
+-- Modus je Kategorie (Quiz, Punkte, Höher oder tiefer, Aktivität)
+ALTER TABLE kr_categories ADD COLUMN modus VARCHAR(30) NOT NULL DEFAULT 'quiz';

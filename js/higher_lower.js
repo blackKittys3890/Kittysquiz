@@ -1,4 +1,4 @@
-// Version 1.1 – Höher oder tiefer (Solo-Client)
+// Version 1.2 – Höher oder tiefer (Solo-Client)
 (function () {
     let serie = 0;
     let rekord = Number(localStorage.getItem('kr_hl_rekord') || 0);
@@ -23,11 +23,15 @@
             platz.textContent = '?';
         } else {
             platz.className = 'hl-platz';
-            const bild = document.createElement('img');
-            bild.src = item.bild;
-            bild.alt = item.name;
-            bild.onerror = () => { bild.remove(); platz.textContent = '🧱'; };
-            platz.appendChild(bild);
+            if (!item.bild) {
+                platz.textContent = '🧱';
+            } else {
+                const bild = document.createElement('img');
+                bild.src = item.bild;
+                bild.alt = item.name;
+                bild.onerror = () => { bild.remove(); platz.textContent = '🧱'; };
+                platz.appendChild(bild);
+            }
         }
         const name = document.createElement('div');
         name.textContent = item.name;
@@ -89,4 +93,4 @@
     el('hlNeu').addEventListener('click', neueRunde);
     neueRunde();
 })();
-// Version 1.1
+// Version 1.2

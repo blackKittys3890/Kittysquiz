@@ -390,7 +390,7 @@ echo json_encode([
     'phase'          => $g['phase'],
     'round'          => (int)$g['round_no'],
     'category'       => $catName,
-    'categories'     => q('SELECT id, name FROM kr_categories ORDER BY name')->fetchAll(),
+    'categories'     => q("SELECT id, name FROM kr_categories WHERE modus NOT IN ('higher_lower','aktivitaet') ORDER BY name")->fetchAll(),
     'secondsLeft'    => $secondsLeft,
     'viaJoker'       => (bool)$g['via_joker'],
     'question'       => $question,

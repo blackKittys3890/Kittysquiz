@@ -1,5 +1,5 @@
 <?php
-// Version 1.1
+// Version 1.2
 // Higher-Lower mit Bildern (Solo). Ein Bild zeigt den Wert, du tippst, ob das nächste Bild höher oder tiefer liegt.
 // Die Einträge (Bild, Wert) kommen später aus dem Fragen-Editor. Bis dahin gibt es keine Einträge.
 require_once dirname(__DIR__, 2) . '/config.php';
@@ -9,11 +9,15 @@ require_once dirname(__DIR__, 2) . '/auth.php';
 $user = $_SESSION['discord_user'] ?? null;
 if (!$user) { header('Location: /index.php'); exit; }
 
-// Einträge kommen später aus dem Fragen-Editor (noch keine Kategorie hinterlegt)
-const HL_ITEMS = [];
+// Einträge: Fragen aus Kategorien mit Modus „Höher oder tiefer“ (eigene oder geteilte)
+$st = db()->prepare("SELECT q.question, q.answer, q.image_url FROM kr_questions q
+    JOIN kr_categories c ON c.id = q.category_id
+    WHERE c.modus = 'higher_lower' AND (c.owner_id = ? OR c.geteilt = 1)
+    ORDER BY RAND()");
+$st->execute([(string)$user['id']]);
 $items = [];
-foreach (HL_ITEMS as [$name, $slug, $herzen]) {
-    $items[] = ['name' => $name, 'bild' => '/img/higher_lower/' . $slug . '.png', 'herzen' => $herzen];
+foreach ($st->fetchAll() as $z) {
+    $items[] = ['name' => $z['question'], 'bild' => (string)($z['image_url'] ?? ''), 'herzen' => (int)$z['answer']];
 }
 ?>
 <!DOCTYPE html>
@@ -46,4 +50,4 @@ foreach (HL_ITEMS as [$name, $slug, $herzen]) {
     <script src="/js/higher_lower.js?v=1"></script>
 </body>
 </html>
-<!-- Version 1.1 -->
+<!-- Version 1.2 -->

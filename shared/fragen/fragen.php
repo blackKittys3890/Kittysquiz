@@ -1,5 +1,5 @@
 <?php
-// Version 1.9
+// Version 2.0
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 
@@ -9,6 +9,8 @@ if (!$user) {
     exit;
 }
 $me = $user['id'];
+// Modi: welcher Spielmodus die Kategorie nutzt
+const MODI_AUSWAHL = ['quiz' => 'Quiz-Duell', 'punkte' => 'Punkte-Spielfeld', 'higher_lower' => 'Höher oder tiefer', 'aktivitaet' => 'Aktivitäts-Modus'];
 // Fragepaket-Tags (feste Auswahl)
 const PAKET_TAGS = ['schwer' => 'Schwer', 'schnellrunde' => 'Schnellrunde', 'mathe' => 'Mathe', 'fussball' => 'Fußball'];
 $allowedPoints = [100, 200, 300, 400, 500, 600, 1000];
@@ -34,11 +36,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($action === 'add_category') {
         $name = trim($_POST['name'] ?? '');
+        $modus = (string)($_POST['modus'] ?? 'quiz');
+        if (!isset(MODI_AUSWAHL[$modus])) $modus = 'quiz';
         if ($name === '' || mb_strlen($name) > 100) {
             flash('Kategoriename: 1 bis 100 Zeichen.');
         } else {
-            db()->prepare('INSERT INTO kr_categories (owner_id, name) VALUES (?, ?)')
-                ->execute([$me, $name]);
+            db()->prepare('INSERT INTO kr_categories (owner_id, name, modus) VALUES (?, ?, ?)')
+                ->execute([$me, $name, $modus]);
             flash('Kategorie gespeichert.');
         }
     }
@@ -69,14 +73,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $tabuListe = array_values(array_filter(array_map(fn($t) => mb_substr(trim($t), 0, 30), explode(',', (string)($_POST['tabu'] ?? ''))), fn($t) => $t !== ''));
         $tabu = $tabuListe ? implode(',', array_slice($tabuListe, 0, 10)) : null;
 
-        $stmt = db()->prepare('SELECT owner_id FROM kr_categories WHERE id = ?');
+        $stmt = db()->prepare('SELECT owner_id, modus FROM kr_categories WHERE id = ?');
         $stmt->execute([$catId]);
-        $owner = $stmt->fetchColumn();
+        $katZeile = $stmt->fetch();
+        $owner = $katZeile['owner_id'] ?? false;
+        $katModus = $katZeile['modus'] ?? 'quiz';
+        // Höher oder tiefer: Name = Frage, Herzen = Antwort (Zahl), Punkte fest
+        if ($katModus === 'higher_lower') {
+            $points = 100;
+        }
 
         if ($owner !== $me) {
             flash('Du kannst nur Kategorien bearbeiten, die du selbst angelegt hast.');
         } elseif ($spotify !== '' && !preg_match('#^https://open\.spotify\.com/(intl-[a-z]+/)?(track|album|playlist)/[A-Za-z0-9]+#', $spotify)) {
             flash('Der Spotify-Link ist ungültig. Bitte in Spotify „Link kopieren“ wählen und hier einfügen.');
+        } elseif ($katModus === 'higher_lower' && (!ctype_digit($answer) || (int)$answer < 1 || (int)$answer > 1000)) {
+            flash('Bitte die Herzen als Zahl zwischen 1 und 1000 eingeben.');
         } elseif (!in_array($points, $allowedPoints, true) || $question === '' || $answer === '') {
             flash('Bitte Punktwert, Frage und Antwort ausfüllen.');
         } else {
@@ -171,13 +183,13 @@ unset($_SESSION['flash']);
 
 // Eigene Kategorien und die anderer Nutzer, die sie geteilt haben
 $stmt = db()->prepare('
-    SELECT c.id, c.name, c.owner_id, c.geteilt, c.tags, COUNT(DISTINCT q.id) AS qcount,
+    SELECT c.id, c.name, c.owner_id, c.geteilt, c.tags, c.modus, COUNT(DISTINCT q.id) AS qcount,
            (SELECT COUNT(*) FROM kr_pack_feedback f WHERE f.category_id = c.id) AS gut,
            (SELECT COUNT(*) FROM kr_pack_feedback f WHERE f.category_id = c.id AND f.user_key = ?) AS mein_gut
     FROM kr_categories c
     LEFT JOIN kr_questions q ON q.category_id = c.id
     WHERE c.owner_id = ? OR c.geteilt = 1
-    GROUP BY c.id, c.name, c.owner_id, c.geteilt, c.tags
+    GROUP BY c.id, c.name, c.owner_id, c.geteilt, c.tags, c.modus
     ORDER BY c.name
 ');
 $stmt->execute([$me, $me]);
@@ -188,7 +200,7 @@ $questions = [];
 $editQ = null;
 
 if (!empty($_GET['cat'])) {
-    $stmt = db()->prepare('SELECT id, name, owner_id, geteilt, tags FROM kr_categories WHERE id = ? AND (owner_id = ? OR geteilt = 1)');
+    $stmt = db()->prepare('SELECT id, name, owner_id, geteilt, tags, modus FROM kr_categories WHERE id = ? AND (owner_id = ? OR geteilt = 1)');
     $stmt->execute([(int)$_GET['cat'], $me]);
     $selected = $stmt->fetch();
     if ($selected) {
@@ -252,6 +264,13 @@ $isOwner = $selected && $selected['owner_id'] === $me;
             <label>Name
                 <input type="text" name="name" maxlength="100" required>
             </label>
+            <label>Modus
+                <select name="modus">
+                    <?php foreach (MODI_AUSWAHL as $k => $label): ?>
+                        <option value="<?= $k ?>"><?= htmlspecialchars($label) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
             <button type="submit">Kategorie anlegen</button>
         </form>
         <p class="muted">Oder die Fragen gleich mit KI erstellen lassen:</p>
@@ -267,6 +286,7 @@ $isOwner = $selected && $selected['owner_id'] === $me;
                 <tr data-name="<?= htmlspecialchars(mb_strtolower($c['name'])) ?>">
                     <td>
                         <a href="?cat=<?= (int)$c['id'] ?>"><?= htmlspecialchars($c['name']) ?></a>
+                        <span class="muted">[<?= htmlspecialchars(MODI_AUSWAHL[$c['modus']] ?? 'Quiz-Duell') ?>]</span>
                         <?php if ($c['owner_id'] === $me): ?><span class="muted">(deine<?= $c['geteilt'] ? ', geteilt' : '' ?>)</span><?php endif; ?>
                         <?php if (!empty($c['tags'])): ?>
                             <?php foreach (explode(',', $c['tags']) as $t): if (!isset(PAKET_TAGS[$t])) continue; ?>
@@ -337,6 +357,7 @@ $isOwner = $selected && $selected['owner_id'] === $me;
                         <input type="hidden" name="action" value="edit_question">
                         <input type="hidden" name="cat" value="<?= (int)$selected['id'] ?>">
                         <input type="hidden" name="qid" value="<?= (int)$editQ['id'] ?>">
+                        <?php if (!(($selected['modus'] ?? 'quiz') === 'higher_lower')): ?>
                         <label>Punkte
                             <select name="points" required>
                                 <?php foreach ([100, 200, 300, 400, 500, 600, 1000] as $p): ?>
@@ -344,10 +365,11 @@ $isOwner = $selected && $selected['owner_id'] === $me;
                                 <?php endforeach; ?>
                             </select>
                         </label>
-                        <label>Frage
+                        <?php endif; ?>
+                        <label><?= (($selected['modus'] ?? 'quiz') === 'higher_lower') ? 'Name des Motivs' : 'Frage' ?>
                             <textarea name="question" required><?= htmlspecialchars($editQ['question']) ?></textarea>
                         </label>
-                        <label>Antwort
+                        <label><?= (($selected['modus'] ?? 'quiz') === 'higher_lower') ? 'Herzen (Zahl, 1 bis 1000)' : 'Antwort' ?>
                             <textarea name="answer" required><?= htmlspecialchars($editQ['answer']) ?></textarea>
                         </label>
                         <label>Tabu-Wörter für den Aktivitäts-Modus (optional, durch Komma getrennt)
@@ -370,6 +392,7 @@ $isOwner = $selected && $selected['owner_id'] === $me;
                     <form method="post" enctype="multipart/form-data">
                         <input type="hidden" name="action" value="add_question">
                         <input type="hidden" name="cat" value="<?= (int)$selected['id'] ?>">
+                        <?php if (!(($selected['modus'] ?? 'quiz') === 'higher_lower')): ?>
                         <label>Punkte
                             <select name="points" required>
                                 <?php foreach ([100, 200, 300, 400, 500, 600, 1000] as $p): ?>
@@ -377,10 +400,11 @@ $isOwner = $selected && $selected['owner_id'] === $me;
                                 <?php endforeach; ?>
                             </select>
                         </label>
-                        <label>Frage
+                        <?php endif; ?>
+                        <label><?= (($selected['modus'] ?? 'quiz') === 'higher_lower') ? 'Name des Motivs' : 'Frage' ?>
                             <textarea name="question" required></textarea>
                         </label>
-                        <label>Antwort
+                        <label><?= (($selected['modus'] ?? 'quiz') === 'higher_lower') ? 'Herzen (Zahl, 1 bis 1000)' : 'Antwort' ?>
                             <textarea name="answer" required></textarea>
                         </label>
                         <label>Tabu-Wörter für den Aktivitäts-Modus (optional, durch Komma getrennt)

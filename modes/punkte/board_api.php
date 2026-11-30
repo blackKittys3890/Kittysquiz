@@ -418,7 +418,7 @@ if ($active) {
 }
 
 // Kategorien für den Picker
-$categories = q('SELECT id, name FROM kr_categories WHERE id NOT IN (SELECT category_id FROM kr_board WHERE room_id = ? AND slot BETWEEN ? AND ?) ORDER BY name',
+$categories = q("SELECT id, name FROM kr_categories WHERE modus NOT IN ('higher_lower','aktivitaet') AND id NOT IN (SELECT category_id FROM kr_board WHERE room_id = ? AND slot BETWEEN ? AND ?) ORDER BY name",
                 [$rid, $otherOff, $otherOff + 5])->fetchAll();
 
 // Darf ich wählen?
