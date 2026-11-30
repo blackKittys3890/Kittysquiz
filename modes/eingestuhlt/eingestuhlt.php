@@ -1,5 +1,5 @@
 <?php
-// Version 1.41
+// Version 1.42
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -115,7 +115,7 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
         .playersWrap { position: relative; margin-top: 18px; }
         .playersWrap .players { margin-top: 0; }
         .ruler { position: absolute; left: -30px; width: calc(100% + 60px); height: 70px; bottom: 4px; transform: rotate(-2.5deg); z-index: 0; pointer-events: none; filter: drop-shadow(0 4px 6px rgba(0,0,0,.35)); }
-        .eraser { position: absolute; left: -12px; bottom: -20px; width: 150px; height: auto; z-index: 4; transform: rotate(-8deg); pointer-events: none; filter: drop-shadow(0 4px 6px rgba(0,0,0,.35)); }
+        .eraser { position: absolute; left: -12px; bottom: -28px; width: 84px; height: auto; z-index: 4; transform: rotate(-8deg); pointer-events: none; filter: drop-shadow(0 4px 6px rgba(0,0,0,.35)); }
         .pcam16 { width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #15201a; }
         .pcam16 video { width: 100%; height: 100%; object-fit: cover; }
         .dots { position: absolute; top: 10px; right: 12px; display: flex; gap: 5px; }
@@ -203,7 +203,8 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
             .badges { position: absolute; top: 6px; left: 6px; z-index: 2; background: rgba(0,0,0,.6); color: #fff; border-radius: 10px; padding: 3px 9px; font-size: 15px; white-space: nowrap; }
             .nametag { font-size: 13px; padding: 2px 12px; bottom: -12px; }
             .ruler { height: 46px; bottom: 2px; }
-            .eraser { width: 110px; bottom: -16px; }
+            .eraser { width: 84px; bottom: -28px; }
+            .schwamm { position: absolute; right: -12px; bottom: -16px; width: 130px; height: auto; z-index: 4; transform: rotate(6deg); pointer-events: none; filter: drop-shadow(0 4px 6px rgba(0,0,0,.35)); }
         }
         /* Host-Kachel: Kamera groß, Antwort klein oben rechts, Klick tauscht */
         .hostTile { position: relative; overflow: visible; padding: 8px !important; }
@@ -252,7 +253,8 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
     <div id="teacher" class="chalk" style="margin-top:6px;min-height:24px;color:#ffe27a"></div>
     <div class="stage">
         <div class="qbox chalk" id="qbox">Lade …</div>
-        <svg class="eraser" viewBox="0 0 200 120" aria-hidden="true"><rect x="6" y="46" width="188" height="70" rx="10" fill="#f2d33a" stroke="#b08f12" stroke-width="3"/><circle cx="30" cy="84" r="3.2" fill="#d9b21c"/><circle cx="56" cy="99" r="4" fill="#d9b21c"/><circle cx="82" cy="78" r="3" fill="#d9b21c"/><circle cx="106" cy="104" r="4.2" fill="#d9b21c"/><circle cx="132" cy="86" r="3" fill="#d9b21c"/><circle cx="160" cy="102" r="4" fill="#d9b21c"/><circle cx="46" cy="112" r="2.6" fill="#d9b21c"/><circle cx="122" cy="116" r="2.6" fill="#d9b21c"/><circle cx="176" cy="80" r="3.2" fill="#d9b21c"/><circle cx="18" cy="100" r="2.6" fill="#d9b21c"/><circle cx="92" cy="116" r="2.6" fill="#d9b21c"/><circle cx="150" cy="70" r="2.4" fill="#d9b21c"/><rect x="4" y="16" width="192" height="44" rx="9" fill="#1f6b3f" stroke="#124a2a" stroke-width="3"/><path d="M14 26 L60 26 M70 40 L120 40 M130 28 L186 28 M30 50 L90 50 M110 52 L176 52" stroke="#3f8f5f" stroke-width="2" stroke-linecap="round" opacity=".6"/></svg>
+        <svg class="eraser" viewBox="0 0 120 150" aria-hidden="true"><path d="M28 22 Q60 2 92 22 L102 128 Q60 152 20 128 Z" fill="#e8642c" stroke="#8a2e10" stroke-width="3"/><path d="M28 22 Q60 2 92 22 L95 58 Q60 46 25 58 Z" fill="#6f9bb5" stroke="#3d5f78" stroke-width="2"/><ellipse cx="46" cy="40" rx="10" ry="12" fill="#fff" stroke="#222" stroke-width="2"/><ellipse cx="74" cy="38" rx="10" ry="12" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="48" cy="43" r="4.5" fill="#2d3ea8"/><circle cx="76" cy="41" r="4.5" fill="#2d3ea8"/><path d="M44 82 Q60 102 76 82 Z" fill="#5a1a08" stroke="#5a1a08" stroke-width="2" stroke-linejoin="round"/></svg>
+        <svg class="schwamm" viewBox="0 0 200 120" aria-hidden="true"><rect x="6" y="46" width="188" height="70" rx="10" fill="#f2d33a" stroke="#b08f12" stroke-width="3"/><circle cx="30" cy="84" r="3.2" fill="#d9b21c"/><circle cx="56" cy="99" r="4" fill="#d9b21c"/><circle cx="82" cy="78" r="3" fill="#d9b21c"/><circle cx="106" cy="104" r="4.2" fill="#d9b21c"/><circle cx="132" cy="86" r="3" fill="#d9b21c"/><circle cx="160" cy="102" r="4" fill="#d9b21c"/><circle cx="46" cy="112" r="2.6" fill="#d9b21c"/><circle cx="122" cy="116" r="2.6" fill="#d9b21c"/><circle cx="176" cy="80" r="3.2" fill="#d9b21c"/><circle cx="18" cy="100" r="2.6" fill="#d9b21c"/><circle cx="92" cy="116" r="2.6" fill="#d9b21c"/><circle cx="150" cy="70" r="2.4" fill="#d9b21c"/><rect x="4" y="16" width="192" height="44" rx="9" fill="#1f6b3f" stroke="#124a2a" stroke-width="3"/><path d="M14 26 L60 26 M70 40 L120 40 M130 28 L186 28 M30 50 L90 50 M110 52 L176 52" stroke="#3f8f5f" stroke-width="2" stroke-linecap="round" opacity=".6"/></svg>
         <div class="pl hostTile" id="hostTile" style="--c:#f2f2ee">
             <div class="hostBody" id="hostBody"></div>
             <div class="nametag" id="hostNametag"><?= htmlspecialchars($host['username']) ?></div>
@@ -1204,4 +1206,4 @@ connectLiveKit();
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 1.41 -->
+<!-- Version 1.42 -->
