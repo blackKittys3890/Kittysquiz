@@ -78,3 +78,20 @@ ALTER TABLE kr_profiles ADD COLUMN profil_farbe2 VARCHAR(7) NULL;
 
 -- Modus je Kategorie (Quiz, Punkte, Höher oder tiefer, Aktivität)
 ALTER TABLE kr_categories ADD COLUMN modus VARCHAR(30) NOT NULL DEFAULT 'quiz';
+CREATE TABLE IF NOT EXISTS kr_aktivitaet_state (
+  room_id INT NOT NULL PRIMARY KEY,
+  zeichner VARCHAR(190) NOT NULL,
+  zeichner_name VARCHAR(190) NULL,
+  begriff_id INT NULL,
+  begriff VARCHAR(300) NOT NULL,
+  tabu VARCHAR(300) NULL,
+  runde INT NOT NULL DEFAULT 1,
+  beendet TINYINT(1) NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS kr_aktivitaet_punkte (
+  room_id INT NOT NULL,
+  discord_id VARCHAR(190) NOT NULL,
+  punkte INT NOT NULL DEFAULT 0,
+  PRIMARY KEY (room_id, discord_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

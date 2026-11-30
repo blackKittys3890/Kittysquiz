@@ -2,7 +2,7 @@
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 
-// Version 3.42
+// Version 3.43
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
@@ -77,7 +77,8 @@ try {
                          WHERE i.to_key = ? ORDER BY i.id DESC LIMIT 10');
     $st->execute([$me]);
     $pages = ['points' => '/modes/board/board.php', 'hearts' => '/modes/herzen/herzen.php',
-              'eingestuhlt' => '/modes/eingestuhlt/eingestuhlt.php', 'dumm_drauf' => '/modes/dumm_drauf/dumm_drauf.php'];
+              'eingestuhlt' => '/modes/eingestuhlt/eingestuhlt.php', 'dumm_drauf' => '/modes/dumm_drauf/dumm_drauf.php',
+              'aktivitaet' => '/modes/aktivitaet/raum.php'];
     foreach ($st->fetchAll() as $inv) {
         $page = $pages[(string)($inv['mode'] ?? 'points')] ?? '/modes/board/board.php';
         $notes[] = ['text' => ($inv['display_name'] ?: 'Ein Freund') . ' lädt dich in Raum ' . $inv['room_code'] . ' ein',
@@ -265,7 +266,8 @@ try {
             <a class="nav-tile" href="/gast_link.php"><span class="nav-icon">🔗</span>Gast-Link</a>
             <a class="nav-tile" href="/modes/quiz/quiz.php"><span class="nav-icon">🎯</span>Quiz-Duell (Lehrer)</a>
             <a class="nav-tile" href="/modes/higher_lower/higher_lower.php"><span class="nav-icon">⬆️</span>Höher oder tiefer</a>
-            <a class="nav-tile" href="/modes/aktivitaet/aktivitaet.php"><span class="nav-icon">🎨</span>Aktivitäts-Modus</a>
+            <a class="nav-tile" href="/modes/aktivitaet/aktivitaet.php"><span class="nav-icon">🎨</span>Aktivitäts-Modus (solo)</a>
+            <a class="nav-tile" href="/modes/aktivitaet/raum.php"><span class="nav-icon">🎨</span>Aktivitäts-Raum (mit Freunden)</a>
             <a class="nav-tile" href="/modes/mathe_fussball/mathe_fussball.php"><span class="nav-icon">⚽</span>Mathe-Fußball (Lehrer)</a>
             <a class="nav-tile" href="/modes/bibel_fussball/bibel_fussball.php"><span class="nav-icon">📖</span>Bibelfußball (Lehrer)</a>
             <a class="nav-tile" href="/modes/rueckblick/rueckblick.php"><span class="nav-icon">📊</span>Lehrer-Rückblick</a>
@@ -284,7 +286,8 @@ try {
         points: '/modes/board/board.php',
         hearts: '/modes/herzen/herzen.php',
         eingestuhlt: '/modes/eingestuhlt/eingestuhlt.php',
-        dumm_drauf: '/modes/dumm_drauf/dumm_drauf.php'
+        dumm_drauf: '/modes/dumm_drauf/dumm_drauf.php',
+        aktivitaet: '/modes/aktivitaet/raum.php'
     };
     const box = document.getElementById('rejoin');
     let data = null;

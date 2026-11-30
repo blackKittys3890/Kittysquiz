@@ -1,0 +1,89 @@
+// Version 1.0 – Aktivitäts-Raum (Client). Fragt den Status alle 2 Sekunden ab.
+(function () {
+    const API = '/modes/aktivitaet/raum_api.php';
+    const $ = (id) => document.getElementById(id);
+    let zuletzt = null;
+
+    const fehlertexte = {
+        room: 'Raum nicht gefunden.',
+        not_member: 'Du bist nicht im Raum.',
+        host_only: 'Nur der Gastgeber kann das.',
+        players: 'Mindestens zwei aktive Spieler brauchen wir.',
+        no_terms: 'Keine Begriffe da. Lege eine Kategorie mit dem Modus „Aktivitäts-Modus“ an.',
+        no_round: 'Es läuft gerade keine Runde.',
+        guesser: 'Diese Person kann nicht den Treffer bekommen.',
+        login: 'Bitte anmelden.',
+    };
+
+    async function laden() {
+        try {
+            const res = await fetch(API + '?code=' + encodeURIComponent(RD_CODE) + '&action=state', { cache: 'no-store', credentials: 'same-origin' });
+            const j = await res.json();
+            if (!j.ok) { $('rdInfo').textContent = fehlertexte[j.error] || 'Fehler beim Laden.'; return; }
+            zeichne(j);
+        } catch (e) {
+            $('rdInfo').textContent = 'Verbindung verloren, es wird erneut versucht.';
+        }
+    }
+
+    function zeichne(j) {
+        const r = j.runde;
+        if (!r) {
+            $('rdRunde').textContent = 'Noch keine Runde';
+            $('rdBegriff').textContent = '';
+            $('rdTabu').textContent = '';
+            $('rdInfo').textContent = RD_HOST ? 'Starte die erste Runde.' : 'Warte, bis der Gastgeber eine Runde startet.';
+        } else {
+            $('rdRunde').textContent = 'Runde ' + r.nr + ' · Zeichnet: ' + r.zeichner_name;
+            $('rdBegriff').textContent = r.begriff ? r.begriff : (r.beendet ? '' : '??? (nur der Zeichnende sieht den Begriff)');
+            $('rdTabu').textContent = r.tabu && r.tabu.length ? 'Verboten: ' + r.tabu.join(', ') : '';
+            if (r.ich_zeichne && !r.beendet) {
+                $('rdInfo').textContent = 'Du bist dran. Zeichne, pantomimiere oder beschreibe den Begriff.';
+            } else if (r.beendet) {
+                $('rdInfo').textContent = 'Runde vorbei.';
+            } else {
+                $('rdInfo').textContent = 'Rate, was gezeichnet wird.';
+            }
+        }
+
+        const liste = $('rdSpieler');
+        liste.textContent = '';
+        j.spieler.forEach((p) => {
+            const zeile = document.createElement('div');
+            zeile.className = 'akt-zeile';
+            const name = document.createElement('span');
+            name.textContent = p.name + ' · ' + p.punkte + ' Punkte' + (p.online ? '' : ' (offline)');
+            if (r && r.zeichner_id === p.id) name.textContent += ' ✏️';
+            zeile.appendChild(name);
+            if (RD_HOST && r && !r.beendet && r.zeichner_id !== p.id) {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.textContent = '✅ hat erraten';
+                b.addEventListener('click', () => aktion('guess', { discord_id: p.id }));
+                zeile.appendChild(b);
+            }
+            liste.appendChild(zeile);
+        });
+    }
+
+    async function aktion(name, extra) {
+        const body = new URLSearchParams(Object.assign({ code: RD_CODE, action: name }, extra || {}));
+        try {
+            const res = await fetch(API, { method: 'POST', body, credentials: 'same-origin', headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+            const j = await res.json();
+            if (!j.ok) $('rdInfo').textContent = fehlertexte[j.error] || 'Das hat nicht geklappt.';
+            laden();
+        } catch (e) {
+            $('rdInfo').textContent = 'Das hat nicht geklappt. Bitte nochmal.';
+        }
+    }
+
+    if (RD_HOST) {
+        const neu = $('rdNeu'), ende = $('rdEnde');
+        if (neu) neu.addEventListener('click', () => aktion('new'));
+        if (ende) ende.addEventListener('click', () => aktion('end'));
+    }
+    laden();
+    setInterval(laden, 2000);
+})();
+// Version 1.0

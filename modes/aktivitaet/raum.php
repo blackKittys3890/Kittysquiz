@@ -1,0 +1,73 @@
+<?php
+// Version 1.0
+// Aktivitäts-Modus für mehrere Spieler: Ein Spieler zeichnet, pantomimt oder beschreibt, die anderen raten.
+// Ohne Code wird ein neuer Raum angelegt. Der Host startet die Runden und vergibt die Treffer.
+require_once dirname(__DIR__, 2) . '/config.php';
+require_once dirname(__DIR__, 2) . '/db.php';
+require_once dirname(__DIR__, 2) . '/auth.php';
+
+$user = $_SESSION['discord_user'] ?? null;
+if (!$user) { header('Location: /index.php'); exit; }
+$me = (string)$user['id'];
+
+$code = strtoupper(trim((string)($_GET['code'] ?? '')));
+if ($code === '') {
+    $code = strtoupper(substr(str_shuffle('ABCDEFGHJKLMNPQRSTUVWXYZ23456789'), 0, 6));
+    db()->prepare("INSERT INTO kr_rooms (code, host_id, mode) VALUES (?, ?, 'aktivitaet')")->execute([$code, $me]);
+    header('Location: /modes/aktivitaet/raum.php?code=' . $code);
+    exit;
+}
+
+$st = db()->prepare('SELECT id, host_id FROM kr_rooms WHERE code = ?');
+$st->execute([$code]);
+$room = $st->fetch();
+if (!$room) {
+    http_response_code(404);
+    echo 'Raum nicht gefunden.';
+    exit;
+}
+db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avatar, team_id, last_seen)
+    VALUES (?, ?, ?, ?, NULL, NOW())
+    ON DUPLICATE KEY UPDATE username = VALUES(username), avatar = VALUES(avatar), last_seen = NOW()')
+    ->execute([$room['id'], $me, $user['name'] ?? ($user['username'] ?? ''), $user['avatar'] ?? null]);
+$isHost = (string)$room['host_id'] === $me;
+?>
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="/icon.ico" type="image/x-icon">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Aktivitäts-Raum <?= htmlspecialchars($code) ?> – KittysRätsel</title>
+    <link rel="stylesheet" href="/css/aktivitaet.css?v=1">
+    <link rel="stylesheet" href="/css/theme.css?v=1">
+</head>
+<body>
+    <p><a href="/lobby.php">← Zur Lobby</a></p>
+    <h1>Aktivitäts-Raum <span class="code"><?= htmlspecialchars($code) ?></span></h1>
+    <p class="akt-info">Lade Freunde mit diesem Code ein. Ein Spieler zeichnet, pantomimt oder beschreibt, die anderen raten.</p>
+    <div class="akt-karte">
+        <div id="rdRunde" class="akt-kategorie"></div>
+        <div id="rdBegriff" class="akt-begriff"></div>
+        <div id="rdTabu" class="akt-tabu"></div>
+        <div id="rdInfo" class="akt-info"></div>
+        <?php if ($isHost): ?>
+            <div class="akt-knoepfe">
+                <button type="button" id="rdNeu">▶ Neue Runde</button>
+                <button type="button" class="grau" id="rdEnde">Runde beenden</button>
+            </div>
+        <?php endif; ?>
+    </div>
+    <div class="akt-karte">
+        <h2>Spieler und Punkte</h2>
+        <div id="rdSpieler"></div>
+    </div>
+    <script>
+        const RD_CODE = <?= json_encode($code) ?>;
+        const RD_HOST = <?= json_encode($isHost) ?>;
+        const RD_ME = <?= json_encode($me) ?>;
+    </script>
+    <script src="/js/aktivitaet_raum.js?v=1"></script>
+</body>
+</html>
+<!-- Version 1.0 -->

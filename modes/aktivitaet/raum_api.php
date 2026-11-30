@@ -1,0 +1,127 @@
+<?php
+// Version 1.0
+// Schnittstelle für den Aktivitäts-Raum: Status, neue Runde, Treffer vergeben, Runde beenden.
+// Nur Mitglieder des Raums dürfen lesen. Nur der Host startet Runden und vergibt Treffer.
+require_once dirname(__DIR__, 2) . '/config.php';
+require_once dirname(__DIR__, 2) . '/db.php';
+require_once dirname(__DIR__, 2) . '/auth.php';
+
+header('Content-Type: application/json; charset=utf-8');
+$user = $_SESSION['discord_user'] ?? null;
+if (!$user) { http_response_code(403); echo json_encode(['ok' => false, 'error' => 'login']); exit; }
+$me = (string)$user['id'];
+
+function rd_fail(int $status, string $error): void
+{
+    http_response_code($status);
+    echo json_encode(['ok' => false, 'error' => $error]);
+    exit;
+}
+
+$code = strtoupper(trim((string)($_REQUEST['code'] ?? '')));
+$st = db()->prepare('SELECT id, host_id FROM kr_rooms WHERE code = ?');
+$st->execute([$code]);
+$room = $st->fetch();
+if (!$room) rd_fail(404, 'room');
+$roomId = (int)$room['id'];
+$isHost = (string)$room['host_id'] === $me;
+
+$mitglied = db()->prepare('SELECT 1 FROM kr_room_players WHERE room_id = ? AND discord_id = ?');
+$mitglied->execute([$roomId, $me]);
+if (!$isHost && !$mitglied->fetchColumn()) rd_fail(403, 'not_member');
+
+$aktion = (string)($_REQUEST['action'] ?? 'state');
+
+if ($aktion === 'new' || $aktion === 'guess' || $aktion === 'end') {
+    if (!$isHost) rd_fail(403, 'host_only');
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') rd_fail(405, 'post');
+}
+
+if ($aktion === 'new') {
+    // Spieler, die in den letzten 30 Minuten aktiv waren
+    $st = db()->prepare('SELECT discord_id, username FROM kr_room_players WHERE room_id = ? AND last_seen > NOW() - INTERVAL 30 MINUTE');
+    $st->execute([$roomId]);
+    $spieler = $st->fetchAll();
+    if (count($spieler) < 2) rd_fail(400, 'players');
+
+    $alt = db()->prepare('SELECT zeichner FROM kr_aktivitaet_state WHERE room_id = ?');
+    $alt->execute([$roomId]);
+    $letzter = (string)$alt->fetchColumn();
+    $kandidaten = array_values(array_filter($spieler, fn($p) => (string)$p['discord_id'] !== $letzter));
+    if (!$kandidaten) $kandidaten = $spieler;
+    $zeichner = $kandidaten[array_rand($kandidaten)];
+
+    // Begriff: aus Aktivitäts-Kategorien des Hosts oder geteilten
+    $st = db()->prepare("SELECT q.id, q.answer, q.tabu FROM kr_questions q
+        JOIN kr_categories c ON c.id = q.category_id
+        WHERE c.modus = 'aktivitaet' AND (c.owner_id = ? OR c.geteilt = 1) AND q.answer <> ''
+        ORDER BY RAND() LIMIT 1");
+    $st->execute([$me]);
+    $begriff = $st->fetch();
+    if (!$begriff) rd_fail(400, 'no_terms');
+
+    $runde = (int)db()->query('SELECT COALESCE(MAX(runde), 0) FROM kr_aktivitaet_state WHERE room_id = ' . $roomId)->fetchColumn() + 1;
+    db()->prepare('INSERT INTO kr_aktivitaet_state (room_id, zeichner, zeichner_name, begriff_id, begriff, tabu, runde, beendet)
+        VALUES (?, ?, ?, ?, ?, ?, ?, 0)
+        ON DUPLICATE KEY UPDATE zeichner = VALUES(zeichner), zeichner_name = VALUES(zeichner_name), begriff_id = VALUES(begriff_id),
+        begriff = VALUES(begriff), tabu = VALUES(tabu), runde = VALUES(runde), beendet = 0')
+        ->execute([$roomId, (string)$zeichner['discord_id'], (string)$zeichner['username'], (int)$begriff['id'],
+            (string)$begriff['answer'], $begriff['tabu'] ?: null, $runde]);
+    foreach ($spieler as $p) {
+        db()->prepare('INSERT IGNORE INTO kr_aktivitaet_punkte (room_id, discord_id, punkte) VALUES (?, ?, 0)')
+            ->execute([$roomId, (string)$p['discord_id']]);
+    }
+}
+elseif ($aktion === 'guess') {
+    $ratender = (string)($_POST['discord_id'] ?? '');
+    $st = db()->prepare('SELECT zeichner, beendet FROM kr_aktivitaet_state WHERE room_id = ?');
+    $st->execute([$roomId]);
+    $runde = $st->fetch();
+    if (!$runde || (int)$runde['beendet'] === 1) rd_fail(400, 'no_round');
+    if ($ratender === '' || $ratender === (string)$runde['zeichner']) rd_fail(400, 'guesser');
+    $ok = db()->prepare('SELECT 1 FROM kr_room_players WHERE room_id = ? AND discord_id = ?');
+    $ok->execute([$roomId, $ratender]);
+    if (!$ok->fetchColumn()) rd_fail(400, 'guesser');
+    // Ein Treffer: der Ratende bekommt 2 Punkte, der Zeichnende 1 Punkt
+    db()->prepare('UPDATE kr_aktivitaet_punkte SET punkte = punkte + 2 WHERE room_id = ? AND discord_id = ?')->execute([$roomId, $ratender]);
+    db()->prepare('UPDATE kr_aktivitaet_punkte SET punkte = punkte + 1 WHERE room_id = ? AND discord_id = ?')->execute([$roomId, (string)$runde['zeichner']]);
+    db()->prepare('UPDATE kr_aktivitaet_state SET beendet = 1 WHERE room_id = ?')->execute([$roomId]);
+}
+elseif ($aktion === 'end') {
+    db()->prepare('UPDATE kr_aktivitaet_state SET beendet = 1 WHERE room_id = ?')->execute([$roomId]);
+}
+
+// Status für alle Mitglieder
+$st = db()->prepare('SELECT * FROM kr_aktivitaet_state WHERE room_id = ?');
+$st->execute([$roomId]);
+$runde = $st->fetch() ?: null;
+
+$st = db()->prepare('SELECT rp.discord_id, rp.username, COALESCE(p.punkte, 0) AS punkte,
+        rp.last_seen > NOW() - INTERVAL 30 MINUTE AS online
+    FROM kr_room_players rp
+    LEFT JOIN kr_aktivitaet_punkte p ON p.room_id = rp.room_id AND p.discord_id = rp.discord_id
+    WHERE rp.room_id = ?
+    ORDER BY punkte DESC, rp.username');
+$st->execute([$roomId]);
+$spieler = [];
+foreach ($st->fetchAll() as $p) {
+    $spieler[] = ['id' => (string)$p['discord_id'], 'name' => (string)$p['username'], 'punkte' => (int)$p['punkte'], 'online' => (bool)$p['online']];
+}
+
+$ausgabe = ['ok' => true, 'host' => $isHost, 'spieler' => $spieler, 'runde' => null];
+if ($runde) {
+    $zeichnet = (string)$runde['zeichner'] === $me;
+    $vorbei = (int)$runde['beendet'] === 1;
+    $ausgabe['runde'] = [
+        'nr' => (int)$runde['runde'],
+        'zeichner_id' => (string)$runde['zeichner'],
+        'zeichner_name' => (string)$runde['zeichner_name'],
+        'beendet' => $vorbei,
+        // Begriff sehen nur der Zeichnende, und alle nach Ende der Runde
+        'begriff' => ($zeichnet || $vorbei) ? (string)$runde['begriff'] : null,
+        'tabu' => ($zeichnet && $runde['tabu']) ? array_values(array_filter(explode(',', (string)$runde['tabu']))) : [],
+        'ich_zeichne' => $zeichnet,
+    ];
+}
+echo json_encode($ausgabe, JSON_UNESCAPED_UNICODE);
+// Version 1.0
