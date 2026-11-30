@@ -1,5 +1,5 @@
 <?php
-// Version 1.39
+// Version 1.40
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -191,7 +191,7 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
             .pl .live-cv { width: auto; height: 56px; max-width: 90%; margin-top: 4px; }
             .pl .ans-img { width: auto; height: 56px; max-width: 90%; margin-top: 4px; object-fit: contain; }
             .pl .ans { font-size: 14px; margin-top: 2px; min-height: 0; }
-            .pcam16 { flex: 1 1 auto; min-height: 0; width: 100%; aspect-ratio: auto; height: auto; border-radius: 10px; margin-bottom: 4px; }
+            .pl > .pcam16 { flex: 0 1 auto; width: 78%; max-height: 100%; min-height: 0; aspect-ratio: 16 / 9; height: auto; margin: 0 auto 4px; border-radius: 10px; }
             .pl.reveal .ans-img { width: auto; height: 100%; max-width: 100%; flex: 1 1 auto; min-height: 0; margin: 0; }
             .pl.reveal .ans { font-size: 20px; }
             .pl.reveal.camrev .ans-img { width: 38%; max-width: 38%; height: auto; flex: 0 0 auto; }
@@ -1196,4 +1196,4 @@ connectLiveKit();
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 1.39 -->
+<!-- Version 1.40 -->
