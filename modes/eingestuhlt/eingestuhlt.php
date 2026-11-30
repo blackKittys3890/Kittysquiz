@@ -1,5 +1,5 @@
 <?php
-// Version 1.33
+// Version 1.34
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -159,6 +159,47 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
             background: rgba(20,10,10,.88); z-index: 50; font-family: 'Comic Sans MS', cursive, system-ui; text-align: center; }
         .failOv .big { font-size: 90px; font-weight: 900; color: #ff6b6b; }
         .failOv .sub { font-size: 24px; color: #f2f2ee; margin-top: 10px; }
+        /* Ein-Seiten-Layout (Desktop): alles passt in die Fensterhöhe, die Spielerkarten füllen den Rest */
+        @media (min-width: 761px) {
+            html, body { height: 100%; overflow: hidden; }
+            body { padding: 8px 12px; box-sizing: border-box; }
+            .board { margin-top: 40px !important; height: calc(100vh - 48px) !important; display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden; }
+            .head .timer { font-size: 26px; }
+            h1 { font-size: 24px; }
+            #info { margin-top: 2px !important; font-size: 13px; }
+            #teacher { margin-top: 2px !important; min-height: 0 !important; font-size: 14px; }
+            .stage { flex: 0 0 auto; margin-top: 6px; gap: 12px; }
+            .stage .qbox { height: 170px; min-height: 0; margin: 0; padding: 10px 16px; font-size: 20px; border-width: 8px; }
+            .hostTile { height: 170px; min-height: 0; padding: 30px 8px 14px; }
+            .hostBar button { padding: 2px 8px; font-size: 12px; }
+            .hostBody video { width: auto; height: 100%; max-height: 118px; aspect-ratio: 16 / 9; }
+            .signWrap .sign { font-size: 20px; }
+            #controls .btn, #schildBox .btn, #padBox .btn, #sayBox .btn { padding: 5px 10px; font-size: 13px; margin: 2px; }
+            .pad { width: min(340px, 90%); margin: 4px 0; }
+            .padBox { margin: 4px 0; }
+            #schildBox { margin-top: 6px !important; }
+            #sayBox { margin-top: 6px !important; }
+            .camBar { margin-top: 4px; gap: 8px; }
+            .camBar .btn { padding: 5px 10px; font-size: 13px; }
+            .playersWrap { flex: 1 1 auto; min-height: 0; margin: 8px 0 18px; display: flex; flex-direction: column; }
+            .playersWrap .players { flex: 1 1 auto; min-height: 0; height: 100%; margin: 0; gap: 12px; grid-auto-rows: minmax(0, 1fr); }
+            .pl { min-height: 0; min-width: 0; padding: 8px 8px 18px; border-width: 4px; border-radius: 16px; justify-content: flex-start; overflow: hidden; }
+            .pl.reveal { min-height: 0; padding: 8px 10px 18px; justify-content: center; }
+            .pl .av { width: 38px; height: 38px; border-width: 2px; }
+            .pl .sm { font-size: 12px; line-height: 1.25; }
+            .pl .dots span { width: 9px; height: 9px; }
+            .pl .live-cv { width: auto; height: 56px; max-width: 90%; margin-top: 4px; }
+            .pl .ans-img { width: auto; height: 56px; max-width: 90%; margin-top: 4px; object-fit: contain; }
+            .pl .ans { font-size: 14px; margin-top: 2px; min-height: 0; }
+            .pcam16 { flex: 1 1 auto; min-height: 0; width: 100%; aspect-ratio: auto; height: auto; border-radius: 10px; margin-bottom: 4px; }
+            .pl.reveal .ans-img { width: auto; height: 100%; max-width: 100%; flex: 1 1 auto; min-height: 0; margin: 0; }
+            .pl.reveal .ans { font-size: 20px; }
+            .pl.reveal.camrev .ans-img { width: 38%; max-width: 38%; height: auto; flex: 0 0 auto; }
+            .pl.reveal.camrev > .pcam16 { flex: 1 1 auto; height: auto; }
+            .nametag { font-size: 13px; padding: 2px 12px; bottom: -12px; }
+            .ruler { height: 46px; bottom: 2px; }
+            .eraser { width: 110px; bottom: -16px; }
+        }
     </style>
 </head>
 <body>
@@ -1127,4 +1168,4 @@ connectLiveKit();
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 1.33 -->
+<!-- Version 1.34 -->
