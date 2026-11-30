@@ -13,7 +13,7 @@ const CLEANUP_DAYS = 30;
 const ROOM_TABLES = [
     'kr_teams', 'kr_room_players', 'kr_board', 'kr_board_log', 'kr_played', 'kr_active',
     'kr_dd_game', 'kr_dd_used',
-    'kr_ei_answers', 'kr_ei_game', 'kr_ei_players', 'kr_ei_spies', 'kr_ei_strokes', 'kr_ei_used',
+    'kr_ei_answers', 'kr_ei_game', 'kr_ei_players', 'kr_ei_spies', 'kr_ei_schild', 'kr_ei_strokes', 'kr_ei_used',
     'kr_hearts_answers', 'kr_hearts_game', 'kr_hearts_players', 'kr_hearts_votes',
 ];
 

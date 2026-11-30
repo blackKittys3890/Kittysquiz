@@ -1,5 +1,5 @@
 <?php
-// Version 1.10
+// Version 1.11
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -92,6 +92,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (count(aliveIds($rid)) < 2) fail(400, 'few');
         q('REPLACE INTO kr_ei_game (room_id, phase, mode, round_no) VALUES (?, \'lobby\', \'class\', 1)', [$rid]);
         startRound($rid, 1, 'class');
+    }
+
+    elseif ($action === 'schild') {
+        // Namensschild: jeder für sich, die Lehrkraft auch für andere (z. B. Bots)
+        if (!in_array($phase, ['lobby', 'over'], true)) fail(409, 'running');
+        $for = (string)($_POST['for'] ?? $me);
+        if ($for !== $me && !$isHost) fail(403, 'host');
+        if ($for !== $me && !q('SELECT 1 FROM kr_room_players WHERE room_id = ? AND discord_id = ?', [$rid, $for])->fetch()) fail(400, 'input');
+        $data = (string)($_POST['data'] ?? '');
+        if (!preg_match('#^data:image/(png|jpeg);base64,#', $data) || strlen($data) > 40000) fail(400, 'input');
+        q('INSERT INTO kr_ei_schild (room_id, discord_id, data) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE data = VALUES(data)', [$rid, $for, $data]);
     }
 
     elseif ($action === 'answer') {
@@ -251,6 +262,12 @@ if ($phase === 'lobby') {
                WHERE p.room_id = ? ORDER BY r.joined_at, p.discord_id', [$rid])->fetchAll();
 }
 
+// Namensschilder des Raums
+$schilder = [];
+foreach (q('SELECT discord_id, data FROM kr_ei_schild WHERE room_id = ?', [$rid])->fetchAll() as $sc) {
+    $schilder[$sc['discord_id']] = $sc['data'];
+}
+
 $answers = [];
 foreach (q('SELECT discord_id, answer, correct FROM kr_ei_answers WHERE room_id = ? AND round_no = ?', [$rid, $round])->fetchAll() as $a) {
     $answers[$a['discord_id']] = $a;
@@ -301,6 +318,7 @@ foreach ($rows as $p) {
     $players[] = [
         'id'        => $pid,
         'name'      => $p['username'],
+        'schild'    => $schilder[$pid] ?? null,
         'avatar'    => kr_avatar($pid, $p['avatar']),
         'decoration'=> $p['decoration'] ?: null,
         'premium'   => (int)$p['premium'],
@@ -324,6 +342,7 @@ foreach ($players as $p) if ($p['isMe']) $my = $p;
 
 echo json_encode([
     'isHost'      => $isHost,
+    'hostSchild'  => $schilder[$room['host_id']] ?? null,
     'phase'       => $phase,
     'mode'        => $mode,
     'round'       => $mode === 'rapid' ? $round - 1000 : $round,
@@ -340,4 +359,4 @@ echo json_encode([
     'winner'      => ($phase === 'over' && count(array_filter($players, fn($p) => !$p['out'])) === 1)
                         ? current(array_filter($players, fn($p) => !$p['out']))['name'] : null,
 ]);
-// Version 1.10
+// Version 1.11

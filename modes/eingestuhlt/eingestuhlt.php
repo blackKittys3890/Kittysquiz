@@ -1,5 +1,5 @@
 <?php
-// Version 1.23
+// Version 1.24
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -74,6 +74,8 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
         .hostBody { width: 100%; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 150px; }
         .hostBody video { width: 100%; max-height: 170px; object-fit: cover; border-radius: 12px; }
         .hostBody .live-cv, .hostBody .ans-img { max-width: 100%; margin: 0; }
+        .schild-img { display: block; height: 30px; max-width: 150px; object-fit: contain; margin: 0 auto; }
+        #schildPad .pad { width: 300px; max-width: 100%; }
         .hostNav { display: flex; align-items: center; gap: 8px; font-size: 13px; }
         .hostNav button { margin: 0; padding: 2px 10px; }
         .signWrap { position: absolute; left: 66%; top: 36%; transform: translate(-50%, -50%) rotate(-3deg); z-index: 3; }
@@ -159,12 +161,17 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
         <div class="pl hostTile" id="hostTile" style="--c:#f2f2ee">
             <div class="hostBar" id="hostBar"></div>
             <div class="hostBody" id="hostBody"></div>
-            <div class="nametag"><?= htmlspecialchars($host['username']) ?></div>
+            <div class="nametag" id="hostNametag"><?= htmlspecialchars($host['username']) ?></div>
         </div>
         <div class="signWrap"><h1 class="sign">Eingeschult!</h1></div>
     </div>
 
     <div id="controls" class="chalk"></div>
+    <div id="schildBox" class="chalk" style="display:none;margin-top:12px">
+        <div id="schildInfo" class="sm"></div>
+        <div id="schildBtns" style="margin-top:6px"></div>
+        <div id="schildPad"></div>
+    </div>
     <div id="padBox" class="padBox chalk" style="display:none"></div>
     <div id="sayBox" class="chalk" style="margin-top:12px"></div>
 
@@ -185,6 +192,7 @@ const code = <?= json_encode($code) ?>;
 const isHost = <?= json_encode($isHost) ?>;
 const myId = <?= json_encode($user['id']) ?>;
 const HOST_AVATAR = <?= json_encode((string)($host['avatar'] ?? '')) ?>;
+const HOST_NAME = <?= json_encode((string)$host['username']) ?>;
 const IS_TEST = <?= json_encode(!empty($user['test'])) ?>;
 const kiEiAsked = {};
 
@@ -293,6 +301,7 @@ function draw() {
     drawSpy();
     drawPlayers();
     drawHostTile();
+    drawSchild();
     if (isHost && S.phase === 'ask' && S.secondsLeft === 0 && !autoRev) { autoRev = true; api('reveal'); }
     if (S.phase !== 'ask') autoRev = false;
     fx();
@@ -373,6 +382,75 @@ function drawSpy() {
 // Rahmenfarben der Spieler (blau, rot, orange, lila, gelb, grün)
 const PLAYER_COLORS = ['#3b6fe0', '#e03b3b', '#f08a24', '#8b4fd6', '#f2c230', '#33b25a'];
 
+// ---------- Namensschild malen (Lobby) ----------
+let schildCv = null, schildCtx = null, schildDown = false, schildLast = null, schildTarget = null, schildKey = null;
+
+function clearSchild() {
+    schildCtx.fillStyle = '#ffffff';
+    schildCtx.fillRect(0, 0, schildCv.width, schildCv.height);
+}
+
+function initSchild() {
+    schildCv = el('canvas', 'pad');
+    schildCv.width = 300;
+    schildCv.height = 100;
+    schildCtx = schildCv.getContext('2d');
+    const pos = (e) => {
+        const r = schildCv.getBoundingClientRect();
+        return { x: (e.clientX - r.left) * schildCv.width / r.width, y: (e.clientY - r.top) * schildCv.height / r.height };
+    };
+    schildCv.addEventListener('pointerdown', (e) => { schildDown = true; schildLast = pos(e); schildCv.setPointerCapture(e.pointerId); });
+    schildCv.addEventListener('pointermove', (e) => {
+        if (!schildDown) return;
+        const p = pos(e);
+        schildCtx.strokeStyle = '#111111';
+        schildCtx.lineWidth = 6;
+        schildCtx.lineCap = 'round';
+        schildCtx.beginPath();
+        schildCtx.moveTo(schildLast.x, schildLast.y);
+        schildCtx.lineTo(p.x, p.y);
+        schildCtx.stroke();
+        schildLast = p;
+    });
+    const up = () => { schildDown = false; };
+    schildCv.addEventListener('pointerup', up);
+    schildCv.addEventListener('pointercancel', up);
+    clearSchild();
+}
+
+// Nur Infotext und Knöpfe werden bei jedem Status neu gebaut, das Zeichenfeld bleibt stehen
+function drawSchild() {
+    const box = $('schildBox');
+    const offen = S && (S.phase === 'lobby' || S.phase === 'over');
+    box.style.display = offen ? 'block' : 'none';
+    if (!offen) return;
+    if (!schildCv) initSchild();
+    const pad = $('schildPad');
+    if (schildCv.parentNode !== pad) pad.append(schildCv);
+
+    const target = schildTarget || myId;
+    if (schildKey !== target) { schildKey = target; clearSchild(); }
+
+    const mine = target === myId;
+    const other = S.players.find(p => p.id === target);
+    const gespeichert = mine ? (isHost ? S.hostSchild : (S.me && S.me.schild)) : (other && other.schild);
+    const info = $('schildInfo');
+    info.textContent = (mine ? 'Dein Namensschild' : 'Namensschild von ' + (other ? other.name : '?')) +
+        (gespeichert ? ' (gespeichert, neu malen zum Ändern)' : ' (noch nicht gemalt)');
+
+    const btns = $('schildBtns');
+    btns.innerHTML = '';
+    if (isHost) {
+        btns.append(btn('Mein Schild', mine ? 'green' : '', () => { schildTarget = null; drawSchild(); }));
+        for (const p of S.players) {
+            btns.append(btn(p.name + (p.schild ? ' ✓' : ''), p.schild ? '' : 'gold', () => { schildTarget = p.id; drawSchild(); }));
+        }
+    }
+    btns.append(btn('Speichern', 'green', () => {
+        api('schild', { data: schildCv.toDataURL('image/jpeg', 0.6), for: String(target) });
+    }));
+}
+
 // ---------- Lehrkraft-Kachel: Kamera oder Antwort ----------
 let hostView = 'cam';
 let hostAnsIdx = 0;
@@ -409,6 +487,22 @@ function copyCanvas(src) {
 function drawHostTile() {
     if (!S || !$('hostTile')) return;
     if (!isHost) hostView = 'cam';
+    const hn = $('hostNametag');
+    if (hn) {
+        const sig = S.hostSchild || HOST_NAME;
+        if (hn.dataset.sig !== sig) {
+            hn.dataset.sig = sig;
+            hn.textContent = '';
+            if (S.hostSchild) {
+                const im = el('img', 'schild-img');
+                im.src = S.hostSchild;
+                im.alt = HOST_NAME;
+                hn.append(im);
+            } else {
+                hn.textContent = HOST_NAME;
+            }
+        }
+    }
     const bar = $('hostBar');
     bar.innerHTML = '';
     if (isHost) {
@@ -475,7 +569,15 @@ function drawPlayers() {
         img.src = p.avatar;
         img.alt = '';
         card.append(img);
-        card.append(el('div', 'nametag', (p.premium ? '💎 ' : '') + p.name));
+        const tag = el('div', 'nametag', (p.premium ? '💎 ' : '') + p.name);
+        if (p.schild) {
+            tag.textContent = '';
+            const im = el('img', 'schild-img');
+            im.src = p.schild;
+            im.alt = p.name;
+            tag.append(im);
+        }
+        card.append(tag);
 
         const dots = el('div', 'dots');
         for (let i = 0; i < 3; i++) dots.append(el('span', i < p.lives ? 'on' : ''));
@@ -960,4 +1062,4 @@ connectLiveKit();
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 1.23 -->
+<!-- Version 1.24 -->

@@ -147,3 +147,11 @@ CREATE TABLE IF NOT EXISTS kr_board_log (
 
 -- Eingeschult-Kategorien (Kl. N · Fach) bekommen den Modus „eingestuhlt“ (einmalig)
 UPDATE kr_categories SET modus = 'eingestuhlt' WHERE name LIKE 'Kl. %' AND modus = 'quiz';
+
+-- Namensschilder (Zeichnung) je Raum und Spieler
+CREATE TABLE IF NOT EXISTS kr_ei_schild (
+    room_id INT NOT NULL,
+    discord_id VARCHAR(190) NOT NULL,
+    data MEDIUMTEXT NOT NULL,
+    PRIMARY KEY (room_id, discord_id)
+);
