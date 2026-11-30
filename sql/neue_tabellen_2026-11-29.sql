@@ -133,3 +133,14 @@ CREATE TABLE IF NOT EXISTS kr_hl_punkte (
 
 -- Timer im Aktivitäts-Raum: Startzeit der Runde
 ALTER TABLE kr_aktivitaet_state ADD COLUMN gestartet DATETIME NULL;
+
+-- Punkteverlauf des Punkte-Spielfelds (für die Statistik)
+CREATE TABLE IF NOT EXISTS kr_board_log (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    room_id INT NOT NULL,
+    team_id INT NOT NULL,
+    delta INT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_board_log_room (room_id),
+    INDEX idx_board_log_team (team_id)
+);

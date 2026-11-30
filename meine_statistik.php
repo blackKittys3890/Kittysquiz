@@ -1,5 +1,5 @@
 <?php
-// Version 1.1
+// Version 1.2
 // Persönliche Statistik für angemeldete Nutzer (Quiz-Duell). Gäste haben keine Statistik.
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
@@ -47,6 +47,13 @@ $st = db()->prepare("SELECT COUNT(*) FROM kr_room_players rp
       AND t.points = (SELECT MAX(t2.points) FROM kr_teams t2 WHERE t2.room_id = t.room_id)");
 $st->execute([$me]);
 $boardSiege = (int)$st->fetchColumn();
+
+// Punkteverlauf: wie oft meine Teams Punkte bekommen oder verloren haben und der größte Zug
+$st = db()->prepare("SELECT COUNT(*) AS zuege, COALESCE(MAX(b.delta), 0) AS bestzug FROM kr_board_log b
+    JOIN kr_room_players rp ON rp.room_id = b.room_id AND rp.team_id = b.team_id
+    WHERE rp.discord_id = ?");
+$st->execute([$me]);
+$boardVerlauf = $st->fetch() ?: ['zuege' => 0, 'bestzug' => 0];
 ?>
 <!DOCTYPE html>
 <html lang="de">
@@ -90,6 +97,8 @@ $boardSiege = (int)$st->fetchColumn();
             <div class="kachel"><b><?= (int)$board['runden'] ?></b>Runden</div>
             <div class="kachel"><b><?= $boardSiege ?></b>Siege mit dem Team</div>
             <div class="kachel"><b><?= (int)$board['teampunkte'] ?></b>Teampunkte (letzter Stand)</div>
+            <div class="kachel"><b><?= (int)$boardVerlauf['zuege'] ?></b>Punktezüge</div>
+            <div class="kachel"><b><?= (int)$boardVerlauf['bestzug'] ?></b>Bester Zug</div>
         </div>
     </div>
     <div class="card">
@@ -107,4 +116,4 @@ $boardSiege = (int)$st->fetchColumn();
     </div>
 </body>
 </html>
-<!-- Version 1.1 -->
+<!-- Version 1.2 -->

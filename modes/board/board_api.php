@@ -1,5 +1,5 @@
 <?php
-// Version 7.24
+// Version 7.25
 // Debug: Fehlermeldungen anzeigen. Nach der Fehlersuche wieder entfernen.
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
@@ -33,6 +33,8 @@ $otherOff = $roundOff === 0 ? 6 : 0;
 
 function q(string $sql, array $p = []): PDOStatement { $s = db()->prepare($sql); $s->execute($p); return $s; }
 function fail(int $c, string $e): void { http_response_code($c); echo json_encode(['error' => $e]); exit; }
+// Punkteverlauf: jede Änderung als Zeile, damit die Statistik Züge zählen kann
+function log_punkte(int $rid, int $teamId, int $delta): void { if ($delta !== 0) q('INSERT INTO kr_board_log (room_id, team_id, delta) VALUES (?, ?, ?)', [$rid, $teamId, $delta]); }
 
 // Hilfsfunktion, um zu prüfen, ob der Fragesteller dran ist
 function checkTurn(int $rid, string $me): void {
@@ -248,12 +250,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Punkte berechnen
         if ($mode === 'right') {
             q('UPDATE kr_teams SET points = points + ? WHERE id = ?', [$active['points'], $turnTeamId]);
+            log_punkte($rid, $turnTeamId, (int)$active['points']);
         } elseif ($mode === 'wrong') {
             q('UPDATE kr_teams SET points = points - ? WHERE id = ?', [floor($active['points'] / 2), $turnTeamId]);
+            log_punkte($rid, $turnTeamId, -(int)floor($active['points'] / 2));
         }
 
         if ($stealTeamId && $stealTeamId !== $turnTeamId && $stealMode === 'right') {
             q('UPDATE kr_teams SET points = points + ? WHERE id = ?', [floor($active['points'] / 2), $stealTeamId]);
+            log_punkte($rid, $stealTeamId, (int)floor($active['points'] / 2));
         }
 
         // Feld als gespielt markieren
@@ -316,6 +321,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $teamId = (int)($_POST['team_id'] ?? 0);
         $delta = (int)($_POST['delta'] ?? 0);
         q('UPDATE kr_teams SET points = points + ? WHERE id = ? AND room_id = ?', [$delta, $teamId, $rid]);
+        log_punkte($rid, $teamId, $delta);
         echo json_encode(['ok' => true]);
         exit;
     }
@@ -447,4 +453,4 @@ echo json_encode([
     'myTeamId' => $myTeamId,
     'myJokerAvailable' => false, // Vereinfacht
 ]);
-// Version 7.24
+// Version 7.25
