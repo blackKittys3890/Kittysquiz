@@ -1,5 +1,5 @@
 <?php
-// Version 1.38
+// Version 1.39
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -183,7 +183,7 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
             .camBar .btn { padding: 5px 10px; font-size: 13px; }
             .playersWrap { flex: 1 1 auto; min-height: 0; margin: 8px 0 18px; display: flex; flex-direction: column; }
             .playersWrap .players { flex: 1 1 auto; min-height: 0; height: 100%; margin: 0; gap: 12px; grid-auto-rows: minmax(0, 1fr); }
-            .pl { min-height: 0; min-width: 0; padding: 8px 8px 18px; border-width: 4px; border-radius: 16px; justify-content: flex-start; overflow: hidden; }
+            .pl { min-height: 0; min-width: 0; padding: 8px 8px 18px; border-width: 4px; border-radius: 16px; justify-content: flex-start; overflow: visible; }
             .pl.reveal { min-height: 0; padding: 8px 10px 18px; justify-content: center; }
             .pl .av { width: 38px; height: 38px; border-width: 2px; }
             .pl .sm { font-size: 12px; line-height: 1.25; }
@@ -195,7 +195,7 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
             .pl.reveal .ans-img { width: auto; height: 100%; max-width: 100%; flex: 1 1 auto; min-height: 0; margin: 0; }
             .pl.reveal .ans { font-size: 20px; }
             .pl.reveal.camrev .ans-img { width: 38%; max-width: 38%; height: auto; flex: 0 0 auto; }
-            .pl.reveal.camrev { position: relative; padding: 0; overflow: hidden; }
+            .pl.reveal.camrev { position: relative; padding: 0; }
             .pl.reveal.camrev > .pcam16 { position: absolute; left: 6px; right: 6px; top: 6px; bottom: 14px; width: auto; height: auto; aspect-ratio: auto; margin: 0; border-radius: 10px; }
             .pl.reveal.camrev > .pcam16 video { height: 100%; }
             .pl.reveal.camrev > .mark { position: absolute; top: 12px; right: 12px; z-index: 3; background: rgba(0,0,0,.6); color: #fff; padding: 2px 8px; border-radius: 6px; margin: 0; }
@@ -217,6 +217,16 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
         .hostAns { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
         .hostAns canvas, .hostAns img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
         .hostAns .hostNav { position: absolute; top: 6px; left: 10px; background: rgba(0,0,0,.45); border-radius: 8px; padding: 2px 6px; z-index: 2; }
+        /* Host-Tausch auf Spielerkarten: Kamera/Antwort, kleines Feld oben rechts */
+        .swapMain { position: absolute; left: 6px; right: 6px; top: 6px; bottom: 14px; display: flex; align-items: center; justify-content: center; }
+        .swapMain > .pcam16 { width: 100%; height: 100%; aspect-ratio: auto; margin: 0; }
+        .swapMain img, .swapMain canvas { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; background: #fff; border-radius: 8px; }
+        .swapMain .ans { font-size: 24px; color: #111; background: #fff; border-radius: 8px; padding: 8px; }
+        .swapBox { position: absolute; top: 10px; right: 10px; width: 34%; aspect-ratio: 4 / 3; background: #fff; border: 3px solid #111; border-radius: 6px; overflow: hidden; cursor: pointer; z-index: 3; box-shadow: 0 3px 8px rgba(0,0,0,.4); }
+        .swapBox > .pcam16 { width: 100%; height: 100%; aspect-ratio: auto; margin: 0; border-radius: 0; }
+        .swapBox video, .swapMain video { height: 100%; object-fit: cover; }
+        .swapBox canvas, .swapBox img { width: 100%; height: 100%; object-fit: contain; margin: 0; }
+        .swapBox .ans { font-size: 12px; color: #111; padding: 4px; margin: 0; }
     </style>
 </head>
 <body>
@@ -608,24 +618,7 @@ function drawHostTile() {
     }
     const body = $('hostBody');
     body.innerHTML = '';
-    const tile = $('hostTile');
-    tile.querySelectorAll('.hostSmall').forEach(n => n.remove());
-
-    if (!isHost) {
-        body.append(camContent());
-        return;
-    }
-
-    // Groß: die gewählte Ansicht, klein oben rechts: die andere. Klick auf das kleine Feld tauscht.
-    body.append(hostView === 'cam' ? camContent() : answerContent(true));
-    const small = el('div', 'hostSmall');
-    small.title = hostView === 'cam' ? 'Zur Antwort wechseln' : 'Zur Kamera wechseln';
-    small.append(hostView === 'cam' ? answerContent(false) : camContent());
-    small.addEventListener('click', () => {
-        hostView = hostView === 'cam' ? 'answer' : 'cam';
-        drawHostTile();
-    });
-    tile.append(small);
+    body.append(camContent());
 }
 
 function camContent() {
@@ -640,26 +633,6 @@ function camContent() {
     return el('div', 'sm', 'Keine Kamera');
 }
 
-function answerContent(withNav) {
-    const wrap = el('div', 'hostAns');
-    const cands = S.players.filter(p => !p.isMe && !p.out && (S.phase === 'ask' || p.answer));
-    if (!cands.length) {
-        wrap.append(el('div', 'sm', 'Noch keine Antworten.'));
-        return wrap;
-    }
-    hostAnsIdx = ((hostAnsIdx % cands.length) + cands.length) % cands.length;
-    const p = cands[hostAnsIdx];
-    if (withNav) {
-        const nav = el('div', 'hostNav');
-        nav.append(btn('‹', '', () => { hostAnsIdx -= 1; drawHostTile(); }));
-        nav.append(el('span', '', p.name));
-        nav.append(btn('›', '', () => { hostAnsIdx += 1; drawHostTile(); }));
-        wrap.append(nav);
-    }
-    wrap.append(S.phase === 'ask' ? copyCanvas(liveCanvas(p.id)) : answerNode(p.answer));
-    return wrap;
-}
-
 // Strg+Z (Cmd+Z am Mac) macht den letzten Strich am Namensschild rückgängig
 document.addEventListener('keydown', (e) => {
     if (!((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z')) return;
@@ -669,6 +642,14 @@ document.addEventListener('keydown', (e) => {
     schildBack();
 });
 
+// Host: auf Spielerkarten mit Kamera wechseln Kamera und Antwort per Klick aufs kleine Feld (je Spieler gemerkt)
+let cardSwap = {};
+
+function answerSide(p) {
+    if (S.phase === 'ask') return liveUsed[p.id] ? copyCanvas(liveCanvas(p.id)) : null;
+    return p.answer ? answerNode(p.answer) : null;
+}
+
 function drawPlayers() {
     const box = $('players');
     box.innerHTML = '';
@@ -677,12 +658,25 @@ function drawPlayers() {
             (p.correct === true ? ' ok' : p.correct === false ? ' bad' : ''));
         card.style.setProperty('--c', PLAYER_COLORS[S.players.indexOf(p) % PLAYER_COLORS.length]);
         const vid = videoFor(p.id, mediaFor(p.id).track, p.isMe);
+        const ans = isHost && !p.isMe && vid ? answerSide(p) : null;
+        const swapped = !!ans;
         let camEl = null;
         if (vid) {
             const cam = el('div', 'pcam16');
             cam.append(vid);
-            card.append(cam);
             camEl = cam;
+            if (ans) {
+                const sw = !!cardSwap[p.id];
+                const main = el('div', 'swapMain');
+                const small = el('div', 'swapBox');
+                small.title = sw ? 'Zur Kamera wechseln' : 'Zur Antwort wechseln';
+                if (sw) { main.append(ans); small.append(cam); }
+                else { main.append(cam); small.append(ans); }
+                small.addEventListener('click', (e) => { e.stopPropagation(); cardSwap[p.id] = !sw; drawPlayers(); });
+                card.append(main, small);
+            } else {
+                card.append(cam);
+            }
         } else {
             const img = el('img', 'av');
             img.src = p.avatar;
@@ -717,15 +711,19 @@ function drawPlayers() {
         if (S.phase === 'ask') {
             card.append(el('div', 'sm', p.answered ? 'hat geantwortet' : 'denkt nach …'));
         }
-        if (S.phase === 'ask' && !p.isMe && (isHost || p.spiedByMe)) { if (liveUsed[p.id]) card.append(liveCanvas(p.id)); }
-        else if (p.answer && !(S.camReveal && vid && ['reveal', 'result'].includes(S.phase))) card.append(answerNode(p.answer));
+        if (!swapped) {
+            if (S.phase === 'ask' && !p.isMe && (isHost || p.spiedByMe)) { if (liveUsed[p.id]) card.append(liveCanvas(p.id)); }
+            else if (p.answer && !(S.camReveal && vid && ['reveal', 'result'].includes(S.phase))) card.append(answerNode(p.answer));
+        }
 
         if (isHost && S.phase === 'reveal' && p.answered && !p.out) {
             card.append(el('div', 'sm mark', marks[p.id] ? '✓ richtig markiert' : '✗ falsch markiert'));
         }
         const showCam = !!vid && !!S.camReveal && ['reveal', 'result'].includes(S.phase);
-        if (['reveal', 'result'].includes(S.phase) && (p.answer || showCam)) card.classList.add('reveal');
-        if (showCam) card.classList.add('camrev');
+        if (!swapped) {
+            if (['reveal', 'result'].includes(S.phase) && (p.answer || showCam)) card.classList.add('reveal');
+            if (showCam) card.classList.add('camrev');
+        }
         box.append(card);
     }
 }
@@ -1198,4 +1196,4 @@ connectLiveKit();
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 1.38 -->
+<!-- Version 1.39 -->
