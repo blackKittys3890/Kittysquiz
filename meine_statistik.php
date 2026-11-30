@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Persönliche Statistik für angemeldete Nutzer (Quiz-Duell). Gäste haben keine Statistik.
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
@@ -30,6 +30,23 @@ $modi = $st->fetchAll();
 $st = db()->prepare('SELECT COUNT(DISTINCT a.room_id) FROM kr_quiz_answers a JOIN kr_rooms r ON r.id = a.room_id WHERE a.discord_id = ? AND r.host_id = ?');
 $st->execute([$me, $me]);
 $eigene = (int)$st->fetchColumn();
+
+// Board (Punkte-Spielfeld): Runden, Teampunkte und Siege aus dem letzten Stand der Räume
+$st = db()->prepare("SELECT COUNT(DISTINCT rp.room_id) AS runden, COALESCE(SUM(t.points), 0) AS teampunkte
+    FROM kr_room_players rp
+    JOIN kr_rooms r ON r.id = rp.room_id AND r.mode = 'punkte'
+    LEFT JOIN kr_teams t ON t.id = rp.team_id
+    WHERE rp.discord_id = ?");
+$st->execute([$me]);
+$board = $st->fetch() ?: ['runden' => 0, 'teampunkte' => 0];
+
+$st = db()->prepare("SELECT COUNT(*) FROM kr_room_players rp
+    JOIN kr_rooms r ON r.id = rp.room_id AND r.mode = 'punkte'
+    JOIN kr_teams t ON t.id = rp.team_id
+    WHERE rp.discord_id = ? AND t.points > 0
+      AND t.points = (SELECT MAX(t2.points) FROM kr_teams t2 WHERE t2.room_id = t.room_id)");
+$st->execute([$me]);
+$boardSiege = (int)$st->fetchColumn();
 ?>
 <!DOCTYPE html>
 <html lang="de">
@@ -68,6 +85,14 @@ $eigene = (int)$st->fetchColumn();
         </div>
     </div>
     <div class="card">
+        <h2>Board (Punkte-Spielfeld)</h2>
+        <div class="grid">
+            <div class="kachel"><b><?= (int)$board['runden'] ?></b>Runden</div>
+            <div class="kachel"><b><?= $boardSiege ?></b>Siege mit dem Team</div>
+            <div class="kachel"><b><?= (int)$board['teampunkte'] ?></b>Teampunkte (letzter Stand)</div>
+        </div>
+    </div>
+    <div class="card">
         <h2>Nach Modus</h2>
         <?php if (!$modi): ?>
             <p class="muted">Noch keine Quiz-Runden gespielt.</p>
@@ -82,4 +107,4 @@ $eigene = (int)$st->fetchColumn();
     </div>
 </body>
 </html>
-<!-- Version 1.0 -->
+<!-- Version 1.1 -->
