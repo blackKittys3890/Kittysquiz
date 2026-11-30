@@ -1,4 +1,4 @@
-// Version 1.6
+// Version 1.7
 <?php
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
@@ -82,4 +82,4 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 </script>
-// Version 1.6
+// Version 1.7
