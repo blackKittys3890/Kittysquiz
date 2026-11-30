@@ -22,6 +22,7 @@ const ADVENT_BADGES = [
     'lebkuchen'   => ['name' => 'Lebkuchen-Profi', 'icon' => '🍪'],
     'schneeflocke' => ['name' => 'Schneeflocke', 'icon' => '❄️'],
     'wochenheld'  => ['name' => 'Wochenheld', 'icon' => '🏅'],
+    'schaetz'     => ['name' => 'Schätzkünstler', 'desc' => 'Zehn richtige Einschätzungen in Folge bei Höher oder tiefer', 'icon' => '🎯'],
 ];
 
 // Verleiht ein Achievement (nur einmal). Gibt true zurück, wenn es neu verliehen wurde.

@@ -1,4 +1,4 @@
-// Version 1.2 – Höher oder tiefer (Solo-Client)
+// Version 1.3 – Höher oder tiefer (Solo-Client)
 (function () {
     let serie = 0;
     let rekord = Number(localStorage.getItem('kr_hl_rekord') || 0);
@@ -69,6 +69,7 @@
         const richtig = gleich || (w === 'hoeher' ? hoeher : !hoeher);
         if (richtig) {
             serie++;
+            if (serie >= 10) { fetch('/modes/higher_lower/hl_streak.php', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'serie=' + serie, credentials: 'same-origin' }).catch(() => {}); }
             if (serie > rekord) { rekord = serie; localStorage.setItem('kr_hl_rekord', String(rekord)); }
             el('hlInfo').textContent = gleich ? 'Gleich viel. Das zählt als richtig.' : 'Richtig! Weiter so.';
             aktuell = naechstes;
@@ -93,4 +94,4 @@
     el('hlNeu').addEventListener('click', neueRunde);
     neueRunde();
 })();
-// Version 1.2
+// Version 1.3
