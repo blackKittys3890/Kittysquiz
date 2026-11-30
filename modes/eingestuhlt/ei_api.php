@@ -1,5 +1,5 @@
 <?php
-// Version 1.14
+// Version 1.15
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -67,7 +67,7 @@ function startRound(int $rid, int $round, string $mode): void {
     if (!$qid) fail(400, 'noquestion');
     q('DELETE FROM kr_ei_strokes WHERE room_id = ?', [$rid]);
     q('INSERT INTO kr_ei_used (room_id, question_id) VALUES (?, ?)', [$rid, $qid]);
-    q('UPDATE kr_ei_game SET phase = \'ask\', cam_reveal = 0, mode = ?, round_no = ?, question_id = ?, deadline = NOW() + INTERVAL ' . ($mode === 'rapid' ? 10 : EI_TIME) . ' SECOND WHERE room_id = ?',
+    q('UPDATE kr_ei_game SET phase = \'ask\', cam_reveal = 1, mode = ?, round_no = ?, question_id = ?, deadline = NOW() + INTERVAL ' . ($mode === 'rapid' ? 10 : EI_TIME) . ' SECOND WHERE room_id = ?',
       [$mode, $round, $qid, $rid]);
 }
 
@@ -91,7 +91,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         q('INSERT INTO kr_ei_players (room_id, discord_id) SELECT room_id, discord_id FROM kr_room_players WHERE room_id = ? AND discord_id <> ? AND last_seen > NOW() - INTERVAL 10 SECOND', [$rid, $room['host_id']]);
         if (count(aliveIds($rid)) < 2) fail(400, 'few');
         $sechs = (($_POST['sechs'] ?? '') === 'zaehlen') ? 'zaehlen' : 'kick';
-        q('REPLACE INTO kr_ei_game (room_id, phase, mode, round_no, sechs_modus) VALUES (?, \'lobby\', \'class\', 1, ?)', [$rid, $sechs]);
+        q('REPLACE INTO kr_ei_game (room_id, phase, mode, round_no, sechs_modus, cam_reveal) VALUES (?, \'lobby\', \'class\', 1, ?, 1)', [$rid, $sechs]);
         startRound($rid, 1, 'class');
     }
 
@@ -371,4 +371,4 @@ echo json_encode([
     'winner'      => ($phase === 'over' && count(array_filter($players, fn($p) => !$p['out'])) === 1)
                         ? current(array_filter($players, fn($p) => !$p['out']))['name'] : null,
 ]);
-// Version 1.14
+// Version 1.15
