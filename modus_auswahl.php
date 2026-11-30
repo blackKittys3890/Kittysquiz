@@ -1,5 +1,5 @@
-// Version 1.7
 <?php
+// Version 1.7
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 // modus_auswahl.php
@@ -82,4 +82,4 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 </script>
-// Version 1.7
+<!-- Version 1.7 -->
