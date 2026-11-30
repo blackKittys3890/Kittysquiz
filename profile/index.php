@@ -1,5 +1,5 @@
 <?php
-// Version 1.29
+// Version 1.30
 // Profil: Konto-Übersicht, E-Mail ändern (mit Bestätigung), Passwort ändern (nur lokal), Konto löschen.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
@@ -239,6 +239,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
+    elseif ($action === 'reset_farbe') {
+        // Auf den Standard zurücksetzen (beide Farben leer)
+        db()->prepare('UPDATE kr_profiles SET profil_farbe = NULL, profil_farbe2 = NULL WHERE user_key = ?')->execute([$key]);
+        $profile['profil_farbe'] = null;
+        $profile['profil_farbe2'] = null;
+        $msg = 'Profilfarben wurden zurückgesetzt.';
+    }
+
     elseif ($action === 'unlink') {
         $login = $_POST['login_key'] ?? '';
         if (!in_array($login, linked_logins($key), true) || $login === $key) {
@@ -348,6 +356,10 @@ $email = auth_email_for($key);
                     <p class="muted">Die zweite Farbe ist für Premium-Mitglieder. Freunde einladen bringt Premium-Tage.</p>
                 <?php endif; ?>
                 <button type="submit" class="btn">Farbe speichern</button>
+            </form>
+            <form method="post" class="invite-form" style="margin-top:8px">
+                <input type="hidden" name="action" value="reset_farbe">
+                <button type="submit" class="btn">Auf Standard zurücksetzen</button>
             </form>
         </section>
 
