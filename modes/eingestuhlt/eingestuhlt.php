@@ -1,5 +1,5 @@
 <?php
-// Version 1.24
+// Version 1.25
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -93,7 +93,7 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
         .btn.cam { background: #3ddbc4; color: #1f1438; border-color: #3ddbc4; }
         .btn.cam.active { background: #ff3ea5; color: #fff; border-color: #ff3ea5; }
         .lkStatus { font-size: 14px; opacity: .8; }
-        .arena { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 12px; }
+        .arena { display: none; /* Kameraleiste ausgeblendet, Kameras laufen über die Lehrkraft-Kachel und die Spielerkarten */ display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 12px; }
         .pcard { position: relative; border: 2px solid #f2f2ee88; border-radius: 10px; overflow: hidden; background: #15201a; aspect-ratio: 16 / 9; }
         .pcard.speaking { box-shadow: 0 0 0 3px #38d26b, 0 0 14px #38d26b; border-color: #38d26b; }
         .pcam { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
@@ -1062,4 +1062,4 @@ connectLiveKit();
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 1.24 -->
+<!-- Version 1.25 -->
