@@ -1,5 +1,5 @@
 <?php
-// Version 1.2
+// Version 1.3
 // Link aus der Einladung: leitet nach dem Login in den richtigen Modus.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
@@ -34,7 +34,9 @@ $pages = [
     'hearts' => '/modes/herzen/herzen.php',
     'eingestuhlt' => '/modes/eingestuhlt/eingestuhlt.php',
     'dumm_drauf' => '/modes/dumm_drauf/dumm_drauf.php',
+    'higher_lower' => '/modes/higher_lower/raum.php',
+    'aktivitaet' => '/modes/aktivitaet/raum.php',
 ];
 header('Location: ' . ($pages[$mode] ?? $pages['points']) . '?code=' . urlencode($code));
 exit;
-// Version 1.2
+// Version 1.3
