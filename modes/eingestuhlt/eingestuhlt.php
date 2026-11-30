@@ -1,5 +1,5 @@
 <?php
-// Version 1.20
+// Version 1.21
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -48,16 +48,21 @@ db()->prepare('
     <title>Eingeschult – <?= htmlspecialchars($code) ?></title>
     <style>
         body { margin: 0; padding: 20px; font-family: system-ui, sans-serif; color: #f2f2ee; min-height: 100vh;
-            background: radial-gradient(ellipse at top, #3a4f3b, #243326 70%); }
+            background-color: #16181e;
+            background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+            background-size: 28px 28px; }
         a { color: #bff0c9; }
-        .board { border: 10px solid #8b5a2b; border-radius: 12px; padding: 18px; background: #2f3f31;
-            box-shadow: inset 0 0 40px rgba(0,0,0,.5); }
+        .board { border: none; border-radius: 0; padding: 0; background: transparent; box-shadow: none; }
         .head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
         h1 { font-family: 'Comic Sans MS', cursive, system-ui; font-size: 30px; margin: 0; }
+        h1.sign { display: inline-block; background: #2a2118; border: 8px solid #b8864b; border-radius: 6px; padding: 8px 20px; color: #ffe27a;
+            transform: rotate(-2deg); box-shadow: 0 6px 16px rgba(0,0,0,.45); }
         .chalk { font-family: 'Comic Sans MS', cursive, system-ui; }
         .muted { opacity: .65; font-size: 14px; }
         .timer { font-size: 34px; font-weight: 900; color: #ffe27a; font-variant-numeric: tabular-nums; }
-        .qbox { margin: 16px 0; padding: 16px; border: 3px dashed #f2f2ee88; border-radius: 10px; font-size: 24px; text-align: center; white-space: pre-wrap; }
+        .qbox { margin: 16px 0; padding: 24px; min-height: 160px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            background: radial-gradient(ellipse at top, #3f6b4d, #2e5139 75%); border: 10px solid #b8864b; border-radius: 14px;
+            box-shadow: inset 0 0 40px rgba(0,0,0,.45), 0 8px 20px rgba(0,0,0,.4); font-size: 26px; text-align: center; white-space: pre-wrap; }
         .qans { color: #ffe27a; font-size: 18px; margin-top: 8px; }
         .btn { padding: 10px 16px; border: 2px solid #f2f2ee; border-radius: 10px; background: #3f5a42; color: #fff;
             font-weight: bold; cursor: pointer; font-size: 15px; margin: 4px; }
@@ -85,9 +90,12 @@ db()->prepare('
         .swatch { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff; margin: 4px; cursor: pointer; padding: 0; }
         .live-cv { display: block; width: 100%; background: #fff; border-radius: 6px; margin-top: 6px; }
         .ans-img { display: block; width: 100%; max-width: 260px; border-radius: 6px; background: #fff; margin-top: 6px; }
-        .players { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin-top: 14px; }
-        .pl { border: 2px solid #f2f2ee88; border-radius: 12px; padding: 10px; background: #26362a; text-align: center; }
-        .pl.me { border-color: #ffe27a; }
+        .players { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 18px; margin-top: 18px; }
+        .pl { position: relative; border: 5px solid var(--c, #f2f2ee); border-radius: 18px; padding: 14px 10px 30px; background: #26313a; text-align: center; }
+        .pl.me { box-shadow: 0 0 0 3px #ffe27a; }
+        .nametag { position: absolute; left: 50%; bottom: -14px; transform: translateX(-50%) rotate(-1.5deg); max-width: 92%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            background: #f7f3e8; color: #222; padding: 4px 16px; font-weight: bold; font-family: 'Comic Sans MS', cursive, system-ui; border-radius: 2px;
+            box-shadow: 0 2px 4px rgba(0,0,0,.35); background-image: linear-gradient(90deg, transparent 0 22px, #e7a0a0 22px 23px, transparent 23px); }
         .pl.out { opacity: .35; filter: grayscale(1); }
         .pl.ok { box-shadow: 0 0 0 3px #2b7a4a inset; }
         .pl.bad { box-shadow: 0 0 0 3px #7a2b2b inset; }
@@ -113,7 +121,7 @@ db()->prepare('
 <div class="failOv" id="fail"><div class="big">DURCHGEFALLEN</div><div class="sub" id="failSub">Schade. Setz dich hin.</div></div>
 <div class="board" style="margin-top: 50px;">
     <div class="head">
-        <h1>Eingeschult <span class="muted" style="font-size:16px">Raum <?= htmlspecialchars($code) ?></span></h1>
+        <h1 class="sign">Eingeschult! <span style="font-size:16px; color:#f2f2ee">Raum <?= htmlspecialchars($code) ?></span></h1>
         <div id="status" class="chalk"></div>
         <div class="timer" id="timer"></div>
     </div>
@@ -326,17 +334,21 @@ function drawSpy() {
     }
 }
 
+// Rahmenfarben der Spieler (blau, rot, orange, lila, gelb, grün)
+const PLAYER_COLORS = ['#3b6fe0', '#e03b3b', '#f08a24', '#8b4fd6', '#f2c230', '#33b25a'];
+
 function drawPlayers() {
     const box = $('players');
     box.innerHTML = '';
     for (const p of S.players) {
         const card = el('div', 'pl' + (p.isMe ? ' me' : '') + (p.out ? ' out' : '') +
             (p.correct === true ? ' ok' : p.correct === false ? ' bad' : ''));
+        card.style.setProperty('--c', PLAYER_COLORS[S.players.indexOf(p) % PLAYER_COLORS.length]);
         const img = el('img', 'av');
         img.src = p.avatar;
         img.alt = '';
         card.append(img);
-        card.append(el('div', 'chalk', (p.premium ? '💎 ' : '') + p.name));
+        card.append(el('div', 'nametag', (p.premium ? '💎 ' : '') + p.name));
 
         const lives = el('div', 'lives');
         for (let i = 0; i < 3; i++) lives.append(el('span', i < p.lives ? 'on' : 'off', '♥'));
@@ -821,4 +833,4 @@ connectLiveKit();
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 1.20 -->
+<!-- Version 1.21 -->
