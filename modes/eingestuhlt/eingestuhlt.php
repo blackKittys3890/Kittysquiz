@@ -1,5 +1,5 @@
 <?php
-// Version 1.45
+// Version 1.46
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -1169,13 +1169,26 @@ function fx() {
     }
 }
 
+// Hintergrund: Flugzeuge plus Schul-Formeln und Begriffe (blass, wandern langsam durchs Bild)
+const HINTERGRUND = [
+    'E = mc²', 'a² + b² = c²', 'F = m · a', 'v = s / t', 'U = R · I', 'A = π · r²', 'sin²α + cos²α = 1',
+    'x = (−b ± √(b²−4ac)) / 2a', 'y = mx + b', '∫ x dx = x²/2', 'π ≈ 3,14', '½ + ⅓ = ⅚',
+    'H₂O', 'CO₂', 'NaCl', 'C₆H₁₂O₆', '6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂', 'pH = −log[H⁺]',
+    'Der · Die · Das', 'I am · you are · he is', 'Hello · Good morning', 'Shakespeare · Goethe · Kant',
+    '1789 · 1914 · 1945 · 1989', 'Grundgesetz 1949', 'Gewaltenteilung', 'Angebot & Nachfrage',
+    'Amazonas · Nil · Donau', 'Everest 8848 m', 'Paris · Rom · Berlin', 'Erde → Sonne: 150 Mio. km',
+    'Mitochondrien', 'Photosynthese', 'Lichtgeschwindigkeit c', 'Pythagoras', 'Kopfrechnen 7 × 8 = 56'
+];
+
 (function planes() {
     const box = document.querySelector('.planes');
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < 16; i++) {
         const s = document.createElement('span');
-        s.textContent = '✈';
+        const istFlieger = Math.random() < 0.35;
+        s.textContent = istFlieger ? '✈' : HINTERGRUND[Math.floor(Math.random() * HINTERGRUND.length)];
         s.style.top = (Math.random() * 90) + 'vh';
-        s.style.fontSize = (18 + Math.random() * 26) + 'px';
+        s.style.fontSize = istFlieger ? (18 + Math.random() * 26) + 'px' : (14 + Math.random() * 14) + 'px';
+        s.style.whiteSpace = 'nowrap';
         s.style.animationDuration = (18 + Math.random() * 16) + 's';
         s.style.animationDelay = (-Math.random() * 30) + 's';
         box.append(s);
@@ -1214,4 +1227,4 @@ connectLiveKit();
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 1.45 -->
+<!-- Version 1.46 -->
