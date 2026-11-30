@@ -1,5 +1,5 @@
 <?php
-// Version 1.34
+// Version 1.35
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -195,7 +195,9 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
             .pl.reveal .ans-img { width: auto; height: 100%; max-width: 100%; flex: 1 1 auto; min-height: 0; margin: 0; }
             .pl.reveal .ans { font-size: 20px; }
             .pl.reveal.camrev .ans-img { width: 38%; max-width: 38%; height: auto; flex: 0 0 auto; }
-            .pl.reveal.camrev > .pcam16 { flex: 1 1 auto; height: auto; }
+            .pl.reveal.camrev { padding: 6px; }
+            .pl.reveal.camrev > .pcam16 { flex: 1 1 auto; height: 100%; min-height: 0; margin: 0; }
+            .pl.reveal.camrev > .pcam16 video { height: 100%; }
             .nametag { font-size: 13px; padding: 2px 12px; bottom: -12px; }
             .ruler { height: 46px; bottom: 2px; }
             .eraser { width: 110px; bottom: -16px; }
@@ -688,7 +690,7 @@ function drawPlayers() {
             card.append(el('div', 'sm', p.answered ? 'hat geantwortet' : 'denkt nach …'));
         }
         if (S.phase === 'ask' && !p.isMe && (isHost || p.spiedByMe)) { if (liveUsed[p.id]) card.append(liveCanvas(p.id)); }
-        else if (p.answer) card.append(answerNode(p.answer));
+        else if (p.answer && !(S.camReveal && vid && ['reveal', 'result'].includes(S.phase))) card.append(answerNode(p.answer));
 
         if (isHost && S.phase === 'reveal' && p.answered && !p.out) {
             card.append(el('div', 'sm mark', marks[p.id] ? '✓ richtig markiert' : '✗ falsch markiert'));
@@ -1168,4 +1170,4 @@ connectLiveKit();
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 1.34 -->
+<!-- Version 1.35 -->
