@@ -1,0 +1,57 @@
+<?php
+// Version 1.0
+// modes/board/board_setup.php – Raum laden, Mitgliedschaft prüfen, Spieler eintragen (aus board.php ausgelagert, unverändert).
+ini_set('display_startup_errors', '1');
+error_reporting(E_ALL);
+// Version 8.46
+require_once dirname(__DIR__, 2) . '/config.php';
+require_once dirname(__DIR__, 2) . '/db.php';
+require_once dirname(__DIR__, 2) . '/auth.php';
+require_once dirname(__DIR__, 2) . '/dev_panel_lib.php';
+require_once __DIR__ . '/teams.php';
+
+$user = $_SESSION['discord_user'] ?? null;
+if (!$user) { header('Location: /index.php'); exit; }
+
+$code = strtoupper($_GET['code'] ?? $_POST['code'] ?? '');
+$stmt = db()->prepare('SELECT id, code, host_id, mode, guest_token FROM kr_rooms WHERE code = ?');
+$stmt->execute([$code]);
+$room = $stmt->fetch();
+if (!$room) die('Raum nicht gefunden. <a href="/lobby.php">Zurück</a>');
+$roomId = (int)$room['id'];
+$isHost = $room['host_id'] === $user['id'];
+$isGuest = !empty($user['guest']);
+// Gast-Link mit Geheimschlüssel: nur dieser Link lässt Gäste ins Board
+$gastLink = !empty($room['guest_token'])
+    ? 'https://kittysquiz.app/gast.php?code=' . urlencode((string)$room['code']) . '&t=' . urlencode((string)$room['guest_token'])
+    : '';
+$currentMode = $room['mode'] ?? 'points';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mode'])) {
+    $newMode = $_POST['switch_mode'];
+    if ($isHost && in_array($newMode, ['points', 'hearts', 'eingestuhlt', 'dumm_drauf', 'schnellmodus'], true) && mode_selectable($newMode)) {
+        db()->prepare('UPDATE kr_rooms SET mode = ? WHERE code = ?')->execute([$newMode, $code]);
+        if ($newMode === 'schnellmodus') { db()->prepare('UPDATE kr_rooms SET board_round = 1 WHERE code = ?')->execute([$code]); }
+        if ($newMode === 'hearts') { header('Location: /modes/herzen/herzen.php?code=' . $code); exit; }
+        elseif ($newMode === 'eingestuhlt') { header('Location: /modes/eingestuhlt/eingestuhlt.php?code=' . $code); exit; }
+        elseif ($newMode === 'dumm_drauf') { header('Location: /modes/dumm_drauf/dumm_drauf.php?code=' . $code); exit; }
+        else { header('Location: /modes/board/board.php?code=' . $code); exit; }
+    }
+}
+
+if ($currentMode === 'hearts') { header('Location: /modes/herzen/herzen.php?code=' . urlencode($code)); exit; }
+elseif ($currentMode === 'eingestuhlt') { header('Location: /modes/eingestuhlt/eingestuhlt.php?code=' . urlencode($code)); exit; }
+elseif ($currentMode === 'dumm_drauf') { header('Location: /modes/dumm_drauf/dumm_drauf.php?code=' . urlencode($code)); exit; }
+
+ensureTeams($roomId);
+
+db()->prepare('
+    INSERT INTO kr_room_players (room_id, discord_id, username, avatar, premium, decoration, team_id, last_seen)
+    VALUES (?, ?, ?, ?, ?, ?, NULL, NOW())
+    ON DUPLICATE KEY UPDATE username = VALUES(username), avatar = VALUES(avatar), premium = VALUES(premium), decoration = VALUES(decoration), last_seen = NOW()
+')->execute([
+    $roomId, $user['id'], $user['name'] ?? $user['username'], $user['avatar'],
+    $user['premium'] ?? 0, $user['decoration'] ?? null
+]);
+?>
+// Version 1.0
