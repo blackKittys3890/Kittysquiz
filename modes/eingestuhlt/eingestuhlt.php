@@ -1,5 +1,5 @@
 <?php
-// Version 1.44
+// Version 1.45
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -181,7 +181,7 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
             #sayBox { margin-top: 6px !important; }
             .camBar { margin-top: 4px; gap: 8px; }
             .camBar .btn { padding: 5px 10px; font-size: 13px; }
-            .playersWrap { flex: 1 1 auto; min-height: 0; margin: 8px 0 18px; display: flex; flex-direction: column; }
+            .playersWrap { flex: 1 1 auto; min-height: 0; margin: 8px 0 74px; display: flex; flex-direction: column; }
             .playersWrap .players { flex: 1 1 auto; min-height: 0; height: 100%; margin: 0; gap: 12px; grid-auto-rows: minmax(0, 1fr); }
             .pl { min-height: 0; min-width: 0; padding: 8px 8px 18px; border-width: 4px; border-radius: 16px; justify-content: flex-start; overflow: visible; }
             .pl.reveal { min-height: 0; padding: 8px 10px 18px; justify-content: center; }
@@ -202,8 +202,8 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
             .pcam16 { position: relative; }
             .badges { position: absolute; top: 6px; left: 6px; z-index: 2; background: rgba(0,0,0,.6); color: #fff; border-radius: 10px; padding: 3px 9px; font-size: 15px; white-space: nowrap; }
             .nametag { font-size: 13px; padding: 2px 12px; bottom: -12px; }
-            .ruler { height: 46px; bottom: 2px; }
-            .eraser { width: 84px; bottom: 36px; left: 42%; }
+            .ruler { height: 46px; bottom: -58px; }
+            .eraser { width: 48px; bottom: -62px; left: 1%; }
             .schwamm { position: absolute; left: 58%; bottom: -14px; width: 120px; height: auto; z-index: 4; transform: rotate(6deg); pointer-events: none; filter: drop-shadow(0 4px 6px rgba(0,0,0,.35)); }
         }
         /* Host-Kachel: Kamera groß, Antwort klein oben rechts, Klick tauscht */
@@ -1214,4 +1214,4 @@ connectLiveKit();
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 1.44 -->
+<!-- Version 1.45 -->
