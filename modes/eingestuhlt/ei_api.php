@@ -1,5 +1,5 @@
 <?php
-// Version 1.12
+// Version 1.13
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -90,7 +90,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         q('DELETE FROM kr_ei_used WHERE room_id = ?', [$rid]);
         q('INSERT INTO kr_ei_players (room_id, discord_id) SELECT room_id, discord_id FROM kr_room_players WHERE room_id = ? AND discord_id <> ? AND last_seen > NOW() - INTERVAL 10 SECOND', [$rid, $room['host_id']]);
         if (count(aliveIds($rid)) < 2) fail(400, 'few');
-        q('REPLACE INTO kr_ei_game (room_id, phase, mode, round_no) VALUES (?, \'lobby\', \'class\', 1)', [$rid]);
+        $sechs = (($_POST['sechs'] ?? '') === 'zaehlen') ? 'zaehlen' : 'kick';
+        q('REPLACE INTO kr_ei_game (room_id, phase, mode, round_no, sechs_modus) VALUES (?, \'lobby\', \'class\', 1, ?)', [$rid, $sechs]);
         startRound($rid, 1, 'class');
     }
 
@@ -188,9 +189,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             if ($isRight) continue;
             // Falsch: 1 Leben und 1 Sechs
-            q('UPDATE kr_ei_players SET lives = GREATEST(lives - 1, 0), sixes = sixes + 1 WHERE room_id = ? AND discord_id = ?', [$rid, $pid]);
+            $falschSql = (($g['sechs_modus'] ?? 'kick') === 'zaehlen')
+                ? 'sixes = sixes + 1'
+                : 'lives = GREATEST(lives - 1, 0), sixes = sixes + 1';
+            q('UPDATE kr_ei_players SET ' . $falschSql . ' WHERE room_id = ? AND discord_id = ?', [$rid, $pid]);
         }
-        if (!$rapid) {
+        if (!$rapid && ($g['sechs_modus'] ?? 'kick') !== 'zaehlen') {
             q('UPDATE kr_ei_players SET `out` = 1 WHERE room_id = ? AND lives = 0 AND `out` = 0', [$rid]);
         }
         q('UPDATE kr_ei_game SET phase = \'result\' WHERE room_id = ?', [$rid]);
@@ -351,6 +355,7 @@ echo json_encode([
     'hostSchild'  => $schilder[$room['host_id']] ?? null,
     'phase'       => $phase,
     'camReveal'   => !empty($g['cam_reveal']),
+    'sechsModus'  => (($g['sechs_modus'] ?? 'kick') === 'zaehlen') ? 'zaehlen' : 'kick',
     'mode'        => $mode,
     'round'       => $mode === 'rapid' ? $round - 1000 : $round,
     'class'       => $info['class'] ?? null,
@@ -366,4 +371,4 @@ echo json_encode([
     'winner'      => ($phase === 'over' && count(array_filter($players, fn($p) => !$p['out'])) === 1)
                         ? current(array_filter($players, fn($p) => !$p['out']))['name'] : null,
 ]);
-// Version 1.12
+// Version 1.13

@@ -1,5 +1,5 @@
 <?php
-// Version 1.36
+// Version 1.37
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -390,7 +390,10 @@ function drawControls() {
     }
 
     if (S.phase === 'lobby' || S.phase === 'over') {
-        c.append(btn(S.phase === 'over' ? 'Neues Spiel' : 'Spiel starten', 'green', () => api('start')));
+        c.append(el('div', 'sm', 'Bei Sechsen:'));
+        c.append(btn('Sechsen zählen', sechsModus === 'zaehlen' ? 'green' : '', () => { sechsModus = 'zaehlen'; draw(); }));
+        c.append(btn('Nach 3 Sechsen kick', sechsModus === 'kick' ? 'green' : '', () => { sechsModus = 'kick'; draw(); }));
+        c.append(btn(S.phase === 'over' ? 'Neues Spiel' : 'Spiel starten', 'gold', () => api('start', { sechs: sechsModus })));
     }
     if (S.phase === 'ask') {
         c.append(btn('Aufdecken', 'gold', () => api('reveal')));
@@ -426,6 +429,8 @@ function drawControls() {
         c.append(btn('Spiel abbrechen', 'red', () => { if (confirm('Spiel beenden?')) api('reset'); }));
     }
 }
+
+let sechsModus = 'kick';
 
 function revealCamBtn() {
     return btn(S.camReveal ? 'Antwort per Cam: an' : 'Antwort per Cam: aus', S.camReveal ? 'green' : 'gold', () => api('camreveal', { on: S.camReveal ? '0' : '1' }));
@@ -684,9 +689,11 @@ function drawPlayers() {
         }
         card.append(tag);
 
-        const dots = el('div', 'dots');
-        for (let i = 0; i < 3; i++) dots.append(el('span', i < p.lives ? 'on' : ''));
-        card.append(dots);
+        if (S.sechsModus !== 'zaehlen') {
+            const dots = el('div', 'dots');
+            for (let i = 0; i < 3; i++) dots.append(el('span', i < p.lives ? 'on' : ''));
+            card.append(dots);
+        }
 
         const showSubs = S.phase === 'over' || S.mode === 'rapid';
         if (camEl) {
@@ -1181,4 +1188,4 @@ connectLiveKit();
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 1.36 -->
+<!-- Version 1.37 -->
