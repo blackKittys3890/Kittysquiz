@@ -1,4 +1,4 @@
-// Version 1.0 – Aktivitäts-Modus: 60-Sekunden-Timer und Zähler (nur im Browser)
+// Version 1.0 – Activity-Modus: 60-Sekunden-Timer und Zähler (nur im Browser)
 (function () {
     const zeit = document.getElementById('aktZeit');
     if (!zeit) return;

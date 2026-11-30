@@ -10,13 +10,13 @@ if (!$user) {
 }
 $me = $user['id'];
 // Modi: welcher Spielmodus die Kategorie nutzt
-const MODI_AUSWAHL = ['quiz' => 'Quiz-Duell', 'punkte' => 'Punkte-Spielfeld', 'higher_lower' => 'Höher oder tiefer', 'aktivitaet' => 'Aktivitäts-Modus'];
+const MODI_AUSWAHL = ['quiz' => 'Quiz-Duell', 'punkte' => 'Punkte-Spielfeld', 'higher_lower' => 'Höher oder tiefer', 'aktivitaet' => 'Activity-Modus'];
 // Kurzer Hinweis je Modus, damit klar ist, welche Felder er braucht
 const MODUS_HINWEIS = [
     'quiz' => 'Quiz-Duell: Frage mit Punktwert und Antwort. Spotify-Link ist optional.',
     'punkte' => 'Punkte-Spielfeld: Frage mit Punktwert und Antwort, wie im Quiz.',
     'higher_lower' => 'Höher oder tiefer: Name des Motivs und die Herzen als Zahl (1 bis 1000). Die Punkte sind fest.',
-    'aktivitaet' => 'Aktivitäts-Modus: Begriff und Antwort eintragen. Die Tabu-Wörter darf man beim Beschreiben nicht nennen.',
+    'aktivitaet' => 'Activity-Modus: Begriff und Antwort eintragen. Die Tabu-Wörter darf man beim Beschreiben nicht nennen.',
 ];
 // Fragepaket-Tags (feste Auswahl)
 const PAKET_TAGS = ['schwer' => 'Schwer', 'schnellrunde' => 'Schnellrunde', 'mathe' => 'Mathe', 'fussball' => 'Fußball'];
@@ -79,7 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $answer   = trim($_POST['answer'] ?? '');
         $spotify  = trim($_POST['spotify_url'] ?? '');
         $spotifyUrl = $spotify !== '' ? $spotify : null;
-        // Tabu-Wörter für den Aktivitäts-Modus: kommagetrennt, max. 10, je 30 Zeichen
+        // Tabu-Wörter für den Activity-Modus: kommagetrennt, max. 10, je 30 Zeichen
         $tabuListe = array_values(array_filter(array_map(fn($t) => mb_substr(trim($t), 0, 30), explode(',', (string)($_POST['tabu'] ?? ''))), fn($t) => $t !== ''));
         $tabu = $tabuListe ? implode(',', array_slice($tabuListe, 0, 10)) : null;
 
@@ -398,7 +398,7 @@ $katModusF = $selected['modus'] ?? 'quiz';
                             <textarea name="answer" required><?= htmlspecialchars($editQ['answer']) ?></textarea>
                         </label>
                         <?php if ($katModusF === 'aktivitaet'): ?>
-                        <label>Tabu-Wörter für den Aktivitäts-Modus (optional, durch Komma getrennt)
+                        <label>Tabu-Wörter für den Activity-Modus (optional, durch Komma getrennt)
                             <input type="text" name="tabu" maxlength="300" value="<?= htmlspecialchars((string)($editQ['tabu'] ?? '')) ?>" placeholder="Hund, bellen, Knochen">
                         </label>
                         <?php endif; ?>
@@ -438,7 +438,7 @@ $katModusF = $selected['modus'] ?? 'quiz';
                             <textarea name="answer" required></textarea>
                         </label>
                         <?php if ($katModusF === 'aktivitaet'): ?>
-                        <label>Tabu-Wörter für den Aktivitäts-Modus (optional, durch Komma getrennt)
+                        <label>Tabu-Wörter für den Activity-Modus (optional, durch Komma getrennt)
                             <input type="text" name="tabu" maxlength="300" value="<?= htmlspecialchars((string)($editQ['tabu'] ?? '')) ?>" placeholder="Hund, bellen, Knochen">
                         </label>
                         <?php endif; ?>

@@ -1,6 +1,6 @@
 <?php
 // Version 1.1
-// Aktivitäts-Modus (Solo-Übung): Ein Begriff aus deinen Fragen oder geteilten Paketen wird gezeigt.
+// Activity-Modus (Solo-Übung): Ein Begriff aus deinen Fragen oder geteilten Paketen wird gezeigt.
 // Zeichnen, Pantomime oder Beschreiben (dann mit Tabu-Wörtern). 60 Sekunden pro Begriff.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
@@ -26,12 +26,12 @@ $modi = ['zeichnen' => 'Zeichnen', 'pantomime' => 'Pantomime', 'beschreiben' => 
     <meta charset="UTF-8">
     <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Aktivitäts-Modus – KittysRätsel</title>
+    <title>Activity-Modus – KittysRätsel</title>
     <link rel="stylesheet" href="/css/aktivitaet.css?v=1">
 </head>
 <body>
     <p><a href="/lobby.php">← Zur Lobby</a></p>
-    <h1>Aktivitäts-Modus</h1>
+    <h1>Activity-Modus</h1>
     <form method="get" class="akt-modus">
         <?php foreach ($modi as $k => $label): ?>
             <label><input type="radio" name="modus" value="<?= $k ?>" <?= $modus === $k ? 'checked' : '' ?> onchange="this.form.submit()"> <?= htmlspecialchars($label) ?></label>

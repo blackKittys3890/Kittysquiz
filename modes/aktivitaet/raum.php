@@ -1,6 +1,6 @@
 <?php
 // Version 1.1
-// Aktivitäts-Modus für mehrere Spieler: Ein Spieler zeichnet, pantomimt oder beschreibt, die anderen raten.
+// Activity-Modus für mehrere Spieler: Ein Spieler zeichnet, pantomimt oder beschreibt, die anderen raten.
 // Ohne Code wird ein neuer Raum angelegt. Der Host startet die Runden und vergibt die Treffer.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
@@ -38,13 +38,13 @@ $isHost = (string)$room['host_id'] === $me;
     <meta charset="UTF-8">
     <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Aktivitäts-Raum <?= htmlspecialchars($code) ?> – KittysRätsel</title>
+    <title>Activity-Raum <?= htmlspecialchars($code) ?> – KittysRätsel</title>
     <link rel="stylesheet" href="/css/aktivitaet.css?v=1">
     <link rel="stylesheet" href="/css/theme.css?v=1">
 </head>
 <body>
     <p><a href="/lobby.php">← Zur Lobby</a></p>
-    <h1>Aktivitäts-Raum <span class="code"><?= htmlspecialchars($code) ?></span></h1>
+    <h1>Activity-Raum <span class="code"><?= htmlspecialchars($code) ?></span></h1>
     <p class="akt-info">Lade Freunde mit diesem Code ein. Ein Spieler zeichnet, pantomimt oder beschreibt, die anderen raten.</p>
     <div class="akt-karte">
         <div id="rdRunde" class="akt-kategorie"></div>

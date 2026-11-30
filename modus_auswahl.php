@@ -62,7 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mode'])) {
         <?php if (mode_selectable('eingestuhlt')): ?><option value="eingestuhlt" <?= $currentMode === 'eingestuhlt' ? 'selected' : '' ?>>Eingeschult<?= (!mode_enabled('eingestuhlt') ? ' (Test)' : '') ?></option><?php endif; ?>
         <?php if (mode_selectable('schnellmodus')): ?><option value="schnellmodus" <?= $currentMode === 'schnellmodus' ? 'selected' : '' ?>>Schnellmodus<?= (!mode_enabled('schnellmodus') ? ' (Test)' : '') ?></option><?php endif; ?>
         <?php if (mode_selectable('dumm_drauf')): ?><option value="dumm_drauf" <?= $currentMode === 'dumm_drauf' ? 'selected' : '' ?>>Hau drauf<?= (!mode_enabled('dumm_drauf') ? ' (Test)' : '') ?></option><?php endif; ?>
-        <?php if (mode_selectable('aktivitaet')): ?><option value="aktivitaet" <?= $currentMode === 'aktivitaet' ? 'selected' : '' ?>>Aktivitäts-Raum<?= (!mode_enabled('aktivitaet') ? ' (Test)' : '') ?></option><?php endif; ?>
+        <?php if (mode_selectable('aktivitaet')): ?><option value="aktivitaet" <?= $currentMode === 'aktivitaet' ? 'selected' : '' ?>>Activity-Raum<?= (!mode_enabled('aktivitaet') ? ' (Test)' : '') ?></option><?php endif; ?>
         <?php if (mode_selectable('higher_lower')): ?><option value="higher_lower" <?= $currentMode === 'higher_lower' ? 'selected' : '' ?>>Höher oder tiefer<?= (!mode_enabled('higher_lower') ? ' (Test)' : '') ?></option><?php endif; ?>
     </select>
 </form>

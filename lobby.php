@@ -2,7 +2,7 @@
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 
-// Version 3.46
+// Version 3.47
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
@@ -266,10 +266,6 @@ try {
         <?php if ($isTeacher): ?>
             <h3 class="menu-sub">Spielmodi</h3>
             <a class="nav-tile" href="/modes/quiz/quiz.php"><span class="nav-icon">🎯</span>Quiz-Duell (Lehrer)</a>
-            <a class="nav-tile" href="/modes/higher_lower/higher_lower.php"><span class="nav-icon">⬆️</span>Höher oder tiefer</a>
-            <a class="nav-tile" href="/modes/higher_lower/raum.php"><span class="nav-icon">⬆️</span>Höher oder tiefer (mit Freunden)</a>
-            <a class="nav-tile" href="/modes/aktivitaet/aktivitaet.php"><span class="nav-icon">🎨</span>Aktivitäts-Modus (solo)</a>
-            <a class="nav-tile" href="/modes/aktivitaet/raum.php"><span class="nav-icon">🎨</span>Aktivitäts-Raum (mit Freunden)</a>
             <a class="nav-tile" href="/modes/mathe_fussball/mathe_fussball.php"><span class="nav-icon">⚽</span>Mathe-Fußball (Lehrer)</a>
             <a class="nav-tile" href="/modes/bibel_fussball/bibel_fussball.php"><span class="nav-icon">📖</span>Bibelfußball (Lehrer)</a>
             <h3 class="menu-sub">Lehrer-Werkzeuge</h3>
@@ -351,4 +347,4 @@ try {
 </script>
 </body>
 </html>
-<!-- Version 3.46 -->
+<!-- Version 3.47 -->

@@ -1,4 +1,4 @@
-// Version 1.0 – Aktivitäts-Raum (Client). Fragt den Status alle 2 Sekunden ab.
+// Version 1.0 – Activity-Raum (Client). Fragt den Status alle 2 Sekunden ab.
 (function () {
     const API = '/modes/aktivitaet/raum_api.php';
     const $ = (id) => document.getElementById(id);
@@ -9,7 +9,7 @@
         not_member: 'Du bist nicht im Raum.',
         host_only: 'Nur der Gastgeber kann das.',
         players: 'Mindestens zwei aktive Spieler brauchen wir.',
-        no_terms: 'Keine Begriffe da. Lege eine Kategorie mit dem Modus „Aktivitäts-Modus“ an.',
+        no_terms: 'Keine Begriffe da. Lege eine Kategorie mit dem Modus „Activity-Modus“ an.',
         no_round: 'Es läuft gerade keine Runde.',
         guesser: 'Diese Person kann nicht den Treffer bekommen.',
         login: 'Bitte anmelden.',

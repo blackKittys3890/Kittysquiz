@@ -1,6 +1,6 @@
 <?php
 // Version 1.1
-// Schnittstelle für den Aktivitäts-Raum: Status, neue Runde, Treffer vergeben, Runde beenden.
+// Schnittstelle für den Activity-Raum: Status, neue Runde, Treffer vergeben, Runde beenden.
 // Nur Mitglieder des Raums dürfen lesen. Nur der Host startet Runden und vergibt Treffer.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
@@ -51,7 +51,7 @@ if ($aktion === 'new') {
     if (!$kandidaten) $kandidaten = $spieler;
     $zeichner = $kandidaten[array_rand($kandidaten)];
 
-    // Begriff: aus Aktivitäts-Kategorien des Hosts oder geteilten
+    // Begriff: aus Activity-Kategorien des Hosts oder geteilten
     $st = db()->prepare("SELECT q.id, q.answer, q.tabu FROM kr_questions q
         JOIN kr_categories c ON c.id = q.category_id
         WHERE c.modus = 'aktivitaet' AND (c.owner_id = ? OR c.geteilt = 1) AND q.answer <> ''
