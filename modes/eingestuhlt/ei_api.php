@@ -1,5 +1,5 @@
 <?php
-// Version 1.13
+// Version 1.14
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -260,7 +260,7 @@ $info = $mode === 'class' ? classInfo($round) : null;
 
 if ($phase === 'lobby') {
     // Lobby: nur Spieler, die gerade aktiv im Raum sind (Host ausgenommen)
-    $rows = q('SELECT r.discord_id, 3 AS lives, 0 AS sixes, 1 AS joker, 0 AS `out`, 0 AS points,
+    $rows = q('SELECT r.discord_id, 3 AS lives, 0 AS sixes, 2 AS joker, 0 AS `out`, 0 AS points,
                       r.username, r.avatar, r.decoration, r.premium
                FROM kr_room_players r
                WHERE r.room_id = ? AND r.discord_id <> ? AND r.last_seen > NOW() - INTERVAL 10 SECOND
@@ -371,4 +371,4 @@ echo json_encode([
     'winner'      => ($phase === 'over' && count(array_filter($players, fn($p) => !$p['out'])) === 1)
                         ? current(array_filter($players, fn($p) => !$p['out']))['name'] : null,
 ]);
-// Version 1.13
+// Version 1.14
