@@ -1,5 +1,5 @@
 <?php
-// Version 1.9
+// Version 1.10
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -45,15 +45,17 @@ function classInfo(int $round): array {
 
 // Zufällige, noch nicht gestellte Frage für die Runde
 function pickQuestion(int $rid, array $g): ?int {
+    // Nur Eingeschult-Kategorien (Modus „eingestuhlt“), die dem Host gehören oder geteilt sind
+    $rahmen = "c.modus = 'eingestuhlt' AND (c.owner_id = (SELECT host_id FROM kr_rooms WHERE id = ?) OR c.geteilt = 1)";
     if ($g['mode'] === 'rapid') {
-        $s = q('SELECT q.id FROM kr_questions q JOIN kr_categories c ON c.id = q.category_id
-                WHERE c.name LIKE ? AND q.id NOT IN (SELECT question_id FROM kr_ei_used WHERE room_id = ?)
-                ORDER BY RAND() LIMIT 1', ['Kl. %', $rid]);
+        $s = q("SELECT q.id FROM kr_questions q JOIN kr_categories c ON c.id = q.category_id
+                WHERE c.name LIKE ? AND $rahmen AND q.id NOT IN (SELECT question_id FROM kr_ei_used WHERE room_id = ?)
+                ORDER BY RAND() LIMIT 1", ['Kl. %', $rid, $rid]);
     } else {
         $i = classInfo((int)$g['round_no']);
-        $s = q('SELECT q.id FROM kr_questions q JOIN kr_categories c ON c.id = q.category_id
-                WHERE c.name = ? AND q.points = ? AND q.id NOT IN (SELECT question_id FROM kr_ei_used WHERE room_id = ?)
-                ORDER BY RAND() LIMIT 1', ["Kl. {$i['class']} · {$i['fach']}", $i['punkte'], $rid]);
+        $s = q("SELECT q.id FROM kr_questions q JOIN kr_categories c ON c.id = q.category_id
+                WHERE c.name = ? AND q.points = ? AND $rahmen AND q.id NOT IN (SELECT question_id FROM kr_ei_used WHERE room_id = ?)
+                ORDER BY RAND() LIMIT 1", ["Kl. {$i['class']} · {$i['fach']}", $i['punkte'], $rid, $rid]);
     }
     $id = $s->fetchColumn();
     return $id ? (int)$id : null;
@@ -338,4 +340,4 @@ echo json_encode([
     'winner'      => ($phase === 'over' && count(array_filter($players, fn($p) => !$p['out'])) === 1)
                         ? current(array_filter($players, fn($p) => !$p['out']))['name'] : null,
 ]);
-// Version 1.9
+// Version 1.10

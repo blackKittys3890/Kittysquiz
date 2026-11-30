@@ -144,3 +144,6 @@ CREATE TABLE IF NOT EXISTS kr_board_log (
     INDEX idx_board_log_room (room_id),
     INDEX idx_board_log_team (team_id)
 );
+
+-- Eingeschult-Kategorien (Kl. N · Fach) bekommen den Modus „eingestuhlt“ (einmalig)
+UPDATE kr_categories SET modus = 'eingestuhlt' WHERE name LIKE 'Kl. %' AND modus = 'quiz';

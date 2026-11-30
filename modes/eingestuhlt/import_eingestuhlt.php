@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Importiert eine Fragen-CSV (Trennzeichen ;) in die Kategorien und Fragen.
 // Aufruf: import_eingestuhlt.php?datei=eingestuhlt_fragen_klasse1.csv  (nur eingeloggt)
 require_once dirname(__DIR__, 2) . '/config.php';
@@ -24,7 +24,7 @@ $skipped = 0;
 $cats = [];
 
 $findCat = db()->prepare('SELECT id FROM kr_categories WHERE owner_id = ? AND name = ?');
-$newCat  = db()->prepare('INSERT INTO kr_categories (owner_id, name) VALUES (?, ?)');
+$newCat  = db()->prepare('INSERT INTO kr_categories (owner_id, name, modus) VALUES (?, ?, ?)');
 $findQ   = db()->prepare('SELECT id FROM kr_questions WHERE category_id = ? AND points = ? AND question = ?');
 $newQ    = db()->prepare('INSERT INTO kr_questions (category_id, points, question, answer) VALUES (?, ?, ?, ?)');
 
@@ -37,7 +37,7 @@ while (($row = fgetcsv($fh, 0, ';')) !== false) {
         $findCat->execute([$owner, $name]);
         $id = $findCat->fetchColumn();
         if (!$id) {
-            $newCat->execute([$owner, $name]);
+            $newCat->execute([$owner, $name, 'eingestuhlt']);
             $id = db()->lastInsertId();
         }
         $cats[$name] = (int)$id;
@@ -55,4 +55,4 @@ while (($row = fgetcsv($fh, 0, ';')) !== false) {
 fclose($fh);
 
 echo "Fertig: $added Fragen angelegt, $skipped schon vorhanden. Kategorien: " . implode(', ', array_keys($cats));
-// Version 1.0
+// Version 1.1

@@ -1,5 +1,5 @@
 <?php
-// Version 2.1
+// Version 2.2
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 
@@ -10,13 +10,14 @@ if (!$user) {
 }
 $me = $user['id'];
 // Modi: welcher Spielmodus die Kategorie nutzt
-const MODI_AUSWAHL = ['quiz' => 'Quiz-Duell', 'punkte' => 'Punkte-Spielfeld', 'higher_lower' => 'Höher oder tiefer', 'aktivitaet' => 'Activity-Modus'];
+const MODI_AUSWAHL = ['quiz' => 'Quiz-Duell', 'punkte' => 'Punkte-Spielfeld', 'higher_lower' => 'Höher oder tiefer', 'aktivitaet' => 'Activity-Modus', 'eingestuhlt' => 'Eingeschult'];
 // Kurzer Hinweis je Modus, damit klar ist, welche Felder er braucht
 const MODUS_HINWEIS = [
     'quiz' => 'Quiz-Duell: Frage mit Punktwert und Antwort. Spotify-Link ist optional.',
     'punkte' => 'Punkte-Spielfeld: Frage mit Punktwert und Antwort, wie im Quiz.',
     'higher_lower' => 'Höher oder tiefer: Name des Motivs und die Herzen als Zahl (1 bis 1000). Die Punkte sind fest.',
     'aktivitaet' => 'Activity-Modus: Begriff und Antwort eintragen. Die Tabu-Wörter darf man beim Beschreiben nicht nennen.',
+    'eingestuhlt' => 'Eingeschult: Kategorie heißt „Kl. 5 · Mathe“ (Klasse 1 bis 13). Schwierigkeit 100, 200 oder 300.',
 ];
 // Fragepaket-Tags (feste Auswahl)
 const PAKET_TAGS = ['schwer' => 'Schwer', 'schnellrunde' => 'Schnellrunde', 'mathe' => 'Mathe', 'fussball' => 'Fußball'];
@@ -50,6 +51,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!isset(MODI_AUSWAHL[$modus])) $modus = 'quiz';
         if ($name === '' || mb_strlen($name) > 100) {
             flash('Kategoriename: 1 bis 100 Zeichen.');
+        } elseif ($modus === 'eingestuhlt' && !preg_match('/^Kl\. ([1-9]|1[0-3]) · .+$/u', $name)) {
+            flash('Eingeschult-Kategorien heißen so: Kl. 5 · Mathe (Klasse 1 bis 13).');
         } else {
             db()->prepare('INSERT INTO kr_categories (owner_id, name, modus) VALUES (?, ?, ?)')
                 ->execute([$me, $name, $modus]);
@@ -99,6 +102,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             flash('Der Spotify-Link ist ungültig. Bitte in Spotify „Link kopieren“ wählen und hier einfügen.');
         } elseif ($katModus === 'higher_lower' && (!ctype_digit($answer) || (int)$answer < 1 || (int)$answer > 1000)) {
             flash('Bitte die Herzen als Zahl zwischen 1 und 1000 eingeben.');
+        } elseif ($katModus === 'eingestuhlt' && !in_array($points, [100, 200, 300], true)) {
+            flash('Eingeschult: Schwierigkeit 100, 200 oder 300.');
         } elseif (!in_array($points, $allowedPoints, true) || $question === '' || $answer === '') {
             flash('Bitte Punktwert, Frage und Antwort ausfüllen.');
         } else {
@@ -160,14 +165,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     elseif ($action === 'copy_category') {
         $src = (int)($_POST['id'] ?? 0);
-        $stmt = db()->prepare('SELECT name FROM kr_categories WHERE id = ? AND (owner_id = ? OR geteilt = 1)');
+        $stmt = db()->prepare('SELECT name, modus FROM kr_categories WHERE id = ? AND (owner_id = ? OR geteilt = 1)');
         $stmt->execute([$src, $me]);
-        $srcName = $stmt->fetchColumn();
-        if ($srcName === false) {
+        $srcRow = $stmt->fetch();
+        if ($srcRow === false) {
             flash('Kategorie nicht gefunden.');
         } else {
-            db()->prepare('INSERT INTO kr_categories (owner_id, name) VALUES (?, ?)')
-                ->execute([$me, mb_substr($srcName . ' (Kopie)', 0, 100)]);
+            db()->prepare('INSERT INTO kr_categories (owner_id, name, modus) VALUES (?, ?, ?)')
+                ->execute([$me, mb_substr($srcRow['name'] . ' (Kopie)', 0, 100), $srcRow['modus'] ?? 'quiz']);
             $newId = (int)db()->lastInsertId();
             db()->prepare('INSERT INTO kr_questions (category_id, points, question, answer, image_url, spotify_url) SELECT ?, points, question, answer, image_url, spotify_url FROM kr_questions WHERE category_id = ?')
                 ->execute([$newId, $src]);
@@ -505,4 +510,4 @@ $katModusF = $selected['modus'] ?? 'quiz';
 </script>
 </body>
 </html>
-<!-- Version 2.1 -->
+<!-- Version 2.2 -->

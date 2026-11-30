@@ -1,7 +1,7 @@
 <?php
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
-// Version 1.1
+// Version 1.2
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 
@@ -42,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->execute([$me, $name]);
             $catId = $stmt->fetchColumn();
             if (!$catId) {
-                db()->prepare('INSERT INTO kr_categories (owner_id, name) VALUES (?, ?)')->execute([$me, $name]);
+                db()->prepare('INSERT INTO kr_categories (owner_id, name, modus) VALUES (?, ?, ?)')->execute([$me, $name, 'eingestuhlt']);
                 $catId = db()->lastInsertId();
             }
             db()->prepare('INSERT INTO kr_questions (category_id, points, question, answer) VALUES (?, ?, ?, ?)')
@@ -119,6 +119,7 @@ $fragen = $stmt->fetchAll();
 <body>
     <p><a href="/lobby.php">← Lobby</a></p>
     <h1>Eingeschult – Fragen eintragen</h1>
+    <p><a href="/shared/fragen/fragen.php?modus=eingestuhlt">Im gemeinsamen Fragen-Editor öffnen (alle Modi)</a></p>
 
     <div class="nav panel">
         Klasse:
@@ -193,4 +194,4 @@ $fragen = $stmt->fetchAll();
     </div>
 </body>
 </html>
-<!-- Version 1.1 -->
+<!-- Version 1.2 -->
