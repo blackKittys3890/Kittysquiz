@@ -1,5 +1,5 @@
 <?php
-// Version 1.28
+// Version 1.29
 // Profil: Konto-Übersicht, E-Mail ändern (mit Bestätigung), Passwort ändern (nur lokal), Konto löschen.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
@@ -334,8 +334,9 @@ $email = auth_email_for($key);
             <?php $farbe = preg_match('/^#[0-9a-f]{6}$/', (string)($profile['profil_farbe'] ?? '')) ? $profile['profil_farbe'] : '#7c3aed'; ?>
             <p class="muted">Die Farbe bildet mit einer zweiten Farbe einen Verlauf auf deinem Profil.</p>
             <?php
-            $farbe2 = preg_match('/^#[0-9a-f]{6}$/', (string)($profile['profil_farbe2'] ?? '')) ? $profile['profil_farbe2'] : '#14233b';
+            // Die zweite Farbe gilt nur mit Recht (Premium, Admin, Developer, VIP). Ohne Recht zeigt die Seite den Standard.
             $istPremium = farben_perk($key);
+            $farbe2 = ($istPremium && preg_match('/^#[0-9a-f]{6}$/', (string)($profile['profil_farbe2'] ?? ''))) ? $profile['profil_farbe2'] : '#14233b';
             ?>
             <div style="height:48px;border-radius:12px;background:linear-gradient(90deg,<?= htmlspecialchars($farbe) ?>,<?= htmlspecialchars($farbe2) ?>);margin-bottom:10px"></div>
             <form method="post" class="invite-form">
