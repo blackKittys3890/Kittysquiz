@@ -1,5 +1,5 @@
 <?php
-// Version 1.40
+// Version 1.41
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -227,6 +227,14 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
         .swapBox video, .swapMain video { height: 100%; object-fit: cover; }
         .swapBox canvas, .swapBox img { width: 100%; height: 100%; object-fit: contain; margin: 0; }
         .swapBox .ans { font-size: 12px; color: #111; padding: 4px; margin: 0; }
+        /* Host: gleiches kleines 16:9-Format, Spielerkarten bleiben sichtbar */
+        @media (min-width: 761px) {
+            .playersWrap { min-height: 200px; }
+            .stage .qbox, .hostTile { height: 140px; }
+            .pad { width: min(260px, 90%); }
+        }
+        .hostBody video { width: 78%; height: auto; max-height: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+        .swapMain > .pcam16 { width: 78%; height: auto; max-height: 100%; aspect-ratio: 16 / 9; margin: 0 auto; }
     </style>
 </head>
 <body>
@@ -1196,4 +1204,4 @@ connectLiveKit();
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 1.40 -->
+<!-- Version 1.41 -->
