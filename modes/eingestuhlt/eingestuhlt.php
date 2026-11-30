@@ -1,5 +1,5 @@
 <?php
-// Version 1.37
+// Version 1.38
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -205,6 +205,18 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
             .ruler { height: 46px; bottom: 2px; }
             .eraser { width: 110px; bottom: -16px; }
         }
+        /* Host-Kachel: Kamera groß, Antwort klein oben rechts, Klick tauscht */
+        .hostTile { position: relative; overflow: visible; padding: 8px !important; }
+        .hostBody { position: absolute; inset: 8px 8px 20px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0; gap: 4px; }
+        .hostBody video { width: 100%; height: 100%; max-height: none; aspect-ratio: auto; object-fit: cover; border-radius: 12px; }
+        .hostBody .av { width: 80px; height: 80px; }
+        .hostSmall { position: absolute; top: 12px; right: 12px; width: 34%; aspect-ratio: 4 / 3; background: #fff; border: 3px solid #111; border-radius: 6px; overflow: hidden; cursor: pointer; z-index: 3; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 8px rgba(0,0,0,.4); }
+        .hostSmall video { width: 100%; height: 100%; object-fit: cover; }
+        .hostSmall canvas { width: 100%; height: 100%; margin: 0; object-fit: contain; }
+        .hostSmall .sm { color: #333; opacity: 1; font-size: 11px; }
+        .hostAns { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .hostAns canvas, .hostAns img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+        .hostAns .hostNav { position: absolute; top: 6px; left: 10px; background: rgba(0,0,0,.45); border-radius: 8px; padding: 2px 6px; z-index: 2; }
     </style>
 </head>
 <body>
@@ -224,7 +236,6 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
         <div class="qbox chalk" id="qbox">Lade …</div>
         <svg class="eraser" viewBox="0 0 200 120" aria-hidden="true"><rect x="6" y="46" width="188" height="70" rx="10" fill="#f2d33a" stroke="#b08f12" stroke-width="3"/><circle cx="30" cy="84" r="3.2" fill="#d9b21c"/><circle cx="56" cy="99" r="4" fill="#d9b21c"/><circle cx="82" cy="78" r="3" fill="#d9b21c"/><circle cx="106" cy="104" r="4.2" fill="#d9b21c"/><circle cx="132" cy="86" r="3" fill="#d9b21c"/><circle cx="160" cy="102" r="4" fill="#d9b21c"/><circle cx="46" cy="112" r="2.6" fill="#d9b21c"/><circle cx="122" cy="116" r="2.6" fill="#d9b21c"/><circle cx="176" cy="80" r="3.2" fill="#d9b21c"/><circle cx="18" cy="100" r="2.6" fill="#d9b21c"/><circle cx="92" cy="116" r="2.6" fill="#d9b21c"/><circle cx="150" cy="70" r="2.4" fill="#d9b21c"/><rect x="4" y="16" width="192" height="44" rx="9" fill="#1f6b3f" stroke="#124a2a" stroke-width="3"/><path d="M14 26 L60 26 M70 40 L120 40 M130 28 L186 28 M30 50 L90 50 M110 52 L176 52" stroke="#3f8f5f" stroke-width="2" stroke-linecap="round" opacity=".6"/></svg>
         <div class="pl hostTile" id="hostTile" style="--c:#f2f2ee">
-            <div class="hostBar" id="hostBar"></div>
             <div class="hostBody" id="hostBody"></div>
             <div class="nametag" id="hostNametag"><?= htmlspecialchars($host['username']) ?></div>
         </div>
@@ -595,52 +606,58 @@ function drawHostTile() {
             }
         }
     }
-    const bar = $('hostBar');
-    bar.innerHTML = '';
-    if (isHost) {
-        for (const [v, label] of [['cam', '📷 Kamera'], ['answer', '✏️ Antwort']]) {
-            const b = el('button', hostView === v ? 'on' : '', label);
-            b.type = 'button';
-            b.dataset.hv = v;
-            bar.append(b);
-        }
-    }
     const body = $('hostBody');
     body.innerHTML = '';
+    const tile = $('hostTile');
+    tile.querySelectorAll('.hostSmall').forEach(n => n.remove());
 
-    if (hostView === 'cam') {
-        const video = hostCamEl(mediaFor(myId).track);
-        if (video) {
-            body.append(video);
-        } else if (HOST_AVATAR) {
-            const img = el('img', 'av');
-            img.src = HOST_AVATAR;
-            img.alt = '';
-            body.append(img);
-        } else {
-            body.append(el('div', 'sm', 'Keine Kamera'));
-        }
+    if (!isHost) {
+        body.append(camContent());
         return;
     }
 
-    dropHostVideo();
+    // Groß: die gewählte Ansicht, klein oben rechts: die andere. Klick auf das kleine Feld tauscht.
+    body.append(hostView === 'cam' ? camContent() : answerContent(true));
+    const small = el('div', 'hostSmall');
+    small.title = hostView === 'cam' ? 'Zur Antwort wechseln' : 'Zur Kamera wechseln';
+    small.append(hostView === 'cam' ? answerContent(false) : camContent());
+    small.addEventListener('click', () => {
+        hostView = hostView === 'cam' ? 'answer' : 'cam';
+        drawHostTile();
+    });
+    tile.append(small);
+}
+
+function camContent() {
+    const video = hostCamEl(mediaFor(myId).track);
+    if (video) return video;
+    if (HOST_AVATAR) {
+        const img = el('img', 'av');
+        img.src = HOST_AVATAR;
+        img.alt = '';
+        return img;
+    }
+    return el('div', 'sm', 'Keine Kamera');
+}
+
+function answerContent(withNav) {
+    const wrap = el('div', 'hostAns');
     const cands = S.players.filter(p => !p.isMe && !p.out && (S.phase === 'ask' || p.answer));
     if (!cands.length) {
-        body.append(el('div', 'sm', 'Noch keine Antworten.'));
-        return;
+        wrap.append(el('div', 'sm', 'Noch keine Antworten.'));
+        return wrap;
     }
     hostAnsIdx = ((hostAnsIdx % cands.length) + cands.length) % cands.length;
     const p = cands[hostAnsIdx];
-    const nav = el('div', 'hostNav');
-    nav.append(btn('‹', '', () => { hostAnsIdx -= 1; drawHostTile(); }));
-    nav.append(el('span', '', p.name));
-    nav.append(btn('›', '', () => { hostAnsIdx += 1; drawHostTile(); }));
-    body.append(nav);
-    if (S.phase === 'ask') {
-        body.append(copyCanvas(liveCanvas(p.id)));
-    } else {
-        body.append(answerNode(p.answer));
+    if (withNav) {
+        const nav = el('div', 'hostNav');
+        nav.append(btn('‹', '', () => { hostAnsIdx -= 1; drawHostTile(); }));
+        nav.append(el('span', '', p.name));
+        nav.append(btn('›', '', () => { hostAnsIdx += 1; drawHostTile(); }));
+        wrap.append(nav);
     }
+    wrap.append(S.phase === 'ask' ? copyCanvas(liveCanvas(p.id)) : answerNode(p.answer));
+    return wrap;
 }
 
 // Strg+Z (Cmd+Z am Mac) macht den letzten Strich am Namensschild rückgängig
@@ -650,13 +667,6 @@ document.addEventListener('keydown', (e) => {
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
     e.preventDefault();
     schildBack();
-});
-
-$('hostTile').addEventListener('click', (e) => {
-    const b = e.target.closest('button[data-hv]');
-    if (!b || !isHost) return;
-    hostView = b.dataset.hv;
-    drawHostTile();
 });
 
 function drawPlayers() {
@@ -1188,4 +1198,4 @@ connectLiveKit();
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 1.37 -->
+<!-- Version 1.38 -->
