@@ -1,5 +1,5 @@
 <?php
-// Version 1.25
+// Version 1.26
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -71,8 +71,8 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
         .hostBar { position: absolute; top: 10px; left: 12px; display: flex; gap: 6px; }
         .hostBar button { padding: 4px 10px; font-size: 13px; margin: 0; border-radius: 8px; border: 2px solid #f2f2ee; background: #3f5a42; color: #fff; cursor: pointer; font-weight: bold; }
         .hostBar button.on { background: #3ddbc4; color: #1f1438; border-color: #3ddbc4; }
-        .hostBody { width: 100%; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 150px; }
-        .hostBody video { width: 100%; max-height: 170px; object-fit: cover; border-radius: 12px; }
+        .hostBody { width: 100%; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+        .hostBody video { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; }
         .hostBody .live-cv, .hostBody .ans-img { max-width: 100%; margin: 0; }
         .schild-img { display: block; height: 30px; max-width: 150px; object-fit: contain; margin: 0 auto; }
         #schildPad .pad { width: 300px; max-width: 100%; }
@@ -1062,4 +1062,4 @@ connectLiveKit();
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 1.25 -->
+<!-- Version 1.26 -->
