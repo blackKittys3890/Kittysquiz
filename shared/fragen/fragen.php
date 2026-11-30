@@ -1,5 +1,5 @@
 <?php
-// Version 2.0
+// Version 2.1
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 
@@ -11,9 +11,19 @@ if (!$user) {
 $me = $user['id'];
 // Modi: welcher Spielmodus die Kategorie nutzt
 const MODI_AUSWAHL = ['quiz' => 'Quiz-Duell', 'punkte' => 'Punkte-Spielfeld', 'higher_lower' => 'Höher oder tiefer', 'aktivitaet' => 'Aktivitäts-Modus'];
+// Kurzer Hinweis je Modus, damit klar ist, welche Felder er braucht
+const MODUS_HINWEIS = [
+    'quiz' => 'Quiz-Duell: Frage mit Punktwert und Antwort. Spotify-Link ist optional.',
+    'punkte' => 'Punkte-Spielfeld: Frage mit Punktwert und Antwort, wie im Quiz.',
+    'higher_lower' => 'Höher oder tiefer: Name des Motivs und die Herzen als Zahl (1 bis 1000). Die Punkte sind fest.',
+    'aktivitaet' => 'Aktivitäts-Modus: Begriff und Antwort eintragen. Die Tabu-Wörter darf man beim Beschreiben nicht nennen.',
+];
 // Fragepaket-Tags (feste Auswahl)
 const PAKET_TAGS = ['schwer' => 'Schwer', 'schnellrunde' => 'Schnellrunde', 'mathe' => 'Mathe', 'fussball' => 'Fußball'];
 $allowedPoints = [100, 200, 300, 400, 500, 600, 1000];
+// Modus-Seite: ?modus=quiz|punkte|higher_lower|aktivitaet zeigt nur diese Kategorien
+$filterModus = (string)($_GET['modus'] ?? '');
+if (!isset(MODI_AUSWAHL[$filterModus])) $filterModus = '';
 
 // Vorschau für Bild, Audio oder Video
 function mediaThumb(string $url): string
@@ -174,7 +184,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         flash('Frage gelöscht.');
     }
 
-    header('Location: fragen.php' . ($catId ? '?cat=' . $catId : ''));
+    $qs = [];
+    if ($catId) $qs['cat'] = $catId;
+    $f = (string)($_POST['filter'] ?? '');
+    if (isset(MODI_AUSWAHL[$f])) $qs['modus'] = $f;
+    header('Location: fragen.php' . ($qs ? '?' . http_build_query($qs) : ''));
     exit;
 }
 
@@ -217,6 +231,7 @@ if (!empty($_GET['edit_q'])) {
 }
 
 $isOwner = $selected && $selected['owner_id'] === $me;
+$katModusF = $selected['modus'] ?? 'quiz';
 ?>
 <!DOCTYPE html>
 <html lang="de">
@@ -249,6 +264,8 @@ $isOwner = $selected && $selected['owner_id'] === $me;
         .ki-btn { display: inline-block; padding: 10px 16px; border-radius: 8px; background: #ff6fb5; color: #fff; font-weight: bold; text-decoration: none; margin-top: 8px; }
         .ki-btn:hover { text-decoration: none; filter: brightness(1.1); }
         #katSearch { margin-top: 8px; }
+        .small-tab { display: inline-block; padding: 6px 12px; margin: 0 6px 6px 0; border-radius: 999px; background: #3b2a6b; color: #fff; }
+        .small-tab.on { background: #3ddbc4; color: #1f1438; font-weight: bold; text-decoration: none; }
     </style>
 </head>
 <body>
@@ -261,13 +278,14 @@ $isOwner = $selected && $selected['owner_id'] === $me;
         <h2>Neue Kategorie</h2>
         <form method="post">
             <input type="hidden" name="action" value="add_category">
+            <input type="hidden" name="filter" value="<?= htmlspecialchars($filterModus) ?>">
             <label>Name
                 <input type="text" name="name" maxlength="100" required>
             </label>
             <label>Modus
                 <select name="modus">
                     <?php foreach (MODI_AUSWAHL as $k => $label): ?>
-                        <option value="<?= $k ?>"><?= htmlspecialchars($label) ?></option>
+                        <option value="<?= $k ?>" <?= $filterModus === $k ? 'selected' : '' ?>><?= htmlspecialchars($label) ?></option>
                     <?php endforeach; ?>
                 </select>
             </label>
@@ -279,10 +297,16 @@ $isOwner = $selected && $selected['owner_id'] === $me;
 
     <div class="panel">
         <h2>Alle Kategorien</h2>
+        <p>
+            <a href="fragen.php" class="small-tab<?= $filterModus === '' ? ' on' : '' ?>">Alle</a>
+            <?php foreach (MODI_AUSWAHL as $k => $label): ?>
+                <a href="?modus=<?= $k ?>" class="small-tab<?= $filterModus === $k ? ' on' : '' ?>"><?= htmlspecialchars($label) ?></a>
+            <?php endforeach; ?>
+        </p>
         <input type="search" id="katSearch" placeholder="Kategorie suchen …" autocomplete="off">
         <table id="katTable">
             <tr><th>Name</th><th>Fragen</th><th></th></tr>
-            <?php foreach ($categories as $c): ?>
+            <?php foreach (array_filter($categories, fn($c) => $filterModus === '' || $c['modus'] === $filterModus) as $c): ?>
                 <tr data-name="<?= htmlspecialchars(mb_strtolower($c['name'])) ?>">
                     <td>
                         <a href="?cat=<?= (int)$c['id'] ?>"><?= htmlspecialchars($c['name']) ?></a>
@@ -353,6 +377,7 @@ $isOwner = $selected && $selected['owner_id'] === $me;
             <?php if ($isOwner): ?>
                 <?php if ($editQ): ?>
                     <h3>Frage bearbeiten</h3>
+                    <p class="muted"><?= htmlspecialchars(MODUS_HINWEIS[$katModusF] ?? '') ?></p>
                     <form method="post" enctype="multipart/form-data">
                         <input type="hidden" name="action" value="edit_question">
                         <input type="hidden" name="cat" value="<?= (int)$selected['id'] ?>">
@@ -372,12 +397,16 @@ $isOwner = $selected && $selected['owner_id'] === $me;
                         <label><?= (($selected['modus'] ?? 'quiz') === 'higher_lower') ? 'Herzen (Zahl, 1 bis 1000)' : 'Antwort' ?>
                             <textarea name="answer" required><?= htmlspecialchars($editQ['answer']) ?></textarea>
                         </label>
+                        <?php if ($katModusF === 'aktivitaet'): ?>
                         <label>Tabu-Wörter für den Aktivitäts-Modus (optional, durch Komma getrennt)
                             <input type="text" name="tabu" maxlength="300" value="<?= htmlspecialchars((string)($editQ['tabu'] ?? '')) ?>" placeholder="Hund, bellen, Knochen">
                         </label>
+                        <?php endif; ?>
+                        <?php if (in_array($katModusF, ['quiz', 'punkte'], true)): ?>
                         <label>Spotify-Link (optional, der Song ist die Frage)
                             <input type="url" name="spotify_url" value="<?= htmlspecialchars($editQ['spotify_url'] ?? '') ?>" placeholder="https://open.spotify.com/track/...">
                         </label>
+                        <?php endif; ?>
                         <label>Bild (optional)
                             <?php if ($editQ['image_url']): ?>
                                 <?= mediaThumb($editQ['image_url']) ?>
@@ -389,6 +418,7 @@ $isOwner = $selected && $selected['owner_id'] === $me;
                     </form>
                 <?php else: ?>
                     <h3>Neue Frage hinzufügen</h3>
+                    <p class="muted"><?= htmlspecialchars(MODUS_HINWEIS[$katModusF] ?? '') ?></p>
                     <form method="post" enctype="multipart/form-data">
                         <input type="hidden" name="action" value="add_question">
                         <input type="hidden" name="cat" value="<?= (int)$selected['id'] ?>">
@@ -407,12 +437,16 @@ $isOwner = $selected && $selected['owner_id'] === $me;
                         <label><?= (($selected['modus'] ?? 'quiz') === 'higher_lower') ? 'Herzen (Zahl, 1 bis 1000)' : 'Antwort' ?>
                             <textarea name="answer" required></textarea>
                         </label>
+                        <?php if ($katModusF === 'aktivitaet'): ?>
                         <label>Tabu-Wörter für den Aktivitäts-Modus (optional, durch Komma getrennt)
                             <input type="text" name="tabu" maxlength="300" value="<?= htmlspecialchars((string)($editQ['tabu'] ?? '')) ?>" placeholder="Hund, bellen, Knochen">
                         </label>
+                        <?php endif; ?>
+                        <?php if (in_array($katModusF, ['quiz', 'punkte'], true)): ?>
                         <label>Spotify-Link (optional, der Song ist die Frage)
                             <input type="url" name="spotify_url" placeholder="https://open.spotify.com/track/...">
                         </label>
+                        <?php endif; ?>
                         <label>Bild (optional)
                             <input type="file" name="image" accept="image/*,audio/*,video/*">
                         </label>
@@ -471,4 +505,4 @@ $isOwner = $selected && $selected['owner_id'] === $me;
 </script>
 </body>
 </html>
-<!-- Version 1.7 -->
+<!-- Version 2.1 -->
