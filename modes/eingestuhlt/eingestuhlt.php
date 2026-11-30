@@ -1,5 +1,5 @@
 <?php
-// Version 1.46
+// Version 1.47
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -236,6 +236,13 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
         }
         .hostBody video { width: 78%; height: auto; max-height: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
         .swapMain > .pcam16 { width: 78%; height: auto; max-height: 100%; aspect-ratio: 16 / 9; margin: 0 auto; }
+        /* Spicken: Zeichnung neben dem eigenen Feld, Anzeige auf der Karte */
+        .padRow { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
+        .padCol { flex: 0 1 auto; }
+        .spyPanel { display: flex; flex-direction: column; gap: 8px; }
+        .spyShot { background: rgba(255,255,255,.08); border-radius: 8px; padding: 6px; }
+        .spyShot canvas { display: block; width: 240px; height: auto; background: #fff; border-radius: 6px; }
+        .spyTag { color: #ffe27a; font-weight: bold; }
         /* Lehrer-Schreibtisch: Bücherstapel und Apfel neben der Lehrer-Kachel */
         .teacherDesk { position: absolute; right: 8px; bottom: -40px; display: flex; align-items: flex-end; gap: 6px; z-index: 4; pointer-events: none; }
         .teacherDesk[hidden] { display: none; }
@@ -730,7 +737,8 @@ function drawPlayers() {
             card.append(el('div', 'sm', p.answered ? 'hat geantwortet' : 'denkt nach …'));
         }
         if (!swapped) {
-            if (S.phase === 'ask' && !p.isMe && (isHost || p.spiedByMe)) { if (liveUsed[p.id]) card.append(liveCanvas(p.id)); }
+            if (p.spyingOn && p.spyingOn.length) card.append(el('div', 'sm spyTag', '👀 schaut bei ' + p.spyingOn.join(', ')));
+        if (S.phase === 'ask' && !p.isMe && (isHost || p.spiedByMe)) { if (liveUsed[p.id]) card.append(liveCanvas(p.id)); }
             else if (p.answer && !(S.camReveal && vid && ['reveal', 'result'].includes(S.phase))) card.append(answerNode(p.answer));
         }
 
@@ -787,7 +795,13 @@ function initPad() {
     bar.append(btn('Löschen', 'red', () => { clearPad(); queueClear(); }));
     padBtn = btn('Abschicken', 'green', () => api('answer', { answer: pad.toDataURL('image/jpeg', 0.6) }));
     padInfo = el('div', 'sm', '');
-    $('padBox').append(el('div', 'sm', 'Male deine Antwort:'), bar, pad, padBtn, padInfo);
+    const col = el('div', 'padCol');
+    col.append(el('div', 'sm', 'Male deine Antwort:'), bar, pad, padBtn, padInfo);
+    const spyPanel = el('div', 'spyPanel');
+    spyPanel.id = 'spyPanel';
+    const row = el('div', 'padRow');
+    row.append(col, spyPanel);
+    $('padBox').append(row);
     clearPad();
 }
 
@@ -796,10 +810,25 @@ function clearPad() {
     padCtx.fillRect(0, 0, pad.width, pad.height);
 }
 
+// Abgeschaute Zeichnungen neben dem eigenen Zeichenfeld (nur für den Spicker)
+function drawSpyPanel() {
+    const panel = $('spyPanel');
+    if (!panel) return;
+    panel.innerHTML = '';
+    for (const p of S.players.filter(x => x.spiedByMe)) {
+        const shot = el('div', 'spyShot');
+        shot.append(el('div', 'sm', `👀 ${p.name}`));
+        if (liveUsed[p.id]) shot.append(copyCanvas(liveCanvas(p.id)));
+        else shot.append(el('div', 'sm', 'noch nichts gemalt'));
+        panel.append(shot);
+    }
+}
+
 function updatePad() {
     const box = $('padBox');
     const me = S.me;
     const show = !isHost && S.phase === 'ask' && me && !me.out;
+    drawSpyPanel();
     box.style.display = show ? 'block' : 'none';
     if (!show) return;
     const key = S.round + '|' + S.mode;
@@ -1227,4 +1256,4 @@ connectLiveKit();
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 1.46 -->
+<!-- Version 1.47 -->

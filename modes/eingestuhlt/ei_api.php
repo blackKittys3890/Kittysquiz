@@ -1,5 +1,5 @@
 <?php
-// Version 1.15
+// Version 1.16
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -304,6 +304,14 @@ foreach (q('SELECT s.spy_id FROM kr_ei_spies s
     $penalty[$sid] = true;
 }
 
+// Wer bei wem abschaut (für alle sichtbar)
+$spyOn = [];
+foreach (q('SELECT s.spy_id, r.username FROM kr_ei_spies s
+            JOIN kr_room_players r ON r.room_id = s.room_id AND r.discord_id = s.target_id
+            WHERE s.room_id = ? AND s.round_no = ?', [$rid, $round])->fetchAll() as $x) {
+    $spyOn[$x['spy_id']][] = $x['username'];
+}
+
 // Live-Striche: Host sieht alle, Spicker nur die Spieler, bei denen er schaut
 $strokeRows = [];
 $after = (int)($_GET['after'] ?? 0);
@@ -344,6 +352,7 @@ foreach ($rows as $p) {
         'spiedByMe' => in_array($pid, $mySpied, true),
         'suspect'   => !empty($suspect[$pid]),
         'spyPenalty'=> !empty($penalty[$pid]),
+        'spyingOn'  => $spyOn[$pid] ?? [],
     ];
 }
 
@@ -371,4 +380,4 @@ echo json_encode([
     'winner'      => ($phase === 'over' && count(array_filter($players, fn($p) => !$p['out'])) === 1)
                         ? current(array_filter($players, fn($p) => !$p['out']))['name'] : null,
 ]);
-// Version 1.15
+// Version 1.16
