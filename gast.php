@@ -6,10 +6,10 @@ require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
 
 $pages = [
-    'points'      => '/modes/punkte/board.php',
+    'points'      => '/modes/board/board.php',
     'hearts'      => '/modes/herzen/herzen.php',
     'eingestuhlt' => '/modes/eingestuhlt/eingestuhlt.php',
-    'dumm_drauf'  => '/modes/hau_drauf/dumm_drauf.php',
+    'dumm_drauf'  => '/modes/dumm_drauf/dumm_drauf.php',
 ];
 
 // Raum und Geheimschlüssel prüfen

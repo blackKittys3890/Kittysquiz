@@ -39,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ];
             // Mit Raumcode direkt ins Board, damit das Testkonto dem Raum beitritt
             $code = strtoupper(trim((string)($_POST['code'] ?? $_GET['code'] ?? '')));
-            header('Location: ' . ($code !== '' ? '/modes/punkte/board.php?code=' . urlencode($code) : '/lobby.php'));
+            header('Location: ' . ($code !== '' ? '/modes/board/board.php?code=' . urlencode($code) : '/lobby.php'));
             exit;
         }
         // Bremse gegen Ausprobieren

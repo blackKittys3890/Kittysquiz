@@ -23,6 +23,6 @@ if (!$stmt->fetch()) {
 }
 
 // Direkt aufs Spielfeld, dort wird der Spieler eingetragen
-header('Location: /modes/punkte/board.php?code=' . urlencode($code));
+header('Location: /modes/board/board.php?code=' . urlencode($code));
 exit;
 // Version 4.1

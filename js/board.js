@@ -1,4 +1,4 @@
-// Version 1.0 – Board-Client (aus modes/punkte/board.php ausgelagert)
+// Version 1.0 – Board-Client (aus modes/board/board.php ausgelagert)
         // Streamer-Modus: Raumcode ausblenden (Einstellung merkt sich der Browser)
         (function () {
             const txt = document.getElementById('roomCodeTxt');
@@ -143,7 +143,7 @@
                 const richtig = !!j.richtig;
                 if (mode === 'main') {
                     if (richtig) {
-                        await fetch('/modes/punkte/board_api.php', { method: 'POST', body: new URLSearchParams({ code: roomCode, action: 'resolve', mode: 'right', steal_mode: 'none' }), cache: 'no-store' });
+                        await fetch('/modes/board/board_api.php', { method: 'POST', body: new URLSearchParams({ code: roomCode, action: 'resolve', mode: 'right', steal_mode: 'none' }), cache: 'no-store' });
                         publish({ t: 'ki_result', richtig: true, name: msg.name, grund: j.grund || '' });
                         buzzWinner = null;
                         refresh();
@@ -159,13 +159,13 @@
                         renderQuestion();
                     }
                 } else if (richtig) {
-                    await fetch('/modes/punkte/board_api.php', { method: 'POST', body: new URLSearchParams({ code: roomCode, action: 'resolve', mode: resolveMain || 'none', steal_team_id: String(msg.team_id), steal_mode: 'right' }), cache: 'no-store' });
+                    await fetch('/modes/board/board_api.php', { method: 'POST', body: new URLSearchParams({ code: roomCode, action: 'resolve', mode: resolveMain || 'none', steal_team_id: String(msg.team_id), steal_mode: 'right' }), cache: 'no-store' });
                     publish({ t: 'ki_result', richtig: true, name: msg.name, grund: j.grund || '' });
                     buzzWinner = null;
                     refresh();
                 } else {
                     // Falsche Klau-Antwort: die Frage ist damit beendet
-                    await fetch('/modes/punkte/board_api.php', { method: 'POST', body: new URLSearchParams({ code: roomCode, action: 'resolve', mode: resolveMain || 'none', steal_mode: 'none' }), cache: 'no-store' });
+                    await fetch('/modes/board/board_api.php', { method: 'POST', body: new URLSearchParams({ code: roomCode, action: 'resolve', mode: resolveMain || 'none', steal_mode: 'none' }), cache: 'no-store' });
                     publish({ t: 'ki_result', richtig: false, name: msg.name, grund: j.grund || '' });
                     buzzWinner = null;
                     refresh();
@@ -235,7 +235,7 @@
             } else if (aiStep.phase === 'buzzing' && !buzzWinner && age > 20000) {
                 aiStep = { key: k, phase: 'busy', t: Date.now() };
                 await aiSay('Zeit ist um', `Die Zeit ist um. Die Lösung lautet: ${a.answer || ''}`, `Lösung: ${a.answer || ''}`);
-                await fetch('/modes/punkte/board_api.php', { method: 'POST', body: new URLSearchParams({ code: roomCode, action: 'resolve', mode: resolveMain || 'none', steal_mode: 'none' }), cache: 'no-store' });
+                await fetch('/modes/board/board_api.php', { method: 'POST', body: new URLSearchParams({ code: roomCode, action: 'resolve', mode: resolveMain || 'none', steal_mode: 'none' }), cache: 'no-store' });
                 broadcastRefresh();
                 aiStep = { key: k, phase: 'done', t: Date.now() };
                 refresh();
@@ -320,7 +320,7 @@
         async function api(action, data = {}) {
             const body = new URLSearchParams({ code: roomCode, action, ...data });
             try {
-                const res = await fetch('/modes/punkte/board_api.php', { method: 'POST', body, cache: 'no-store' });
+                const res = await fetch('/modes/board/board_api.php', { method: 'POST', body, cache: 'no-store' });
                 if (res.ok) return { ok: true };
                 const json = await res.json().catch(() => ({}));
                 return { ok: false, error: ERRORS[json.error] || json.fatal || 'Fehler beim Speichern.', code: json.error, raw: json };
@@ -347,7 +347,7 @@
 
         async function refresh() {
             try {
-                const res = await fetch('/modes/punkte/board_api.php?code=' + encodeURIComponent(roomCode), { cache: 'no-store' });
+                const res = await fetch('/modes/board/board_api.php?code=' + encodeURIComponent(roomCode), { cache: 'no-store' });
                 if (res.ok) {
                     const text = await res.text();
                     try {
@@ -458,7 +458,7 @@
             const key = qKey();
             const body = new URLSearchParams({ code: roomCode, question: state.active.question || '' });
             try {
-                const res = await fetch('/modes/punkte/ki_testspieler.php', { method: 'POST', body, cache: 'no-store' });
+                const res = await fetch('/modes/board/ki_testspieler.php', { method: 'POST', body, cache: 'no-store' });
                 const j = await res.json();
                 if (!j.ok) { logShare('KI-Testspieler: ' + j.error); return; }
                 kiAnswer = { key, text: j.answer };
@@ -961,8 +961,8 @@
             try {
                 const body = new URLSearchParams({ msg: String(msg), code: roomCode, ua: navigator.userAgent });
                 // sendBeacon kommt auch dann noch durch, wenn die Seite gerade verlassen oder neu geladen wird
-                if (navigator.sendBeacon) navigator.sendBeacon('/modes/punkte/log_share.php', body);
-                else fetch('/modes/punkte/log_share.php', { method: 'POST', cache: 'no-store', body });
+                if (navigator.sendBeacon) navigator.sendBeacon('/modes/board/log_share.php', body);
+                else fetch('/modes/board/log_share.php', { method: 'POST', cache: 'no-store', body });
             } catch (e) {}
         }
         logShare('Seite geladen');

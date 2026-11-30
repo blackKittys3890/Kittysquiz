@@ -22,17 +22,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mode'])) {
     $newMode = $_POST['switch_mode'];
     if ($isHost && in_array($newMode, ['points', 'hearts', 'eingestuhlt', 'dumm_drauf'], true) && mode_selectable($newMode)) {
         db()->prepare('UPDATE kr_rooms SET mode = ? WHERE code = ?')->execute([$newMode, $code]);
-        if ($newMode === 'points') { header('Location: /modes/punkte/board.php?code=' . $code); exit; }
+        if ($newMode === 'points') { header('Location: /modes/board/board.php?code=' . $code); exit; }
         elseif ($newMode === 'eingestuhlt') { header('Location: /modes/eingestuhlt/eingestuhlt.php?code=' . $code); exit; }
-        elseif ($newMode === 'dumm_drauf') { header('Location: /modes/hau_drauf/dumm_drauf.php?code=' . $code); exit; }
+        elseif ($newMode === 'dumm_drauf') { header('Location: /modes/dumm_drauf/dumm_drauf.php?code=' . $code); exit; }
         else { header('Location: /modes/herzen/herzen.php?code=' . $code); exit; }
     }
 }
 
 if ($currentMode !== 'hearts') {
     if ($currentMode === 'eingestuhlt') { header('Location: /modes/eingestuhlt/eingestuhlt.php?code=' . urlencode($code)); exit; }
-    elseif ($currentMode === 'dumm_drauf') { header('Location: /modes/hau_drauf/dumm_drauf.php?code=' . urlencode($code)); exit; }
-    else { header('Location: /modes/punkte/board.php?code=' . urlencode($code)); exit; }
+    elseif ($currentMode === 'dumm_drauf') { header('Location: /modes/dumm_drauf/dumm_drauf.php?code=' . urlencode($code)); exit; }
+    else { header('Location: /modes/board/board.php?code=' . urlencode($code)); exit; }
 }
 
 db()->prepare('
@@ -125,7 +125,7 @@ db()->prepare('
         async function api(action) {
             if (!isHost) return;
             const body = new URLSearchParams({ code, action });
-            await fetch('/modes/punkte/board_api.php', { method: 'POST', body });
+            await fetch('/modes/board/board_api.php', { method: 'POST', body });
             load();
         }
 
@@ -189,7 +189,7 @@ db()->prepare('
 // Alle Spieler im Raum folgen dem Moduswechsel des Hosts
 (function () {
     const CUR = 'hearts';
-    const PAGES = { points: '/modes/punkte/board.php', hearts: '/modes/herzen/herzen.php', dumm_drauf: '/modes/hau_drauf/dumm_drauf.php', eingestuhlt: '/modes/eingestuhlt/eingestuhlt.php' };
+    const PAGES = { points: '/modes/board/board.php', hearts: '/modes/herzen/herzen.php', dumm_drauf: '/modes/dumm_drauf/dumm_drauf.php', eingestuhlt: '/modes/eingestuhlt/eingestuhlt.php' };
     const code = new URLSearchParams(location.search).get('code') || '';
     async function checkMode() {
         try {

@@ -47,7 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     $code = strtoupper(substr(str_shuffle('ABCDEFGHJKLMNPQRSTUVWXYZ23456789'), 0, 6));
     db()->prepare('INSERT INTO kr_rooms (code, host_id) VALUES (?, ?)')->execute([$code, $me]);
     achievement_check_rooms($me);
-    header('Location: /modes/punkte/board.php?code=' . $code);
+    header('Location: /modes/board/board.php?code=' . $code);
     exit;
 }
 
@@ -76,10 +76,10 @@ try {
                          LEFT JOIN kr_profiles p ON p.user_key = i.from_key
                          WHERE i.to_key = ? ORDER BY i.id DESC LIMIT 10');
     $st->execute([$me]);
-    $pages = ['points' => '/modes/punkte/board.php', 'hearts' => '/modes/herzen/herzen.php',
-              'eingestuhlt' => '/modes/eingestuhlt/eingestuhlt.php', 'dumm_drauf' => '/modes/hau_drauf/dumm_drauf.php'];
+    $pages = ['points' => '/modes/board/board.php', 'hearts' => '/modes/herzen/herzen.php',
+              'eingestuhlt' => '/modes/eingestuhlt/eingestuhlt.php', 'dumm_drauf' => '/modes/dumm_drauf/dumm_drauf.php'];
     foreach ($st->fetchAll() as $inv) {
-        $page = $pages[(string)($inv['mode'] ?? 'points')] ?? '/modes/punkte/board.php';
+        $page = $pages[(string)($inv['mode'] ?? 'points')] ?? '/modes/board/board.php';
         $notes[] = ['text' => ($inv['display_name'] ?: 'Ein Freund') . ' lädt dich in Raum ' . $inv['room_code'] . ' ein',
                     'href' => $page . '?code=' . urlencode($inv['room_code'])];
     }
@@ -201,7 +201,7 @@ try {
 
             <section class="card">
                 <h2>Raum beitreten</h2>
-                <form method="get" action="/modes/punkte/board.php" class="join-row">
+                <form method="get" action="/modes/board/board.php" class="join-row">
                     <input type="text" name="code" placeholder="Code, z. B. AB12CD" maxlength="8" required>
                     <button type="submit" class="btn btn-pink">Beitreten</button>
                 </form>
@@ -220,7 +220,7 @@ try {
                                 <div class="code"><?= htmlspecialchars($r['code']) ?></div>
                                 <div class="date">Erstellt am <?= date('d.m.Y H:i', strtotime($r['created_at'])) ?></div>
                             </div>
-                            <a href="/modes/punkte/board.php?code=<?= htmlspecialchars($r['code']) ?>" class="btn btn-small">Öffnen</a>
+                            <a href="/modes/board/board.php?code=<?= htmlspecialchars($r['code']) ?>" class="btn btn-small">Öffnen</a>
                             <form method="post" action="/raum_loeschen.php" class="inline" onsubmit="return confirm('Raum wirklich löschen? Alle Spieldaten gehen verloren.');">
                                 <input type="hidden" name="code" value="<?= htmlspecialchars($r['code']) ?>">
                                 <button type="submit" class="btn btn-ghost btn-small">Löschen</button>
@@ -281,10 +281,10 @@ try {
 <script>
 (function () {
     const PAGES = {
-        points: '/modes/punkte/board.php',
+        points: '/modes/board/board.php',
         hearts: '/modes/herzen/herzen.php',
         eingestuhlt: '/modes/eingestuhlt/eingestuhlt.php',
-        dumm_drauf: '/modes/hau_drauf/dumm_drauf.php'
+        dumm_drauf: '/modes/dumm_drauf/dumm_drauf.php'
     };
     const box = document.getElementById('rejoin');
     let data = null;

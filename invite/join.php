@@ -30,10 +30,10 @@ if (!mode_selectable((string)$mode)) {
 }
 
 $pages = [
-    'points' => '/modes/punkte/board.php',
+    'points' => '/modes/board/board.php',
     'hearts' => '/modes/herzen/herzen.php',
     'eingestuhlt' => '/modes/eingestuhlt/eingestuhlt.php',
-    'dumm_drauf' => '/modes/hau_drauf/dumm_drauf.php',
+    'dumm_drauf' => '/modes/dumm_drauf/dumm_drauf.php',
 ];
 header('Location: ' . ($pages[$mode] ?? $pages['points']) . '?code=' . urlencode($code));
 exit;
