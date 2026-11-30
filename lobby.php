@@ -2,7 +2,7 @@
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 
-// Version 3.45
+// Version 3.46
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
@@ -138,6 +138,7 @@ try {
             .top-icon { width: 32px; height: 32px; font-size: 15px; margin-right: 0; }
             .bell-btn { width: 32px; height: 32px; }
         }
+        .menu-sub { grid-column: 1 / -1; margin: 14px 0 0; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; opacity: .65; }
         .menu-title { margin: 30px 0 12px; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
         .nav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
         .nav-tile { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 16px; background: var(--card); color: inherit; text-decoration: none; font-weight: 600; box-shadow: 0 4px 14px rgba(0, 0, 0, .15); transition: transform .15s ease, box-shadow .15s ease; }
@@ -263,7 +264,7 @@ try {
             <a class="nav-tile" href="/2fa_setup.php"><span class="nav-icon">🔐</span>2FA einrichten</a>
         <?php endif; ?>
         <?php if ($isTeacher): ?>
-            <a class="nav-tile" href="/gast_link.php"><span class="nav-icon">🔗</span>Gast-Link</a>
+            <h3 class="menu-sub">Spielmodi</h3>
             <a class="nav-tile" href="/modes/quiz/quiz.php"><span class="nav-icon">🎯</span>Quiz-Duell (Lehrer)</a>
             <a class="nav-tile" href="/modes/higher_lower/higher_lower.php"><span class="nav-icon">⬆️</span>Höher oder tiefer</a>
             <a class="nav-tile" href="/modes/higher_lower/raum.php"><span class="nav-icon">⬆️</span>Höher oder tiefer (mit Freunden)</a>
@@ -271,6 +272,8 @@ try {
             <a class="nav-tile" href="/modes/aktivitaet/raum.php"><span class="nav-icon">🎨</span>Aktivitäts-Raum (mit Freunden)</a>
             <a class="nav-tile" href="/modes/mathe_fussball/mathe_fussball.php"><span class="nav-icon">⚽</span>Mathe-Fußball (Lehrer)</a>
             <a class="nav-tile" href="/modes/bibel_fussball/bibel_fussball.php"><span class="nav-icon">📖</span>Bibelfußball (Lehrer)</a>
+            <h3 class="menu-sub">Lehrer-Werkzeuge</h3>
+            <a class="nav-tile" href="/gast_link.php"><span class="nav-icon">🔗</span>Gast-Link</a>
             <a class="nav-tile" href="/modes/rueckblick/rueckblick.php"><span class="nav-icon">📊</span>Lehrer-Rückblick</a>
         <?php endif; ?>
         <?php if (auth_is_admin()): ?>
@@ -348,4 +351,4 @@ try {
 </script>
 </body>
 </html>
-<!-- Version 3.37 -->
+<!-- Version 3.46 -->
