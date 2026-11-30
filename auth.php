@@ -233,7 +233,7 @@ const KR_BADGE_LABELS = [
     'ki_sammler' => 'KI-Sammler',
 ];
 // Vom Admin vergeben. VIP und Bug Hunter gibt es nur auf diesem Weg.
-const KR_BADGE_MANUAL = ['developer', 'supporter', 'bug_hunter', 'gruender', 'vip', 'testpilot', 'hilfsbereit'];
+const KR_BADGE_MANUAL = ['developer', 'supporter', 'bug_hunter', 'gruender', 'vip', 'premium', 'testpilot', 'hilfsbereit'];
 // Vom System vergeben (Berechnung aus den Daten): admin, stammspieler, raetsel_meister.
 const KR_BADGE_AUTO = ['admin', 'stammspieler', 'raetsel_meister', 'raetsel_serie', 'scharfschuetze', 'punktejaeger', 'ki_pionier', 'ki_sammler'];
 const KR_STAMMSPIELER_RUNDEN = 20;
@@ -392,6 +392,22 @@ function badge_is_admin(string $key): bool
 function is_guest(): bool
 {
     return !empty($_SESSION['discord_user']['guest']);
+}
+
+// Zweite Profilfarbe (Verlauf): Premium, Admin, Developer und VIP
+function farben_perk(string $key): bool
+{
+    try {
+        if (badge_is_admin($key)) return true;
+        $st = db()->prepare("SELECT 1 FROM kr_roles WHERE user_key = ? AND role IN ('developer', 'vip', 'premium')");
+        $st->execute([$key]);
+        if ($st->fetchColumn()) return true;
+        $pst = db()->prepare('SELECT 1 FROM kr_premium WHERE user_key = ? AND premium_until > NOW()');
+        $pst->execute([$key]);
+        return (bool)$pst->fetchColumn();
+    } catch (Throwable $e) {
+        return false;
+    }
 }
 
 // Badge-Bilder als HTML (neben dem Namen)

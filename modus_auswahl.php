@@ -1,4 +1,4 @@
-// Version 1.5
+// Version 1.6
 <?php
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
@@ -11,7 +11,7 @@ $currentMode = $room['mode'] ?? 'points';
 // Wenn das Formular abgeschickt wurde, direkt weiterleiten
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mode'])) {
     $newMode = $_POST['switch_mode'];
-    if (in_array($newMode, ['points', 'hearts', 'eingestuhlt', 'dumm_drauf', 'schnellmodus'], true)) {
+    if (in_array($newMode, ['points', 'hearts', 'eingestuhlt', 'dumm_drauf', 'schnellmodus', 'aktivitaet', 'higher_lower'], true)) {
         $upd = db()->prepare('UPDATE kr_rooms SET mode = ? WHERE code = ?');
         $upd->execute([$newMode, $code]);
         if ($newMode === 'schnellmodus') { db()->prepare('UPDATE kr_rooms SET board_round = 1 WHERE code = ?')->execute([$code]); }
@@ -20,6 +20,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mode'])) {
         elseif ($newMode === 'hearts') { header('Location: /modes/herzen/herzen.php?code=' . $code); exit; }
         elseif ($newMode === 'eingestuhlt') { header('Location: /modes/eingestuhlt/eingestuhlt.php?code=' . $code); exit; }
         elseif ($newMode === 'dumm_drauf') { header('Location: /modes/dumm_drauf/dumm_drauf.php?code=' . $code); exit; }
+        elseif ($newMode === 'aktivitaet') { header('Location: /modes/aktivitaet/raum.php?code=' . $code); exit; }
+        elseif ($newMode === 'higher_lower') { header('Location: /modes/higher_lower/raum.php?code=' . $code); exit; }
     }
 }
 ?>
@@ -60,6 +62,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mode'])) {
         <?php if (mode_selectable('eingestuhlt')): ?><option value="eingestuhlt" <?= $currentMode === 'eingestuhlt' ? 'selected' : '' ?>>Eingeschult<?= (!mode_enabled('eingestuhlt') ? ' (Test)' : '') ?></option><?php endif; ?>
         <?php if (mode_selectable('schnellmodus')): ?><option value="schnellmodus" <?= $currentMode === 'schnellmodus' ? 'selected' : '' ?>>Schnellmodus<?= (!mode_enabled('schnellmodus') ? ' (Test)' : '') ?></option><?php endif; ?>
         <?php if (mode_selectable('dumm_drauf')): ?><option value="dumm_drauf" <?= $currentMode === 'dumm_drauf' ? 'selected' : '' ?>>Hau drauf<?= (!mode_enabled('dumm_drauf') ? ' (Test)' : '') ?></option><?php endif; ?>
+        <?php if (mode_selectable('aktivitaet')): ?><option value="aktivitaet" <?= $currentMode === 'aktivitaet' ? 'selected' : '' ?>>Aktivitäts-Raum<?= (!mode_enabled('aktivitaet') ? ' (Test)' : '') ?></option><?php endif; ?>
+        <?php if (mode_selectable('higher_lower')): ?><option value="higher_lower" <?= $currentMode === 'higher_lower' ? 'selected' : '' ?>>Höher oder tiefer<?= (!mode_enabled('higher_lower') ? ' (Test)' : '') ?></option><?php endif; ?>
     </select>
 </form>
 
@@ -78,4 +82,4 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 </script>
-// Version 1.5
+// Version 1.6

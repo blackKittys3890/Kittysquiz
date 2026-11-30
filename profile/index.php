@@ -1,5 +1,5 @@
 <?php
-// Version 1.27
+// Version 1.28
 // Profil: Konto-Übersicht, E-Mail ändern (mit Bestätigung), Passwort ändern (nur lokal), Konto löschen.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
@@ -231,7 +231,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $err = 'Bitte eine gültige Farbe wählen.';
         } else {
             $zweite = null;
-            if (preg_match('/^#[0-9a-f]{6}$/', $farbe2) && premium_active($key)) $zweite = $farbe2;
+            if (preg_match('/^#[0-9a-f]{6}$/', $farbe2) && farben_perk($key)) $zweite = $farbe2;
             db()->prepare('UPDATE kr_profiles SET profil_farbe = ?, profil_farbe2 = ? WHERE user_key = ?')->execute([$farbe, $zweite, $key]);
             $profile['profil_farbe'] = $farbe;
             $profile['profil_farbe2'] = $zweite;
@@ -335,7 +335,7 @@ $email = auth_email_for($key);
             <p class="muted">Die Farbe bildet mit einer zweiten Farbe einen Verlauf auf deinem Profil.</p>
             <?php
             $farbe2 = preg_match('/^#[0-9a-f]{6}$/', (string)($profile['profil_farbe2'] ?? '')) ? $profile['profil_farbe2'] : '#14233b';
-            $istPremium = premium_active($key);
+            $istPremium = farben_perk($key);
             ?>
             <div style="height:48px;border-radius:12px;background:linear-gradient(90deg,<?= htmlspecialchars($farbe) ?>,<?= htmlspecialchars($farbe2) ?>);margin-bottom:10px"></div>
             <form method="post" class="invite-form">
