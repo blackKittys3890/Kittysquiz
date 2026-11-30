@@ -1,8 +1,7 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Higher-Lower mit Bildern (Solo). Ein Bild zeigt den Wert, du tippst, ob das nächste Bild höher oder tiefer liegt.
-// Bilder liegen unter /img/higher_lower/<slug>.png. Fehlt ein Bild, zeigt die Seite den Namen als Platzhalter.
-// Die Werte (Herzen) bitte vor dem Einsatz prüfen.
+// Die Einträge (Bild, Wert) kommen später aus dem Fragen-Editor. Bis dahin gibt es keine Einträge.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -10,15 +9,8 @@ require_once dirname(__DIR__, 2) . '/auth.php';
 $user = $_SESSION['discord_user'] ?? null;
 if (!$user) { header('Location: /index.php'); exit; }
 
-// name => [Bildname, Herzen]
-const HL_ITEMS = [
-    ['Zombie', 'zombie', 10], ['Skelett', 'skeleton', 10], ['Creeper', 'creeper', 10], ['Spinne', 'spider', 8],
-    ['Enderman', 'enderman', 20], ['Ghast', 'ghast', 5], ['Lohe', 'blaze', 10], ['Eisengolem', 'iron_golem', 50],
-    ['Enderdrache', 'ender_dragon', 100], ['Wither', 'wither', 150], ['Warden', 'warden', 250], ['Huhn', 'chicken', 2],
-    ['Kuh', 'cow', 5], ['Schwein', 'pig', 5], ['Schaf', 'sheep', 4], ['Fledermaus', 'bat', 3],
-    ['Wolf', 'wolf', 4], ['Dorfbewohner', 'villager', 10], ['Verwüster', 'ravager', 50], ['Wächter', 'elder_guardian', 40],
-    ['Wächter (klein)', 'guardian', 15], ['Phantom', 'phantom', 10], ['Shulker', 'shulker', 15], ['Vindicator', 'vindicator', 12],
-];
+// Einträge kommen später aus dem Fragen-Editor (noch keine Kategorie hinterlegt)
+const HL_ITEMS = [];
 $items = [];
 foreach (HL_ITEMS as [$name, $slug, $herzen]) {
     $items[] = ['name' => $name, 'bild' => '/img/higher_lower/' . $slug . '.png', 'herzen' => $herzen];
@@ -37,6 +29,7 @@ foreach (HL_ITEMS as [$name, $slug, $herzen]) {
     <p><a href="/lobby.php">← Zur Lobby</a></p>
     <h1>Höher oder tiefer</h1>
     <div class="hl-stand">Serie: <b id="hlSerie">0</b> · Rekord: <b id="hlRekord">0</b></div>
+    <?php if (!$items): ?><p class="hl-info">Noch keine Einträge hinterlegt.</p><?php endif; ?>
     <div class="hl-karten">
         <div class="hl-karte" id="hlA"></div>
         <div class="hl-karte" id="hlB"></div>
@@ -53,4 +46,4 @@ foreach (HL_ITEMS as [$name, $slug, $herzen]) {
     <script src="/js/higher_lower.js?v=1"></script>
 </body>
 </html>
-<!-- Version 1.0 -->
+<!-- Version 1.1 -->
