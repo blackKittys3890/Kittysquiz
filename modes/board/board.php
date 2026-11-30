@@ -141,7 +141,7 @@
         const IS_TEST = <?= json_encode(!empty($user['test'])) ?>;
 const GAST_LINK = <?= json_encode($gastLink) ?>;
 </script>
-<script src="/js/board.js?v=1"></script>
+<script src="/js/board.js?v=2"></script>
     <script src="/js/effects.js"></script>
     <script>
     (function () {

@@ -371,7 +371,7 @@ const IS_SPEC = <?= $isSpectator ? 'true' : 'false' ?>;
 const IS_GUEST = <?= $isGuest ? 'true' : 'false' ?>;
 const IS_TEST = <?= !empty($_SESSION['discord_user']['test']) ? 'true' : 'false' ?>;
 </script>
-<script src="/js/quiz.js?v=1"></script>
+<script src="/js/quiz.js?v=2"></script>
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
