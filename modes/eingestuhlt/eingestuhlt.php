@@ -1,5 +1,5 @@
 <?php
-// Version 1.27
+// Version 1.28
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -75,7 +75,7 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
         .hostBody video { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; }
         .hostBody .live-cv, .hostBody .ans-img { max-width: 100%; margin: 0; }
         .schild-img { display: block; height: 30px; max-width: 150px; object-fit: contain; margin: 0 auto; }
-        #schildPad .pad { width: 300px; max-width: 100%; }
+        #schildPad .pad { width: 300px; max-width: 100%; background: #f7f3e8; background-image: linear-gradient(90deg, transparent 0 22px, #e7a0a0 22px 23px, transparent 23px); }
         .hostNav { display: flex; align-items: center; gap: 8px; font-size: 13px; }
         .hostNav button { margin: 0; padding: 2px 10px; }
         .signWrap { position: absolute; left: 66%; top: 36%; transform: translate(-50%, -50%) rotate(-3deg); z-index: 3; }
@@ -387,9 +387,9 @@ const PLAYER_COLORS = ['#3b6fe0', '#e03b3b', '#f08a24', '#8b4fd6', '#f2c230', '#
 // ---------- Namensschild malen (Lobby) ----------
 let schildCv = null, schildCtx = null, schildDown = false, schildLast = null, schildTarget = null, schildKey = null;
 
+// Transparent statt weiß: das Schild wird direkt auf das Papier geschrieben
 function clearSchild() {
-    schildCtx.fillStyle = '#ffffff';
-    schildCtx.fillRect(0, 0, schildCv.width, schildCv.height);
+    schildCtx.clearRect(0, 0, schildCv.width, schildCv.height);
 }
 
 function initSchild() {
@@ -449,7 +449,7 @@ function drawSchild() {
         }
     }
     btns.append(btn('Speichern', 'green', () => {
-        api('schild', { data: schildCv.toDataURL('image/jpeg', 0.6), for: String(target) });
+        api('schild', { data: schildCv.toDataURL('image/png'), for: String(target) });
     }));
 }
 
@@ -1073,4 +1073,4 @@ connectLiveKit();
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 1.27 -->
+<!-- Version 1.28 -->
