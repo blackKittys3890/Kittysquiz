@@ -1,4 +1,4 @@
-<?php require_once __DIR__ . '/board_setup.php'; // Version 8.44 ?>
+<?php require_once __DIR__ . '/board_setup.php'; // Version 8.45 ?>
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -6,7 +6,7 @@
     <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Spielfeld <?= htmlspecialchars($code) ?> – <?= APP_NAME ?></title>
-    <link rel="stylesheet" href="/css/board.css?v=1">
+    <link rel="stylesheet" href="/css/board.css?v=2">
     <link rel="stylesheet" href="/css/theme.css?v=1">
 </head>
 <body>
@@ -34,7 +34,7 @@
         <div class="card small" id="gastHinweis"><strong>🎓 Du spielst als Gast. Deine Ergebnisse werden nicht gespeichert. Melde dich an, damit deine Statistik zählt.</strong></div>
     <?php endif; ?>
     <?php if ($isHost && $gastLink !== ''): ?>
-        <div class="card small" id="joinBox" style="max-width:320px">
+        <div class="card small joinBox" id="joinBox">
             <button type="button" class="btn" id="qrToggle" aria-expanded="false" aria-controls="joinQrWrap">QR-Code anzeigen</button>
             <div id="joinQrWrap" hidden>
                 <div id="joinQr" style="max-width:220px;background:#fff;padding:8px;border-radius:8px"></div>
@@ -168,4 +168,4 @@ const GAST_LINK = <?= json_encode($gastLink) ?>;
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 8.44 -->
+<!-- Version 8.45 -->
