@@ -37,7 +37,7 @@
             Stettiner Str. 41<br>
             35410 Hungen<br>
             Deutschland<br>
-            E-Mail: <a href="mailto:eliah@sudi.de">eliah@sudi.de</a>
+            E-Mail: <a href="mailto:contact@kittysquiz.app">contact@kittysquiz.app</a>
         </p>
 
         <h2>2. Überblick</h2>
@@ -336,7 +336,7 @@
             Diese Datenschutzerklärung ist aktuell gültig. Wir passen sie an, sobald sich Funktionen oder Dienste ändern.
         </p>
         <p>
-            <strong>Letztes Update:</strong> 28. November 2026 um 15:05 Uhr
+            <strong>Letztes Update:</strong> 30. November 2026 um 21:34 Uhr
         </p>
     </div>
 </body>

@@ -27,7 +27,7 @@ foreach ($rows as $r) {
 echo "Gesendet: $sent\n";
 
 // Neue Ideen (von Webseite oder Discord) per Mail weiterleiten
-const IDEA_MAIL = 'eliah@sudi.de';
+const IDEA_MAIL = 'contact@kittysquiz.app';
 $ideas = db()->query('SELECT id, source, author, text FROM kr_ideas WHERE mail_sent = 0 ORDER BY id LIMIT 20')->fetchAll();
 $ideaSent = 0;
 foreach ($ideas as $i) {

@@ -35,7 +35,7 @@
 
         <h2>Kontakt</h2>
         <p>
-            E-Mail: <a href="mailto:eliah@sudi.de">eliah@sudi.de</a>
+            E-Mail: <a href="mailto:contact@kittysquiz.app">contact@kittysquiz.app</a>
         </p>
 
         <h2>Haftung für Inhalte</h2>

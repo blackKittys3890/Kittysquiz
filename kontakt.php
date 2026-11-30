@@ -17,7 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     elseif (mb_strlen($text) < 10 || mb_strlen($text) > 3000) $err = 'Die Nachricht braucht 10 bis 3000 Zeichen.';
     else {
         $body = "Kontaktformular KittysRätsel\n\nVon: $name\nE-Mail: $mail\n\n$text\n";
-        send_app_mail('eliah@sudi.de', 'Kontakt über KittysRätsel', $body);
+        send_app_mail('contact@kittysquiz.app', 'Kontakt über KittysRätsel', $body);
         $sent = true;
     }
 }
