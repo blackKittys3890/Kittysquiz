@@ -1,5 +1,5 @@
 <?php
-// Version 1.47
+// Version 1.48
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -372,10 +372,23 @@ function errorText(e) {
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
 function btn(label, cls, fn, disabled = false) { const b = el('button', 'btn ' + (cls || ''), label); b.type = 'button'; b.disabled = disabled; b.onclick = fn; return b; }
 
+// Nur neu aufbauen, wenn sich der Stand ändert: sonst verschwinden Knöpfe, während man klickt
+let lastSig = '';
 async function load() {
     try {
         const res = await fetch('ei_api.php?code=' + encodeURIComponent(code) + '&after=' + lastStroke, { cache: 'no-store' });
-        if (res.ok) { S = await res.json(); draw(); kiEi(S); }
+        if (res.ok) {
+            S = await res.json();
+            const sig = JSON.stringify({ ...S, secondsLeft: S.secondsLeft === 0 ? 0 : null, strokes: null });
+            if (sig !== lastSig) {
+                lastSig = sig;
+                draw();
+            } else {
+                $('timer').textContent = S.phase === 'ask' && S.secondsLeft !== null ? S.secondsLeft + ' s' : '';
+                syncStrokes();
+            }
+            kiEi(S);
+        }
     } catch (e) {}
     setTimeout(load, 1000);
 }
@@ -1256,4 +1269,4 @@ connectLiveKit();
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 1.47 -->
+<!-- Version 1.48 -->
