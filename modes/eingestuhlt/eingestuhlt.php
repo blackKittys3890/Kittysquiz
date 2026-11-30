@@ -1,5 +1,5 @@
 <?php
-// Version 1.21
+// Version 1.22
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -38,6 +38,10 @@ db()->prepare('
     VALUES (?, ?, ?, ?, NULL, NOW())
     ON DUPLICATE KEY UPDATE username = VALUES(username), avatar = VALUES(avatar), last_seen = NOW()
 ')->execute([(int)$room['id'], $user['id'], $user['name'] ?? $user['username'], $user['avatar']]);
+// Lehrkraft-Kachel (oben rechts im Spielfeld)
+$hostSt = db()->prepare('SELECT username, avatar FROM kr_room_players WHERE room_id = ? AND discord_id = ?');
+$hostSt->execute([(int)$room['id'], $room['host_id']]);
+$host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
 ?>
 <!DOCTYPE html>
 <html lang="de">
@@ -60,6 +64,12 @@ db()->prepare('
         .chalk { font-family: 'Comic Sans MS', cursive, system-ui; }
         .muted { opacity: .65; font-size: 14px; }
         .timer { font-size: 34px; font-weight: 900; color: #ffe27a; font-variant-numeric: tabular-nums; }
+        .stage { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 16px; }
+        .stage .qbox { grid-column: span 2; margin: 0; min-height: 230px; position: relative; }
+        .stage .qbox::after { content: ''; position: absolute; left: 22px; bottom: -16px; width: 70px; height: 36px; background: #e5b25d; border-radius: 10px; box-shadow: 0 3px 6px rgba(0,0,0,.35); }
+        .hostTile { min-height: 230px; }
+        .signWrap { position: absolute; left: 66%; top: 36%; transform: translate(-50%, -50%) rotate(-3deg); z-index: 3; }
+        .signWrap .sign { transform: none; white-space: nowrap; font-size: 26px; margin: 0; }
         .qbox { margin: 16px 0; padding: 24px; min-height: 160px; display: flex; flex-direction: column; align-items: center; justify-content: center;
             background: radial-gradient(ellipse at top, #3f6b4d, #2e5139 75%); border: 10px solid #b8864b; border-radius: 14px;
             box-shadow: inset 0 0 40px rgba(0,0,0,.45), 0 8px 20px rgba(0,0,0,.4); font-size: 26px; text-align: center; white-space: pre-wrap; }
@@ -90,10 +100,18 @@ db()->prepare('
         .swatch { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff; margin: 4px; cursor: pointer; padding: 0; }
         .live-cv { display: block; width: 100%; background: #fff; border-radius: 6px; margin-top: 6px; }
         .ans-img { display: block; width: 100%; max-width: 260px; border-radius: 6px; background: #fff; margin-top: 6px; }
-        .players { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 18px; margin-top: 18px; }
-        .pl { position: relative; border: 5px solid var(--c, #f2f2ee); border-radius: 18px; padding: 14px 10px 30px; background: #26313a; text-align: center; }
+        .players { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 18px; }
+        @media (max-width: 760px) { .stage { grid-template-columns: 1fr 1fr; } .signWrap { display: none; } .players { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 480px) { .stage { grid-template-columns: 1fr; } .stage .qbox, .hostTile { grid-column: auto; } .players { grid-template-columns: 1fr 1fr; } }
+        .dots { position: absolute; top: 10px; right: 12px; display: flex; gap: 5px; }
+        .dots span { width: 12px; height: 12px; border-radius: 50%; border: 2px dashed #cfd6d0; }
+        .dots span.on { background: #ff6b8a; border: 2px solid #fff; }
+        .pl { position: relative; border: 6px solid var(--c, #f2f2ee); border-radius: 22px; padding: 18px 10px 30px; min-height: 190px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #20262e; text-align: center; }
         .pl.me { box-shadow: 0 0 0 3px #ffe27a; }
-        .nametag { position: absolute; left: 50%; bottom: -14px; transform: translateX(-50%) rotate(-1.5deg); max-width: 92%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        .nametag::before, .nametag::after { content: ''; position: absolute; top: -7px; width: 36px; height: 13px; background: rgba(230, 220, 190, .8); }
+        .nametag::before { left: -10px; transform: rotate(-22deg); }
+        .nametag::after { right: -10px; transform: rotate(22deg); }
+        .nametag { position: absolute; left: 50%; bottom: -16px; transform: translateX(-50%) rotate(-1.5deg); max-width: 92%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
             background: #f7f3e8; color: #222; padding: 4px 16px; font-weight: bold; font-family: 'Comic Sans MS', cursive, system-ui; border-radius: 2px;
             box-shadow: 0 2px 4px rgba(0,0,0,.35); background-image: linear-gradient(90deg, transparent 0 22px, #e7a0a0 22px 23px, transparent 23px); }
         .pl.out { opacity: .35; filter: grayscale(1); }
@@ -121,14 +139,22 @@ db()->prepare('
 <div class="failOv" id="fail"><div class="big">DURCHGEFALLEN</div><div class="sub" id="failSub">Schade. Setz dich hin.</div></div>
 <div class="board" style="margin-top: 50px;">
     <div class="head">
-        <h1 class="sign">Eingeschult! <span style="font-size:16px; color:#f2f2ee">Raum <?= htmlspecialchars($code) ?></span></h1>
+        <span class="muted">Raum <?= htmlspecialchars($code) ?></span>
         <div id="status" class="chalk"></div>
         <div class="timer" id="timer"></div>
     </div>
 
     <div id="info" class="chalk muted" style="margin-top:8px"></div>
     <div id="teacher" class="chalk" style="margin-top:6px;min-height:24px;color:#ffe27a"></div>
-    <div class="qbox chalk" id="qbox">Lade …</div>
+    <div class="stage">
+        <div class="qbox chalk" id="qbox">Lade …</div>
+        <div class="pl hostTile" style="--c:#f2f2ee">
+            <?php if ($host['avatar']): ?><img class="av" src="<?= htmlspecialchars($host['avatar']) ?>" alt=""><?php endif; ?>
+            <div class="sm">Lehrkraft</div>
+            <div class="nametag"><?= htmlspecialchars($host['username']) ?></div>
+        </div>
+        <div class="signWrap"><h1 class="sign">Eingeschult!</h1></div>
+    </div>
 
     <div id="controls" class="chalk"></div>
     <div id="padBox" class="padBox chalk" style="display:none"></div>
@@ -350,9 +376,9 @@ function drawPlayers() {
         card.append(img);
         card.append(el('div', 'nametag', (p.premium ? '💎 ' : '') + p.name));
 
-        const lives = el('div', 'lives');
-        for (let i = 0; i < 3; i++) lives.append(el('span', i < p.lives ? 'on' : 'off', '♥'));
-        card.append(lives);
+        const dots = el('div', 'dots');
+        for (let i = 0; i < 3; i++) dots.append(el('span', i < p.lives ? 'on' : ''));
+        card.append(dots);
 
         card.append(el('div', 'sm', `Sechsen: ${p.sixes} · Joker: ${p.joker}`));
         if (S.phase === 'over' || S.mode === 'rapid') card.append(el('div', 'sm', `Subs: ${p.points}`));
@@ -833,4 +859,4 @@ connectLiveKit();
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 1.21 -->
+<!-- Version 1.22 -->
