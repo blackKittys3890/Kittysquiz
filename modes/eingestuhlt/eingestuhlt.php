@@ -1,5 +1,5 @@
 <?php
-// Version 1.22
+// Version 1.23
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -67,7 +67,15 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
         .stage { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 16px; }
         .stage .qbox { grid-column: span 2; margin: 0; min-height: 230px; position: relative; }
         .stage .qbox::after { content: ''; position: absolute; left: 22px; bottom: -16px; width: 70px; height: 36px; background: #e5b25d; border-radius: 10px; box-shadow: 0 3px 6px rgba(0,0,0,.35); }
-        .hostTile { min-height: 230px; }
+        .hostTile { min-height: 230px; padding-top: 44px; justify-content: flex-start; }
+        .hostBar { position: absolute; top: 10px; left: 12px; display: flex; gap: 6px; }
+        .hostBar button { padding: 4px 10px; font-size: 13px; margin: 0; border-radius: 8px; border: 2px solid #f2f2ee; background: #3f5a42; color: #fff; cursor: pointer; font-weight: bold; }
+        .hostBar button.on { background: #3ddbc4; color: #1f1438; border-color: #3ddbc4; }
+        .hostBody { width: 100%; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 150px; }
+        .hostBody video { width: 100%; max-height: 170px; object-fit: cover; border-radius: 12px; }
+        .hostBody .live-cv, .hostBody .ans-img { max-width: 100%; margin: 0; }
+        .hostNav { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+        .hostNav button { margin: 0; padding: 2px 10px; }
         .signWrap { position: absolute; left: 66%; top: 36%; transform: translate(-50%, -50%) rotate(-3deg); z-index: 3; }
         .signWrap .sign { transform: none; white-space: nowrap; font-size: 26px; margin: 0; }
         .qbox { margin: 16px 0; padding: 24px; min-height: 160px; display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -148,9 +156,9 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
     <div id="teacher" class="chalk" style="margin-top:6px;min-height:24px;color:#ffe27a"></div>
     <div class="stage">
         <div class="qbox chalk" id="qbox">Lade …</div>
-        <div class="pl hostTile" style="--c:#f2f2ee">
-            <?php if ($host['avatar']): ?><img class="av" src="<?= htmlspecialchars($host['avatar']) ?>" alt=""><?php endif; ?>
-            <div class="sm">Lehrkraft</div>
+        <div class="pl hostTile" id="hostTile" style="--c:#f2f2ee">
+            <div class="hostBar" id="hostBar"></div>
+            <div class="hostBody" id="hostBody"></div>
             <div class="nametag"><?= htmlspecialchars($host['username']) ?></div>
         </div>
         <div class="signWrap"><h1 class="sign">Eingeschult!</h1></div>
@@ -176,6 +184,7 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
 const code = <?= json_encode($code) ?>;
 const isHost = <?= json_encode($isHost) ?>;
 const myId = <?= json_encode($user['id']) ?>;
+const HOST_AVATAR = <?= json_encode((string)($host['avatar'] ?? '')) ?>;
 const IS_TEST = <?= json_encode(!empty($user['test'])) ?>;
 const kiEiAsked = {};
 
@@ -283,6 +292,7 @@ function draw() {
     syncStrokes();
     drawSpy();
     drawPlayers();
+    drawHostTile();
     if (isHost && S.phase === 'ask' && S.secondsLeft === 0 && !autoRev) { autoRev = true; api('reveal'); }
     if (S.phase !== 'ask') autoRev = false;
     fx();
@@ -362,6 +372,97 @@ function drawSpy() {
 
 // Rahmenfarben der Spieler (blau, rot, orange, lila, gelb, grün)
 const PLAYER_COLORS = ['#3b6fe0', '#e03b3b', '#f08a24', '#8b4fd6', '#f2c230', '#33b25a'];
+
+// ---------- Lehrkraft-Kachel: Kamera oder Antwort ----------
+let hostView = 'cam';
+let hostAnsIdx = 0;
+let hostVideo = null;
+
+function dropHostVideo() {
+    if (!hostVideo) return;
+    try { hostVideo.track.detach(hostVideo.el); } catch (e) {}
+    hostVideo = null;
+}
+
+// Eigenes Videoelement für die Kachel, damit die Arena ihres nicht verliert
+function hostCamEl(track) {
+    if (!track) { dropHostVideo(); return null; }
+    if (hostVideo && hostVideo.sid === track.sid) return hostVideo.el;
+    dropHostVideo();
+    const v = track.attach();
+    v.playsInline = true;
+    v.muted = true;
+    v.style.transform = 'scaleX(-1)';
+    hostVideo = { sid: track.sid, el: v, track };
+    return v;
+}
+
+// Kopie einer Live-Zeichnung, weil das Original in der Spielerkarte steckt
+function copyCanvas(src) {
+    const c = el('canvas', 'live-cv');
+    c.width = src.width;
+    c.height = src.height;
+    c.getContext('2d').drawImage(src, 0, 0);
+    return c;
+}
+
+function drawHostTile() {
+    if (!S || !$('hostTile')) return;
+    if (!isHost) hostView = 'cam';
+    const bar = $('hostBar');
+    bar.innerHTML = '';
+    if (isHost) {
+        for (const [v, label] of [['cam', '📷 Kamera'], ['answer', '✏️ Antwort']]) {
+            const b = el('button', hostView === v ? 'on' : '', label);
+            b.type = 'button';
+            b.dataset.hv = v;
+            bar.append(b);
+        }
+    }
+    const body = $('hostBody');
+    body.innerHTML = '';
+
+    if (hostView === 'cam') {
+        const video = hostCamEl(mediaFor(myId).track);
+        if (video) {
+            body.append(video);
+        } else if (HOST_AVATAR) {
+            const img = el('img', 'av');
+            img.src = HOST_AVATAR;
+            img.alt = '';
+            body.append(img);
+        } else {
+            body.append(el('div', 'sm', 'Keine Kamera'));
+        }
+        return;
+    }
+
+    dropHostVideo();
+    const cands = S.players.filter(p => !p.isMe && !p.out && (S.phase === 'ask' || p.answer));
+    if (!cands.length) {
+        body.append(el('div', 'sm', 'Noch keine Antworten.'));
+        return;
+    }
+    hostAnsIdx = ((hostAnsIdx % cands.length) + cands.length) % cands.length;
+    const p = cands[hostAnsIdx];
+    const nav = el('div', 'hostNav');
+    nav.append(btn('‹', '', () => { hostAnsIdx -= 1; drawHostTile(); }));
+    nav.append(el('span', '', p.name));
+    nav.append(btn('›', '', () => { hostAnsIdx += 1; drawHostTile(); }));
+    body.append(nav);
+    if (S.phase === 'ask') {
+        body.append(copyCanvas(liveCanvas(p.id)));
+    } else {
+        body.append(answerNode(p.answer));
+    }
+}
+
+$('hostTile').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-hv]');
+    if (!b || !isHost) return;
+    hostView = b.dataset.hv;
+    drawHostTile();
+});
 
 function drawPlayers() {
     const box = $('players');
@@ -859,4 +960,4 @@ connectLiveKit();
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 1.22 -->
+<!-- Version 1.23 -->
