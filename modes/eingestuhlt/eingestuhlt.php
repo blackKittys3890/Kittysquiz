@@ -1,5 +1,5 @@
 <?php
-// Version 1.31
+// Version 1.32
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -126,7 +126,13 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
         .pl { z-index: 1; }
         .players { position: relative; }
         .pl.reveal { background: #ffffff; min-height: 250px; justify-content: center; padding: 18px 14px 34px; }
-        .pl.reveal > :not(.nametag):not(.ans):not(.ans-img):not(.mark) { display: none; }
+        .pl.reveal:not(.camrev) > :not(.nametag):not(.ans):not(.ans-img):not(.mark) { display: none; }
+        .pl.reveal.camrev > :not(.nametag):not(.ans):not(.ans-img):not(.mark):not(.pcam16) { display: none; }
+        .pl.reveal.camrev { background: #20262e; }
+        .pl.reveal.camrev > .pcam16 { display: block; width: 100%; }
+        .pl.reveal.camrev .ans-img { width: 38%; max-width: 38%; margin-top: 10px; border: 3px solid #fff; }
+        .pl.reveal.camrev .ans { color: #bff0c9; font-size: 20px; }
+        .pl.reveal.camrev .mark { color: #ddd; }
         .pl.reveal .ans-img { display: block; width: 100%; max-width: none; height: auto; margin: 0; border-radius: 10px; }
         .pl.reveal .ans { color: #111; font-family: 'Comic Sans MS', cursive, system-ui; font-size: 26px; min-height: 0; }
         .pl.reveal .mark { color: #444; font-size: 13px; margin-top: 6px; }
@@ -345,6 +351,7 @@ function drawControls() {
     }
     if (S.phase === 'reveal') {
         c.append(el('div', 'sm', 'Richtige Antworten anklicken, dann auswerten.'));
+        c.append(revealCamBtn());
         const row = el('div');
         const list = S.players.filter(p => !p.out && p.answered);
         for (const p of list) {
@@ -366,11 +373,16 @@ function drawControls() {
         }));
     }
     if (S.phase === 'result') {
+        c.append(revealCamBtn());
         c.append(btn('Nächste Runde', 'green', () => api('next')));
     }
     if (S.phase === 'ask' || S.phase === 'reveal' || S.phase === 'result') {
         c.append(btn('Spiel abbrechen', 'red', () => { if (confirm('Spiel beenden?')) api('reset'); }));
     }
+}
+
+function revealCamBtn() {
+    return btn(S.camReveal ? 'Antwort per Cam: an' : 'Antwort per Cam: aus', S.camReveal ? 'green' : 'gold', () => api('camreveal', { on: S.camReveal ? '0' : '1' }));
 }
 
 function drawSpy() {
@@ -634,13 +646,15 @@ function drawPlayers() {
         if (S.phase === 'ask') {
             card.append(el('div', 'sm', p.answered ? 'hat geantwortet' : 'denkt nach …'));
         }
-        if (S.phase === 'ask' && !p.isMe && (isHost || p.spiedByMe)) card.append(liveCanvas(p.id));
+        if (S.phase === 'ask' && !p.isMe && (isHost || p.spiedByMe)) { if (liveUsed[p.id]) card.append(liveCanvas(p.id)); }
         else if (p.answer) card.append(answerNode(p.answer));
 
         if (isHost && S.phase === 'reveal' && p.answered && !p.out) {
             card.append(el('div', 'sm mark', marks[p.id] ? '✓ richtig markiert' : '✗ falsch markiert'));
         }
-        if (['reveal', 'result'].includes(S.phase) && p.answer) card.classList.add('reveal');
+        const showCam = !!vid && !!S.camReveal && ['reveal', 'result'].includes(S.phase);
+        if (['reveal', 'result'].includes(S.phase) && (p.answer || showCam)) card.classList.add('reveal');
+        if (showCam) card.classList.add('camrev');
         box.append(card);
     }
 }
@@ -721,6 +735,7 @@ function answerNode(a, cls = 'ans') {
 // ---------- Live-Striche ----------
 let drawQueue = [], flushing = false, lastStroke = 0, viewKey = null, strokeRoundKey = null;
 const liveCvs = {};
+const liveUsed = {};
 const r3 = (v) => Math.round(v * 1000) / 1000;
 
 function queueSeg(seg) {
@@ -760,6 +775,7 @@ function liveCanvas(pid) {
 }
 
 function clearLive(pid) {
+    liveUsed[pid] = false;
     const cv = liveCvs[pid];
     if (!cv) return;
     const cx = cv.getContext('2d');
@@ -771,6 +787,7 @@ function applyStrokes(list) {
     for (const st of list) {
         if (st.d === myId) continue;   // eigene Striche sind schon lokal sichtbar
         if (st.s === null) { clearLive(st.d); continue; }
+        if (st.s.length) liveUsed[st.d] = true;
         const cv = liveCanvas(st.d);
         const cx = cv.getContext('2d');
         cx.lineWidth = 3;
@@ -1110,4 +1127,4 @@ connectLiveKit();
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 1.31 -->
+<!-- Version 1.32 -->

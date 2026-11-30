@@ -1,5 +1,5 @@
 <?php
-// Version 1.11
+// Version 1.12
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -67,7 +67,7 @@ function startRound(int $rid, int $round, string $mode): void {
     if (!$qid) fail(400, 'noquestion');
     q('DELETE FROM kr_ei_strokes WHERE room_id = ?', [$rid]);
     q('INSERT INTO kr_ei_used (room_id, question_id) VALUES (?, ?)', [$rid, $qid]);
-    q('UPDATE kr_ei_game SET phase = \'ask\', mode = ?, round_no = ?, question_id = ?, deadline = NOW() + INTERVAL ' . ($mode === 'rapid' ? 10 : EI_TIME) . ' SECOND WHERE room_id = ?',
+    q('UPDATE kr_ei_game SET phase = \'ask\', cam_reveal = 0, mode = ?, round_no = ?, question_id = ?, deadline = NOW() + INTERVAL ' . ($mode === 'rapid' ? 10 : EI_TIME) . ' SECOND WHERE room_id = ?',
       [$mode, $round, $qid, $rid]);
 }
 
@@ -80,7 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $g = game($rid);
     $phase = $g['phase'] ?? 'lobby';
 
-    if (in_array($action, ['start', 'reveal', 'mark', 'next', 'reset'], true) && !$isHost) fail(403, 'host');
+    if (in_array($action, ['start', 'reveal', 'camreveal', 'mark', 'next', 'reset'], true) && !$isHost) fail(403, 'host');
 
     if ($action === 'start') {
         if (!in_array($phase, ['lobby', 'over'], true)) fail(409, 'running');
@@ -149,6 +149,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     elseif ($action === 'reveal') {
         if ($phase !== 'ask') fail(409, 'noactive');
         q('UPDATE kr_ei_game SET phase = \'reveal\' WHERE room_id = ?', [$rid]);
+    }
+
+    elseif ($action === 'camreveal') {
+        // Host schaltet in der Auflösung um: Cam statt Zeichnung zeigen (ja/nein)
+        if (!in_array($phase, ['reveal', 'result'], true)) fail(409, 'noactive');
+        q('UPDATE kr_ei_game SET cam_reveal = ? WHERE room_id = ?', [($_POST['on'] ?? '0') === '1' ? 1 : 0, $rid]);
     }
 
     elseif ($action === 'mark') {
@@ -344,6 +350,7 @@ echo json_encode([
     'isHost'      => $isHost,
     'hostSchild'  => $schilder[$room['host_id']] ?? null,
     'phase'       => $phase,
+    'camReveal'   => !empty($g['cam_reveal']),
     'mode'        => $mode,
     'round'       => $mode === 'rapid' ? $round - 1000 : $round,
     'class'       => $info['class'] ?? null,
@@ -359,4 +366,4 @@ echo json_encode([
     'winner'      => ($phase === 'over' && count(array_filter($players, fn($p) => !$p['out'])) === 1)
                         ? current(array_filter($players, fn($p) => !$p['out']))['name'] : null,
 ]);
-// Version 1.11
+// Version 1.12
