@@ -1,5 +1,5 @@
 <?php
-// Version 1.35
+// Version 1.36
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -195,9 +195,12 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
             .pl.reveal .ans-img { width: auto; height: 100%; max-width: 100%; flex: 1 1 auto; min-height: 0; margin: 0; }
             .pl.reveal .ans { font-size: 20px; }
             .pl.reveal.camrev .ans-img { width: 38%; max-width: 38%; height: auto; flex: 0 0 auto; }
-            .pl.reveal.camrev { padding: 6px; }
-            .pl.reveal.camrev > .pcam16 { flex: 1 1 auto; height: 100%; min-height: 0; margin: 0; }
+            .pl.reveal.camrev { position: relative; padding: 0; overflow: hidden; }
+            .pl.reveal.camrev > .pcam16 { position: absolute; left: 6px; right: 6px; top: 6px; bottom: 14px; width: auto; height: auto; aspect-ratio: auto; margin: 0; border-radius: 10px; }
             .pl.reveal.camrev > .pcam16 video { height: 100%; }
+            .pl.reveal.camrev > .mark { position: absolute; top: 12px; right: 12px; z-index: 3; background: rgba(0,0,0,.6); color: #fff; padding: 2px 8px; border-radius: 6px; margin: 0; }
+            .pcam16 { position: relative; }
+            .badges { position: absolute; top: 6px; left: 6px; z-index: 2; background: rgba(0,0,0,.6); color: #fff; border-radius: 10px; padding: 3px 9px; font-size: 15px; white-space: nowrap; }
             .nametag { font-size: 13px; padding: 2px 12px; bottom: -12px; }
             .ruler { height: 46px; bottom: 2px; }
             .eraser { width: 110px; bottom: -16px; }
@@ -659,10 +662,12 @@ function drawPlayers() {
             (p.correct === true ? ' ok' : p.correct === false ? ' bad' : ''));
         card.style.setProperty('--c', PLAYER_COLORS[S.players.indexOf(p) % PLAYER_COLORS.length]);
         const vid = videoFor(p.id, mediaFor(p.id).track, p.isMe);
+        let camEl = null;
         if (vid) {
             const cam = el('div', 'pcam16');
             cam.append(vid);
             card.append(cam);
+            camEl = cam;
         } else {
             const img = el('img', 'av');
             img.src = p.avatar;
@@ -683,8 +688,14 @@ function drawPlayers() {
         for (let i = 0; i < 3; i++) dots.append(el('span', i < p.lives ? 'on' : ''));
         card.append(dots);
 
-        card.append(el('div', 'sm', `Sechsen: ${p.sixes} · Joker: ${p.joker}`));
-        if (S.phase === 'over' || S.mode === 'rapid') card.append(el('div', 'sm', `Subs: ${p.points}`));
+        const showSubs = S.phase === 'over' || S.mode === 'rapid';
+        if (camEl) {
+            // Auf der Cam statt Text: Symbole mit Zahlen
+            camEl.append(el('div', 'badges', `🎲 ${p.sixes}  🃏 ${p.joker}` + (showSubs ? `  🪙 ${p.points}` : '')));
+        } else {
+            card.append(el('div', 'sm', `Sechsen: ${p.sixes} · Joker: ${p.joker}`));
+            if (showSubs) card.append(el('div', 'sm', `Subs: ${p.points}`));
+        }
 
         if (S.phase === 'ask') {
             card.append(el('div', 'sm', p.answered ? 'hat geantwortet' : 'denkt nach …'));
@@ -1170,4 +1181,4 @@ connectLiveKit();
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 1.35 -->
+<!-- Version 1.36 -->
