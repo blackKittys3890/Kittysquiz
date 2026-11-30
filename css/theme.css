@@ -1,0 +1,29 @@
+/* Version 1.0 – KittysRätsel Design (dunkel, verspielt). Wird nach den Seitenstyles geladen. */
+:root {
+    --kr-bg-1: #1d1b3a;
+    --kr-bg-2: #2c1046;
+    --kr-bg-3: #14233b;
+    --kr-akzent: #3ddbc4;
+    --kr-rosa: #ff6b8a;
+    --kr-karte: rgba(255, 255, 255, .08);
+    --kr-radius: 16px;
+}
+body {
+    background: linear-gradient(160deg, var(--kr-bg-1), var(--kr-bg-2) 60%, var(--kr-bg-3)) !important;
+    color: #fff;
+}
+.card, .kr-karte {
+    background: var(--kr-karte);
+    border-radius: var(--kr-radius);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, .25);
+}
+button, .btn, .kr-btn {
+    border-radius: 12px;
+    background: var(--kr-akzent);
+    color: #1f1438;
+    font-weight: 700;
+}
+button:hover, .btn:hover, .kr-btn:hover { filter: brightness(1.08); }
+a { color: #9ff0ff; }
+.code { color: var(--kr-akzent); letter-spacing: 3px; }
+/* Version 1.0 */

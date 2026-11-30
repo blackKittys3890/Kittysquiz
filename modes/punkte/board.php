@@ -1,7 +1,7 @@
 <?php
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
-// Version 8.45
+// Version 8.46
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -60,6 +60,7 @@ db()->prepare('
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Spielfeld <?= htmlspecialchars($code) ?> – <?= APP_NAME ?></title>
     <link rel="stylesheet" href="/css/board.css?v=1">
+    <link rel="stylesheet" href="/css/theme.css?v=1">
 </head>
 <body>
 <?php if ($isHost && dev_mode_on()): ?>

@@ -1,5 +1,5 @@
 <?php
-// Version 2.7
+// Version 2.8
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 // modes/quiz/quiz.php – Quiz-Duell (Kahoot-artig). NUR Lehrkräfte können Räume starten, Fragen anlegen und steuern.
@@ -350,6 +350,7 @@ if (!$user) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quiz-Duell beitreten</title>
 <link rel="stylesheet" href="/css/quiz.css?v=1">
+    <link rel="stylesheet" href="/css/theme.css?v=1">
 </head>
 <body>
 <div class="wrap">
@@ -674,4 +675,4 @@ const IS_TEST = <?= !empty($_SESSION['discord_user']['test']) ? 'true' : 'false'
 </body>
 </html>
 
-<!-- Version 2.7 -->
+<!-- Version 2.8 -->
