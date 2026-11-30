@@ -102,3 +102,31 @@ CREATE TABLE IF NOT EXISTS kr_badge_defs (
   name VARCHAR(60) NOT NULL,
   icon VARCHAR(8) NOT NULL DEFAULT '🏷️'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Höher oder tiefer im Raum
+CREATE TABLE IF NOT EXISTS kr_hl_state (
+  room_id INT NOT NULL PRIMARY KEY,
+  runde INT NOT NULL DEFAULT 1,
+  a_name VARCHAR(200) NOT NULL,
+  a_bild VARCHAR(300) NULL,
+  a_herzen INT NOT NULL,
+  b_name VARCHAR(200) NOT NULL,
+  b_bild VARCHAR(300) NULL,
+  b_herzen INT NOT NULL,
+  aufgedeckt TINYINT(1) NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS kr_hl_tipps (
+  room_id INT NOT NULL,
+  runde INT NOT NULL,
+  discord_id VARCHAR(190) NOT NULL,
+  wahl VARCHAR(10) NOT NULL,
+  PRIMARY KEY (room_id, runde, discord_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS kr_hl_punkte (
+  room_id INT NOT NULL,
+  discord_id VARCHAR(190) NOT NULL,
+  punkte INT NOT NULL DEFAULT 0,
+  PRIMARY KEY (room_id, discord_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
