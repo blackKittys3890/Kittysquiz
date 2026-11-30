@@ -1,4 +1,4 @@
-// Version 1.0 – Quiz-Duell Client (aus modes/quiz/quiz.php ausgelagert)
+// Version 1.1 – Quiz-Duell Client (aus modes/quiz/quiz.php ausgelagert)
 const GAST_HINWEIS = '🎓 Du spielst als Gast. Deine Ergebnisse werden nicht gespeichert. Melde dich an, damit deine Statistik zählt.';
 const URL_ROOM = '/modes/quiz/quiz.php?code=' + encodeURIComponent(CODE);
 const COLORS = ['#e74c3c', '#3498db', '#f1c40f', '#2ecc71'];
@@ -9,6 +9,8 @@ const root = document.getElementById('root');
 const flashEl = document.getElementById('flash');
 let st = null, recvAt = 0, busy = false, buzzOn = false;
 let hideCode = false;
+let showQr = false;
+try { showQr = localStorage.getItem('kr_show_qr') === '1'; } catch (e) {}
 try { hideCode = localStorage.getItem('kr_hide_code') === '1'; } catch (e) {}
 
 function esc(s) { const d = document.createElement('div'); d.textContent = String(s ?? ''); return d.innerHTML; }
@@ -76,8 +78,9 @@ function renderLobby() {
         const codeAnzeige = hideCode ? '<span class="code">•••••</span> <span class="small">(verborgen, Streamer-Modus)</span>' : `<span class="code">${esc(CODE)}</span>`;
         h += `<p>Raum-Code: ${codeAnzeige}
               <label class="small"><input type="checkbox" id="hideCodeOn" ${hideCode ? 'checked' : ''}> Raum-Code verbergen (Streamer)</label></p>
-              <div class="qr-beitritt" style="max-width:220px;background:#fff;padding:8px;border-radius:8px;">${qrSvg(JOIN_LINK)}</div>
-              <p class="small">Scanne den QR-Code oder öffne den Link.</p>
+              <p><button class="btn" data-qr-toggle="1">${showQr ? 'QR-Code ausblenden' : 'QR-Code anzeigen'}</button></p>
+              ${showQr ? `<div class="qr-beitritt" style="max-width:220px;background:#fff;padding:8px;border-radius:8px;">${qrSvg(JOIN_LINK)}</div>
+              <p class="small">Scanne den QR-Code oder öffne den Link.</p>` : ''}
               <p><label><input type="checkbox" id="buzzOn" ${buzzOn ? 'checked' : ''}> Buzzer-Modus (nur ein Team antwortet)</label></p>
               <p class="small">Link für Schüler und Gäste:<br>${esc(JOIN_LINK)}</p>
               <p class="small">Zuschauer-Link (sieht alles, wird nicht gezählt):<br>${esc(JOIN_LINK + '&zuschauer=1')}</p>
@@ -271,6 +274,12 @@ document.addEventListener('keydown', (e) => {
 root.addEventListener('click', async (e) => {
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
+    if (b.dataset.qrToggle !== undefined) {
+        showQr = !showQr;
+        try { localStorage.setItem('kr_show_qr', showQr ? '1' : '0'); } catch (x) {}
+        render();
+        return;
+    }
     if (b.dataset.buzz !== undefined) {
         const j = await post({ act: 'buzz' });
         flash(j.ok ? '' : (j.error || ''));
@@ -302,4 +311,4 @@ root.addEventListener('click', async (e) => {
 });
 
 poll();
-// Version 1.0
+// Version 1.1

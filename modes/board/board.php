@@ -1,4 +1,4 @@
-<?php require_once __DIR__ . '/board_setup.php'; ?>
+<?php require_once __DIR__ . '/board_setup.php'; // Version 8.44 ?>
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -35,8 +35,11 @@
     <?php endif; ?>
     <?php if ($isHost && $gastLink !== ''): ?>
         <div class="card small" id="joinBox" style="max-width:320px">
-            <div id="joinQr" style="max-width:220px;background:#fff;padding:8px;border-radius:8px"></div>
-            <p>Scanne den Code oder öffne den Gast-Link. Gäste können nur beitreten.</p>
+            <button type="button" class="btn" id="qrToggle" aria-expanded="false" aria-controls="joinQrWrap">QR-Code anzeigen</button>
+            <div id="joinQrWrap" hidden>
+                <div id="joinQr" style="max-width:220px;background:#fff;padding:8px;border-radius:8px"></div>
+                <p>Scanne den Code oder öffne den Gast-Link. Gäste können nur beitreten.</p>
+            </div>
             <label><input type="checkbox" id="hideCodeOn"> Raum-Code verbergen (Streamer)</label>
         </div>
     <?php endif; ?>
@@ -165,4 +168,4 @@ const GAST_LINK = <?= json_encode($gastLink) ?>;
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 8.43 -->
+<!-- Version 8.44 -->

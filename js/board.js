@@ -1,4 +1,4 @@
-// Version 1.0 – Board-Client (aus modes/board/board.php ausgelagert)
+// Version 1.1 – Board-Client (aus modes/board/board.php ausgelagert)
         // Streamer-Modus: Raumcode ausblenden (Einstellung merkt sich der Browser)
         (function () {
             const txt = document.getElementById('roomCodeTxt');
@@ -11,6 +11,21 @@
             if (box) box.addEventListener('change', () => {
                 try { localStorage.setItem('kr_hide_code', box.checked ? '1' : '0'); } catch (e) {}
                 setHide(box.checked);
+            });
+            // QR-Code standardmäßig ausgeblendet, Auswahl merkt sich der Browser
+            const qrBtn = document.getElementById('qrToggle');
+            const qrWrap = document.getElementById('joinQrWrap');
+            let showQr = false;
+            try { showQr = localStorage.getItem('kr_show_qr') === '1'; } catch (e) {}
+            const setQr = (on) => {
+                if (qrWrap) qrWrap.hidden = !on;
+                if (qrBtn) { qrBtn.textContent = on ? 'QR-Code ausblenden' : 'QR-Code anzeigen'; qrBtn.setAttribute('aria-expanded', on ? 'true' : 'false'); }
+            };
+            setQr(showQr);
+            if (qrBtn) qrBtn.addEventListener('click', () => {
+                showQr = !showQr;
+                try { localStorage.setItem('kr_show_qr', showQr ? '1' : '0'); } catch (e) {}
+                setQr(showQr);
             });
             const qrEl = document.getElementById('joinQr');
             if (qrEl && typeof qrcode === 'function') {
@@ -1319,4 +1334,4 @@
         // Günstig, weil die API-Antwort klein ist.
         setInterval(refresh, 1500);
     
-// Version 1.0
+// Version 1.1
