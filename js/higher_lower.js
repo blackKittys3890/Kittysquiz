@@ -1,4 +1,4 @@
-// Version 1.0 – Höher oder tiefer (Solo-Client)
+// Version 1.1 – Höher oder tiefer (Solo-Client)
 (function () {
     let serie = 0;
     let rekord = Number(localStorage.getItem('kr_hl_rekord') || 0);
@@ -38,6 +38,7 @@
     }
 
     function neueRunde() {
+        if (HL_ITEMS.length < 2) { el('hlInfo').textContent = 'Noch keine Einträge hinterlegt.'; el('hlB').innerHTML = ''; el('hlA').innerHTML = ''; document.querySelectorAll('.hl-btn[data-wahl]').forEach(b => b.disabled = true); return; }
         aktuell = zufall(null);
         naechstes = zufall(aktuell);
         gesperrt = false;
@@ -88,4 +89,4 @@
     el('hlNeu').addEventListener('click', neueRunde);
     neueRunde();
 })();
-// Version 1.0
+// Version 1.1
