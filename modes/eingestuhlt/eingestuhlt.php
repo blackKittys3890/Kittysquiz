@@ -1,5 +1,5 @@
 <?php
-// Version 1.28
+// Version 1.29
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -386,6 +386,18 @@ const PLAYER_COLORS = ['#3b6fe0', '#e03b3b', '#f08a24', '#8b4fd6', '#f2c230', '#
 
 // ---------- Namensschild malen (Lobby) ----------
 let schildCv = null, schildCtx = null, schildDown = false, schildLast = null, schildTarget = null, schildKey = null;
+let schildUndo = [];
+
+// Vor jedem Strich den Stand merken, damit man zurückgehen kann
+function schildSnap() {
+    schildUndo.push(schildCtx.getImageData(0, 0, schildCv.width, schildCv.height));
+    if (schildUndo.length > 40) schildUndo.shift();
+}
+
+function schildBack() {
+    const im = schildUndo.pop();
+    if (im) schildCtx.putImageData(im, 0, 0);
+}
 
 // Transparent statt weiß: das Schild wird direkt auf das Papier geschrieben
 function clearSchild() {
@@ -401,7 +413,7 @@ function initSchild() {
         const r = schildCv.getBoundingClientRect();
         return { x: (e.clientX - r.left) * schildCv.width / r.width, y: (e.clientY - r.top) * schildCv.height / r.height };
     };
-    schildCv.addEventListener('pointerdown', (e) => { schildDown = true; schildLast = pos(e); schildCv.setPointerCapture(e.pointerId); });
+    schildCv.addEventListener('pointerdown', (e) => { schildSnap(); schildDown = true; schildLast = pos(e); schildCv.setPointerCapture(e.pointerId); });
     schildCv.addEventListener('pointermove', (e) => {
         if (!schildDown) return;
         const p = pos(e);
@@ -431,7 +443,7 @@ function drawSchild() {
     if (schildCv.parentNode !== pad) pad.append(schildCv);
 
     const target = schildTarget || myId;
-    if (schildKey !== target) { schildKey = target; clearSchild(); }
+    if (schildKey !== target) { schildKey = target; clearSchild(); schildUndo = []; }
 
     const mine = target === myId;
     const other = S.players.find(p => p.id === target);
@@ -448,6 +460,7 @@ function drawSchild() {
             btns.append(btn(p.name + (p.schild ? ' ✓' : ''), p.schild ? '' : 'gold', () => { schildTarget = p.id; drawSchild(); }));
         }
     }
+    btns.append(btn('↶ Zurück', '', () => schildBack()));
     btns.append(btn('Speichern', 'green', () => {
         api('schild', { data: schildCv.toDataURL('image/png'), for: String(target) });
     }));
@@ -552,6 +565,15 @@ function drawHostTile() {
         body.append(answerNode(p.answer));
     }
 }
+
+// Strg+Z (Cmd+Z am Mac) macht den letzten Strich am Namensschild rückgängig
+document.addEventListener('keydown', (e) => {
+    if (!((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z')) return;
+    if (!schildCv || $('schildBox').style.display === 'none') return;
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    e.preventDefault();
+    schildBack();
+});
 
 $('hostTile').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-hv]');
@@ -1073,4 +1095,4 @@ connectLiveKit();
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 1.28 -->
+<!-- Version 1.29 -->
