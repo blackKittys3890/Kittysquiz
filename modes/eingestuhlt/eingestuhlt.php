@@ -1,5 +1,5 @@
 <?php
-// Version 1.26
+// Version 1.27
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -113,6 +113,8 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
         .players { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 18px; }
         @media (max-width: 760px) { .stage { grid-template-columns: 1fr 1fr; } .signWrap { display: none; } .players { grid-template-columns: repeat(2, 1fr); } }
         @media (max-width: 480px) { .stage { grid-template-columns: 1fr; } .stage .qbox, .hostTile { grid-column: auto; } .players { grid-template-columns: 1fr 1fr; } }
+        .pcam16 { width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #15201a; }
+        .pcam16 video { width: 100%; height: 100%; object-fit: cover; }
         .dots { position: absolute; top: 10px; right: 12px; display: flex; gap: 5px; }
         .dots span { width: 12px; height: 12px; border-radius: 50%; border: 2px dashed #cfd6d0; }
         .dots span.on { background: #ff6b8a; border: 2px solid #fff; }
@@ -565,10 +567,17 @@ function drawPlayers() {
         const card = el('div', 'pl' + (p.isMe ? ' me' : '') + (p.out ? ' out' : '') +
             (p.correct === true ? ' ok' : p.correct === false ? ' bad' : ''));
         card.style.setProperty('--c', PLAYER_COLORS[S.players.indexOf(p) % PLAYER_COLORS.length]);
-        const img = el('img', 'av');
-        img.src = p.avatar;
-        img.alt = '';
-        card.append(img);
+        const vid = videoFor(p.id, mediaFor(p.id).track, p.isMe);
+        if (vid) {
+            const cam = el('div', 'pcam16');
+            cam.append(vid);
+            card.append(cam);
+        } else {
+            const img = el('img', 'av');
+            img.src = p.avatar;
+            img.alt = '';
+            card.append(img);
+        }
         const tag = el('div', 'nametag', (p.premium ? '💎 ' : '') + p.name);
         if (p.schild) {
             tag.textContent = '';
@@ -848,6 +857,8 @@ function syncCamButtons() {
 
 function drawCams() {
     syncCamButtons();
+    arena.innerHTML = '';
+    return;
     const sig = JSON.stringify(roomPlayers.map(p => {
         const m = mediaFor(p.discord_id);
         return [p.discord_id, p.username, p.avatar_url, p.is_host, p.premium, m.track ? m.track.sid : '', m.micOn, speakingSet.has(p.discord_id)];
@@ -1062,4 +1073,4 @@ connectLiveKit();
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 1.26 -->
+<!-- Version 1.27 -->
