@@ -1,5 +1,5 @@
 <?php
-// Version 1.43
+// Version 1.44
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -236,6 +236,11 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
         }
         .hostBody video { width: 78%; height: auto; max-height: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
         .swapMain > .pcam16 { width: 78%; height: auto; max-height: 100%; aspect-ratio: 16 / 9; margin: 0 auto; }
+        /* Lehrer-Schreibtisch: Bücherstapel und Apfel neben der Lehrer-Kachel */
+        .teacherDesk { position: absolute; right: 8px; bottom: -40px; display: flex; align-items: flex-end; gap: 6px; z-index: 4; pointer-events: none; }
+        .teacherDesk[hidden] { display: none; }
+        .teacherDesk .books { width: 110px; height: auto; filter: drop-shadow(0 4px 6px rgba(0,0,0,.35)); }
+        .teacherDesk .apple { width: 52px; height: auto; filter: drop-shadow(0 4px 6px rgba(0,0,0,.35)); }
     </style>
 </head>
 <body>
@@ -258,6 +263,7 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
             <div class="hostBody" id="hostBody"></div>
             <div class="nametag" id="hostNametag"><?= htmlspecialchars($host['username']) ?></div>
         </div>
+        <div class="teacherDesk" id="teacherDesk" hidden><svg class="books" viewBox="0 0 120 90" aria-hidden="true"><rect x="4" y="66" width="108" height="20" rx="3" fill="#c94444" stroke="#7a1f1f" stroke-width="2"/><rect x="8" y="68" width="92" height="16" fill="#f2d7b5"/><rect x="8" y="50" width="104" height="16" rx="3" fill="#6d4fb0" stroke="#3f2a6b" stroke-width="2"/><rect x="12" y="52" width="88" height="12" fill="#f2d7b5"/><rect x="6" y="34" width="106" height="16" rx="3" fill="#e0883a" stroke="#8a4a14" stroke-width="2"/><rect x="10" y="36" width="90" height="12" fill="#f2d7b5"/><rect x="14" y="10" width="96" height="24" rx="3" fill="#e25a52" stroke="#8a2a25" stroke-width="2"/><rect x="18" y="26" width="88" height="6" fill="#f2d7b5"/></svg><svg class="apple" viewBox="0 0 60 64" aria-hidden="true"><path d="M30 20 C12 10 2 26 4 40 C6 56 18 62 30 58 C42 62 54 56 56 40 C58 26 48 10 30 20 Z" fill="#d62a2a" stroke="#8a1212" stroke-width="2"/><ellipse cx="18" cy="34" rx="4" ry="8" fill="#fff" opacity=".5"/><path d="M30 20 Q31 12 36 8" stroke="#6b4a1e" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="41" cy="11" rx="7" ry="4" fill="#3fa34d" stroke="#23642c" stroke-width="1.5"/></svg></div>
         <div class="signWrap"><h1 class="sign">Eingeschult!</h1></div>
     </div>
 
@@ -608,6 +614,8 @@ function copyCanvas(src) {
 }
 
 function drawHostTile() {
+    const td = $('teacherDesk');
+    if (td) td.hidden = !isHost;
     if (!S || !$('hostTile')) return;
     if (!isHost) hostView = 'cam';
     const hn = $('hostNametag');
@@ -1206,4 +1214,4 @@ connectLiveKit();
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 1.43 -->
+<!-- Version 1.44 -->
