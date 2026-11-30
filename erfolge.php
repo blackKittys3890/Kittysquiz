@@ -1,5 +1,5 @@
 <?php
-// Version 1.2
+// Version 1.3
 // Übersicht: Achievements, eigene Badges und Wochen-Ziele (Anzeige)
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
@@ -16,6 +16,10 @@ $wochen = weekly_progress($me);
 $st = db()->prepare('SELECT badge_code FROM kr_user_badges WHERE user_key = ?');
 $st->execute([$me]);
 $badges = array_column($st->fetchAll(), 'badge_code');
+$eigeneAbz = [];
+foreach (db()->query('SELECT code, name, icon FROM kr_badge_defs')->fetchAll() as $d) {
+    $eigeneAbz[$d['code']] = ['name' => $d['name'], 'icon' => $d['icon']];
+}
 function er_h($s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 ?>
 <!DOCTYPE html>
@@ -70,11 +74,12 @@ function er_h($s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF
             <p class="muted">Noch keine Badges. Der Adventskalender verteilt welche. 🎄</p>
         <?php endif; ?>
         <?php foreach ($badges as $code):
-            $b = ADVENT_BADGES[$code] ?? null;
+            // Feste Abzeichen aus dem Code, eigene Abzeichen aus der Tabelle kr_badge_defs
+            $b = ADVENT_BADGES[$code] ?? ($eigeneAbz[$code] ?? null);
             if (!$b) continue; ?>
             <div class="item"><div class="ico"><?= $b['icon'] ?></div><div><strong><?= er_h($b['name']) ?></strong></div></div>
         <?php endforeach; ?>
     </div>
 </body>
 </html>
-<!-- Version 1.2 -->
+<!-- Version 1.3 -->

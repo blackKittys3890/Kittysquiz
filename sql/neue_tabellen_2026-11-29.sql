@@ -95,3 +95,10 @@ CREATE TABLE IF NOT EXISTS kr_aktivitaet_punkte (
   punkte INT NOT NULL DEFAULT 0,
   PRIMARY KEY (room_id, discord_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Eigene Abzeichen (Admin legt sie an und vergibt sie)
+CREATE TABLE IF NOT EXISTS kr_badge_defs (
+  code VARCHAR(40) NOT NULL PRIMARY KEY,
+  name VARCHAR(60) NOT NULL,
+  icon VARCHAR(8) NOT NULL DEFAULT '🏷️'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
