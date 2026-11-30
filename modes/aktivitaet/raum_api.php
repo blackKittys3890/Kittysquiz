@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Schnittstelle für den Aktivitäts-Raum: Status, neue Runde, Treffer vergeben, Runde beenden.
 // Nur Mitglieder des Raums dürfen lesen. Nur der Host startet Runden und vergibt Treffer.
 require_once dirname(__DIR__, 2) . '/config.php';
@@ -61,10 +61,10 @@ if ($aktion === 'new') {
     if (!$begriff) rd_fail(400, 'no_terms');
 
     $runde = (int)db()->query('SELECT COALESCE(MAX(runde), 0) FROM kr_aktivitaet_state WHERE room_id = ' . $roomId)->fetchColumn() + 1;
-    db()->prepare('INSERT INTO kr_aktivitaet_state (room_id, zeichner, zeichner_name, begriff_id, begriff, tabu, runde, beendet)
-        VALUES (?, ?, ?, ?, ?, ?, ?, 0)
+    db()->prepare('INSERT INTO kr_aktivitaet_state (room_id, zeichner, zeichner_name, begriff_id, begriff, tabu, runde, beendet, gestartet)
+        VALUES (?, ?, ?, ?, ?, ?, ?, 0, NOW())
         ON DUPLICATE KEY UPDATE zeichner = VALUES(zeichner), zeichner_name = VALUES(zeichner_name), begriff_id = VALUES(begriff_id),
-        begriff = VALUES(begriff), tabu = VALUES(tabu), runde = VALUES(runde), beendet = 0')
+        begriff = VALUES(begriff), tabu = VALUES(tabu), runde = VALUES(runde), beendet = 0, gestartet = NOW()')
         ->execute([$roomId, (string)$zeichner['discord_id'], (string)$zeichner['username'], (int)$begriff['id'],
             (string)$begriff['answer'], $begriff['tabu'] ?: null, $runde]);
     foreach ($spieler as $p) {
@@ -92,7 +92,7 @@ elseif ($aktion === 'end') {
 }
 
 // Status für alle Mitglieder
-$st = db()->prepare('SELECT * FROM kr_aktivitaet_state WHERE room_id = ?');
+$st = db()->prepare('SELECT s.*, TIMESTAMPDIFF(SECOND, s.gestartet, NOW()) AS vergangen FROM kr_aktivitaet_state s WHERE s.room_id = ?');
 $st->execute([$roomId]);
 $runde = $st->fetch() ?: null;
 
@@ -121,6 +121,8 @@ if ($runde) {
         'begriff' => ($zeichnet || $vorbei) ? (string)$runde['begriff'] : null,
         'tabu' => ($zeichnet && $runde['tabu']) ? array_values(array_filter(explode(',', (string)$runde['tabu']))) : [],
         'ich_zeichne' => $zeichnet,
+        // Restzeit in Sekunden, auf dem Server berechnet (60 Sekunden pro Runde)
+        'restzeit' => $vorbei ? 0 : max(0, 60 - (int)$runde['vergangen']),
     ];
 }
 echo json_encode($ausgabe, JSON_UNESCAPED_UNICODE);

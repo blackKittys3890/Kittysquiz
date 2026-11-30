@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Aktivitäts-Modus für mehrere Spieler: Ein Spieler zeichnet, pantomimt oder beschreibt, die anderen raten.
 // Ohne Code wird ein neuer Raum angelegt. Der Host startet die Runden und vergibt die Treffer.
 require_once dirname(__DIR__, 2) . '/config.php';
@@ -50,6 +50,7 @@ $isHost = (string)$room['host_id'] === $me;
         <div id="rdRunde" class="akt-kategorie"></div>
         <div id="rdBegriff" class="akt-begriff"></div>
         <div id="rdTabu" class="akt-tabu"></div>
+        <div id="rdZeit" class="akt-zeit"></div>
         <div id="rdInfo" class="akt-info"></div>
         <?php if ($isHost): ?>
             <div class="akt-knoepfe">
@@ -70,4 +71,4 @@ $isHost = (string)$room['host_id'] === $me;
     <script src="/js/aktivitaet_raum.js?v=1"></script>
 </body>
 </html>
-<!-- Version 1.0 -->
+<!-- Version 1.1 -->

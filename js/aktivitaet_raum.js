@@ -26,6 +26,19 @@
         }
     }
 
+    // Countdown: Restzeit kommt vom Server, zwischen den Abfragen zählt der Browser selbst weiter
+    let restzeit = null;
+    function zeigeZeit(rest, vorbei) {
+        restzeit = vorbei ? 0 : rest;
+        $('rdZeit').textContent = vorbei ? '' : (restzeit > 0 ? restzeit + ' s' : 'Zeit ist um!');
+    }
+    setInterval(() => {
+        if (restzeit !== null && restzeit > 0) {
+            restzeit--;
+            $('rdZeit').textContent = restzeit > 0 ? restzeit + ' s' : 'Zeit ist um!';
+        }
+    }, 1000);
+
     function zeichne(j) {
         const r = j.runde;
         if (!r) {
@@ -37,6 +50,7 @@
             $('rdRunde').textContent = 'Runde ' + r.nr + ' · Zeichnet: ' + r.zeichner_name;
             $('rdBegriff').textContent = r.begriff ? r.begriff : (r.beendet ? '' : '??? (nur der Zeichnende sieht den Begriff)');
             $('rdTabu').textContent = r.tabu && r.tabu.length ? 'Verboten: ' + r.tabu.join(', ') : '';
+            zeigeZeit(r.restzeit, r.beendet);
             if (r.ich_zeichne && !r.beendet) {
                 $('rdInfo').textContent = 'Du bist dran. Zeichne, pantomimiere oder beschreibe den Begriff.';
             } else if (r.beendet) {

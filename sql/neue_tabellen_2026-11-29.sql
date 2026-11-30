@@ -130,3 +130,6 @@ CREATE TABLE IF NOT EXISTS kr_hl_punkte (
   punkte INT NOT NULL DEFAULT 0,
   PRIMARY KEY (room_id, discord_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Timer im Aktivitäts-Raum: Startzeit der Runde
+ALTER TABLE kr_aktivitaet_state ADD COLUMN gestartet DATETIME NULL;
