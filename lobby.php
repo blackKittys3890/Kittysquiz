@@ -2,7 +2,7 @@
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 
-// Version 3.49
+// Version 3.50
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
@@ -112,6 +112,10 @@ try {
     <style>
         .advent-big { display: block; text-align: center; margin: 0 0 18px; padding: 22px 16px; border-radius: var(--kr-radius, 16px); font-size: 26px; font-weight: 800; color: #fff; text-decoration: none; background: linear-gradient(135deg, #c0392b, #2e8b57); box-shadow: 0 8px 24px rgba(0,0,0,.35); }
         .advent-big:hover { filter: brightness(1.08); text-decoration: none; }
+        body.bg_schneenacht { background: linear-gradient(180deg, #1b3556, #0e1c30) !important; }
+        body.bg_lebkuchen { background: linear-gradient(160deg, #5a2e16, #2a140a) !important; }
+        body.bg_nacht { background: radial-gradient(circle at 20% 20%, #1d2a6b, #0b0f2a 70%) !important; }
+        body.bg_tannen { background: linear-gradient(160deg, #0f3d2a, #0a2418) !important; }
         .advent-titel { display: block; font-size: 12px; color: #ffe27a; font-weight: 700; }
         .bell { position: relative; display: inline-block; margin-right: 8px; }
         .bell summary { list-style: none; cursor: pointer; }
@@ -148,7 +152,13 @@ try {
         .nav-tile:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 0, 0, .25); }
         .nav-icon { font-size: 22px; line-height: 1; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; background: rgba(255, 255, 255, .08); flex-shrink: 0; }    </style>
 </head>
-<body>
+<?php
+$lobbyBg = '';
+foreach (user_designs((string)$user['id']) as $dc) {
+    if (isset(ADVENT_LOBBY_BGS[$dc])) { $lobbyBg = $dc; break; }
+}
+?>
+<body<?= $lobbyBg ? ' class="' . htmlspecialchars($lobbyBg) . '"' : '' ?>>
 <?php if (!empty($_SESSION['begruessung'])): $bg = htmlspecialchars((string)$_SESSION['begruessung'], ENT_QUOTES, 'UTF-8'); unset($_SESSION['begruessung']); ?>
 <div id="begruessung" style="position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:9999;background:#2c1f55;color:#fff;padding:12px 20px;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.35);font-weight:bold;max-width:90%;text-align:center">Schön dich wieder zu sehen, <?= $bg ?>! 👋</div>
 <script>setTimeout(() => { const b = document.getElementById('begruessung'); if (b) b.remove(); }, 4000);</script>
@@ -352,4 +362,4 @@ try {
 </script>
 </body>
 </html>
-<!-- Version 3.49 -->
+<!-- Version 3.50 -->

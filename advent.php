@@ -1,5 +1,5 @@
 <?php
-// Version 1.3
+// Version 1.4
 // Adventskalender: jeden Tag im Dezember ein Türchen. Belohnungen: Premium-Tage oder ein Sonder-Badge.
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
@@ -19,6 +19,7 @@ function advent_reward(int $tag): array
     if ($tag % 6 === 0) return ['typ' => 'badge', 'code' => array_keys(ADVENT_BADGES)[($tag / 6 - 1) % count(ADVENT_BADGES)]];
     if ($tag % 2 === 0) return ['typ' => 'design', 'code' => array_keys(ADVENT_DESIGNS)[(($tag / 2) - 1) % 4]];
     if (in_array($tag, [5, 11, 17, 23], true)) return ['typ' => 'premium', 'tage' => 1];
+    if ($tag % 2 === 1) return ['typ' => 'hintergrund', 'code' => array_keys(ADVENT_LOBBY_BGS)[intdiv($tag, 2) % 4]];
     return ['typ' => 'nichts'];
 }
 
@@ -69,6 +70,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $advent_aktiv) {
                 db()->prepare('INSERT IGNORE INTO kr_user_badges (user_key, badge_code) VALUES (?, ?)')->execute([$me, 'wochenheld']);
                 premium_add_days($me, 3);
                 $msg = "Türchen 24: Sternenhimmel-Design, das Badge 🏅 Wochenheld, 3 Tage Premium und ein eigener Titel! 🎉";
+            } elseif ($r['typ'] === 'hintergrund') {
+                db()->prepare('INSERT IGNORE INTO kr_profil_design (user_key, design) VALUES (?, ?)')->execute([$me, $r['code']]);
+                $bg = ADVENT_LOBBY_BGS[$r['code']];
+                $msg = "Türchen $tag: der Lobby-Hintergrund {$bg['name']}! 🖼️";
             } elseif ($r['typ'] === 'nichts') {
                 $msg = "Türchen $tag: diesmal kein Geschenk, aber vielleicht beim nächsten! 🕯️";
             } else {
@@ -167,4 +172,4 @@ $aktTitel = user_titel($me) ?? '';
 </div>
 </body>
 </html>
-<!-- Version 1.3 -->
+<!-- Version 1.4 -->

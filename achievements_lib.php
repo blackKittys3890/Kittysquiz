@@ -133,6 +133,14 @@ const ADVENT_DESIGNS = [
     'eigener_titel' => ['name' => 'Eigener Titel'],
 ];
 
+// Lobby-Hintergründe aus dem Adventskalender (werden über die Designs gespeichert)
+const ADVENT_LOBBY_BGS = [
+    'bg_schneenacht' => ['name' => 'Schneenacht'],
+    'bg_lebkuchen'   => ['name' => 'Lebkuchenstube'],
+    'bg_nacht'       => ['name' => 'Sternennacht'],
+    'bg_tannen'      => ['name' => 'Tannenwald'],
+];
+
 // Profildesign-Codes eines Nutzers
 function user_designs(string $userKey): array
 {
@@ -174,4 +182,4 @@ function advent_rahmen(string $userKey): bool
 {
     return in_array('schneeflocke', user_badge_codes($userKey), true);
 }
-// Version 1.3
+// Version 1.4
