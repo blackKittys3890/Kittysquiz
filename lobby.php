@@ -2,7 +2,7 @@
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 
-// Version 3.52
+// Version 3.53
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
@@ -177,6 +177,7 @@ try {
 $kos = kosmetik_aktiv((string)$user['id']);
 $lobbyBg = $kos['hintergrund'] ?? '';
 $nameFarbe = $kos['farbe'] ? ADVENT_NAMENSFARBEN[$kos['farbe']]['color'] : null;
+$hatKrone = in_array('krone', user_designs((string)$user['id']), true);
 ?>
 <body<?= $lobbyBg ? ' class="' . htmlspecialchars($lobbyBg) . '"' : '' ?>>
 <?php if (!empty($_SESSION['begruessung'])): $bg = htmlspecialchars((string)$_SESSION['begruessung'], ENT_QUOTES, 'UTF-8'); unset($_SESSION['begruessung']); ?>
@@ -209,7 +210,7 @@ $nameFarbe = $kos['farbe'] ? ADVENT_NAMENSFARBEN[$kos['farbe']]['color'] : null;
                     <?php endforeach; ?>
                 </div>
             </details>
-            <span class="name"<?= $nameFarbe ? ' style="color:' . $nameFarbe . '"' : '' ?>><?= htmlspecialchars($user['name'] ?? $user['username'] ?? '') ?><?php $advTitel = advent_titel((string)$user['id']); if ($advTitel): ?><small class="advent-titel"><?= htmlspecialchars($advTitel) ?></small><?php endif; ?></span>
+            <span class="name"<?= $nameFarbe ? ' style="color:' . $nameFarbe . '"' : '' ?>><?= htmlspecialchars($user['name'] ?? $user['username'] ?? '') ?><?= $hatKrone ? ' 👑' : '' ?><?php $advTitel = advent_titel((string)$user['id']); if ($advTitel): ?><small class="advent-titel"><?= htmlspecialchars($advTitel) ?></small><?php endif; ?></span>
             <a class="btn btn-ghost btn-small" href="logout.php">Abmelden</a>
         </div>
     </header>
@@ -382,4 +383,4 @@ $nameFarbe = $kos['farbe'] ? ADVENT_NAMENSFARBEN[$kos['farbe']]['color'] : null;
 </script>
 </body>
 </html>
-<!-- Version 3.52 -->
+<!-- Version 3.53 -->

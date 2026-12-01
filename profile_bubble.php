@@ -1,5 +1,5 @@
 <?php
-// Version 1.6
+// Version 1.7
 // Profilbild unten links (Kreis). Führt zu „Mein Profil“. Nur für angemeldete Nutzer.
 if (empty($_SESSION['discord_user'])) return;
 // Auf dem Spielfeld kein Profil-Kreis
@@ -17,6 +17,7 @@ $rahmenKlasse = $kos['rahmen'] ? ' design-' . $kos['rahmen'] : '';
     .profile-bubble.design-wald { box-shadow: 0 0 0 3px #1f6b3f, 0 0 12px 4px rgba(60,170,100,.7); }
     .profile-bubble.design-feuer { box-shadow: 0 0 0 3px #ff7a1a, 0 0 16px 6px rgba(255,80,20,.7); }
     .profile-bubble.design-sternenhimmel { box-shadow: 0 0 0 3px #1d2a6b, 0 0 18px 6px rgba(160,140,255,.8); }
+    .profile-bubble.design-krone { box-shadow: 0 0 0 3px #ffd700, 0 0 0 6px #fff3a0, 0 0 18px 8px rgba(255,215,0,.6); }
     .profile-bubble.design-schneeflocke { box-shadow: 0 0 0 3px #fff, 0 0 0 6px #d62828, 0 0 16px 6px rgba(255,255,255,.55); }
 </style>
 <?php $side = str_contains($_SERVER['SCRIPT_NAME'] ?? '', 'board.php') ? 'right' : 'left'; ?>
@@ -24,4 +25,4 @@ $rahmenKlasse = $kos['rahmen'] ? ' design-' . $kos['rahmen'] : '';
     <img src="<?= htmlspecialchars($avatar) ?>" alt="">
 </a>
 <?php
-// Version 1.6
+// Version 1.7
