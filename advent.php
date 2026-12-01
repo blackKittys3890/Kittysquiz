@@ -1,5 +1,5 @@
 <?php
-// Version 1.7
+// Version 1.8
 // Adventskalender: jeden Tag im Dezember ein Türchen. Belohnungen: Premium-Tage oder ein Sonder-Badge.
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
@@ -102,6 +102,8 @@ $st = db()->prepare('SELECT tag FROM kr_advent_claims WHERE user_key = ? AND jah
 $st->execute([$me, $jahr]);
 $offen = array_map('intval', array_column($st->fetchAll(), 'tag'));
 
+$anzahl = count($offen);
+
 function adv_h($s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 
 $meineDesigns = user_designs($me);
@@ -118,15 +120,69 @@ $aktTitel = user_titel($me) ?? '';
     <link rel="stylesheet" href="/css/base.css?v=1.4">
     <link rel="stylesheet" href="/css/theme.css?v=1">
     <style>
-        .advent-head { text-align: center; }
-        .advent-head h1 { margin: 4px 0 6px; }
-        .advent-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 14px; margin-top: 18px; }
-        .tuer { aspect-ratio: 1 / 1; border: none; border-radius: var(--kr-radius, 16px); background: var(--kr-karte, rgba(255,255,255,.08)); color: #fff; font-size: 28px; font-weight: 800; cursor: pointer; box-shadow: 0 6px 16px rgba(0,0,0,.3); transition: transform .1s; }
-        .tuer:hover:not(:disabled) { transform: translateY(-2px); }
-        .tuer.offen-tuer { background: #2ecc71; color: #0d3b1f; }
-        .tuer.heute { outline: 3px solid var(--kr-akzent, #3ddbc4); outline-offset: 2px; }
-        .tuer:disabled { opacity: .4; cursor: not-allowed; }
-        .advent-msg { text-align: center; margin-bottom: 18px; }
+        .advent-msg { text-align: center; margin: 0 0 18px; border: 1px solid rgba(61,219,196,.45); background: linear-gradient(90deg, rgba(61,219,196,.14), rgba(255,209,102,.12)); font-weight: 600; }
+
+        /* Kopfbereich mit Schnee */
+        .advent-hero { position: relative; overflow: hidden; text-align: center; padding: 26px 18px 22px; border: 1px solid rgba(255,255,255,.1); border-radius: 20px; background: linear-gradient(160deg, #1b3556, #0e1c30); box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+        .advent-hero > *:not(.snow) { position: relative; z-index: 1; }
+        .advent-hero h1 { margin: 4px 0 6px; font-size: clamp(24px, 5vw, 34px); }
+        .advent-hero h1 span { background: linear-gradient(90deg, #ffd166, #ff6b8a, #3ddbc4); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .advent-hero p { margin: 0 auto; max-width: 520px; }
+        .snow { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+        .snow i { position: absolute; top: -12px; color: #fff; opacity: .7; font-style: normal; font-size: 14px; animation: schnee linear infinite; }
+        @keyframes schnee { to { transform: translateY(260px); } }
+
+        .fortschritt { max-width: 420px; margin: 16px auto 0; }
+        .fortschritt-text { font-size: 14px; opacity: .85; margin-bottom: 6px; }
+        .fortschritt-bar { height: 12px; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; }
+        .fortschritt-bar span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #2ecc71, #3ddbc4); transition: width .4s; }
+
+        .legende { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; font-size: 13px; margin: 18px 0 0; opacity: .9; }
+        .lg::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 6px; vertical-align: -1px; background: #25426b; }
+        .lg-heute::before { background: #e74c3c; }
+        .lg-offen::before { background: #2ecc71; }
+        .lg-verpasst::before { background: #4a4f5c; }
+
+        /* Türchen */
+        .advent-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 16px; margin-top: 18px; }
+        .advent-grid form { margin: 0; }
+        .tuer { position: relative; overflow: hidden; width: 100%; aspect-ratio: 1 / 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 0; border: 2px solid rgba(255,255,255,.14); border-radius: 18px; color: #fff; font: inherit; cursor: pointer; background: linear-gradient(160deg, #25426b, #142742); box-shadow: 0 8px 18px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.18); transition: transform .15s, box-shadow .15s; }
+        .tuer::before, .tuer::after { content: ""; position: absolute; background: linear-gradient(#ffd166, #f4a300); opacity: .85; }
+        .tuer::before { top: 0; bottom: 0; left: 50%; width: 10px; transform: translateX(-50%); }
+        .tuer::after { left: 0; right: 0; top: 50%; height: 10px; transform: translateY(-50%); }
+        .tuer > * { position: relative; z-index: 1; }
+        .tuer-nr { font-size: clamp(20px, 4vw, 28px); font-weight: 800; line-height: 1; padding: 4px 10px; border-radius: 10px; background: rgba(0,0,0,.28); text-shadow: 0 2px 4px rgba(0,0,0,.4); }
+        .tuer-zeichen { font-size: 15px; line-height: 1; }
+        .tuer:hover:not(:disabled) { transform: translateY(-3px) rotate(-1deg); box-shadow: 0 12px 22px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.18); }
+        .tuer:focus-visible { outline: 3px solid var(--kr-akzent, #3ddbc4); outline-offset: 3px; }
+
+        .tuer-zu:disabled { cursor: not-allowed; opacity: .7; filter: saturate(.6); }
+        .tuer-zu::before, .tuer-zu::after { background: rgba(255,255,255,.14); opacity: 1; }
+
+        .tuer-heute { background: linear-gradient(160deg, #e74c3c, #8e1b12); animation: heute 2s ease-in-out infinite; }
+        .tuer-heute:not(:disabled) { cursor: pointer; }
+        .tuer-heute:disabled { cursor: default; }
+        .tuer-heute::before, .tuer-heute::after { background: linear-gradient(#fff3a0, #ffd166); }
+        @keyframes heute { 0%, 100% { box-shadow: 0 0 0 3px rgba(61,219,196,.5), 0 8px 20px rgba(0,0,0,.35); } 50% { box-shadow: 0 0 0 6px rgba(61,219,196,.15), 0 8px 26px rgba(61,219,196,.45); } }
+
+        .tuer-offen { background: linear-gradient(160deg, #2ecc71, #17703d); }
+        .tuer-offen:disabled { cursor: default; opacity: 1; }
+        .tuer-offen .tuer-zeichen { font-size: 20px; font-weight: 800; }
+
+        .tuer-verpasst { background: linear-gradient(160deg, #4a4f5c, #2b2f38); border-style: dashed; }
+        .tuer-verpasst::before, .tuer-verpasst::after { background: rgba(255,255,255,.12); opacity: 1; }
+        .tuer-verpasst:disabled { cursor: default; opacity: .5; }
+
+        .advent-titel { margin-top: 22px; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .snow i, .tuer-heute { animation: none; }
+            .tuer:hover:not(:disabled) { transform: none; }
+            .fortschritt-bar span { transition: none; }
+        }
+        @media (max-width: 520px) {
+            .advent-grid { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 12px; }
+        }
     </style>
 </head>
 <body>
@@ -141,32 +197,50 @@ $aktTitel = user_titel($me) ?? '';
 
     <?php if ($msg): ?><div class="card msg advent-msg"><?= adv_h($msg) ?></div><?php endif; ?>
 
-    <section class="card advent-head">
-        <h1>Adventskalender <?= $jahr ?></h1>
+    <section class="advent-hero">
+        <div class="snow" aria-hidden="true"><?php for ($i = 0; $i < 12; $i++): ?><i style="left: <?= ($i * 37) % 100 ?>%; animation-duration: <?= 9 + ($i % 5) * 2 ?>s; animation-delay: -<?= $i * 1.7 ?>s"><?= $i % 2 ? '❄' : '✦' ?></i><?php endfor; ?></div>
+        <h1>🎄 Adventskalender <span><?= $jahr ?></span></h1>
         <?php if (!$advent_aktiv): ?>
             <p class="muted">Der Kalender öffnet sich im Dezember. Bis dahin sammelst du schon mal Quiz-Punkte. 🎁</p>
         <?php else: ?>
-            <p class="muted">Jeden Tag ein neues Türchen. Die Belohnungen sind für alle gleich.</p>
+            <p class="muted">Jeden Tag ein neues Türchen. Die Belohnungen sind für alle gleich. Wer alle 24 öffnet, bekommt die Krone 👑</p>
         <?php endif; ?>
+        <div class="fortschritt">
+            <div class="fortschritt-text"><?= $anzahl ?> von 24 Türchen geöffnet</div>
+            <div class="fortschritt-bar"><span style="width: <?= round($anzahl / 24 * 100) ?>%"></span></div>
+        </div>
     </section>
+
+    <div class="legende">
+        <span class="lg">Noch zu</span>
+        <span class="lg lg-heute">Heute</span>
+        <span class="lg lg-offen">Geöffnet</span>
+        <span class="lg lg-verpasst">Verpasst</span>
+    </div>
 
     <div class="advent-grid">
         <?php for ($t = 1; $t <= 24; $t++):
             $erlaubt = $advent_aktiv && $t <= $tagHeute;
             $gezogen = in_array($t, $offen, true);
             $heuteTuer = $advent_aktiv && $t === $tagHeute;
+            $verpasst = $advent_aktiv && $t < $tagHeute && !$gezogen;
+            if ($gezogen)       { $status = 'offen';    $zeichen = '✓';  $label = 'geöffnet'; }
+            elseif ($heuteTuer) { $status = 'heute';    $zeichen = '🎁'; $label = 'heute offen'; }
+            elseif ($verpasst)  { $status = 'verpasst'; $zeichen = '–';  $label = 'verpasst'; }
+            else                { $status = 'zu';       $zeichen = '🔒'; $label = 'noch zu'; }
         ?>
-            <form method="post" style="margin:0">
+            <form method="post">
                 <input type="hidden" name="tag" value="<?= $t ?>">
-                <button class="tuer <?= $gezogen ? 'offen-tuer' : '' ?> <?= $heuteTuer ? 'heute' : '' ?>" type="submit" <?= (!$erlaubt || $gezogen) ? 'disabled' : '' ?>>
-                    <?= $gezogen ? '✓' : $t ?>
+                <button class="tuer tuer-<?= $status ?>" type="submit" aria-label="Türchen <?= $t ?>, <?= $label ?>" <?= (!$erlaubt || $gezogen) ? 'disabled' : '' ?>>
+                    <span class="tuer-nr"><?= $t ?></span>
+                    <span class="tuer-zeichen" aria-hidden="true"><?= $zeichen ?></span>
                 </button>
             </form>
         <?php endfor; ?>
     </div>
 
     <?php if ($hatEigenenTitel): ?>
-    <section class="card" style="margin-top:18px">
+    <section class="card advent-titel">
         <h2>Dein eigener Titel</h2>
         <form method="post" style="display:flex; gap:8px; flex-wrap:wrap">
             <input type="hidden" name="titel_speichern" value="1">
@@ -180,4 +254,4 @@ $aktTitel = user_titel($me) ?? '';
 </div>
 </body>
 </html>
-<!-- Version 1.7 -->
+<!-- Version 1.8 -->
