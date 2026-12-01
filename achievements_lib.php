@@ -111,4 +111,30 @@ function achievement_check_lazy(string $userKey): void
     $st->execute([$userKey]);
     if ((int)$st->fetchColumn() >= 1) achievement_grant($userKey, 'teamkapitaen');
 }
-// Version 1.1
+// Advent-Belohnungen: Badge-Codes eines Nutzers, Titel und Profil-Rahmen
+function user_badge_codes(string $userKey): array
+{
+    try {
+        $st = db()->prepare('SELECT badge_code FROM kr_user_badges WHERE user_key = ?');
+        $st->execute([$userKey]);
+        return array_column($st->fetchAll(), 'badge_code');
+    } catch (Throwable $e) {
+        return [];
+    }
+}
+
+// Titel unter dem Namen (höchster Advent-Titel), sonst null
+function advent_titel(string $userKey): ?string
+{
+    $c = user_badge_codes($userKey);
+    if (in_array('adventsheld', $c, true)) return 'Adventsheld';
+    if (in_array('lebkuchen', $c, true)) return 'Lebkuchen-Profi';
+    return null;
+}
+
+// Festlicher Rahmen um das Profilbild (Schneeflocken-Abzeichen)
+function advent_rahmen(string $userKey): bool
+{
+    return in_array('schneeflocke', user_badge_codes($userKey), true);
+}
+// Version 1.2

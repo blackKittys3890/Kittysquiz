@@ -2,7 +2,7 @@
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 
-// Version 3.48
+// Version 3.49
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
@@ -112,6 +112,7 @@ try {
     <style>
         .advent-big { display: block; text-align: center; margin: 0 0 18px; padding: 22px 16px; border-radius: var(--kr-radius, 16px); font-size: 26px; font-weight: 800; color: #fff; text-decoration: none; background: linear-gradient(135deg, #c0392b, #2e8b57); box-shadow: 0 8px 24px rgba(0,0,0,.35); }
         .advent-big:hover { filter: brightness(1.08); text-decoration: none; }
+        .advent-titel { display: block; font-size: 12px; color: #ffe27a; font-weight: 700; }
         .bell { position: relative; display: inline-block; margin-right: 8px; }
         .bell summary { list-style: none; cursor: pointer; }
         .bell summary::-webkit-details-marker { display: none; }
@@ -178,7 +179,7 @@ try {
                     <?php endforeach; ?>
                 </div>
             </details>
-            <span class="name"><?= htmlspecialchars($user['name'] ?? $user['username'] ?? '') ?></span>
+            <span class="name"><?= htmlspecialchars($user['name'] ?? $user['username'] ?? '') ?><?php $advTitel = advent_titel((string)$user['id']); if ($advTitel): ?><small class="advent-titel"><?= htmlspecialchars($advTitel) ?></small><?php endif; ?></span>
             <a class="btn btn-ghost btn-small" href="logout.php">Abmelden</a>
         </div>
     </header>
@@ -351,4 +352,4 @@ try {
 </script>
 </body>
 </html>
-<!-- Version 3.48 -->
+<!-- Version 3.49 -->
