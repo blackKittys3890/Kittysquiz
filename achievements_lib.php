@@ -139,6 +139,10 @@ const ADVENT_LOBBY_BGS = [
     'bg_lebkuchen'   => ['name' => 'Lebkuchenstube'],
     'bg_nacht'       => ['name' => 'Sternennacht'],
     'bg_tannen'      => ['name' => 'Tannenwald'],
+    'bg_schneefall'  => ['name' => 'Schneefall'],
+    'bg_kerzen'      => ['name' => 'Kerzenschein'],
+    'bg_sternschnuppe' => ['name' => 'Sternschnuppen'],
+    'bg_lichterkette' => ['name' => 'Lichterkette'],
 ];
 
 // Namensfarben aus dem Adventskalender (färben den Namen in der Lobby)
@@ -229,4 +233,4 @@ function kosmetik_aktiv(string $userKey): array
     }
     return $out;
 }
-// Version 1.5
+// Version 1.6

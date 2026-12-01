@@ -2,7 +2,7 @@
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 
-// Version 3.51
+// Version 3.52
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
@@ -116,6 +116,27 @@ try {
         body.bg_lebkuchen { background: linear-gradient(160deg, #5a2e16, #2a140a) !important; }
         body.bg_nacht { background: radial-gradient(circle at 20% 20%, #1d2a6b, #0b0f2a 70%) !important; }
         body.bg_tannen { background: linear-gradient(160deg, #0f3d2a, #0a2418) !important; }
+        body.bg_schneefall { background: linear-gradient(180deg, #243b5e, #0b1626) !important; }
+        body.bg_kerzen { background: radial-gradient(circle at 50% 110%, #5a2a0a, #1a0c05 70%) !important; }
+        body.bg_sternschnuppe { background: linear-gradient(180deg, #0b0f2a, #1d1040) !important; }
+        body.bg_lichterkette { background: linear-gradient(160deg, #2a0f2a, #0c1830) !important; }
+        /* Hintergrund-Effekte: liegen hinter den Inhalten */
+        body[class*="bg_"] .page { position: relative; z-index: 1; }
+        body[class*="bg_"]::before, body[class*="bg_"]::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+        body.bg_schneenacht::before, body.bg_schneefall::before { background-image: radial-gradient(circle, #fff 1.5px, transparent 2px), radial-gradient(circle, #fff 1px, transparent 1.5px); background-size: 60px 60px, 35px 35px; background-position: 0 0, 10px 20px; opacity: .8; animation: schnee 9s linear infinite; }
+        body.bg_schneefall::before { animation-duration: 4s; }
+        body.bg_tannen::before { background: radial-gradient(circle at 80% 20%, rgba(140,255,190,.12), transparent 50%); }
+        body.bg_nacht::before { background-image: radial-gradient(circle, #fff 1px, transparent 1.5px), radial-gradient(circle, #ffe9a8 1px, transparent 1.5px); background-size: 120px 120px, 200px 180px; background-position: 0 0, 50px 70px; animation: funkeln 4s ease-in-out infinite alternate; }
+        body.bg_sternschnuppe::before { background-image: radial-gradient(circle, #fff 1px, transparent 1.5px); background-size: 150px 150px; opacity: .7; }
+        body.bg_sternschnuppe::after { width: 160px; height: 2px; top: 10%; left: -200px; background: linear-gradient(90deg, transparent, #fff); border-radius: 2px; box-shadow: 0 0 8px #fff; transform: rotate(25deg); opacity: 0; animation: stern 6s ease-in infinite; }
+        body.bg_kerzen::before { background: radial-gradient(ellipse at 50% 100%, rgba(255,160,60,.45), transparent 60%); animation: flacker 2.4s ease-in-out infinite; }
+        body.bg_lichterkette::before { background-image: radial-gradient(circle, #ff5c7a 4px, transparent 6px), radial-gradient(circle, #ffd166 4px, transparent 6px), radial-gradient(circle, #6ee7b7 4px, transparent 6px); background-size: 140px 140px, 140px 140px, 140px 140px; background-position: 0 0, 46px 46px, 92px 92px; opacity: .55; animation: blinken 3s ease-in-out infinite; }
+        @keyframes schnee { to { background-position: 60px 120px, 45px 55px; } }
+        @keyframes funkeln { from { opacity: .35; } to { opacity: 1; } }
+        @keyframes flacker { 0%, 100% { opacity: .7; transform: scale(1); } 30% { opacity: 1; transform: scale(1.03); } 60% { opacity: .8; transform: scale(.99); } }
+        @keyframes stern { 0% { left: -200px; top: 10%; opacity: 0; } 5% { opacity: 1; } 12% { left: 110%; top: 45%; opacity: 0; } 100% { left: 110%; opacity: 0; } }
+        @keyframes blinken { 0%, 100% { opacity: .25; } 50% { opacity: .75; } }
+        @media (prefers-reduced-motion: reduce) { body[class*="bg_"]::before, body[class*="bg_"]::after { animation: none !important; } }
         .advent-titel { display: block; font-size: 12px; color: #ffe27a; font-weight: 700; }
         .bell { position: relative; display: inline-block; margin-right: 8px; }
         .bell summary { list-style: none; cursor: pointer; }
@@ -361,4 +382,4 @@ $nameFarbe = $kos['farbe'] ? ADVENT_NAMENSFARBEN[$kos['farbe']]['color'] : null;
 </script>
 </body>
 </html>
-<!-- Version 3.51 -->
+<!-- Version 3.52 -->

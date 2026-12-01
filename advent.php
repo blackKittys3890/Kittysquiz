@@ -1,5 +1,5 @@
 <?php
-// Version 1.5
+// Version 1.6
 // Adventskalender: jeden Tag im Dezember ein Türchen. Belohnungen: Premium-Tage oder ein Sonder-Badge.
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
@@ -20,7 +20,7 @@ function advent_reward(int $tag): array
     if ($tag % 4 === 0) return ['typ' => 'farbe', 'code' => array_keys(ADVENT_NAMENSFARBEN)[(intdiv($tag, 4) - 1) % 4]];
     if ($tag % 2 === 0) return ['typ' => 'design', 'code' => array_keys(ADVENT_DESIGNS)[intdiv($tag, 4) % 4]];
     if (in_array($tag, [5, 11, 17, 23], true)) return ['typ' => 'premium', 'tage' => 1];
-    if ($tag % 2 === 1) return ['typ' => 'hintergrund', 'code' => array_keys(ADVENT_LOBBY_BGS)[intdiv($tag, 2) % 4]];
+    if ($tag % 2 === 1) return ['typ' => 'hintergrund', 'code' => array_keys(ADVENT_LOBBY_BGS)[array_search($tag, [1, 3, 7, 9, 13, 15, 19, 21], true)]];
     return ['typ' => 'nichts'];
 }
 
@@ -173,4 +173,4 @@ $aktTitel = user_titel($me) ?? '';
 </div>
 </body>
 </html>
-<!-- Version 1.5 -->
+<!-- Version 1.6 -->
