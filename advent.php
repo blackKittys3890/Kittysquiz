@@ -1,5 +1,5 @@
 <?php
-// Version 1.6
+// Version 1.7
 // Adventskalender: jeden Tag im Dezember ein Türchen. Belohnungen: Premium-Tage oder ein Sonder-Badge.
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
@@ -17,8 +17,8 @@ function advent_reward(int $tag): array
 {
     if ($tag === 24) return ['typ' => 'paket'];
     if ($tag % 6 === 0) return ['typ' => 'badge', 'code' => array_keys(ADVENT_BADGES)[($tag / 6 - 1) % count(ADVENT_BADGES)]];
-    if ($tag % 4 === 0) return ['typ' => 'farbe', 'code' => array_keys(ADVENT_NAMENSFARBEN)[(intdiv($tag, 4) - 1) % 4]];
-    if ($tag % 2 === 0) return ['typ' => 'design', 'code' => array_keys(ADVENT_DESIGNS)[intdiv($tag, 4) % 4]];
+    if ($tag % 4 === 0) return ['typ' => 'farbe', 'code' => array_keys(ADVENT_NAMENSFARBEN)[array_search($tag, [4, 8, 16, 20], true)]];
+    if ($tag % 2 === 0) return ['typ' => 'design', 'code' => array_keys(ADVENT_DESIGNS)[array_search($tag, [2, 10, 14, 22], true)]];
     if (in_array($tag, [5, 11, 17, 23], true)) return ['typ' => 'premium', 'tage' => 1];
     if ($tag % 2 === 1) return ['typ' => 'hintergrund', 'code' => array_keys(ADVENT_LOBBY_BGS)[array_search($tag, [1, 3, 7, 9, 13, 15, 19, 21], true)]];
     return ['typ' => 'nichts'];
@@ -81,6 +81,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $advent_aktiv) {
                 db()->prepare('INSERT IGNORE INTO kr_user_badges (user_key, badge_code) VALUES (?, ?)')->execute([$me, $r['code']]);
                 $b = ADVENT_BADGES[$r['code']];
                 $msg = "Türchen $tag: das Badge {$b['icon']} {$b['name']}! 🎉";
+            }
+            // Alle 24 geöffnet: Krone
+            $alle = db()->prepare('SELECT COUNT(*) FROM kr_advent_claims WHERE user_key = ? AND jahr = ?');
+            $alle->execute([$me, $jahr]);
+            if ((int)$alle->fetchColumn() === 24) {
+                db()->prepare('INSERT IGNORE INTO kr_profil_design (user_key, design) VALUES (?, ?)')->execute([$me, 'krone']);
+                $msg .= ' Du hast alle 24 Türchen geöffnet: die Krone 👑!';
             }
         } else {
             $msg = 'Dieses Türchen hast du schon geöffnet.';
@@ -173,4 +180,4 @@ $aktTitel = user_titel($me) ?? '';
 </div>
 </body>
 </html>
-<!-- Version 1.6 -->
+<!-- Version 1.7 -->

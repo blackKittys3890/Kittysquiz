@@ -131,6 +131,7 @@ const ADVENT_DESIGNS = [
     'feuer'         => ['name' => 'Feuerrahmen'],
     'sternenhimmel' => ['name' => 'Sternenhimmel'],
     'eigener_titel' => ['name' => 'Eigener Titel'],
+    'krone'         => ['name' => 'Krone (alle 24 Türchen)'],
 ];
 
 // Lobby-Hintergründe aus dem Adventskalender (werden über die Designs gespeichert)
@@ -233,4 +234,4 @@ function kosmetik_aktiv(string $userKey): array
     }
     return $out;
 }
-// Version 1.6
+// Version 1.7
