@@ -1,5 +1,5 @@
 <?php
-// Version 1.31
+// Version 1.32
 // Profil: Konto-Übersicht, E-Mail ändern (mit Bestätigung), Passwort ändern (nur lokal), Konto löschen.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
@@ -392,11 +392,22 @@ $email = auth_email_for($key);
             <?php if ($kleer): ?>
                 <p class="muted">Noch nichts freigeschaltet. Öffne Türchen im Adventskalender.</p>
             <?php else: ?>
-            <form method="post" class="invite-form">
+            <style>
+                .kos-vorschau-bg { position: relative; display: flex; align-items: center; gap: 14px; min-height: 110px; padding: 18px; border-radius: 16px; border: 1px solid rgba(255,255,255,.1); background: linear-gradient(180deg, #14233b, #0b1626); transition: background .3s; }
+                .kos-bubble { flex: 0 0 auto; width: 64px; height: 64px; border-radius: 50%; overflow: hidden; border: 2px solid rgba(255,255,255,.2); transition: box-shadow .3s; }
+                .kos-bubble img { width: 100%; height: 100%; object-fit: cover; display: block; }
+                .kos-name { font-size: 20px; font-weight: 800; color: #fff; transition: color .3s; word-break: break-word; }
+            </style>
+            <div class="kos-vorschau-bg" id="kosBg" aria-label="Vorschau">
+                <span class="kos-bubble" id="kosBubble"><img src="<?= htmlspecialchars(kr_avatar($key, $user['avatar'] ?? null)) ?>" alt=""></span>
+                <span class="kos-name" id="kosName"><?= htmlspecialchars($user['name'] ?? $user['username'] ?? '') ?><?= in_array('krone', user_designs($key), true) ? ' 👑' : '' ?></span>
+            </div>
+            <p class="muted">Vorschau: so sieht es aus, bevor du speicherst. Die Animationen der Hintergründe laufen nur in der Lobby.</p>
+            <form method="post" class="invite-form" id="kosForm">
                 <input type="hidden" name="action" value="set_kosmetik">
                 <label>Rahmen
                     <select name="rahmen">
-                        <option value="">Keiner</option>
+                        <option value="" <?= $kAkt['rahmen'] === null ? 'selected' : '' ?>>Keiner</option>
                         <?php foreach ($kOpt['rahmen'] as $code => $label): ?>
                             <option value="<?= htmlspecialchars($code) ?>" <?= ($kAkt['rahmen'] ?? '') === $code ? 'selected' : '' ?>><?= htmlspecialchars($label) ?></option>
                         <?php endforeach; ?>
@@ -404,7 +415,7 @@ $email = auth_email_for($key);
                 </label>
                 <label>Lobby-Hintergrund
                     <select name="hintergrund">
-                        <option value="">Keiner</option>
+                        <option value="" <?= $kAkt['hintergrund'] === null ? 'selected' : '' ?>>Keiner</option>
                         <?php foreach ($kOpt['hintergrund'] as $code => $label): ?>
                             <option value="<?= htmlspecialchars($code) ?>" <?= ($kAkt['hintergrund'] ?? '') === $code ? 'selected' : '' ?>><?= htmlspecialchars($label) ?></option>
                         <?php endforeach; ?>
@@ -412,7 +423,7 @@ $email = auth_email_for($key);
                 </label>
                 <label>Namensfarbe
                     <select name="farbe">
-                        <option value="">Keine</option>
+                        <option value="" <?= $kAkt['farbe'] === null ? 'selected' : '' ?>>Keine</option>
                         <?php foreach ($kOpt['farbe'] as $code => $label): ?>
                             <option value="<?= htmlspecialchars($code) ?>" <?= ($kAkt['farbe'] ?? '') === $code ? 'selected' : '' ?>><?= htmlspecialchars($label) ?></option>
                         <?php endforeach; ?>
@@ -602,6 +613,45 @@ $email = auth_email_for($key);
     </div>
 </div>
 <script src="/js/bigtext.js"></script>
+<script>
+(function () {
+    const form = document.getElementById('kosForm');
+    if (!form) return;
+    const farben = <?= json_encode(array_map(fn($c) => $c['color'], ADVENT_NAMENSFARBEN)) ?>;
+    const rahmen = {
+        gold: '0 0 0 3px #f5c542, 0 0 14px 4px rgba(245,197,66,.7)',
+        eis: '0 0 0 3px #bfeaff, 0 0 14px 4px rgba(120,200,255,.8)',
+        wald: '0 0 0 3px #1f6b3f, 0 0 12px 4px rgba(60,170,100,.7)',
+        feuer: '0 0 0 3px #ff7a1a, 0 0 16px 6px rgba(255,80,20,.7)',
+        sternenhimmel: '0 0 0 3px #1d2a6b, 0 0 18px 6px rgba(160,140,255,.8)',
+        krone: '0 0 0 3px #ffd700, 0 0 0 6px #fff3a0, 0 0 18px 8px rgba(255,215,0,.6)',
+        schneeflocke: '0 0 0 3px #fff, 0 0 0 6px #d62828, 0 0 16px 6px rgba(255,255,255,.55)'
+    };
+    const hintergrund = {
+        bg_schneenacht: 'linear-gradient(180deg, #1b3556, #0e1c30)',
+        bg_lebkuchen: 'linear-gradient(160deg, #5a2e16, #2a140a)',
+        bg_nacht: 'radial-gradient(circle at 20% 20%, #1d2a6b, #0b0f2a 70%)',
+        bg_tannen: 'linear-gradient(160deg, #0f3d2a, #0a2418)',
+        bg_schneefall: 'linear-gradient(180deg, #243b5e, #0b1626)',
+        bg_kerzen: 'radial-gradient(circle at 50% 110%, #5a2a0a, #1a0c05 70%)',
+        bg_sternschnuppe: 'linear-gradient(180deg, #0b0f2a, #1d1040)',
+        bg_lichterkette: 'linear-gradient(160deg, #2a0f2a, #0c1830)'
+    };
+    const bg = document.getElementById('kosBg');
+    const bub = document.getElementById('kosBubble');
+    const nm = document.getElementById('kosName');
+    function vorschau() {
+        const r = form.elements['rahmen'].value;
+        const b = form.elements['hintergrund'].value;
+        const f = form.elements['farbe'].value;
+        bg.style.background = hintergrund[b] || '';
+        bub.style.boxShadow = rahmen[r] || 'none';
+        nm.style.color = farben[f] || '';
+    }
+    form.addEventListener('change', vorschau);
+    vorschau();
+})();
+</script>
 </body>
 </html>
-<!-- Version 1.15 -->
+<!-- Version 1.32 -->
