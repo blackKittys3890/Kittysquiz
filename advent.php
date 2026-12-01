@@ -1,5 +1,5 @@
 <?php
-// Version 1.2
+// Version 1.3
 // Adventskalender: jeden Tag im Dezember ein Türchen. Belohnungen: Premium-Tage oder ein Sonder-Badge.
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
@@ -18,7 +18,8 @@ function advent_reward(int $tag): array
     if ($tag === 24) return ['typ' => 'paket'];
     if ($tag % 6 === 0) return ['typ' => 'badge', 'code' => array_keys(ADVENT_BADGES)[($tag / 6 - 1) % count(ADVENT_BADGES)]];
     if ($tag % 2 === 0) return ['typ' => 'design', 'code' => array_keys(ADVENT_DESIGNS)[(($tag / 2) - 1) % 4]];
-    return ['typ' => 'premium', 'tage' => 1];
+    if (in_array($tag, [5, 11, 17, 23], true)) return ['typ' => 'premium', 'tage' => 1];
+    return ['typ' => 'nichts'];
 }
 
 $jahr = (int)(new DateTime('now', new DateTimeZone('Europe/Berlin')))->format('Y');
@@ -68,6 +69,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $advent_aktiv) {
                 db()->prepare('INSERT IGNORE INTO kr_user_badges (user_key, badge_code) VALUES (?, ?)')->execute([$me, 'wochenheld']);
                 premium_add_days($me, 3);
                 $msg = "Türchen 24: Sternenhimmel-Design, das Badge 🏅 Wochenheld, 3 Tage Premium und ein eigener Titel! 🎉";
+            } elseif ($r['typ'] === 'nichts') {
+                $msg = "Türchen $tag: diesmal kein Geschenk, aber vielleicht beim nächsten! 🕯️";
             } else {
                 db()->prepare('INSERT IGNORE INTO kr_user_badges (user_key, badge_code) VALUES (?, ?)')->execute([$me, $r['code']]);
                 $b = ADVENT_BADGES[$r['code']];
@@ -164,4 +167,4 @@ $aktTitel = user_titel($me) ?? '';
 </div>
 </body>
 </html>
-<!-- Version 1.2 -->
+<!-- Version 1.3 -->
