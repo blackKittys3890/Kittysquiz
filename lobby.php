@@ -2,7 +2,7 @@
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 
-// Version 3.47
+// Version 3.48
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
@@ -110,6 +110,8 @@ try {
     <link rel="stylesheet" href="/css/lobby.css?v=1.1">
     <link rel="stylesheet" href="/css/theme.css?v=1">
     <style>
+        .advent-big { display: block; text-align: center; margin: 0 0 18px; padding: 22px 16px; border-radius: var(--kr-radius, 16px); font-size: 26px; font-weight: 800; color: #fff; text-decoration: none; background: linear-gradient(135deg, #c0392b, #2e8b57); box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+        .advent-big:hover { filter: brightness(1.08); text-decoration: none; }
         .bell { position: relative; display: inline-block; margin-right: 8px; }
         .bell summary { list-style: none; cursor: pointer; }
         .bell summary::-webkit-details-marker { display: none; }
@@ -188,6 +190,8 @@ try {
         <button id="rejoinBtn" class="btn btn-pink btn-small" type="button">Wieder beitreten</button>
         <button id="rejoinX" class="btn btn-ghost btn-small" type="button" title="Ausblenden">×</button>
     </div>
+
+    <a class="advent-big" href="/advent.php">🎄 Adventskalender · Türchen öffnen</a>
 
     <div class="grid">
 
@@ -347,4 +351,4 @@ try {
 </script>
 </body>
 </html>
-<!-- Version 3.47 -->
+<!-- Version 3.48 -->

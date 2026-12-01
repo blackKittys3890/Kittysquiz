@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Adventskalender: jeden Tag im Dezember ein Türchen. Belohnungen: Premium-Tage oder ein Sonder-Badge.
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
@@ -65,42 +65,57 @@ function adv_h($s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UT
     <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Adventskalender – KittysRätsel</title>
+    <link rel="stylesheet" href="/css/base.css?v=1.4">
+    <link rel="stylesheet" href="/css/theme.css?v=1">
     <style>
-        body { margin:0; min-height:100vh; font-family: system-ui, sans-serif; color:#fff; padding:20px; box-sizing:border-box;
-            background: linear-gradient(160deg, #1d1b3a, #2c1046 60%, #14233b); }
-        h1 { margin-top:0; }
-        .grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap:12px; max-width:720px; margin:20px auto; }
-        .tuer { border:none; border-radius:14px; padding:18px 6px; font-size:20px; font-weight:bold; color:#fff; cursor:pointer;
-            background: rgba(255,255,255,.1); }
-        .tuer.offen-tuer { background:#2ecc71; }
-        .tuer:disabled { opacity:.45; cursor:not-allowed; }
-        .msg { background: rgba(159,240,255,.15); border-radius:12px; padding:12px; max-width:720px; margin:14px auto; text-align:center; }
-        .muted { opacity:.75; text-align:center; }
-        a { color:#9ff0ff; }
+        .advent-head { text-align: center; }
+        .advent-head h1 { margin: 4px 0 6px; }
+        .advent-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 14px; margin-top: 18px; }
+        .tuer { aspect-ratio: 1 / 1; border: none; border-radius: var(--kr-radius, 16px); background: var(--kr-karte, rgba(255,255,255,.08)); color: #fff; font-size: 28px; font-weight: 800; cursor: pointer; box-shadow: 0 6px 16px rgba(0,0,0,.3); transition: transform .1s; }
+        .tuer:hover:not(:disabled) { transform: translateY(-2px); }
+        .tuer.offen-tuer { background: #2ecc71; color: #0d3b1f; }
+        .tuer.heute { outline: 3px solid var(--kr-akzent, #3ddbc4); outline-offset: 2px; }
+        .tuer:disabled { opacity: .4; cursor: not-allowed; }
+        .advent-msg { text-align: center; margin-bottom: 18px; }
     </style>
 </head>
 <body>
-    <p><a href="/lobby.php">← Zur Lobby</a></p>
-    <h1 style="text-align:center">🎄 Adventskalender <?= $jahr ?></h1>
-    <?php if ($msg): ?><div class="msg"><?= adv_h($msg) ?></div><?php endif; ?>
-    <?php if (!$advent_aktiv): ?>
-        <p class="muted">Der Kalender öffnet sich im Dezember. Bis dahin sammelst du schon mal Quiz-Punkte. 🎁</p>
-    <?php else: ?>
-        <p class="muted">Jeden Tag ein neues Türchen. Die Belohnungen sind für alle gleich.</p>
-    <?php endif; ?>
-    <div class="grid">
+<div class="page">
+
+    <header class="topbar">
+        <div class="brand"><span>🎄 Adventskalender</span></div>
+        <div class="who">
+            <a class="btn btn-ghost btn-small" href="/lobby.php">← Zur Lobby</a>
+        </div>
+    </header>
+
+    <?php if ($msg): ?><div class="card msg advent-msg"><?= adv_h($msg) ?></div><?php endif; ?>
+
+    <section class="card advent-head">
+        <h1>Adventskalender <?= $jahr ?></h1>
+        <?php if (!$advent_aktiv): ?>
+            <p class="muted">Der Kalender öffnet sich im Dezember. Bis dahin sammelst du schon mal Quiz-Punkte. 🎁</p>
+        <?php else: ?>
+            <p class="muted">Jeden Tag ein neues Türchen. Die Belohnungen sind für alle gleich.</p>
+        <?php endif; ?>
+    </section>
+
+    <div class="advent-grid">
         <?php for ($t = 1; $t <= 24; $t++):
             $erlaubt = $advent_aktiv && $t <= $tagHeute;
             $gezogen = in_array($t, $offen, true);
+            $heuteTuer = $advent_aktiv && $t === $tagHeute;
         ?>
             <form method="post" style="margin:0">
                 <input type="hidden" name="tag" value="<?= $t ?>">
-                <button class="tuer <?= $gezogen ? 'offen-tuer' : '' ?>" type="submit" <?= (!$erlaubt || $gezogen) ? 'disabled' : '' ?>>
+                <button class="tuer <?= $gezogen ? 'offen-tuer' : '' ?> <?= $heuteTuer ? 'heute' : '' ?>" type="submit" <?= (!$erlaubt || $gezogen) ? 'disabled' : '' ?>>
                     <?= $gezogen ? '✓' : $t ?>
                 </button>
             </form>
         <?php endfor; ?>
     </div>
+
+</div>
 </body>
 </html>
-<!-- Version 1.0 -->
+<!-- Version 1.1 -->
