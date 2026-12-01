@@ -141,6 +141,14 @@ const ADVENT_LOBBY_BGS = [
     'bg_tannen'      => ['name' => 'Tannenwald'],
 ];
 
+// Namensfarben aus dem Adventskalender (färben den Namen in der Lobby)
+const ADVENT_NAMENSFARBEN = [
+    'farbe_gold' => ['name' => 'Goldener Name', 'color' => '#f5c542'],
+    'farbe_pink' => ['name' => 'Pinker Name',   'color' => '#ff6b8a'],
+    'farbe_mint' => ['name' => 'Mintiger Name', 'color' => '#3ddbc4'],
+    'farbe_lila' => ['name' => 'Lila Name',     'color' => '#b58cff'],
+];
+
 // Profildesign-Codes eines Nutzers
 function user_designs(string $userKey): array
 {
@@ -182,4 +190,43 @@ function advent_rahmen(string $userKey): bool
 {
     return in_array('schneeflocke', user_badge_codes($userKey), true);
 }
-// Version 1.4
+// Freigeschaltete Kosmetik je Kategorie: Code => Anzeigename
+function kosmetik_optionen(string $userKey): array
+{
+    $own = user_designs($userKey);
+    $rahmen = [];
+    foreach ($own as $c) {
+        if ($c !== 'eigener_titel' && isset(ADVENT_DESIGNS[$c])) $rahmen[$c] = ADVENT_DESIGNS[$c]['name'];
+    }
+    if (in_array('schneeflocke', user_badge_codes($userKey), true)) $rahmen['schneeflocke'] = 'Schneeflocken-Rahmen';
+    $hintergrund = [];
+    $farbe = [];
+    foreach ($own as $c) {
+        if (isset(ADVENT_LOBBY_BGS[$c])) $hintergrund[$c] = ADVENT_LOBBY_BGS[$c]['name'];
+        if (isset(ADVENT_NAMENSFARBEN[$c])) $farbe[$c] = ADVENT_NAMENSFARBEN[$c]['name'];
+    }
+    return ['rahmen' => $rahmen, 'hintergrund' => $hintergrund, 'farbe' => $farbe];
+}
+
+// Aktive Kosmetik: gewählt oder (ohne Wahl) der erste freigeschaltete, '' bei „Keiner“ => null
+function kosmetik_aktiv(string $userKey): array
+{
+    $opt = kosmetik_optionen($userKey);
+    $sel = [];
+    try {
+        $st = db()->prepare('SELECT rahmen, hintergrund, farbe FROM kr_profil_auswahl WHERE user_key = ?');
+        $st->execute([$userKey]);
+        $sel = $st->fetch() ?: [];
+    } catch (Throwable $e) {
+        $sel = [];
+    }
+    $out = [];
+    foreach (['rahmen', 'hintergrund', 'farbe'] as $kat) {
+        $wahl = $sel[$kat] ?? null;
+        if ($wahl === '') { $out[$kat] = null; continue; }
+        $liste = array_keys($opt[$kat]);
+        $out[$kat] = ($wahl !== null && in_array($wahl, $liste, true)) ? $wahl : ($liste[0] ?? null);
+    }
+    return $out;
+}
+// Version 1.5

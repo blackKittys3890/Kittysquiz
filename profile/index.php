@@ -1,5 +1,5 @@
 <?php
-// Version 1.30
+// Version 1.31
 // Profil: Konto-Übersicht, E-Mail ändern (mit Bestätigung), Passwort ändern (nur lokal), Konto löschen.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
@@ -247,6 +247,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $msg = 'Profilfarben wurden zurückgesetzt.';
     }
 
+    elseif ($action === 'set_kosmetik') {
+        // Nur freigeschaltete Auswahl. '' = keiner.
+        $opt = kosmetik_optionen($key);
+        $pruef = function (string $wert, array $liste): ?string {
+            if ($wert === '') return '';
+            return isset($liste[$wert]) ? $wert : null;
+        };
+        $r = $pruef((string)($_POST['rahmen'] ?? ''), $opt['rahmen']);
+        $b = $pruef((string)($_POST['hintergrund'] ?? ''), $opt['hintergrund']);
+        $f = $pruef((string)($_POST['farbe'] ?? ''), $opt['farbe']);
+        if ($r === null || $b === null || $f === null) {
+            $err = 'Diese Auswahl ist nicht freigeschaltet.';
+        } else {
+            db()->prepare('INSERT INTO kr_profil_auswahl (user_key, rahmen, hintergrund, farbe) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE rahmen = VALUES(rahmen), hintergrund = VALUES(hintergrund), farbe = VALUES(farbe)')->execute([$key, $r, $b, $f]);
+            $msg = 'Kosmetik wurde gespeichert.';
+        }
+    }
+
     elseif ($action === 'unlink') {
         $login = $_POST['login_key'] ?? '';
         if (!in_array($login, linked_logins($key), true) || $login === $key) {
@@ -361,6 +379,48 @@ $email = auth_email_for($key);
                 <input type="hidden" name="action" value="reset_farbe">
                 <button type="submit" class="btn">Auf Standard zurücksetzen</button>
             </form>
+        </section>
+
+        <section class="card">
+            <h2>Kosmetik</h2>
+            <?php
+            $kOpt = kosmetik_optionen($key);
+            $kAkt = kosmetik_aktiv($key);
+            $kleer = !$kOpt['rahmen'] && !$kOpt['hintergrund'] && !$kOpt['farbe'];
+            ?>
+            <p class="muted">Rahmen, Lobby-Hintergrund und Namensfarbe aus dem Adventskalender.</p>
+            <?php if ($kleer): ?>
+                <p class="muted">Noch nichts freigeschaltet. Öffne Türchen im Adventskalender.</p>
+            <?php else: ?>
+            <form method="post" class="invite-form">
+                <input type="hidden" name="action" value="set_kosmetik">
+                <label>Rahmen
+                    <select name="rahmen">
+                        <option value="">Keiner</option>
+                        <?php foreach ($kOpt['rahmen'] as $code => $label): ?>
+                            <option value="<?= htmlspecialchars($code) ?>" <?= ($kAkt['rahmen'] ?? '') === $code ? 'selected' : '' ?>><?= htmlspecialchars($label) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+                <label>Lobby-Hintergrund
+                    <select name="hintergrund">
+                        <option value="">Keiner</option>
+                        <?php foreach ($kOpt['hintergrund'] as $code => $label): ?>
+                            <option value="<?= htmlspecialchars($code) ?>" <?= ($kAkt['hintergrund'] ?? '') === $code ? 'selected' : '' ?>><?= htmlspecialchars($label) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+                <label>Namensfarbe
+                    <select name="farbe">
+                        <option value="">Keine</option>
+                        <?php foreach ($kOpt['farbe'] as $code => $label): ?>
+                            <option value="<?= htmlspecialchars($code) ?>" <?= ($kAkt['farbe'] ?? '') === $code ? 'selected' : '' ?>><?= htmlspecialchars($label) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+                <button type="submit" class="btn">Speichern</button>
+            </form>
+            <?php endif; ?>
         </section>
 
         <section class="card">
