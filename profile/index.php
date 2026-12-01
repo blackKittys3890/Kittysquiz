@@ -1,11 +1,12 @@
 <?php
-// Version 1.32
+// Version 1.33
 // Profil: Konto-Übersicht, E-Mail ändern (mit Bestätigung), Passwort ändern (nur lokal), Konto löschen.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
 require_once dirname(__DIR__) . '/auth.php';
 require_once dirname(__DIR__) . '/invite/mail_helper.php';
 require_once dirname(__DIR__) . '/referral_lib.php';
+require_once dirname(__DIR__) . '/achievements_lib.php';
 
 $user = $_SESSION['discord_user'] ?? null;
 if (!$user) { header('Location: /index.php'); exit; }
@@ -654,4 +655,4 @@ $email = auth_email_for($key);
 </script>
 </body>
 </html>
-<!-- Version 1.32 -->
+<!-- Version 1.33 -->
