@@ -1,5 +1,5 @@
 <?php
-// Version 1.1
+// Version 1.2
 // Adventskalender: jeden Tag im Dezember ein Türchen. Belohnungen: Premium-Tage oder ein Sonder-Badge.
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
@@ -15,7 +15,9 @@ $me = (string)$user['id'];
 // Belohnung je Tag (fest, damit alle gleich viel bekommen)
 function advent_reward(int $tag): array
 {
+    if ($tag === 24) return ['typ' => 'paket'];
     if ($tag % 6 === 0) return ['typ' => 'badge', 'code' => array_keys(ADVENT_BADGES)[($tag / 6 - 1) % count(ADVENT_BADGES)]];
+    if ($tag % 2 === 0) return ['typ' => 'design', 'code' => array_keys(ADVENT_DESIGNS)[(($tag / 2) - 1) % 4]];
     return ['typ' => 'premium', 'tage' => 1];
 }
 
@@ -26,6 +28,24 @@ $tagHeute = (int)$heute->format('j');
 $advent_aktiv = $monat === 12;
 
 $msg = '';
+// Eigener Titel speichern (nur mit Design „eigener_titel“)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['titel_speichern'])) {
+    $t = mb_substr(trim(strip_tags((string)($_POST['titel'] ?? ''))), 0, 20);
+    if (in_array('eigener_titel', user_designs($me), true)) {
+        if ($t === '') {
+            db()->prepare('DELETE FROM kr_user_titel WHERE user_key = ?')->execute([$me]);
+            $msg = 'Titel entfernt.';
+        } else {
+            db()->prepare('INSERT INTO kr_user_titel (user_key, titel) VALUES (?, ?) ON DUPLICATE KEY UPDATE titel = VALUES(titel)')->execute([$me, $t]);
+            $msg = 'Titel gespeichert.';
+        }
+    } else {
+        $msg = 'Dafür brauchst du erst das Türchen 24.';
+    }
+    header('Location: /advent.php?msg=' . urlencode($msg));
+    exit;
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $advent_aktiv) {
     $tag = (int)($_POST['tag'] ?? 0);
     if ($tag < 1 || $tag > 24 || $tag > $tagHeute) {
@@ -38,6 +58,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $advent_aktiv) {
             if ($r['typ'] === 'premium') {
                 premium_add_days($me, $r['tage']);
                 $msg = "Türchen $tag: ein Tag Premium! 💎";
+            } elseif ($r['typ'] === 'design') {
+                db()->prepare('INSERT IGNORE INTO kr_profil_design (user_key, design) VALUES (?, ?)')->execute([$me, $r['code']]);
+                $d = ADVENT_DESIGNS[$r['code']];
+                $msg = "Türchen $tag: das Profildesign {$d['name']}! ✨";
+            } elseif ($r['typ'] === 'paket') {
+                db()->prepare('INSERT IGNORE INTO kr_profil_design (user_key, design) VALUES (?, ?)')->execute([$me, 'sternenhimmel']);
+                db()->prepare('INSERT IGNORE INTO kr_profil_design (user_key, design) VALUES (?, ?)')->execute([$me, 'eigener_titel']);
+                db()->prepare('INSERT IGNORE INTO kr_user_badges (user_key, badge_code) VALUES (?, ?)')->execute([$me, 'wochenheld']);
+                premium_add_days($me, 3);
+                $msg = "Türchen 24: Sternenhimmel-Design, das Badge 🏅 Wochenheld, 3 Tage Premium und ein eigener Titel! 🎉";
             } else {
                 db()->prepare('INSERT IGNORE INTO kr_user_badges (user_key, badge_code) VALUES (?, ?)')->execute([$me, $r['code']]);
                 $b = ADVENT_BADGES[$r['code']];
@@ -57,6 +87,10 @@ $st->execute([$me, $jahr]);
 $offen = array_map('intval', array_column($st->fetchAll(), 'tag'));
 
 function adv_h($s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
+
+$meineDesigns = user_designs($me);
+$hatEigenenTitel = in_array('eigener_titel', $meineDesigns, true);
+$aktTitel = user_titel($me) ?? '';
 ?>
 <!DOCTYPE html>
 <html lang="de">
@@ -115,7 +149,19 @@ function adv_h($s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UT
         <?php endfor; ?>
     </div>
 
+    <?php if ($hatEigenenTitel): ?>
+    <section class="card" style="margin-top:18px">
+        <h2>Dein eigener Titel</h2>
+        <form method="post" style="display:flex; gap:8px; flex-wrap:wrap">
+            <input type="hidden" name="titel_speichern" value="1">
+            <input type="text" name="titel" maxlength="20" value="<?= adv_h($aktTitel) ?>" placeholder="z. B. Keksmeister" style="flex:1; min-width:180px">
+            <button class="btn btn-small" type="submit">Speichern</button>
+        </form>
+        <p class="muted">Max. 20 Zeichen. Leer speichern, um den Titel zu entfernen.</p>
+    </section>
+    <?php endif; ?>
+
 </div>
 </body>
 </html>
-<!-- Version 1.1 -->
+<!-- Version 1.2 -->

@@ -123,9 +123,46 @@ function user_badge_codes(string $userKey): array
     }
 }
 
-// Titel unter dem Namen (höchster Advent-Titel), sonst null
+// Profildesigns aus dem Adventskalender (Rahmen um das Profilbild)
+const ADVENT_DESIGNS = [
+    'gold'          => ['name' => 'Goldrahmen'],
+    'eis'           => ['name' => 'Eisrahmen'],
+    'wald'          => ['name' => 'Waldrahmen'],
+    'feuer'         => ['name' => 'Feuerrahmen'],
+    'sternenhimmel' => ['name' => 'Sternenhimmel'],
+    'eigener_titel' => ['name' => 'Eigener Titel'],
+];
+
+// Profildesign-Codes eines Nutzers
+function user_designs(string $userKey): array
+{
+    try {
+        $st = db()->prepare('SELECT design FROM kr_profil_design WHERE user_key = ?');
+        $st->execute([$userKey]);
+        return array_column($st->fetchAll(), 'design');
+    } catch (Throwable $e) {
+        return [];
+    }
+}
+
+// Eigener Titel (vom Nutzer selbst eingetragen), sonst null
+function user_titel(string $userKey): ?string
+{
+    try {
+        $st = db()->prepare('SELECT titel FROM kr_user_titel WHERE user_key = ?');
+        $st->execute([$userKey]);
+        $t = $st->fetchColumn();
+        return ($t === false || $t === '') ? null : (string)$t;
+    } catch (Throwable $e) {
+        return null;
+    }
+}
+
+// Titel unter dem Namen (eigener Titel, sonst höchster Advent-Titel), sonst null
 function advent_titel(string $userKey): ?string
 {
+    $eigen = user_titel($userKey);
+    if ($eigen !== null) return $eigen;
     $c = user_badge_codes($userKey);
     if (in_array('adventsheld', $c, true)) return 'Adventsheld';
     if (in_array('lebkuchen', $c, true)) return 'Lebkuchen-Profi';
@@ -137,4 +174,4 @@ function advent_rahmen(string $userKey): bool
 {
     return in_array('schneeflocke', user_badge_codes($userKey), true);
 }
-// Version 1.2
+// Version 1.3
