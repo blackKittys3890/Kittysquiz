@@ -78,7 +78,7 @@ try {
     $st->execute([$me]);
     $pages = ['points' => '/modes/board/board.php', 'hearts' => '/modes/herzen/herzen.php',
               'eingestuhlt' => '/modes/eingestuhlt/eingestuhlt.php', 'dumm_drauf' => '/modes/dumm_drauf/dumm_drauf.php',
-              'aktivitaet' => '/modes/aktivitaet/raum.php', 'higher_lower' => '/modes/higher_lower/raum.php'];
+              'aktivitaet' => '/modes/aktivitaet/raum.php', 'higher_lower' => '/modes/higher_lower/raum.php', 'werwolf' => '/modes/werwolf/werwolf.php'];
     foreach ($st->fetchAll() as $inv) {
         $page = $pages[(string)($inv['mode'] ?? 'points')] ?? '/modes/board/board.php';
         $notes[] = ['text' => ($inv['display_name'] ?: 'Ein Freund') . ' lädt dich in Raum ' . $inv['room_code'] . ' ein',
@@ -323,6 +323,7 @@ $hatKrone = in_array('krone', user_designs((string)$user['id']), true);
         hearts: '/modes/herzen/herzen.php',
         eingestuhlt: '/modes/eingestuhlt/eingestuhlt.php',
         dumm_drauf: '/modes/dumm_drauf/dumm_drauf.php',
+        werwolf: '/modes/werwolf/werwolf.php',
         aktivitaet: '/modes/aktivitaet/raum.php',
         higher_lower: '/modes/higher_lower/raum.php'
     };

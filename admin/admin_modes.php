@@ -17,6 +17,7 @@ $modes = [
     'hearts' => 'Der Dümmste Fliegt',
     'eingestuhlt' => 'Eingeschult',
     'dumm_drauf' => 'Hau drauf',
+        'werwolf' => 'Werwolf',
     'schnellmodus' => 'Schnellmodus (Punkte-Board)',
 ];
 

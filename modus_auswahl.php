@@ -11,12 +11,13 @@ $currentMode = $room['mode'] ?? 'points';
 // Wenn das Formular abgeschickt wurde, direkt weiterleiten
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mode'])) {
     $newMode = $_POST['switch_mode'];
-    if (in_array($newMode, ['points', 'hearts', 'eingestuhlt', 'dumm_drauf', 'schnellmodus', 'aktivitaet', 'higher_lower'], true)) {
+    if (in_array($newMode, ['points', 'hearts', 'eingestuhlt', 'dumm_drauf', 'schnellmodus', 'aktivitaet', 'higher_lower', 'werwolf'], true)) {
         $upd = db()->prepare('UPDATE kr_rooms SET mode = ? WHERE code = ?');
         $upd->execute([$newMode, $code]);
         if ($newMode === 'schnellmodus') { db()->prepare('UPDATE kr_rooms SET board_round = 1 WHERE code = ?')->execute([$code]); }
         
         if ($newMode === 'points' || $newMode === 'schnellmodus') { header('Location: /modes/board/board.php?code=' . $code); exit; }
+        elseif ($newMode === 'werwolf') { header('Location: /modes/werwolf/werwolf.php?code=' . $code); exit; }
         elseif ($newMode === 'hearts') { header('Location: /modes/herzen/herzen.php?code=' . $code); exit; }
         elseif ($newMode === 'eingestuhlt') { header('Location: /modes/eingestuhlt/eingestuhlt.php?code=' . $code); exit; }
         elseif ($newMode === 'dumm_drauf') { header('Location: /modes/dumm_drauf/dumm_drauf.php?code=' . $code); exit; }
@@ -62,6 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mode'])) {
         <?php if (mode_selectable('eingestuhlt')): ?><option value="eingestuhlt" <?= $currentMode === 'eingestuhlt' ? 'selected' : '' ?>>Eingeschult<?= (!mode_enabled('eingestuhlt') ? ' (Test)' : '') ?></option><?php endif; ?>
         <?php if (mode_selectable('schnellmodus')): ?><option value="schnellmodus" <?= $currentMode === 'schnellmodus' ? 'selected' : '' ?>>Schnellmodus<?= (!mode_enabled('schnellmodus') ? ' (Test)' : '') ?></option><?php endif; ?>
         <?php if (mode_selectable('dumm_drauf')): ?><option value="dumm_drauf" <?= $currentMode === 'dumm_drauf' ? 'selected' : '' ?>>Hau drauf<?= (!mode_enabled('dumm_drauf') ? ' (Test)' : '') ?></option><?php endif; ?>
+        <?php if (mode_selectable('werwolf')): ?><option value="werwolf" <?= $currentMode === 'werwolf' ? 'selected' : '' ?>>Werwolf<?= (!mode_enabled('werwolf') ? ' (Test)' : '') ?></option><?php endif; ?>
         <?php if (mode_selectable('aktivitaet')): ?><option value="aktivitaet" <?= $currentMode === 'aktivitaet' ? 'selected' : '' ?>>Activity-Raum<?= (!mode_enabled('aktivitaet') ? ' (Test)' : '') ?></option><?php endif; ?>
         <?php if (mode_selectable('higher_lower')): ?><option value="higher_lower" <?= $currentMode === 'higher_lower' ? 'selected' : '' ?>>Höher oder tiefer<?= (!mode_enabled('higher_lower') ? ' (Test)' : '') ?></option><?php endif; ?>
     </select>

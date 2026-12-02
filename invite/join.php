@@ -34,6 +34,7 @@ $pages = [
     'hearts' => '/modes/herzen/herzen.php',
     'eingestuhlt' => '/modes/eingestuhlt/eingestuhlt.php',
     'dumm_drauf' => '/modes/dumm_drauf/dumm_drauf.php',
+    'werwolf' => '/modes/werwolf/werwolf.php',
     'higher_lower' => '/modes/higher_lower/raum.php',
     'aktivitaet' => '/modes/aktivitaet/raum.php',
 ];

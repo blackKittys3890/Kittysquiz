@@ -146,7 +146,7 @@ const GAST_LINK = <?= json_encode($gastLink) ?>;
     <script>
     (function () {
         const CUR = 'points';
-        const PAGES = { points: '/modes/board/board.php', hearts: '/modes/herzen/herzen.php', dumm_drauf: '/modes/dumm_drauf/dumm_drauf.php', eingestuhlt: '/modes/eingestuhlt/eingestuhlt.php' };
+        const PAGES = { points: '/modes/board/board.php', hearts: '/modes/herzen/herzen.php', dumm_drauf: '/modes/dumm_drauf/dumm_drauf.php', eingestuhlt: '/modes/eingestuhlt/eingestuhlt.php', werwolf: '/modes/werwolf/werwolf.php' };
         const code = new URLSearchParams(location.search).get('code') || '';
         async function checkMode() {
             try {

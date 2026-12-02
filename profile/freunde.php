@@ -28,12 +28,12 @@ function friend_row(string $a, string $b): ?array
 // Spielmodus-Name und Seite, wie in der Lobby
 function mode_label(string $m): string
 {
-    return ['points' => 'Punkte-Board', 'hearts' => 'Der Dümmste fliegt', 'eingestuhlt' => 'Eingeschult', 'dumm_drauf' => 'Hau drauf', 'higher_lower' => 'Höher oder tiefer', 'aktivitaet' => 'Activity'][$m] ?? 'einem Spielmodus';
+    return ['points' => 'Punkte-Board', 'hearts' => 'Der Dümmste fliegt', 'eingestuhlt' => 'Eingeschult', 'dumm_drauf' => 'Hau drauf', 'werwolf' => 'Werwolf', 'higher_lower' => 'Höher oder tiefer', 'aktivitaet' => 'Activity'][$m] ?? 'einem Spielmodus';
 }
 
 function mode_page(string $m): string
 {
-    return ['points' => '/modes/board/board.php', 'hearts' => '/modes/herzen/herzen.php', 'eingestuhlt' => '/modes/eingestuhlt/eingestuhlt.php', 'dumm_drauf' => '/modes/dumm_drauf/dumm_drauf.php', 'higher_lower' => '/modes/higher_lower/raum.php', 'aktivitaet' => '/modes/aktivitaet/raum.php'][$m] ?? '/modes/board/board.php';
+    return ['points' => '/modes/board/board.php', 'hearts' => '/modes/herzen/herzen.php', 'eingestuhlt' => '/modes/eingestuhlt/eingestuhlt.php', 'dumm_drauf' => '/modes/dumm_drauf/dumm_drauf.php', 'werwolf' => '/modes/werwolf/werwolf.php', 'higher_lower' => '/modes/higher_lower/raum.php', 'aktivitaet' => '/modes/aktivitaet/raum.php'][$m] ?? '/modes/board/board.php';
 }
 
 // Raum, in dem ich gerade bin, sonst mein letzter eigener Raum
