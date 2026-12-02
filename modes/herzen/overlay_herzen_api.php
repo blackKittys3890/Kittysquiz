@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 
@@ -41,6 +41,7 @@ $stmt = db()->prepare('
 ');
 $stmt->execute([$roomId]);
 $players = array_map(fn($p) => [
+    'id'         => (string)$p['discord_id'],
     'name'       => $p['username'],
     'avatar'     => getAvatarUrl(['id' => $p['discord_id'], 'avatar' => $p['avatar']]),
     'decoration' => $p['decoration'] ?: null,
@@ -75,4 +76,4 @@ echo json_encode([
     'players'     => $players,
     'winner'      => $winner,
 ]);
-// Version 1.0
+// Version 1.1

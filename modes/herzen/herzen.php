@@ -1,5 +1,5 @@
 <?php
-// Version 3.3
+// Version 3.4
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -63,6 +63,17 @@ db()->prepare('
         .hearts { font-size: 24px; letter-spacing: 2px; margin: 10px 0; }
         .heart-on { color: #ff3b5c; }
         .heart-off { color: #444; }
+        .ctrl { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+        .ctrl .btn { margin: 0; }
+        .players { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 10px; }
+        .pl { text-align: center; font-size: 15px; transition: opacity .3s, filter .3s; }
+        .pl img, .pl .tile { width: 150px; height: 112px; object-fit: cover; border-radius: 14px; border: 3px solid #9ff0ff; background: #000; display: block; margin: 0 auto 4px; }
+        .pl img { object-fit: contain; background: #222; }
+        .pl.me img, .pl.me .tile { border-color: #ffd23f; }
+        .pl.current img, .pl.current .tile { border-color: #ffd23f; box-shadow: 0 0 15px rgba(255,210,63,.5); }
+        .pl.out { opacity: .4; filter: grayscale(1); }
+        .pl .name { font-weight: bold; }
+        .pl .hearts { font-size: 18px; letter-spacing: 2px; margin: 2px 0 0; }
         .q-box { text-align: center; margin: 20px 0; padding: 20px; background: rgba(0,0,0,0.3); border-radius: 12px; }
         .q-text { font-size: 24px; font-weight: bold; }
     </style>
@@ -85,11 +96,19 @@ db()->prepare('
         <?php endif; ?>
     </div>
 
-    <div class="grid" id="playersGrid"></div>
+    <div class="ctrl">
+        <button class="btn" id="camBtn" type="button">📷 Kamera an</button>
+        <button class="btn" id="micBtn" type="button">🎤 Mikro an</button>
+    </div>
+
+    <div class="players" id="players"></div>
+
+    <script src="/js/kr-cams.js"></script>
 
     <script>
         const code = <?= json_encode($code) ?>;
         const isHost = <?= json_encode($isHost) ?>;
+        const myId = <?= json_encode((string)$user['id']) ?>;
         const IS_TEST = <?= json_encode(!empty($user['test'])) ?>;
         const kiAsked = {};
         let kiShown = null;
@@ -139,8 +158,18 @@ db()->prepare('
             setTimeout(load, 2000);
         }
 
+        let S = null;
+        let lastPl = '';
+
+        function el(tag, cls, text) {
+            const e = document.createElement(tag);
+            if (cls) e.className = cls;
+            if (text !== undefined) e.textContent = text;
+            return e;
+        }
+
         function draw(s) {
-            
+            S = s;
             const qBox = document.getElementById('questionBox');
             if (s.question) {
                 qBox.style.display = 'block';
@@ -151,35 +180,66 @@ db()->prepare('
             }
             kiHearts(s);
             kiShowForHost();
+            renderPlayers();
+        }
 
-            const grid = document.getElementById('playersGrid');
-            grid.innerHTML = '';
-            
-            for (const p of s.players) {
-                const card = document.createElement('div');
-                card.className = 'pcard' + (p.current ? ' current' : '') + (p.out ? ' out' : '');
-                
-                const img = document.createElement('img');
-                img.src = p.avatar;
-                img.className = 'pav';
-                
-                const name = document.createElement('div');
-                name.textContent = p.name;
-                name.style.fontWeight = 'bold';
-                
-                const hearts = document.createElement('div');
-                hearts.className = 'hearts';
-                for (let i = 0; i < 3; i++) {
-                    const h = document.createElement('span');
-                    h.className = i < p.hearts ? 'heart-on' : 'heart-off';
-                    h.textContent = '♥';
-                    hearts.append(h);
+        // Kachel je Spieler: Kamera, wenn sie läuft, sonst Profilbild. Darunter Name und Herzen.
+        function renderPlayers() {
+            if (!S || !S.players) return;
+            const sig = JSON.stringify([KRCams.isCamOn(), S.players.map(p => [p.id, p.hearts, p.current, p.out, KRCams.showsVideo(p.id), KRCams.isMicOn(p.id)])]);
+            if (sig === lastPl) return;
+            lastPl = sig;
+
+            const pl = document.getElementById('players');
+            pl.innerHTML = '';
+            for (const p of S.players) {
+                const box = el('div', 'pl' + (p.id === myId ? ' me' : '') + (p.current ? ' current' : '') + (p.out ? ' out' : ''));
+                const video = KRCams.createVideo(p.id, p.id === myId);
+                if (video) {
+                    video.className = 'tile';
+                    box.append(video);
+                } else {
+                    const img = el('img'); img.src = p.avatar; img.alt = '';
+                    box.append(img);
                 }
-
-                card.append(img, name, hearts);
-                grid.append(card);
+                box.append(el('div', 'name', p.name));
+                const hearts = el('div', 'hearts');
+                for (let i = 0; i < 3; i++) hearts.append(el('span', i < p.hearts ? 'heart-on' : 'heart-off', '♥'));
+                box.append(hearts);
+                pl.append(box);
             }
         }
+
+        const camBtn = document.getElementById('camBtn');
+        const micBtn = document.getElementById('micBtn');
+
+        function updateButtons() {
+            camBtn.textContent = KRCams.isCamOn() ? '📷 Kamera aus' : '📷 Kamera an';
+            const m = KRCams.micState();
+            micBtn.textContent = (m.started && m.enabled) ? '🎤 Mikro aus' : '🎤 Mikro an';
+        }
+
+        camBtn.onclick = async () => {
+            try { await KRCams.toggle(); }
+            catch (e) { alert('Kamera konnte nicht gestartet werden: ' + e.message); }
+            updateButtons();
+            renderPlayers();
+        };
+
+        micBtn.onclick = async () => {
+            try { await KRCams.toggleMic(); }
+            catch (e) { alert('Mikrofon konnte nicht gestartet werden: ' + e.message); }
+            updateButtons();
+            renderPlayers();
+        };
+
+        // Verbindung zu den anderen Spielern starten
+        KRCams.init({
+            code: code,
+            myId: myId,
+            onUpdate: () => { updateButtons(); renderPlayers(); }
+        });
+        updateButtons();
 
         load();
     </script>
@@ -210,4 +270,4 @@ db()->prepare('
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 3.3 -->
+<!-- Version 3.4 -->
