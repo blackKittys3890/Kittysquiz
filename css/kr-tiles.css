@@ -1,0 +1,15 @@
+/* Version 1.0 — gemeinsame Spielerkacheln (js/kr-tiles.js) */
+.kr-bar { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+.kr-tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 10px; }
+.kr-tile { text-align: center; font-size: 15px; color: #fff; transition: opacity .3s, filter .3s; }
+.kr-media { width: 150px; height: 112px; object-fit: cover; border-radius: 14px; border: 3px solid #9ff0ff; background: #000; display: block; margin: 0 auto 4px; }
+img.kr-media { object-fit: contain; background: #222; }
+.kr-tile.me .kr-media { border-color: #ffd23f; }
+.kr-tile.current .kr-media { border-color: #ffd23f; box-shadow: 0 0 15px rgba(255, 210, 63, .5); }
+.kr-tile.out { opacity: .4; filter: grayscale(1); }
+.kr-name { font-weight: bold; }
+.kr-status { font-size: 14px; opacity: .8; margin-top: 2px; }
+.kr-hearts { font-size: 18px; letter-spacing: 2px; margin-top: 2px; }
+.kr-hearts .heart-on { color: #ff3b5c; }
+.kr-hearts .heart-off { color: #444; }
+/* Version 1.0 */

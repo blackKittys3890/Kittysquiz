@@ -1,5 +1,5 @@
 <?php
-// Version 2.11
+// Version 2.12
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -90,16 +90,15 @@ db()->prepare('
         <div class="score" id="score"></div>
     </div>
 
-    <div class="ctrl">
-        <button class="btn" id="camBtn" type="button">📷 Kamera an</button>
-        <button class="btn" id="micBtn" type="button">🎤 Mikro an</button>
-    </div>
+    <div class="kr-bar" id="krBar"></div>
 
     <div class="card" id="card"></div>
 
-    <div class="players" id="players"></div>
+    <div class="kr-tiles" id="players"></div>
 
+    <link rel="stylesheet" href="/css/kr-tiles.css?v=1">
     <script src="/js/kr-cams.js"></script>
+    <script src="/js/kr-tiles.js?v=1"></script>
     <script>
         const code = <?= json_encode($code) ?>;
         const myId = <?= json_encode((string)$user['id']) ?>;
@@ -229,63 +228,12 @@ db()->prepare('
             }
         }
 
-        // Spielerkacheln: Video, wenn die Kamera läuft, sonst Profilbild
+        // Spielerkacheln kommen aus der gemeinsamen Kachel-Ansicht
         function renderPlayers() {
-            if (!S || !S.players) return;
-            const sig = JSON.stringify([KRCams.isCamOn(), S.players.map(p => [p.id, KRCams.showsVideo(p.id), KRCams.isMicOn(p.id)])]);
-            if (sig === lastPl) return;
-            lastPl = sig;
-
-            const pl = document.getElementById('players');
-            pl.innerHTML = '';
-            for (const p of S.players) {
-                const box = el('div', 'pl' + (p.isMe ? ' me' : ''));
-                const video = KRCams.createVideo(p.id, p.isMe);
-                if (video) {
-                    video.className = 'tile';
-                    box.append(video);
-                } else {
-                    const img = el('img'); img.src = p.avatar; img.alt = '';
-                    box.append(img);
-                }
-                box.append(el('div', '', p.name));
-                box.append(el('div', 'status',
-                    (KRCams.showsVideo(p.id) ? '📹' : '🚫') + ' ' + (KRCams.isMicOn(p.id) ? '🎤' : '🔇')));
-                pl.append(box);
-            }
+            KRTiles.setPlayers(S ? S.players : []);
         }
 
-        // Kamera- und Mikro-Buttons
-        const camBtn = document.getElementById('camBtn');
-        const micBtn = document.getElementById('micBtn');
-
-        function updateButtons() {
-            camBtn.textContent = KRCams.isCamOn() ? '📷 Kamera aus' : '📷 Kamera an';
-            const m = KRCams.micState();
-            micBtn.textContent = (m.started && m.enabled) ? '🎤 Mikro aus' : '🎤 Mikro an';
-        }
-
-        camBtn.onclick = async () => {
-            try { await KRCams.toggle(); }
-            catch (e) { alert('Kamera konnte nicht gestartet werden: ' + e.message); }
-            updateButtons();
-            renderPlayers();
-        };
-
-        micBtn.onclick = async () => {
-            try { await KRCams.toggleMic(); }
-            catch (e) { alert('Mikrofon konnte nicht gestartet werden: ' + e.message); }
-            updateButtons();
-            renderPlayers();
-        };
-
-        // Verbindung zu den anderen Spielern starten
-        KRCams.init({
-            code: code,
-            myId: myId,
-            onUpdate: () => { updateButtons(); renderPlayers(); }
-        });
-        updateButtons();
+        KRTiles.mount({ code: code, myId: myId, grid: 'players', bar: 'krBar' });
 
         load();
     </script>
@@ -316,4 +264,4 @@ db()->prepare('
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 2.11 -->
+<!-- Version 2.12 -->

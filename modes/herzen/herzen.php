@@ -1,5 +1,5 @@
 <?php
-// Version 3.4
+// Version 3.5
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -96,14 +96,13 @@ db()->prepare('
         <?php endif; ?>
     </div>
 
-    <div class="ctrl">
-        <button class="btn" id="camBtn" type="button">📷 Kamera an</button>
-        <button class="btn" id="micBtn" type="button">🎤 Mikro an</button>
-    </div>
+    <div class="kr-bar" id="krBar"></div>
 
-    <div class="players" id="players"></div>
+    <div class="kr-tiles" id="players"></div>
 
+    <link rel="stylesheet" href="/css/kr-tiles.css?v=1">
     <script src="/js/kr-cams.js"></script>
+    <script src="/js/kr-tiles.js?v=1"></script>
 
     <script>
         const code = <?= json_encode($code) ?>;
@@ -159,14 +158,6 @@ db()->prepare('
         }
 
         let S = null;
-        let lastPl = '';
-
-        function el(tag, cls, text) {
-            const e = document.createElement(tag);
-            if (cls) e.className = cls;
-            if (text !== undefined) e.textContent = text;
-            return e;
-        }
 
         function draw(s) {
             S = s;
@@ -183,63 +174,29 @@ db()->prepare('
             renderPlayers();
         }
 
-        // Kachel je Spieler: Kamera, wenn sie läuft, sonst Profilbild. Darunter Name und Herzen.
+        // Spielerkacheln kommen aus der gemeinsamen Kachel-Ansicht. Zusatz: Herzen als Punktestand.
         function renderPlayers() {
-            if (!S || !S.players) return;
-            const sig = JSON.stringify([KRCams.isCamOn(), S.players.map(p => [p.id, p.hearts, p.current, p.out, KRCams.showsVideo(p.id), KRCams.isMicOn(p.id)])]);
-            if (sig === lastPl) return;
-            lastPl = sig;
-
-            const pl = document.getElementById('players');
-            pl.innerHTML = '';
-            for (const p of S.players) {
-                const box = el('div', 'pl' + (p.id === myId ? ' me' : '') + (p.current ? ' current' : '') + (p.out ? ' out' : ''));
-                const video = KRCams.createVideo(p.id, p.id === myId);
-                if (video) {
-                    video.className = 'tile';
-                    box.append(video);
-                } else {
-                    const img = el('img'); img.src = p.avatar; img.alt = '';
-                    box.append(img);
-                }
-                box.append(el('div', 'name', p.name));
-                const hearts = el('div', 'hearts');
-                for (let i = 0; i < 3; i++) hearts.append(el('span', i < p.hearts ? 'heart-on' : 'heart-off', '♥'));
-                box.append(hearts);
-                pl.append(box);
-            }
+            KRTiles.setPlayers(S ? S.players : []);
         }
 
-        const camBtn = document.getElementById('camBtn');
-        const micBtn = document.getElementById('micBtn');
-
-        function updateButtons() {
-            camBtn.textContent = KRCams.isCamOn() ? '📷 Kamera aus' : '📷 Kamera an';
-            const m = KRCams.micState();
-            micBtn.textContent = (m.started && m.enabled) ? '🎤 Mikro aus' : '🎤 Mikro an';
-        }
-
-        camBtn.onclick = async () => {
-            try { await KRCams.toggle(); }
-            catch (e) { alert('Kamera konnte nicht gestartet werden: ' + e.message); }
-            updateButtons();
-            renderPlayers();
-        };
-
-        micBtn.onclick = async () => {
-            try { await KRCams.toggleMic(); }
-            catch (e) { alert('Mikrofon konnte nicht gestartet werden: ' + e.message); }
-            updateButtons();
-            renderPlayers();
-        };
-
-        // Verbindung zu den anderen Spielern starten
-        KRCams.init({
+        KRTiles.mount({
             code: code,
             myId: myId,
-            onUpdate: () => { updateButtons(); renderPlayers(); }
+            grid: 'players',
+            bar: 'krBar',
+            tileClass: p => '',
+            extra: p => {
+                const h = document.createElement('div');
+                h.className = 'kr-hearts';
+                for (let i = 0; i < 3; i++) {
+                    const sp = document.createElement('span');
+                    sp.className = i < p.hearts ? 'heart-on' : 'heart-off';
+                    sp.textContent = '♥';
+                    h.append(sp);
+                }
+                return h;
+            }
         });
-        updateButtons();
 
         load();
     </script>
@@ -270,4 +227,4 @@ db()->prepare('
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 3.4 -->
+<!-- Version 3.5 -->
