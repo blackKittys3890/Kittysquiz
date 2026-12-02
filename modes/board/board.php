@@ -1,4 +1,4 @@
-<?php require_once __DIR__ . '/board_setup.php'; // Version 8.46 ?>
+<?php require_once __DIR__ . '/board_setup.php'; // Version 8.47 ?>
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -18,7 +18,7 @@
     <?php require dirname(__DIR__, 2) . '/modus_auswahl.php'; ?>
     <?php require dirname(__DIR__) . '/lobby_button.php'; ?>
 
-    <div class="topbar" style="margin-top: 50px;">
+    <div class="topbar" style="margin-top: 88px;">
         <?php if ($isHost): ?>
             <button class="btn hostBtn" id="hostBtn" type="button">☰ Host-Menü</button>
             <button class="btn grey" id="undoBtn" type="button" style="display:none">↶ Rückgängig</button>
@@ -168,4 +168,4 @@ const GAST_LINK = <?= json_encode($gastLink) ?>;
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 8.46 -->
+<!-- Version 8.47 -->

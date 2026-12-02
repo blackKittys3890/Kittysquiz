@@ -1,5 +1,5 @@
 <?php
-// Version 1.49
+// Version 1.50
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -163,7 +163,7 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
         @media (min-width: 761px) {
             html, body { height: 100%; overflow: hidden; }
             body { padding: 8px 12px; box-sizing: border-box; }
-            .board { margin-top: 40px !important; height: calc(100vh - 48px) !important; display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden; }
+            .board { margin-top: 88px !important; height: calc(100vh - 104px) !important; display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden; }
             .head .timer { font-size: 26px; }
             h1 { font-size: 24px; }
             #info { margin-top: 2px !important; font-size: 13px; }
@@ -255,7 +255,7 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
 <?php require dirname(__DIR__) . '/lobby_button.php'; ?>
 <div class="planes" aria-hidden="true"></div>
 <div class="failOv" id="fail"><div class="big">DURCHGEFALLEN</div><div class="sub" id="failSub">Schade. Setz dich hin.</div></div>
-<div class="board" style="margin-top: 50px;">
+<div class="board" style="margin-top: 88px;">
     <div class="head">
         <span class="muted">Raum <?= htmlspecialchars($code) ?></span>
         <div id="status" class="chalk"></div>
@@ -1270,4 +1270,4 @@ connectLiveKit();
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 1.49 -->
+<!-- Version 1.50 -->

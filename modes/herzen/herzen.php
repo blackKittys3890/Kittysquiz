@@ -1,5 +1,5 @@
 <?php
-// Version 3.2
+// Version 3.3
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -71,7 +71,7 @@ db()->prepare('
     <?php require dirname(__DIR__, 2) . '/modus_auswahl.php'; ?>
     <?php require dirname(__DIR__) . '/lobby_button.php'; ?>
 
-    <h1 style="margin-top: 50px;">Der Dümmste Fliegt – Raum <?= htmlspecialchars($code) ?></h1>
+    <h1 style="margin-top: 88px;">Der Dümmste Fliegt – Raum <?= htmlspecialchars($code) ?></h1>
 
     <div class="panel">
         <div id="questionBox" class="q-box" style="display:none;">
@@ -210,4 +210,4 @@ db()->prepare('
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 3.2 -->
+<!-- Version 3.3 -->
