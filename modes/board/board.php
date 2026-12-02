@@ -1,4 +1,4 @@
-<?php require_once __DIR__ . '/board_setup.php'; // Version 8.45 ?>
+<?php require_once __DIR__ . '/board_setup.php'; // Version 8.46 ?>
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -16,6 +16,7 @@
 <?php endif; ?>
 <img id="aiHostPic" src="/img/ai-host.png" alt="KI-Moderation" style="display:none;position:fixed;right:12px;top:12px;width:96px;height:96px;z-index:9998;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.5)">
     <?php require dirname(__DIR__, 2) . '/modus_auswahl.php'; ?>
+    <?php require dirname(__DIR__) . '/lobby_button.php'; ?>
 
     <div class="topbar" style="margin-top: 50px;">
         <?php if ($isHost): ?>
@@ -26,7 +27,6 @@
                 <option value="2">Board 2 (höhere Punkte)</option>
             </select>
         <?php endif; ?>
-        <a href="/lobby.php">← Lobby</a>
     </div>
 
     <h1>Spielfeld – Raum <span id="roomCodeTxt" data-code="<?= htmlspecialchars($code) ?>"><?= htmlspecialchars($code) ?></span></h1>
@@ -168,4 +168,4 @@ const GAST_LINK = <?= json_encode($gastLink) ?>;
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 8.45 -->
+<!-- Version 8.46 -->

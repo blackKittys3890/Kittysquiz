@@ -1,5 +1,5 @@
 <?php
-// Version 1.1
+// Version 1.2
 // Activity-Modus für mehrere Spieler: Ein Spieler zeichnet, pantomimt oder beschreibt, die anderen raten.
 // Ohne Code wird ein neuer Raum angelegt. Der Host startet die Runden und vergibt die Treffer.
 require_once dirname(__DIR__, 2) . '/config.php';
@@ -43,7 +43,7 @@ $isHost = (string)$room['host_id'] === $me;
     <link rel="stylesheet" href="/css/theme.css?v=1">
 </head>
 <body>
-    <p><a href="/lobby.php">← Zur Lobby</a></p>
+    <?php require dirname(__DIR__) . '/lobby_button.php'; ?>
     <h1>Activity-Raum <span class="code"><?= htmlspecialchars($code) ?></span></h1>
     <p class="akt-info">Lade Freunde mit diesem Code ein. Ein Spieler zeichnet, pantomimt oder beschreibt, die anderen raten.</p>
     <div class="akt-karte">
@@ -71,4 +71,4 @@ $isHost = (string)$room['host_id'] === $me;
     <script src="/js/aktivitaet_raum.js?v=1"></script>
 </body>
 </html>
-<!-- Version 1.1 -->
+<!-- Version 1.2 -->

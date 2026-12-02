@@ -1,5 +1,5 @@
 <?php
-// Version 1.48
+// Version 1.49
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -252,6 +252,7 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
 </head>
 <body>
 <?php require dirname(__DIR__, 2) . '/modus_auswahl.php'; ?>
+<?php require dirname(__DIR__) . '/lobby_button.php'; ?>
 <div class="planes" aria-hidden="true"></div>
 <div class="failOv" id="fail"><div class="big">DURCHGEFALLEN</div><div class="sub" id="failSub">Schade. Setz dich hin.</div></div>
 <div class="board" style="margin-top: 50px;">
@@ -1269,4 +1270,4 @@ connectLiveKit();
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 1.48 -->
+<!-- Version 1.49 -->

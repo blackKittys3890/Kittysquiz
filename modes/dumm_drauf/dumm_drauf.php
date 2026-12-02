@@ -1,5 +1,5 @@
 <?php
-// Version 2.9
+// Version 2.10
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -83,9 +83,10 @@ db()->prepare('
 </head>
 <body>
     <?php require dirname(__DIR__, 2) . '/modus_auswahl.php'; ?>
+    <?php require dirname(__DIR__) . '/lobby_button.php'; ?>
 
     <div class="top" style="margin-top: 50px;">
-        <div><a href="/lobby.php">← Lobby</a> · <b>Hau drauf</b> · Raum <?= htmlspecialchars($code) ?></div>
+        <div><b>Hau drauf</b> · Raum <?= htmlspecialchars($code) ?></div>
         <div class="score" id="score"></div>
     </div>
 
@@ -315,4 +316,4 @@ db()->prepare('
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 2.9 -->
+<!-- Version 2.10 -->

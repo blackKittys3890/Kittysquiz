@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Höher oder tiefer für mehrere Spieler. Der Gastgeber startet die Runde, alle tippen, beim Aufdecken gibt es Punkte.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
@@ -37,7 +37,7 @@ $isHost = (string)$room['host_id'] === $me;
     <link rel="stylesheet" href="/css/theme.css?v=1">
 </head>
 <body>
-    <p><a href="/lobby.php">← Zur Lobby</a></p>
+    <?php require dirname(__DIR__) . '/lobby_button.php'; ?>
     <h1>Höher oder tiefer <span class="code"><?= htmlspecialchars($code) ?></span></h1>
     <p class="hl-info">Lade Freunde mit diesem Code ein. Alle tippen, ob der zweite Wert höher oder tiefer liegt.</p>
     <div class="hl-karten">
@@ -66,4 +66,4 @@ $isHost = (string)$room['host_id'] === $me;
     <script src="/js/higher_lower_raum.js?v=1"></script>
 </body>
 </html>
-<!-- Version 1.0 -->
+<!-- Version 1.1 -->
