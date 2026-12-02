@@ -1,5 +1,5 @@
 <?php
-// Version 3.1
+// Version 3.2
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -74,8 +74,6 @@ db()->prepare('
     <h1 style="margin-top: 50px;">Der Dümmste Fliegt – Raum <?= htmlspecialchars($code) ?></h1>
 
     <div class="panel">
-        <h2>Status</h2>
-        <div id="status">Lade ...</div>
         <div id="questionBox" class="q-box" style="display:none;">
             <div class="q-text" id="qText"></div>
         </div>
@@ -142,7 +140,6 @@ db()->prepare('
         }
 
         function draw(s) {
-            document.getElementById('status').textContent = 'Phase: ' + s.phase + ' | Runde ' + s.round;
             
             const qBox = document.getElementById('questionBox');
             if (s.question) {
@@ -213,4 +210,4 @@ db()->prepare('
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 </body>
 </html>
-<!-- Version 3.1 -->
+<!-- Version 3.2 -->
