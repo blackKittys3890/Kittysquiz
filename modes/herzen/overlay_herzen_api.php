@@ -1,5 +1,5 @@
 <?php
-// Version 1.2
+// Version 1.3
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 
@@ -31,7 +31,7 @@ if ($phase === 'asking' && !empty($g['deadline'])) {
     $secondsLeft = (int)$s->fetchColumn();
 }
 
-// Vor dem Start stehen noch keine Herzen-Zeilen: dann alle Raummitglieder mit 3 Herzen zeigen
+// Vor dem Start stehen noch keine Herzen-Zeilen: dann alle gerade anwesenden Raummitglieder mit 3 Herzen zeigen
 $laeuft = !in_array($phase, ['idle', 'finished'], true);
 if ($laeuft) {
 $stmt = db()->prepare('
@@ -48,7 +48,7 @@ $stmt = db()->prepare('
     SELECT p.discord_id, 3 AS hearts, 0 AS joker_used, 0 AS eliminated,
            p.username, p.avatar, p.decoration, p.premium
     FROM kr_room_players p
-    WHERE p.room_id = ?
+    WHERE p.room_id = ? AND p.last_seen > NOW() - INTERVAL 10 SECOND
     ORDER BY p.joined_at, p.discord_id
 ');
 $stmt->execute([$roomId]);
@@ -89,4 +89,4 @@ echo json_encode([
     'players'     => $players,
     'winner'      => $winner,
 ]);
-// Version 1.2
+// Version 1.3
