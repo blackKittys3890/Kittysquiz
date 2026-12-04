@@ -11,6 +11,7 @@ $pages = [
     'eingestuhlt' => '/modes/eingestuhlt/eingestuhlt.php',
     'dumm_drauf'  => '/modes/dumm_drauf/dumm_drauf.php',
     'werwolf'     => '/modes/werwolf/werwolf.php',
+    'stadt_land_fluss' => '/modes/stadt_land_fluss/slf.php',
 ];
 
 // Raum und Geheimschlüssel prüfen
