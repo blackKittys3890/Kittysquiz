@@ -2,6 +2,7 @@
 // Version 1.16
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
+require_once dirname(__DIR__) . '/host_settings_lib.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
 require_once dirname(__DIR__, 2) . '/dev_panel_lib.php';
 
@@ -89,6 +90,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         q('DELETE FROM kr_ei_spies WHERE room_id = ?', [$rid]);
         q('DELETE FROM kr_ei_used WHERE room_id = ?', [$rid]);
         q('INSERT INTO kr_ei_players (room_id, discord_id) SELECT room_id, discord_id FROM kr_room_players WHERE room_id = ? AND discord_id <> ? AND last_seen > NOW() - INTERVAL 10 SECOND', [$rid, $room['host_id']]);
+        hs_apply_pending($rid);
+        q('UPDATE kr_ei_players SET joker = ? WHERE room_id = ?', [hs_value($rid, 'startjoker', 2), $rid]);
         if (count(aliveIds($rid)) < 2) fail(400, 'few');
         $sechs = (($_POST['sechs'] ?? '') === 'zaehlen') ? 'zaehlen' : 'kick';
         q('REPLACE INTO kr_ei_game (room_id, phase, mode, round_no, sechs_modus, cam_reveal) VALUES (?, \'lobby\', \'class\', 1, ?, 1)', [$rid, $sechs]);
@@ -260,11 +263,11 @@ $info = $mode === 'class' ? classInfo($round) : null;
 
 if ($phase === 'lobby') {
     // Lobby: nur Spieler, die gerade aktiv im Raum sind (Host ausgenommen)
-    $rows = q('SELECT r.discord_id, 3 AS lives, 0 AS sixes, 2 AS joker, 0 AS `out`, 0 AS points,
+    $rows = q('SELECT r.discord_id, 3 AS lives, 0 AS sixes, ? AS joker, 0 AS `out`, 0 AS points,
                       r.username, r.avatar, r.decoration, r.premium
                FROM kr_room_players r
                WHERE r.room_id = ? AND r.discord_id <> ? AND r.last_seen > NOW() - INTERVAL 10 SECOND
-               ORDER BY r.joined_at, r.discord_id', [$rid, $room['host_id']])->fetchAll();
+               ORDER BY r.joined_at, r.discord_id', [hs_value($rid, 'startjoker', 2), $rid, $room['host_id']])->fetchAll();
 } else {
     $rows = q('SELECT p.discord_id, p.lives, p.sixes, p.joker, p.out, p.points, r.username, r.avatar, r.decoration, r.premium
                FROM kr_ei_players p

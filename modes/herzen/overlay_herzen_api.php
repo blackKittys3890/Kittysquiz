@@ -1,6 +1,7 @@
 <?php
 // Version 1.3
 require_once dirname(__DIR__, 2) . '/config.php';
+require_once dirname(__DIR__) . '/host_settings_lib.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 
 header('Content-Type: application/json; charset=utf-8');
@@ -45,13 +46,13 @@ $stmt = db()->prepare('
 $stmt->execute([$roomId]);
 } else {
 $stmt = db()->prepare('
-    SELECT p.discord_id, 3 AS hearts, 0 AS joker_used, 0 AS eliminated,
+    SELECT p.discord_id, ? AS hearts, 0 AS joker_used, 0 AS eliminated,
            p.username, p.avatar, p.decoration, p.premium
     FROM kr_room_players p
     WHERE p.room_id = ? AND p.last_seen > NOW() - INTERVAL 10 SECOND
     ORDER BY p.joined_at, p.discord_id
 ');
-$stmt->execute([$roomId]);
+$stmt->execute([hs_value($roomId, 'startleben', 3), $roomId]);
 }
 $players = array_map(fn($p) => [
     'id'         => (string)$p['discord_id'],

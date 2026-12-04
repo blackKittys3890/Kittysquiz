@@ -2,6 +2,7 @@
 // Version 1.1
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
+require_once dirname(__DIR__) . '/host_settings_lib.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -72,9 +73,9 @@ function ask(int $roomId, int $catId, string $playerId): void
         UPDATE kr_hearts_game
         SET phase = \'asking\', question_id = ?, current_player = ?,
             question_no = question_no + 1, via_joker = 0,
-            deadline = NOW() + INTERVAL 15 SECOND
+            deadline = NOW() + INTERVAL ? SECOND
         WHERE room_id = ?
-    ', [$qid, $playerId, $roomId]);
+    ', [$qid, $playerId, hs_value($roomId, 'zeit_frage', 15), $roomId]);
 }
 
 // Läuft die Zeit ab, gilt die Antwort als falsch
@@ -153,11 +154,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!q('SELECT id FROM kr_categories WHERE id = ?', [$catId])->fetch()) fail(400, 'input');
 
         resetGame($roomId);
+        hs_apply_pending($roomId);
         q('
-            INSERT INTO kr_hearts_players (room_id, discord_id)
-            SELECT room_id, discord_id FROM kr_room_players
+            INSERT INTO kr_hearts_players (room_id, discord_id, hearts)
+            SELECT room_id, discord_id, ? FROM kr_room_players
             WHERE room_id = ? AND discord_id <> ?
-        ', [$roomId, $hostId]);
+        ', [hs_value($roomId, 'startleben', 3), $roomId, $hostId]);
 
         $alive = alivePlayers($roomId);
         if (count($alive) < 2) fail(400, 'few');
@@ -197,9 +199,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         q('UPDATE kr_hearts_players SET joker_used = 1 WHERE room_id = ? AND discord_id = ?', [$roomId, $me]);
         q('
             UPDATE kr_hearts_game
-            SET current_player = ?, via_joker = 1, deadline = NOW() + INTERVAL 15 SECOND
+            SET current_player = ?, via_joker = 1, deadline = NOW() + INTERVAL ? SECOND
             WHERE room_id = ?
-        ', [$target, $roomId]);
+        ', [$target, hs_value($roomId, 'zeit_frage', 15), $roomId]);
     }
 
     elseif ($action === 'next') {
