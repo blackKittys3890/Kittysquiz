@@ -132,8 +132,7 @@ $hmOnBoard  = basename($_SERVER['SCRIPT_NAME'] ?? '') === 'board.php';
     const teams = document.getElementById('hmTeamsBtn');
     if (teams) teams.addEventListener('click', () => {
         ov.style.display = 'none';
-        const hb = document.getElementById('hostBtn');
-        if (hb) hb.click();
+        document.dispatchEvent(new Event('kr-open-host-menu'));
     });
 
     const boardBtn = document.getElementById('hmBoardBtn');

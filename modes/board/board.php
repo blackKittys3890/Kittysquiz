@@ -21,7 +21,6 @@
 
     <div class="topbar" style="margin-top: 88px;">
         <?php if ($isHost): ?>
-            <button class="btn hostBtn" id="hostBtn" type="button">☰ Host-Menü</button>
             <button class="btn grey" id="undoBtn" type="button" style="display:none">↶ Rückgängig</button>
             <select id="roundSel" class="btn" <?= $currentMode === 'schnellmodus' ? 'style="display:none"' : '' ?>>
                 <option value="1">Board 1</option>

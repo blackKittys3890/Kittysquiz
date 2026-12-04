@@ -944,7 +944,8 @@
             const r = await api('delete_team', { team_id: teamId }); if (!r.ok) alert(r.error); hostSig = ''; broadcastRefresh(); refresh();
         }
         if (isHost) {
-            document.getElementById('hostBtn').addEventListener('click', openHostMenu);
+            // Öffnen kommt aus dem gemeinsamen Host-Menü (modes/host_menu.php)
+            document.addEventListener('kr-open-host-menu', openHostMenu);
             document.getElementById('hostClose').addEventListener('click', () => { hostModal.style.display = 'none'; });
             document.getElementById('podiumBtn').addEventListener('click', () => {
                 hostModal.style.display = 'none';
