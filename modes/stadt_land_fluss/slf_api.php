@@ -33,8 +33,10 @@ $mitglied = slf_q('SELECT 1 FROM kr_room_players WHERE room_id = ? AND discord_i
 if (!$isHost && !$mitglied) slf_fail(403, 'not_member');
 
 $aktion = (string)($_REQUEST['action'] ?? 'state');
-$schreibend = $aktion !== 'state';
-if ($schreibend && $_SERVER['REQUEST_METHOD'] !== 'POST') slf_fail(405, 'post');
+
+// Anwesenheit bei jedem Abruf auffrischen (sonst gilt man nach 10 Sekunden als weg)
+slf_q('UPDATE kr_room_players SET last_seen = NOW() WHERE room_id = ? AND discord_id = ?', [$roomId, $me]);
+if ($aktion !== 'state' && $_SERVER['REQUEST_METHOD'] !== 'POST') slf_fail(405, 'post');
 
 // Ablauf des Nachlaufs von selbst auslösen: Danach ist die Abstimmung offen
 slf_game($roomId);
