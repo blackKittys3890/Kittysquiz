@@ -40,6 +40,12 @@ if ($schreibend && $_SERVER['REQUEST_METHOD'] !== 'POST') slf_fail(405, 'post');
 slf_game($roomId);
 slf_q("UPDATE kr_slf_game SET phase = 'abstimmung' WHERE room_id = ? AND phase = 'stopp' AND ende_am <= NOW()", [$roomId]);
 
+// Sind alle anwesenden Spieler fertig mit Abstimmen, wird automatisch ausgewertet
+$pruefe = slf_game($roomId);
+if ($pruefe['phase'] === 'abstimmung' && slf_alle_gestimmt($roomId, (int)$pruefe['runde'])) {
+    slf_abschliessen($roomId);
+}
+
 $g = slf_game($roomId);
 $phase = $g['phase'];
 $runde = (int)$g['runde'];
@@ -120,9 +126,7 @@ if ($aktion === 'vote') {
 if ($aktion === 'auswerten') {
     if (!$isHost) slf_fail(403, 'host_only');
     if ($phase !== 'abstimmung') slf_fail(409, 'nicht_abstimmung');
-    // Nur einmal: der Phasenwechsel wird im Update geprüft
-    $wechsel = slf_q("UPDATE kr_slf_game SET phase = 'auswertung' WHERE room_id = ? AND phase = 'abstimmung'", [$roomId])->rowCount();
-    if ($wechsel === 1) slf_auswerten($roomId, $runde, (string)$g['buchstabe']);
+    slf_abschliessen($roomId);
     slf_ok();
 }
 

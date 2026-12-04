@@ -37,6 +37,27 @@ function slf_startet_mit(string $antwort, string $buchstabe): bool {
 
 // Auswertung einer Runde: gültig = passender Buchstabe und mehr Up- als Downvotes.
 // Einzigartig = keine andere Antwort in derselben Kategorie ist gleich.
+// Haben alle anwesenden Spieler alle fremden Antworten bewertet?
+function slf_alle_gestimmt(int $roomId, int $runde): bool {
+    $gesamt = (int)slf_q('SELECT COUNT(*) FROM kr_room_players p
+        JOIN kr_slf_antworten a ON a.room_id = p.room_id AND a.runde = ? AND a.discord_id <> p.discord_id
+        WHERE p.room_id = ? AND p.last_seen > NOW() - INTERVAL 10 SECOND', [$runde, $roomId])->fetchColumn();
+    if ($gesamt === 0) return false;
+    $abgegeben = (int)slf_q('SELECT COUNT(*) FROM kr_slf_stimmen s
+        JOIN kr_slf_antworten a ON a.id = s.antwort_id
+        JOIN kr_room_players p ON p.room_id = a.room_id AND p.discord_id = s.discord_id
+        WHERE a.room_id = ? AND a.runde = ? AND a.discord_id <> s.discord_id
+          AND p.last_seen > NOW() - INTERVAL 10 SECOND', [$roomId, $runde])->fetchColumn();
+    return $abgegeben >= $gesamt;
+}
+
+// Wechsel von Abstimmung zu Auswertung, nur einmal; danach werden die Punkte berechnet
+function slf_abschliessen(int $roomId): void {
+    $g = slf_game($roomId);
+    $wechsel = slf_q("UPDATE kr_slf_game SET phase = 'auswertung' WHERE room_id = ? AND phase = 'abstimmung'", [$roomId])->rowCount();
+    if ($wechsel === 1) slf_auswerten($roomId, (int)$g['runde'], (string)$g['buchstabe']);
+}
+
 function slf_auswerten(int $roomId, int $runde, string $buchstabe): void {
     $rows = slf_q('SELECT a.id, a.kat_index, a.discord_id, a.antwort,
             COALESCE(SUM(CASE WHEN s.wert = 1 THEN 1 ELSE 0 END), 0) AS up,
