@@ -126,6 +126,7 @@
             Wenn Sie einem Raum beitreten, speichern wir Ihre Discord-ID bzw. Kontokennung, Ihren Anzeigenamen,
             Ihr Profilbild, Ihre Team-Zuordnung, Ihre Punkte und Spielergebnisse sowie den Zeitpunkt Ihrer letzten
             Aktivität im Raum. Die Daten dienen allein dem Spielbetrieb.
+            Bei Stadt Land Fluss speichern wir außerdem Ihre eingetragenen Antworten und Ihre Bewertungen (Up- und Downvotes) für die Dauer des Raums.
         </p>
         <p>
             <strong>Speicherdauer:</strong> Räume und die zugehörigen Spieldaten werden 30 Tage nach ihrer Erstellung
@@ -336,7 +337,7 @@
             Diese Datenschutzerklärung ist aktuell gültig. Wir passen sie an, sobald sich Funktionen oder Dienste ändern.
         </p>
         <p>
-            <strong>Letztes Update:</strong> 4. Dezember 2026 um 07:09 Uhr
+            <strong>Letztes Update:</strong> 4. Dezember 2026 um 23:41 Uhr
         </p>
     </div>
 </body>
