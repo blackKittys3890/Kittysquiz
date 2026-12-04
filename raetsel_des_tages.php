@@ -92,7 +92,7 @@ $ranking = $st->fetchAll();
     <meta charset="UTF-8">
     <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Rätsel des Tages – <?= rd_h(defined('APP_NAME') ? APP_NAME : 'KittysRätsel') ?></title>
+    <title>Rätsel des Tages – <?= rd_h(defined('APP_NAME') ? APP_NAME : 'KittysQuiz') ?></title>
     <style>
         body { margin: 0; padding: 22px; min-height: 100vh; font-family: system-ui, sans-serif; color: #fff;
             background: linear-gradient(160deg, #1d1b3a, #2c1046 60%, #14233b); }

@@ -33,7 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>E-Mail angeben – KittysRätsel</title>
+    <title>E-Mail angeben – KittysQuiz</title>
     <style>
         body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
             font-family: system-ui, sans-serif; color: #fff; padding: 20px; box-sizing: border-box;

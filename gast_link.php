@@ -44,7 +44,7 @@ $link = 'https://kittysquiz.app/gast.php?code=' . urlencode((string)$room['code'
     <meta charset="UTF-8">
     <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Gast-Link – <?= htmlspecialchars(defined('APP_NAME') ? APP_NAME : 'KittysRätsel') ?></title>
+    <title>Gast-Link – <?= htmlspecialchars(defined('APP_NAME') ? APP_NAME : 'KittysQuiz') ?></title>
     <link rel="stylesheet" href="/css/base.css?v=1.6">
     <link rel="stylesheet" href="/css/lobby.css?v=1.1">
 </head>

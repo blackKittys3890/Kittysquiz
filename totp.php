@@ -60,7 +60,7 @@ function totp_verify(string $secret, string $code): bool
 
 function totp_uri(string $secret, string $user): string
 {
-    return 'otpauth://totp/' . rawurlencode('KittysRaetsel:' . $user) . '?secret=' . $secret . '&issuer=KittysRaetsel';
+    return 'otpauth://totp/' . rawurlencode('KittysQuiz:' . $user) . '?secret=' . $secret . '&issuer=KittysQuiz';
 }
 
 // 8 Backup-Codes, je 8 Zeichen

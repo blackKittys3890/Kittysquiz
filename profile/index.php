@@ -290,8 +290,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 db()->prepare('INSERT INTO kr_tokens (type, user_key, token_hash, payload, expires_at) VALUES (?, ?, ?, ?, NOW() + INTERVAL 1 DAY)')
                     ->execute(['email', $key, hash('sha256', $raw), json_encode(['email' => $new])]);
                 $url = 'https://kittysquiz.app/profile/confirm_email.php?token=' . $raw;
-                $text = "Hallo,\n\nbitte bestätige die neue E-Mail-Adresse für dein KittysRätsel-Konto:\n\n$url\n\n"
-                      . "Der Link ist 24 Stunden gültig. Wenn du das nicht warst, ignoriere diese Mail.\n\nKittysRätsel\nhttps://kittysquiz.app\n";
+                $text = "Hallo,\n\nbitte bestätige die neue E-Mail-Adresse für dein KittysQuiz-Konto:\n\n$url\n\n"
+                      . "Der Link ist 24 Stunden gültig. Wenn du das nicht warst, ignoriere diese Mail.\n\nKittysQuiz\nhttps://kittysquiz.app\n";
                 if (send_app_mail($new, 'Bitte neue E-Mail bestätigen', $text)) {
                     $msg = 'Wir haben einen Bestätigungslink an die neue Adresse geschickt. Die Adresse wird erst nach dem Klick geändert.';
                 } else {
@@ -332,7 +332,7 @@ $email = auth_email_for($key);
     <meta charset="UTF-8">
     <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Mein Profil – <?= htmlspecialchars(defined('APP_NAME') ? APP_NAME : 'KittysRätsel') ?></title>
+    <title>Mein Profil – <?= htmlspecialchars(defined('APP_NAME') ? APP_NAME : 'KittysQuiz') ?></title>
     <link rel="stylesheet" href="/css/base.css?v=1.4">
     <link rel="stylesheet" href="/css/lobby.css?v=1.1">
 </head>

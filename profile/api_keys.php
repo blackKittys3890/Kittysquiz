@@ -48,7 +48,7 @@ $secretOk = defined('API_KEY_SECRET') && strlen((string)API_KEY_SECRET) >= 32;
 <meta charset="UTF-8">
 <link rel="icon" href="/icon.ico" type="image/x-icon">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>API-Schlüssel – <?= htmlspecialchars(defined('APP_NAME') ? APP_NAME : 'KittysRätsel') ?></title>
+<title>API-Schlüssel – <?= htmlspecialchars(defined('APP_NAME') ? APP_NAME : 'KittysQuiz') ?></title>
 <style>
 body { margin:0; font-family: system-ui, sans-serif; background:#1d1030; color:#fff; }
 .wrap { max-width:760px; margin:0 auto; padding:14px; }

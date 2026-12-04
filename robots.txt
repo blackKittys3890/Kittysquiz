@@ -1,5 +1,5 @@
 # Version 1.0
-# KI-Crawler und KI-Trainingsbots: kein Zugriff auf KittysRätsel.
+# KI-Crawler und KI-Trainingsbots: kein Zugriff auf KittysQuiz.
 # Suchmaschinen (Google, Bing usw.) bleiben erlaubt.
 
 User-agent: GPTBot

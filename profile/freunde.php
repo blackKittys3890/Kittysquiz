@@ -78,7 +78,7 @@ function friend_mail_notify(string $toKey, string $fromName): void
     $to = function_exists('auth_email_for') ? auth_email_for($toKey) : null;
     if (!$to || !filter_var($to, FILTER_VALIDATE_EMAIL)) return;
 
-    $app = defined('APP_NAME') ? APP_NAME : 'KittysRätsel';
+    $app = defined('APP_NAME') ? APP_NAME : 'KittysQuiz';
     $name = trim((string)preg_replace('/[\r\n]+/', ' ', $fromName));
     $subject = '=?UTF-8?B?' . base64_encode($app . ': Neue Freundschaftsanfrage') . '?=';
     $body = "Hallo,\n\n" . $name . " hat dir eine Freundschaftsanfrage geschickt.\n\n"
@@ -246,7 +246,7 @@ unset($r);
     <meta charset="UTF-8">
     <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Freunde – <?= htmlspecialchars(defined('APP_NAME') ? APP_NAME : 'KittysRätsel') ?></title>
+    <title>Freunde – <?= htmlspecialchars(defined('APP_NAME') ? APP_NAME : 'KittysQuiz') ?></title>
     <link rel="stylesheet" href="/css/base.css?v=1.6">
     <link rel="stylesheet" href="/css/lobby.css?v=1.1">
 </head>

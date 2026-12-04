@@ -1,4 +1,4 @@
--- KittysRätsel: neue Tabellen (einmalig ausführen)
+-- KittysQuiz: neue Tabellen (einmalig ausführen)
 -- Version 1.0
 
 CREATE TABLE IF NOT EXISTS kr_rate_limit (

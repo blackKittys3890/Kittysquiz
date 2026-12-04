@@ -26,7 +26,7 @@ foreach ($st->fetchAll() as $z) {
     <meta charset="UTF-8">
     <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Höher oder tiefer – KittysRätsel</title>
+    <title>Höher oder tiefer – KittysQuiz</title>
     <link rel="stylesheet" href="/css/higher_lower.css?v=1">
 </head>
 <body>

@@ -7,7 +7,7 @@ const MAIL_DAILY_LIMIT = 20;
 function send_app_mail(string $to, string $subject, string $text): bool
 {
     $headers = [
-        'From: KittysRätsel <noreply@kittysquiz.app>',
+        'From: KittysQuiz <noreply@kittysquiz.app>',
         'Content-Type: text/plain; charset=UTF-8',
         'Content-Transfer-Encoding: 8bit',
     ];

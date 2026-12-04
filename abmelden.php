@@ -25,7 +25,7 @@ if (defined('MAIL_SECRET') && MAIL_SECRET !== '' && $email !== '' && $key !== ''
     <meta charset="UTF-8">
     <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Abmeldung – KittysRätsel</title>
+    <title>Abmeldung – KittysQuiz</title>
     <link rel="stylesheet" href="/css/base.css?v=1.6">
 </head>
 <body>

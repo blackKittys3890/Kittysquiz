@@ -29,7 +29,7 @@ function loeschung_antrag(string $key, string $email, string $name, string $grun
 
     $url = 'https://kittysquiz.app/loeschung/einspruch.php?t=' . $token;
     $text = "Hallo " . ($name !== '' ? $name : 'Spieler') . ",\n\n"
-          . "wir haben die Löschung deines Kontos bei KittysRätsel beantragt.\n\n"
+          . "wir haben die Löschung deines Kontos bei KittysQuiz beantragt.\n\n"
           . "Grund: $grund\n\n"
           . "Du kannst innerhalb von " . LOESCH_FRIST_TAGE . " Tagen Einspruch einlegen. Dein Konto ist bis dahin gesperrt.\n"
           . "Einspruch: $url\n\n"
@@ -39,7 +39,7 @@ function loeschung_antrag(string $key, string $email, string $name, string $grun
         // Ohne E-Mail: der Nutzer sieht den Hinweis beim nächsten Anmelden
         return null;
     }
-    if (!send_app_mail($email, 'Löschantrag für dein KittysRätsel-Konto', $text)) {
+    if (!send_app_mail($email, 'Löschantrag für dein KittysQuiz-Konto', $text)) {
         // Antrag bleibt bestehen, der Admin sieht den Fehler
         return 'Antrag gespeichert, aber die E-Mail konnte nicht verschickt werden.';
     }

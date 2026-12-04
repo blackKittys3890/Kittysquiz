@@ -161,7 +161,7 @@
         g.textAlign = 'center';
         g.font = '400 30px system-ui, sans-serif';
         g.fillStyle = '#9d91c4';
-        g.fillText('KittysRätsel', cv.width / 2, cv.height - 50);
+        g.fillText('KittysQuiz', cv.width / 2, cv.height - 50);
         return cv;
     }
 
@@ -307,7 +307,7 @@
             const file = new File([blob], 'kittysquiz-ergebnis.png', { type: 'image/png' });
             if (navigator.canShare && navigator.canShare({ files: [file] })) {
                 try {
-                    await navigator.share({ files: [file], title: 'KittysRätsel – ' + title, text: sub });
+                    await navigator.share({ files: [file], title: 'KittysQuiz – ' + title, text: sub });
                     return;
                 } catch (e) {
                     if (e && e.name === 'AbortError') return;

@@ -31,7 +31,7 @@ if ($row) {
     <meta charset="UTF-8">
     <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>E-Mail bestätigen – KittysRätsel</title>
+    <title>E-Mail bestätigen – KittysQuiz</title>
     <link rel="stylesheet" href="/css/base.css?v=1.2">
     <link rel="stylesheet" href="/css/lobby.css?v=1.1">
 </head>

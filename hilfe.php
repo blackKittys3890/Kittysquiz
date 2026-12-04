@@ -15,7 +15,7 @@ $back = $user ? '/lobby.php' : '/index.php';
     <meta charset="UTF-8">
     <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Hilfe – <?= hi_h(defined('APP_NAME') ? APP_NAME : 'KittysRätsel') ?></title>
+    <title>Hilfe – <?= hi_h(defined('APP_NAME') ? APP_NAME : 'KittysQuiz') ?></title>
     <style>
         body { margin: 0; padding: 22px; min-height: 100vh; font-family: system-ui, sans-serif; color: #fff;
             background: linear-gradient(160deg, #1d1b3a, #2c1046 60%, #14233b); }
@@ -31,7 +31,7 @@ $back = $user ? '/lobby.php' : '/index.php';
 <div class="card">
     <p><a href="<?= hi_h($back) ?>">← Zurück</a></p>
     <h1>Hilfe für Neulinge</h1>
-    <p>Bei KittysRätsel spielt man Quiz-Runden mit Freunden oder der Klasse. Der Host legt einen Raum an, die Mitspieler treten mit dem Code bei. Hier eine kurze Übersicht.</p>
+    <p>Bei KittysQuiz spielt man Quiz-Runden mit Freunden oder der Klasse. Der Host legt einen Raum an, die Mitspieler treten mit dem Code bei. Hier eine kurze Übersicht.</p>
 
     <h2>So funktioniert eine Runde</h2>
     <ul>

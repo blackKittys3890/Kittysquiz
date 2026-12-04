@@ -60,7 +60,7 @@ try {
     <meta charset="UTF-8">
     <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Updates – <?= up_h(defined('APP_NAME') ? APP_NAME : 'KittysRätsel') ?></title>
+    <title>Updates – <?= up_h(defined('APP_NAME') ? APP_NAME : 'KittysQuiz') ?></title>
     <style>
         body { margin: 0; padding: 22px; min-height: 100vh; font-family: system-ui, sans-serif; color: #fff;
             background: linear-gradient(160deg, #1d1b3a, #2c1046 60%, #14233b); }
@@ -84,7 +84,7 @@ try {
     <div class="card">
         <p><a href="/index.php">← Zurück zur Startseite</a> · <a href="/changelog.php">Changelog</a></p>
         <h1>Updates</h1>
-        <p class="muted">Neuigkeiten rund um KittysRätsel.</p>
+        <p class="muted">Neuigkeiten rund um KittysQuiz.</p>
 
         <?php if (!$rows): ?>
             <p>Noch keine Updates.</p>

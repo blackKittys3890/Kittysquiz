@@ -24,8 +24,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             db()->prepare('INSERT INTO kr_tokens (type, user_key, token_hash, payload, expires_at) VALUES (?, ?, ?, ?, NOW() + INTERVAL 1 HOUR)')
                 ->execute(['pwreset', $key, hash('sha256', $raw), '{}']);
             $url = 'https://kittysquiz.app/passwort/passwort_reset.php?token=' . $raw;
-            $text = "Hallo,\n\nüber diesen Link kannst du dein KittysRätsel-Passwort neu setzen (1 Stunde gültig):\n\n$url\n\n"
-                . "Falls du das nicht angefordert hast, ignoriere diese Mail. Dein Passwort bleibt dann unverändert.\n\nKittysRätsel";
+            $text = "Hallo,\n\nüber diesen Link kannst du dein KittysQuiz-Passwort neu setzen (1 Stunde gültig):\n\n$url\n\n"
+                . "Falls du das nicht angefordert hast, ignoriere diese Mail. Dein Passwort bleibt dann unverändert.\n\nKittysQuiz";
             send_app_mail($email, 'Passwort zurücksetzen', $text);
         }
     }
@@ -37,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Passwort vergessen – KittysRätsel</title>
+    <title>Passwort vergessen – KittysQuiz</title>
     <link rel="stylesheet" href="/css/base.css?v=1.6">
 </head>
 <body>

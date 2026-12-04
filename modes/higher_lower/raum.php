@@ -32,7 +32,7 @@ $isHost = (string)$room['host_id'] === $me;
     <meta charset="UTF-8">
     <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Höher oder tiefer (Raum) – KittysRätsel</title>
+    <title>Höher oder tiefer (Raum) – KittysQuiz</title>
     <link rel="stylesheet" href="/css/higher_lower.css?v=1">
     <link rel="stylesheet" href="/css/theme.css?v=1">
 </head>

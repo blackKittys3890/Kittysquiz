@@ -16,8 +16,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     elseif (!filter_var($mail, FILTER_VALIDATE_EMAIL)) $err = 'Bitte eine gültige E-Mail-Adresse angeben.';
     elseif (mb_strlen($text) < 10 || mb_strlen($text) > 3000) $err = 'Die Nachricht braucht 10 bis 3000 Zeichen.';
     else {
-        $body = "Kontaktformular KittysRätsel\n\nVon: $name\nE-Mail: $mail\n\n$text\n";
-        send_app_mail('contact@kittysquiz.app', 'Kontakt über KittysRätsel', $body);
+        $body = "Kontaktformular KittysQuiz\n\nVon: $name\nE-Mail: $mail\n\n$text\n";
+        send_app_mail('contact@kittysquiz.app', 'Kontakt über KittysQuiz', $body);
         $sent = true;
     }
 }
@@ -28,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Kontakt – KittysRätsel</title>
+    <title>Kontakt – KittysQuiz</title>
     <link rel="stylesheet" href="/css/base.css?v=1.4">
     <link rel="stylesheet" href="/css/lobby.css?v=1.1">
 </head>

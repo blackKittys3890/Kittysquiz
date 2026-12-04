@@ -61,7 +61,7 @@ $name = (string)($row['username'] ?? 'Konto');
     <meta charset="UTF-8">
     <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>2FA – KittysRätsel</title>
+    <title>2FA – KittysQuiz</title>
     <link rel="stylesheet" href="/css/base.css?v=1.6">
 </head>
 <body>

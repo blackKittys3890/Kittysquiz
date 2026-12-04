@@ -17,9 +17,9 @@ $rows = db()->query('SELECT id, room_code, email FROM kr_reminders WHERE remind_
 $sent = 0;
 foreach ($rows as $r) {
     $url = 'https://kittysquiz.app/invite/join.php?code=' . urlencode($r['room_code']);
-    $text = "Hallo,\n\nDeine Runde bei KittysRätsel beginnt jetzt bzw. steht an.\n\n"
-          . "Raum-Code: {$r['room_code']}\nDirekt beitreten: $url\n\nKittysRätsel\nhttps://kittysquiz.app\n";
-    if (send_invite_mail($r['email'], 'Erinnerung: KittysRätsel-Runde', $text)) {
+    $text = "Hallo,\n\nDeine Runde bei KittysQuiz beginnt jetzt bzw. steht an.\n\n"
+          . "Raum-Code: {$r['room_code']}\nDirekt beitreten: $url\n\nKittysQuiz\nhttps://kittysquiz.app\n";
+    if (send_invite_mail($r['email'], 'Erinnerung: KittysQuiz-Runde', $text)) {
         db()->prepare('UPDATE kr_reminders SET sent_at = NOW() WHERE id = ?')->execute([$r['id']]);
         $sent++;
     }
@@ -32,7 +32,7 @@ $ideas = db()->query('SELECT id, source, author, text FROM kr_ideas WHERE mail_s
 $ideaSent = 0;
 foreach ($ideas as $i) {
     $from = $i['author'] ?: 'Unbekannt';
-    $body = "Neue Idee (" . $i['source'] . ") von " . $from . ":\n\n" . $i['text'] . "\n\nKittysRätsel\nhttps://kittysquiz.app\n";
+    $body = "Neue Idee (" . $i['source'] . ") von " . $from . ":\n\n" . $i['text'] . "\n\nKittysQuiz\nhttps://kittysquiz.app\n";
     if (send_app_mail(IDEA_MAIL, 'Neue Idee von ' . $from, $body)) {
         db()->prepare('UPDATE kr_ideas SET mail_sent = 1 WHERE id = ?')->execute([$i['id']]);
         $ideaSent++;

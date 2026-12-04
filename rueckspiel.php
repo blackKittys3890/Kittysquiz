@@ -51,7 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Rückspiel – KittysRätsel</title>
+    <title>Rückspiel – KittysQuiz</title>
     <link rel="stylesheet" href="/css/base.css?v=1.6">
 </head>
 <body>

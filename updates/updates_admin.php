@@ -24,7 +24,7 @@ function updates_discord_send(int $id, string $title, string $body): void
     if (mb_strlen($desc) > 3800) $desc = mb_substr($desc, 0, 3800) . '…';
     $desc .= "\n\n[Weiterlesen]($url)";
     $payload = [
-        'username' => 'KittysRätsel Updates',
+        'username' => 'KittysQuiz Updates',
         'allowed_mentions' => ['parse' => []],
         'embeds' => [[
             'title' => mb_substr($title, 0, 250),

@@ -51,12 +51,12 @@ if ($mode === 'remind') {
 
 // Sofort-Einladung
 $hostName = $user['name'] ?? $user['username'] ?? 'Ein Spieler';
-$subject = 'Einladung zu KittysRätsel';
-$text = "Hallo,\n\n$hostName lädt dich zu einem Spiel auf KittysRätsel ein.\n\n"
+$subject = 'Einladung zu KittysQuiz';
+$text = "Hallo,\n\n$hostName lädt dich zu einem Spiel auf KittysQuiz ein.\n\n"
       . "Raum-Code: $code\n"
       . "Direkt beitreten: $joinUrl\n\n"
       . "Du brauchst ein Konto (kostenlos). Wenn du die Einladung nicht erwartet hast, ignoriere diese Mail einfach.\n\n"
-      . "KittysRätsel\nhttps://kittysquiz.app\n";
+      . "KittysQuiz\nhttps://kittysquiz.app\n";
 
 $sent = 0;
 foreach ($emails as $e) {

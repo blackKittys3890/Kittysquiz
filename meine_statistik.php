@@ -61,7 +61,7 @@ $boardVerlauf = $st->fetch() ?: ['zuege' => 0, 'bestzug' => 0];
     <meta charset="UTF-8">
     <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Meine Statistik – KittysRätsel</title>
+    <title>Meine Statistik – KittysQuiz</title>
     <style>
         body { margin:0; min-height:100vh; font-family: system-ui, sans-serif; color:#fff; padding:20px; box-sizing:border-box;
             background: linear-gradient(160deg, #1d1b3a, #2c1046 60%, #14233b); }

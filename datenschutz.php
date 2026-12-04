@@ -7,7 +7,7 @@
     <meta charset="UTF-8">
     <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Datenschutzerklärung – KittysRätsel</title>
+    <title>Datenschutzerklärung – KittysQuiz</title>
     <style>
         body { margin: 0; padding: 22px; min-height: 100vh; font-family: system-ui, sans-serif; color: #fff;
             background: linear-gradient(160deg, #1d1b3a, #2c1046 60%, #14233b); }
@@ -42,7 +42,7 @@
 
         <h2>2. Überblick</h2>
         <p>
-            KittysRätsel ist ein Quiz- und Spielportal für Gruppen. Spieler melden sich an, treten Räumen bei und
+            KittysQuiz ist ein Quiz- und Spielportal für Gruppen. Spieler melden sich an, treten Räumen bei und
             spielen gemeinsam, optional mit Kamera und Mikrofon. Im Folgenden erfahren Sie, welche Daten dabei
             verarbeitet werden, warum und wie lange.
         </p>
@@ -203,7 +203,7 @@
 
         <h2>13. Discord-Server und Bot</h2>
         <p>
-            Auf dem öffentlichen Discord-Server von KittysRätsel verarbeitet unser Bot die Befehle, die Mitglieder
+            Auf dem öffentlichen Discord-Server von KittysQuiz verarbeitet unser Bot die Befehle, die Mitglieder
             ausführen (z. B. /idee). Dabei sieht der Bot den Benutzernamen und den Befehlsinhalt. Der Server selbst unterliegt
             den Datenschutzbestimmungen von Discord Inc. (USA). Wir betreiben den Bot auf eigener Infrastruktur, die Daten
             werden nur für die Funktion des Servers genutzt. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b und lit. f DSGVO.
@@ -336,7 +336,7 @@
             Diese Datenschutzerklärung ist aktuell gültig. Wir passen sie an, sobald sich Funktionen oder Dienste ändern.
         </p>
         <p>
-            <strong>Letztes Update:</strong> 30. November 2026 um 21:34 Uhr
+            <strong>Letztes Update:</strong> 4. Dezember 2026 um 07:09 Uhr
         </p>
     </div>
 </body>

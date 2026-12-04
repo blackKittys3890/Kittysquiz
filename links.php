@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <link rel="icon" href="/icon.ico" type="image/x-icon">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KittysRätsel – Links</title>
+<title>KittysQuiz – Links</title>
 <style>
   body { margin:0; min-height:100vh; background:linear-gradient(#3d1616,#8f3b28); font-family:system-ui,sans-serif; color:#fff; display:flex; justify-content:center; }
   main { width:100%; max-width:440px; padding:3rem 1.25rem; text-align:center; }
@@ -19,7 +19,7 @@
 </head>
 <body>
 <main>
-  <h1>🐱 KittysRätsel</h1>
+  <h1>🐱 KittysQuiz</h1>
   <p class="sub">Quiz-Duelle, Spiele und Teams</p>
 
   <a class="btn" href="https://kittysquiz.app/">Jetzt ausprobieren</a>
@@ -27,7 +27,7 @@
   <a class="btn alt" href="https://kittysquiz.app/datenschutz.php">Datenschutz</a>
   <a class="btn alt" href="https://kittysquiz.app/impressum.php">Impressum</a>
 
-  <footer>© KittysRätsel</footer>
+  <footer>© KittysQuiz</footer>
 </main>
 </body>
 </html>
