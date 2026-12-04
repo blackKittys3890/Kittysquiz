@@ -63,6 +63,7 @@ function pickQuestion(int $rid, array $g): ?int {
 }
 
 function startRound(int $rid, int $round, string $mode): void {
+    hs_apply_pending($rid);
     $g = ['mode' => $mode, 'round_no' => $round];
     $qid = pickQuestion($rid, $g);
     if (!$qid) fail(400, 'noquestion');
@@ -95,6 +96,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (count(aliveIds($rid)) < 2) fail(400, 'few');
         $sechs = (($_POST['sechs'] ?? '') === 'zaehlen') ? 'zaehlen' : 'kick';
         q('REPLACE INTO kr_ei_game (room_id, phase, mode, round_no, sechs_modus, cam_reveal) VALUES (?, \'lobby\', \'class\', 1, ?, 1)', [$rid, $sechs]);
+        hs_save_now($rid, 'sechs_modus', $sechs === 'zaehlen' ? 1 : 0);
         startRound($rid, 1, 'class');
     }
 

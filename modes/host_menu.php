@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Gemeinsames Host-Menü, oben rechts neben der Lobby, in allen Spielmodi.
 // Erwartet: $room (mit id, mode), $code, $isHost. Nur für den Host sichtbar.
 if (!isset($room, $isHost, $code) || !$isHost) return;
@@ -12,6 +12,39 @@ $hmApi      = '/modes/host_settings_api.php?code=' . urlencode($code);
 $hmSaved    = hs_load($hmRoomId);
 $hmModes    = hs_mode_options();
 $hmOnBoard  = basename($_SERVER['SCRIPT_NAME'] ?? '') === 'board.php';
+$hmDefs     = hs_defs();
+
+// Eine Zeile mit Eingabe, Wirkung und Speichern-Knopf
+$hmRow = function (string $key, array $def) use ($hmSaved) {
+    $row   = $hmSaved[$key] ?? ['sval' => null, 'pval' => null];
+    $shown = $row['sval'];
+    $pend  = $row['pval'];
+    $label = htmlspecialchars($def['label']) . ($def['unit'] !== '' ? ' (' . htmlspecialchars($def['unit']) . ')' : '');
+    $pendText = '';
+    if ($pend !== null) {
+        $pendText = 'Vorgemerkt: ' . (isset($def['choices']) ? htmlspecialchars($def['choices'][$pend] ?? '') : (int)$pend) . ' (ab nächster Runde)';
+    }
+    ?>
+    <div class="hm-row" data-hs-row>
+        <label for="hs_<?= $key ?>"><?= $label ?></label>
+        <?php if (isset($def['choices'])): ?>
+            <select id="hs_<?= $key ?>" data-hs-input>
+                <?php foreach ($def['choices'] as $v => $text): ?>
+                    <option value="<?= $v ?>" <?= (int)($shown ?? array_key_first($def['choices'])) === $v ? 'selected' : '' ?>><?= htmlspecialchars($text) ?></option>
+                <?php endforeach; ?>
+            </select>
+        <?php else: ?>
+            <input type="number" id="hs_<?= $key ?>" data-hs-input min="<?= $def['min'] ?>" max="<?= $def['max'] ?>" value="<?= $shown ?? '' ?>" placeholder="Standard">
+        <?php endif; ?>
+        <select data-hs-wirkung>
+            <option value="sofort">sofort</option>
+            <option value="runde">ab nächster Runde</option>
+        </select>
+        <button type="button" data-hs-save="<?= $key ?>">Speichern</button>
+        <div class="hm-status" data-hs-status><?= $pendText ?></div>
+    </div>
+    <?php
+};
 ?>
 <style>
     .hm-open { position: fixed; top: 10px; right: 125px; z-index: 1000; padding: 8px 14px; border-radius: 10px; background: rgba(20, 10, 40, 0.95); border: 2px solid #f5a623; color: #fff; font-weight: bold; font-family: system-ui, sans-serif; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
@@ -65,27 +98,13 @@ $hmOnBoard  = basename($_SERVER['SCRIPT_NAME'] ?? '') === 'board.php';
         <div class="hm-sec">
             <h4>Runden-Regeln</h4>
             <div class="hm-hint">Wähle je Einstellung, ob sie sofort oder erst ab der nächsten Runde gilt.</div>
-            <?php foreach (hs_defs() as $key => $def):
-                $row = $hmSaved[$key] ?? ['sval' => null, 'pval' => null];
-                $shown = $row['sval'];
-                $pend = $row['pval'];
-            ?>
-            <div class="hm-row" data-hs-row>
-                <label for="hs_<?= $key ?>"><?= htmlspecialchars($def['label']) ?><?= $def['unit'] !== '' ? ' (' . htmlspecialchars($def['unit']) . ')' : '' ?></label>
-                <input type="number" id="hs_<?= $key ?>" min="<?= $def['min'] ?>" max="<?= $def['max'] ?>" value="<?= $shown ?? '' ?>" placeholder="Standard">
-                <select>
-                    <option value="sofort">sofort</option>
-                    <option value="runde">ab nächster Runde</option>
-                </select>
-                <button type="button" data-hs-save="<?= $key ?>">Speichern</button>
-                <div class="hm-status" data-hs-status><?= $pend !== null ? 'Vorgemerkt: ' . (int)$pend . ' (ab nächster Runde)' : '' ?></div>
-            </div>
-            <?php endforeach; ?>
+            <?php foreach (['zeit_frage', 'startleben', 'startjoker', 'runden'] as $key) $hmRow($key, $hmDefs[$key]); ?>
         </div>
 
         <div class="hm-sec">
-            <h4>Anzeige und Modus-Optionen</h4>
-            <div class="hm-hint">Kommt im nächsten Schritt.</div>
+            <h4>Modus-Optionen</h4>
+            <div class="hm-hint">Wirken nur im jeweiligen Modus.</div>
+            <?php foreach (['sechs_modus', 'nacht_modus'] as $key) $hmRow($key, $hmDefs[$key]); ?>
         </div>
 
         <button type="button" class="hm-close" id="hmClose">Schließen</button>
@@ -112,8 +131,8 @@ $hmOnBoard  = basename($_SERVER['SCRIPT_NAME'] ?? '') === 'board.php';
     document.querySelectorAll('[data-hs-save]').forEach((btn) => {
         btn.addEventListener('click', async () => {
             const row = btn.closest('[data-hs-row]');
-            const value = row.querySelector('input').value;
-            const wirkung = row.querySelector('select').value;
+            const value = row.querySelector('[data-hs-input]').value;
+            const wirkung = row.querySelector('[data-hs-wirkung]').value;
             const status = row.querySelector('[data-hs-status]');
             const res = await post({ action: 'save_setting', skey: btn.dataset.hsSave, value, wirkung });
             status.textContent = res.ok ? res.text : (res.error || 'Fehler beim Speichern');

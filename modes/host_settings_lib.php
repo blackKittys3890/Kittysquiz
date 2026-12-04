@@ -1,8 +1,8 @@
 <?php
-// Version 1.0
-// Gemeinsame Helfer für das Host-Menü: Runden-Regeln je Raum speichern und abrufen.
+// Version 1.1
+// Gemeinsame Helfer für das Host-Menü: Einstellungen je Raum speichern und abrufen.
 // Jede Einstellung hat einen aktiven Wert (sval) und optional einen vorgemerkten Wert (pval),
-// der mit hs_apply_pending() zum Rundenstart übernommen wird.
+// der mit hs_apply_pending() zum nächsten Rundenstart übernommen wird.
 
 function hs_q(string $sql, array $p = []): PDOStatement {
     $s = db()->prepare($sql);
@@ -12,11 +12,20 @@ function hs_q(string $sql, array $p = []): PDOStatement {
 
 function hs_defs(): array {
     return [
-        'zeit_frage' => ['label' => 'Zeit pro Frage', 'unit' => 'Sekunden', 'min' => 5,  'max' => 120],
-        'startleben' => ['label' => 'Startleben (Der Dümmste fliegt)', 'unit' => '', 'min' => 1, 'max' => 5],
-        'startjoker' => ['label' => 'Startjoker (Eingeschult)', 'unit' => '', 'min' => 0, 'max' => 5],
-        'runden'     => ['label' => 'Anzahl der Boards (Punkte-Board)', 'unit' => '1 oder 2', 'min' => 1, 'max' => 2],
+        'zeit_frage'  => ['label' => 'Zeit pro Frage', 'unit' => 'Sekunden', 'min' => 5, 'max' => 120],
+        'startleben'  => ['label' => 'Startleben (Der Dümmste fliegt)', 'unit' => '', 'min' => 1, 'max' => 5],
+        'startjoker'  => ['label' => 'Startjoker (Eingeschult)', 'unit' => '', 'min' => 0, 'max' => 5],
+        'runden'      => ['label' => 'Anzahl der Boards (Punkte-Board)', 'unit' => '1 oder 2', 'min' => 1, 'max' => 2],
+        'sechs_modus' => ['label' => 'Sechs-Regel (Eingeschult)', 'unit' => '', 'min' => 0, 'max' => 1,
+                          'choices' => [0 => 'Nach 3 Sechsen kicken', 1 => 'Sechsen zählen']],
+        'nacht_modus' => ['label' => 'Nacht-Modus (Werwolf)', 'unit' => '', 'min' => 0, 'max' => 1,
+                          'choices' => [0 => 'Jeder handelt selbst (in der App)', 1 => 'Host führt die Nacht']],
     ];
+}
+
+// Schlüssel mit fester Auswahl (Dropdown) statt Zahlenfeld
+function hs_is_choice(string $key): bool {
+    return isset(hs_defs()[$key]['choices']);
 }
 
 function hs_mode_urls(): array {
@@ -71,7 +80,7 @@ function hs_load(int $roomId): array {
     return $out;
 }
 
-// Aktiver Wert für Spielcode: gespeicherter Wert oder der Modus-Standard
+// Aktiver Wert: gespeicherter Wert oder der Modus-Standard
 function hs_value(int $roomId, string $key, int $fallback): int {
     $r = hs_q('SELECT sval FROM kr_room_settings WHERE room_id = ? AND skey = ?', [$roomId, $key])->fetch();
     return ($r && $r['sval'] !== null) ? (int)$r['sval'] : $fallback;
@@ -89,7 +98,24 @@ function hs_save_pending(int $roomId, string $key, int $val): void {
           ON DUPLICATE KEY UPDATE pval = VALUES(pval)', [$roomId, $key, $val]);
 }
 
-// Beim Start einer neuen Runde aufrufen: vorgemerkte Werte übernehmen
+// Wirkt einen Wert direkt im laufenden Spiel des jeweiligen Modus
+function hs_sync_now(int $roomId, string $key, int $val): void {
+    try {
+        if ($key === 'sechs_modus') {
+            hs_q('UPDATE kr_ei_game SET sechs_modus = ? WHERE room_id = ?', [$val === 1 ? 'zaehlen' : 'kick', $roomId]);
+        } elseif ($key === 'nacht_modus') {
+            hs_q('UPDATE kr_ww_game SET nacht_modus = ? WHERE room_id = ?', [$val === 1 ? 'host' : 'app', $roomId]);
+        }
+    } catch (PDOException $e) {
+        // Die Tabelle des Modus fehlt noch (SQL nicht eingespielt): nichts tun
+    }
+}
+
+// Beim Start einer neuen Runde aufrufen: vorgemerkte Werte übernehmen und in den Modus schreiben
 function hs_apply_pending(int $roomId): void {
-    hs_q('UPDATE kr_room_settings SET sval = pval, pval = NULL WHERE room_id = ? AND pval IS NOT NULL', [$roomId]);
+    $rows = hs_q('SELECT skey, pval FROM kr_room_settings WHERE room_id = ? AND pval IS NOT NULL', [$roomId])->fetchAll();
+    foreach ($rows as $r) {
+        hs_q('UPDATE kr_room_settings SET sval = pval, pval = NULL WHERE room_id = ? AND skey = ?', [$roomId, $r['skey']]);
+        hs_sync_now($roomId, $r['skey'], (int)$r['pval']);
+    }
 }

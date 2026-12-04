@@ -32,7 +32,9 @@ if ($action === 'save_setting') {
     if (!isset($defs[$key])) hs_json(['ok' => false, 'error' => 'Unbekannte Einstellung'], 400);
     $def = $defs[$key];
     $val = filter_var($_POST['value'] ?? null, FILTER_VALIDATE_INT);
-    if ($val === false || $val < $def['min'] || $val > $def['max']) {
+    if (isset($def['choices'])) {
+        if ($val === false || !array_key_exists($val, $def['choices'])) hs_json(['ok' => false, 'error' => 'Bitte eine Auswahl treffen'], 400);
+    } elseif ($val === false || $val < $def['min'] || $val > $def['max']) {
         hs_json(['ok' => false, 'error' => "Bitte einen Wert zwischen {$def['min']} und {$def['max']} eingeben"], 400);
     }
     if (($_POST['wirkung'] ?? 'sofort') === 'runde') {
@@ -40,6 +42,7 @@ if ($action === 'save_setting') {
         $text = 'Gespeichert – gilt ab der nächsten Runde';
     } else {
         hs_save_now($roomId, $key, $val);
+        hs_sync_now($roomId, $key, $val);
         $text = 'Gespeichert – gilt sofort';
     }
     hs_json(['ok' => true, 'text' => $text]);

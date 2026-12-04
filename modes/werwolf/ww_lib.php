@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__DIR__) . '/host_settings_lib.php';
 // Version 1.0
 // Werwolf: Spielregeln und Auswertung. Wird von ww_api.php und ww_state.php genutzt.
 // Rollen: Werwolf, Dorfbewohner, Seherin, Hexe, Dorfmatratze (ohne Fähigkeit, wie ein Dorfbewohner).
@@ -223,6 +224,7 @@ function ww_tag_auszaehlen(int $roomId): void
             db()->prepare('UPDATE kr_ww_players SET lebt = 0 WHERE room_id = ? AND discord_id = ?')->execute([$roomId, $ausschluss]);
         }
     }
+    hs_apply_pending($roomId);
     ww_set_game($roomId, ['phase' => 'nacht', 'tag' => $tag + 1, 'letzte_tote' => '', 'ausschluss' => $ausschluss]);
     ww_pruefe_sieg($roomId);
 }

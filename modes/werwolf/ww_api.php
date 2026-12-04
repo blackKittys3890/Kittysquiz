@@ -50,6 +50,7 @@ if ($action === 'start') {
         !empty($_POST['zuschauer'])
     );
     if ($fehler !== null) ww_antwort(['ok' => false, 'fehler' => $fehler], 422);
+    hs_save_now($roomId, 'nacht_modus', ($_POST['nacht'] ?? '') === 'host' ? 1 : 0);
     ww_antwort(['ok' => true]);
 }
 
@@ -57,6 +58,7 @@ if ($action === 'nacht_modus') {
     if (!$isHost) ww_antwort(['ok' => false, 'fehler' => 'Nur der Host.'], 403);
     $modus = ($_POST['nacht'] ?? '') === 'host' ? 'host' : 'app';
     ww_set_game($roomId, ['nacht_modus' => $modus]);
+    hs_save_now($roomId, 'nacht_modus', $modus === 'host' ? 1 : 0);
     ww_antwort(['ok' => true]);
 }
 
