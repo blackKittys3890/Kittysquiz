@@ -656,7 +656,7 @@
             if (isHost && (!hostPlays() || (state.aiHost && !a.revealed))) {
                 if (!a.revealed) qButtons.append(state.aiHost ? makeBtn('✅ Confirm – Frage anzeigen', 'btn hostBtn', revealQuestion) : makeBtn('Für alle anzeigen', 'btn', revealQuestion));
                 else {
-                    if (!a.timer_started_at && !a.timerPaused) qButtons.append(makeBtn('⏱ 20s Timer starten', 'btn hostBtn', startTimer));
+                    if (!a.timer_started_at && !a.timerPaused) qButtons.append(makeBtn('⏱ ' + (a.timerSeconds || 20) + 's Timer starten', 'btn hostBtn', startTimer));
                     else if (a.timerPaused) qButtons.append(makeBtn('▶ Timer weiter', 'btn hostBtn', () => timerAction('timer_resume')));
                     else qButtons.append(makeBtn('⏸ Timer pausieren', 'btn grey', () => timerAction('timer_pause')));
                     qButtons.append(makeBtn(hostHearAll ? '🎧 Nur Dran-Team hören' : '🎧 Alle Teams hören', 'btn grey', () => { hostHearAll = !hostHearAll; applyAudio(); renderQuestion(); }));

@@ -13,6 +13,7 @@ register_shutdown_function(function () {
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once __DIR__ . '/teams.php';
+require_once dirname(__DIR__) . '/host_settings_lib.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -134,6 +135,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (!$qid) fail(400, 'noquestion');
 
+        hs_apply_pending($rid);
         q('INSERT INTO kr_active (room_id, slot, points, question_id, revealed, buzz_open, timer_used, timer_paused, tried) VALUES (?, ?, ?, ?, 0, 0, 0, 0, \'\')', [$rid, $slot, $points, $qid]);
         echo json_encode(['ok' => true]);
         exit;
@@ -420,6 +422,7 @@ if ($active) {
         'timer_started_at' => $active['timer_started_at'],
         'timerPaused' => (bool)$active['timer_paused'],
         'timerElapsed' => $elapsed,
+        'timerSeconds' => hs_value($rid, 'zeit_frage', 20),
     ];
 }
 

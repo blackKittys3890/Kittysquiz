@@ -378,7 +378,7 @@
                 timeoutPlayed = false;
             }
             // Restzeit kommt vom Server, damit Pause und Weiter auf allen Geräten stimmen
-            const left = Math.max(0, SECONDS - (a.timerElapsed || 0));
+            const left = Math.max(0, (a.timerSeconds || SECONDS) - (a.timerElapsed || 0));
             if (a.timerPaused) {
                 pausedLeft = left;
                 timerEnd = 0;
