@@ -421,7 +421,11 @@
             boardInfo.append(el('b', '', `Board ${state.round || 1}`));
             if (isHost) {
                 const roundSel = document.getElementById('roundSel');
-                if (roundSel) roundSel.value = String(state.round);
+                if (roundSel) {
+                    roundSel.value = String(state.round);
+                    const opt2 = roundSel.querySelector('option[value="2"]');
+                    if (opt2) opt2.disabled = (state.maxRound || 2) < 2;
+                }
             }
         }
         function renderBoard() {

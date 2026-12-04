@@ -15,7 +15,7 @@ function hs_defs(): array {
         'zeit_frage' => ['label' => 'Zeit pro Frage', 'unit' => 'Sekunden', 'min' => 5,  'max' => 120],
         'startleben' => ['label' => 'Startleben (Der Dümmste fliegt)', 'unit' => '', 'min' => 1, 'max' => 5],
         'startjoker' => ['label' => 'Startjoker (Eingeschult)', 'unit' => '', 'min' => 0, 'max' => 5],
-        'runden'     => ['label' => 'Anzahl der Runden', 'unit' => '0 = ohne Begrenzung', 'min' => 0, 'max' => 50],
+        'runden'     => ['label' => 'Anzahl der Boards (Punkte-Board)', 'unit' => '1 oder 2', 'min' => 1, 'max' => 2],
     ];
 }
 

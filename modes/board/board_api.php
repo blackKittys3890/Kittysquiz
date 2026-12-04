@@ -67,6 +67,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$isHost) fail(403, 'host');
         if ($room['mode'] === 'schnellmodus') fail(409, 'schnellmodus'); // Schnellmodus hat nur eine Runde
         $round = (int)($_POST['round'] ?? 1) === 2 ? 2 : 1;
+        if ($round === 2 && hs_value($rid, 'runden', 2) < 2) fail(409, 'runden'); // Host hat nur ein Board eingestellt
         q('UPDATE kr_rooms SET board_round = ? WHERE id = ?', [$round, $rid]);
         q('DELETE FROM kr_active WHERE room_id = ?', [$rid]); // Aktive Frage abbrechen
         echo json_encode(['ok' => true]);
@@ -437,6 +438,7 @@ $canPick = $isHost || ($myTeamId > 0 && $myTeamId === $turnTeamId);
 
 echo json_encode([
     'round' => $round,
+    'maxRound' => hs_value($rid, 'runden', 2),
     'teams' => $teams,
     'played' => $played,
     'active' => $activeData,
