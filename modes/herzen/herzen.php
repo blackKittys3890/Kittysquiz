@@ -83,6 +83,7 @@ db()->prepare('
 <body>
     <?php require dirname(__DIR__, 2) . '/modus_auswahl.php'; ?>
     <?php require dirname(__DIR__) . '/lobby_button.php'; ?>
+    <?php require dirname(__DIR__) . '/host_menu.php'; ?>
 
     <h1 style="margin-top: 88px;">Der Dümmste Fliegt – Raum <?= htmlspecialchars($code) ?></h1>
 

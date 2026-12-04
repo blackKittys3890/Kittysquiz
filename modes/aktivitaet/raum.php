@@ -44,6 +44,7 @@ $isHost = (string)$room['host_id'] === $me;
 </head>
 <body>
     <?php require dirname(__DIR__) . '/lobby_button.php'; ?>
+    <?php require dirname(__DIR__) . '/host_menu.php'; ?>
     <h1>Activity-Raum <span class="code"><?= htmlspecialchars($code) ?></span></h1>
     <p class="akt-info">Lade Freunde mit diesem Code ein. Ein Spieler zeichnet, pantomimt oder beschreibt, die anderen raten.</p>
     <div class="akt-karte">

@@ -86,6 +86,7 @@ db()->prepare('
 <body>
     <?php require dirname(__DIR__, 2) . '/modus_auswahl.php'; ?>
     <?php require dirname(__DIR__) . '/lobby_button.php'; ?>
+    <?php require dirname(__DIR__) . '/host_menu.php'; ?>
 
     <div class="top" style="margin-top: 88px;">
         <div><b>Hau drauf</b> · Raum <?= htmlspecialchars($code) ?></div>

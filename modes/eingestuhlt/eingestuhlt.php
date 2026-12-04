@@ -255,6 +255,7 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
 <body>
 <?php require dirname(__DIR__, 2) . '/modus_auswahl.php'; ?>
 <?php require dirname(__DIR__) . '/lobby_button.php'; ?>
+    <?php require dirname(__DIR__) . '/host_menu.php'; ?>
 <div class="planes" aria-hidden="true"></div>
 <div class="failOv" id="fail"><div class="big">DURCHGEFALLEN</div><div class="sub" id="failSub">Schade. Setz dich hin.</div></div>
 <div class="board" style="margin-top: 88px;">

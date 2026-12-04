@@ -1,0 +1,95 @@
+<?php
+// Version 1.0
+// Gemeinsame Helfer für das Host-Menü: Runden-Regeln je Raum speichern und abrufen.
+// Jede Einstellung hat einen aktiven Wert (sval) und optional einen vorgemerkten Wert (pval),
+// der mit hs_apply_pending() zum Rundenstart übernommen wird.
+
+function hs_q(string $sql, array $p = []): PDOStatement {
+    $s = db()->prepare($sql);
+    $s->execute($p);
+    return $s;
+}
+
+function hs_defs(): array {
+    return [
+        'zeit_frage' => ['label' => 'Zeit pro Frage', 'unit' => 'Sekunden', 'min' => 5,  'max' => 120],
+        'startleben' => ['label' => 'Startleben (Der Dümmste fliegt)', 'unit' => '', 'min' => 1, 'max' => 5],
+        'startjoker' => ['label' => 'Startjoker (Eingeschult)', 'unit' => '', 'min' => 0, 'max' => 5],
+        'runden'     => ['label' => 'Anzahl der Runden', 'unit' => '0 = ohne Begrenzung', 'min' => 0, 'max' => 50],
+    ];
+}
+
+function hs_mode_urls(): array {
+    return [
+        'points'       => '/modes/board/board.php',
+        'schnellmodus' => '/modes/board/board.php',
+        'hearts'       => '/modes/herzen/herzen.php',
+        'eingestuhlt'  => '/modes/eingestuhlt/eingestuhlt.php',
+        'dumm_drauf'   => '/modes/dumm_drauf/dumm_drauf.php',
+        'werwolf'      => '/modes/werwolf/werwolf.php',
+        'aktivitaet'   => '/modes/aktivitaet/raum.php',
+        'higher_lower' => '/modes/higher_lower/raum.php',
+    ];
+}
+
+function hs_mode_labels(): array {
+    return [
+        'points'       => 'Punkte-Board',
+        'hearts'       => 'Der Dümmste Fliegt',
+        'eingestuhlt'  => 'Eingeschult',
+        'schnellmodus' => 'Schnellmodus',
+        'dumm_drauf'   => 'Hau drauf',
+        'werwolf'      => 'Werwolf',
+        'aktivitaet'   => 'Activity-Raum',
+        'higher_lower' => 'Höher oder tiefer',
+    ];
+}
+
+function hs_mode_url(string $mode, string $code): string {
+    return hs_mode_urls()[$mode] . '?code=' . urlencode($code);
+}
+
+// Nur Modi, die der Host gerade wählen darf (Test-Modi und Sperren beachten)
+function hs_mode_options(): array {
+    $out = [];
+    foreach (hs_mode_labels() as $key => $label) {
+        if (function_exists('mode_selectable') && !mode_selectable($key)) continue;
+        $out[$key] = $label . (function_exists('mode_enabled') && !mode_enabled($key) ? ' (Test)' : '');
+    }
+    return $out;
+}
+
+// Alle gespeicherten Einstellungen eines Raums: skey => ['sval' => ?int, 'pval' => ?int]
+function hs_load(int $roomId): array {
+    $out = [];
+    foreach (hs_q('SELECT skey, sval, pval FROM kr_room_settings WHERE room_id = ?', [$roomId])->fetchAll() as $r) {
+        $out[$r['skey']] = [
+            'sval' => $r['sval'] === null ? null : (int)$r['sval'],
+            'pval' => $r['pval'] === null ? null : (int)$r['pval'],
+        ];
+    }
+    return $out;
+}
+
+// Aktiver Wert für Spielcode: gespeicherter Wert oder der Modus-Standard
+function hs_value(int $roomId, string $key, int $fallback): int {
+    $r = hs_q('SELECT sval FROM kr_room_settings WHERE room_id = ? AND skey = ?', [$roomId, $key])->fetch();
+    return ($r && $r['sval'] !== null) ? (int)$r['sval'] : $fallback;
+}
+
+// Sofort wirksam: aktiven Wert setzen, Vormerkung löschen
+function hs_save_now(int $roomId, string $key, int $val): void {
+    hs_q('INSERT INTO kr_room_settings (room_id, skey, sval, pval) VALUES (?, ?, ?, NULL)
+          ON DUPLICATE KEY UPDATE sval = VALUES(sval), pval = NULL', [$roomId, $key, $val]);
+}
+
+// Ab nächster Runde: nur vormerken
+function hs_save_pending(int $roomId, string $key, int $val): void {
+    hs_q('INSERT INTO kr_room_settings (room_id, skey, pval) VALUES (?, ?, ?)
+          ON DUPLICATE KEY UPDATE pval = VALUES(pval)', [$roomId, $key, $val]);
+}
+
+// Beim Start einer neuen Runde aufrufen: vorgemerkte Werte übernehmen
+function hs_apply_pending(int $roomId): void {
+    hs_q('UPDATE kr_room_settings SET sval = pval, pval = NULL WHERE room_id = ? AND pval IS NOT NULL', [$roomId]);
+}
