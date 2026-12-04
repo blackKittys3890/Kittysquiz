@@ -26,7 +26,17 @@ $tables = [
     'kr_dd_game', 'kr_dd_used',
     'kr_ei_answers', 'kr_ei_game', 'kr_ei_players', 'kr_ei_spies', 'kr_ei_schild', 'kr_ei_strokes', 'kr_ei_used',
     'kr_hearts_answers', 'kr_hearts_game', 'kr_hearts_players', 'kr_hearts_votes',
+    'kr_ww_aktionen', 'kr_ww_stimmen', 'kr_ww_players', 'kr_ww_game',
+    'kr_slf_antworten', 'kr_slf_punkte', 'kr_slf_game',
+    'kr_hl_tipps', 'kr_hl_punkte', 'kr_hl_state',
+    'kr_aktivitaet_punkte', 'kr_aktivitaet_state',
+    'kr_room_settings',
 ];
+try {
+    db()->prepare('DELETE FROM kr_slf_stimmen WHERE antwort_id IN (SELECT id FROM kr_slf_antworten WHERE room_id = ?)')->execute([(int)$roomId]);
+} catch (PDOException $e) {
+    // Tabelle fehlt: überspringen
+}
 foreach ($tables as $table) {
     try {
         db()->prepare("DELETE FROM {$table} WHERE room_id = ?")->execute([(int)$roomId]);

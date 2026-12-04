@@ -15,6 +15,11 @@ const ROOM_TABLES = [
     'kr_dd_game', 'kr_dd_used',
     'kr_ei_answers', 'kr_ei_game', 'kr_ei_players', 'kr_ei_spies', 'kr_ei_schild', 'kr_ei_strokes', 'kr_ei_used',
     'kr_hearts_answers', 'kr_hearts_game', 'kr_hearts_players', 'kr_hearts_votes',
+    'kr_ww_aktionen', 'kr_ww_stimmen', 'kr_ww_players', 'kr_ww_game',
+    'kr_slf_antworten', 'kr_slf_punkte', 'kr_slf_game',
+    'kr_hl_tipps', 'kr_hl_punkte', 'kr_hl_state',
+    'kr_aktivitaet_punkte', 'kr_aktivitaet_state',
+    'kr_room_settings',
 ];
 
 // Nur über Cronjob / Kommandozeile oder mit gültigem Schlüssel aufrufbar
@@ -46,6 +51,15 @@ if (!$ids) {
 }
 
 $placeholders = implode(',', array_fill(0, count($ids), '?'));
+
+// Stimmen haben keine room_id: sie hängen an den Antworten
+try {
+    $del = $pdo->prepare("DELETE FROM kr_slf_stimmen WHERE antwort_id IN (SELECT id FROM kr_slf_antworten WHERE room_id IN ({$placeholders}))");
+    $del->execute($ids);
+    echo "kr_slf_stimmen: " . $del->rowCount() . " Zeilen gelöscht\n";
+} catch (PDOException $e) {
+    echo "kr_slf_stimmen: übersprungen (" . $e->getCode() . ")\n";
+}
 
 foreach (ROOM_TABLES as $table) {
     try {
