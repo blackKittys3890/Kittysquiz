@@ -28,7 +28,7 @@ function friend_row(string $a, string $b): ?array
 // Spielmodus-Name und Seite, wie in der Lobby
 function mode_label(string $m): string
 {
-    return ['points' => 'Punkte-Board', 'hearts' => 'Der Dümmste fliegt', 'eingestuhlt' => 'Eingeschult', 'dumm_drauf' => 'Hau drauf', 'werwolf' => 'Werwolf', 'higher_lower' => 'Höher oder tiefer', 'aktivitaet' => 'Activity'][$m] ?? 'einem Spielmodus';
+    return ['points' => 'Punkte-Board', 'hearts' => 'Der Dümmste fliegt', 'eingestuhlt' => 'Eingeschult', 'dumm_drauf' => 'Hau drauf', 'werwolf' => 'Werwolf', 'stadt_land_fluss' => 'Stadt Land Fluss', 'higher_lower' => 'Höher oder tiefer', 'aktivitaet' => 'Activity'][$m] ?? 'einem Spielmodus';
 }
 
 function mode_page(string $m): string

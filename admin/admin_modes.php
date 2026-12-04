@@ -18,6 +18,7 @@ $modes = [
     'eingestuhlt' => 'Eingeschult',
     'dumm_drauf' => 'Hau drauf',
         'werwolf' => 'Werwolf',
+        'stadt_land_fluss' => 'Stadt Land Fluss',
     'schnellmodus' => 'Schnellmodus (Punkte-Board)',
 ];
 
