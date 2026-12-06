@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Host-Menü: speichert Runden-Regeln und wechselt den Modus. Nur der Host darf das.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
@@ -39,11 +39,11 @@ if ($action === 'save_setting') {
     }
     if (($_POST['wirkung'] ?? 'sofort') === 'runde') {
         hs_save_pending($roomId, $key, $val);
-        $text = 'Gespeichert – gilt ab der nächsten Runde';
+        $text = t('hm.gespeichert_runde');
     } else {
         hs_save_now($roomId, $key, $val);
         hs_sync_now($roomId, $key, $val);
-        $text = 'Gespeichert – gilt sofort';
+        $text = t('hm.gespeichert_sofort');
     }
     hs_json(['ok' => true, 'text' => $text]);
 }

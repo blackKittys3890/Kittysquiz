@@ -1,9 +1,10 @@
 <?php
-// Version 1.1
+// Version 1.2
 // Gemeinsames Host-Menü, oben rechts neben der Lobby, in allen Spielmodi.
 // Erwartet: $room (mit id, mode), $code, $isHost. Nur für den Host sichtbar.
 if (!isset($room, $isHost, $code) || !$isHost) return;
 require_once __DIR__ . '/host_settings_lib.php';
+require_once dirname(__DIR__) . '/i18n.php';
 
 $hmRoomId   = (int)$room['id'];
 $hmCurrent  = $room['mode'] ?? 'points';
@@ -22,7 +23,8 @@ $hmRow = function (string $key, array $def) use ($hmSaved) {
     $label = htmlspecialchars($def['label']) . ($def['unit'] !== '' ? ' (' . htmlspecialchars($def['unit']) . ')' : '');
     $pendText = '';
     if ($pend !== null) {
-        $pendText = 'Vorgemerkt: ' . (isset($def['choices']) ? htmlspecialchars($def['choices'][$pend] ?? '') : (int)$pend) . ' (ab nächster Runde)';
+        $wert = isset($def['choices']) ? htmlspecialchars($def['choices'][$pend] ?? '') : (int)$pend;
+        $pendText = t('hm.vorgemerkt', ['wert' => $wert]);
     }
     ?>
     <div class="hm-row" data-hs-row>
@@ -34,13 +36,13 @@ $hmRow = function (string $key, array $def) use ($hmSaved) {
                 <?php endforeach; ?>
             </select>
         <?php else: ?>
-            <input type="number" id="hs_<?= $key ?>" data-hs-input min="<?= $def['min'] ?>" max="<?= $def['max'] ?>" value="<?= $shown ?? '' ?>" placeholder="Standard">
+            <input type="number" id="hs_<?= $key ?>" data-hs-input min="<?= $def['min'] ?>" max="<?= $def['max'] ?>" value="<?= $shown ?? '' ?>" placeholder="<?= htmlspecialchars(t('hm.standard')) ?>">
         <?php endif; ?>
         <select data-hs-wirkung>
-            <option value="sofort">sofort</option>
-            <option value="runde">ab nächster Runde</option>
+            <option value="sofort"><?= t('hm.sofort') ?></option>
+            <option value="runde"><?= t('hm.naechste') ?></option>
         </select>
-        <button type="button" data-hs-save="<?= $key ?>">Speichern</button>
+        <button type="button" data-hs-save="<?= $key ?>"><?= t('hm.speichern') ?></button>
         <div class="hm-status" data-hs-status><?= $pendText ?></div>
     </div>
     <?php
@@ -63,51 +65,51 @@ $hmRow = function (string $key, array $def) use ($hmSaved) {
     .hm-close { margin-top: 10px; width: 100%; }
 </style>
 
-<button class="hm-open" id="hmOpen" type="button">☰ Host-Menü</button>
+<button class="hm-open" id="hmOpen" type="button"><?= t('hm.oeffnen') ?></button>
 
 <div class="hm-overlay" id="hmOverlay">
     <div class="hm-box">
-        <h3>Host-Menü – Raum <?= $hmCode ?></h3>
+        <h3><?= htmlspecialchars(t('hm.titel', ['code' => $code])) ?></h3>
 
         <div class="hm-sec">
-            <h4>Modus wechseln</h4>
+            <h4><?= t('hm.modus') ?></h4>
             <div class="hm-row">
                 <select id="hmModeSel">
                     <?php foreach ($hmModes as $key => $label): ?>
                         <option value="<?= htmlspecialchars($key) ?>" <?= $key === $hmCurrent ? 'selected' : '' ?>><?= htmlspecialchars($label) ?></option>
                     <?php endforeach; ?>
                 </select>
-                <button type="button" id="hmModeBtn">Wechseln</button>
+                <button type="button" id="hmModeBtn"><?= t('hm.modus_knopf') ?></button>
             </div>
         </div>
 
         <div class="hm-sec">
-            <h4>Spieler, Teams, Punkte</h4>
+            <h4><?= t('hm.spieler') ?></h4>
             <?php if ($hmOnBoard): ?>
                 <div class="hm-row">
-                    <button type="button" id="hmTeamsBtn">Teams und Punkte öffnen</button>
+                    <button type="button" id="hmTeamsBtn"><?= t('hm.teams_oeffnen') ?></button>
                 </div>
             <?php else: ?>
-                <div class="hm-hint">Teams und Punkte werden im Punkte-Board verwaltet.</div>
+                <div class="hm-hint"><?= t('hm.nur_board') ?></div>
                 <div class="hm-row">
-                    <button type="button" id="hmBoardBtn">Zum Punkte-Board wechseln</button>
+                    <button type="button" id="hmBoardBtn"><?= t('hm.zum_board') ?></button>
                 </div>
             <?php endif; ?>
         </div>
 
         <div class="hm-sec">
-            <h4>Runden-Regeln</h4>
-            <div class="hm-hint">Wähle je Einstellung, ob sie sofort oder erst ab der nächsten Runde gilt.</div>
+            <h4><?= t('hm.runden') ?></h4>
+            <div class="hm-hint"><?= t('hm.runden_hinweis') ?></div>
             <?php foreach (['zeit_frage', 'startleben', 'startjoker', 'runden'] as $key) $hmRow($key, $hmDefs[$key]); ?>
         </div>
 
         <div class="hm-sec">
-            <h4>Modus-Optionen</h4>
-            <div class="hm-hint">Wirken nur im jeweiligen Modus.</div>
+            <h4><?= t('hm.optionen') ?></h4>
+            <div class="hm-hint"><?= t('hm.optionen_hinweis') ?></div>
             <?php foreach (['sechs_modus', 'nacht_modus'] as $key) $hmRow($key, $hmDefs[$key]); ?>
         </div>
 
-        <button type="button" class="hm-close" id="hmClose">Schließen</button>
+        <button type="button" class="hm-close" id="hmClose"><?= t('hm.schliessen') ?></button>
     </div>
 </div>
 
@@ -116,6 +118,7 @@ $hmRow = function (string $key, array $def) use ($hmSaved) {
     const ov = document.getElementById('hmOverlay');
     const api = <?= json_encode($hmApi) ?>;
     const current = <?= json_encode($hmCurrent) ?>;
+    const TX = <?= json_encode(t_gruppe('hm.')) ?>;
 
     async function post(data) {
         const fd = new FormData();
@@ -135,7 +138,7 @@ $hmRow = function (string $key, array $def) use ($hmSaved) {
             const wirkung = row.querySelector('[data-hs-wirkung]').value;
             const status = row.querySelector('[data-hs-status]');
             const res = await post({ action: 'save_setting', skey: btn.dataset.hsSave, value, wirkung });
-            status.textContent = res.ok ? res.text : (res.error || 'Fehler beim Speichern');
+            status.textContent = res.ok ? res.text : (res.error || TX.fehler);
         });
     });
 
@@ -143,9 +146,9 @@ $hmRow = function (string $key, array $def) use ($hmSaved) {
     document.getElementById('hmModeBtn').addEventListener('click', async () => {
         if (modeSel.value === current) return;
         const name = modeSel.options[modeSel.selectedIndex].text;
-        if (!confirm('Wirklich in den Modus "' + name + '" wechseln? Das aktuelle Spiel wird verlassen.')) return;
+        if (!confirm(TX.bestaetigen_modus.replace('{name}', name))) return;
         const res = await post({ action: 'switch_mode', switch_mode: modeSel.value });
-        if (res.ok) window.location.href = res.redirect; else alert(res.error || 'Fehler beim Wechseln');
+        if (res.ok) window.location.href = res.redirect; else alert(res.error || TX.fehler);
     });
 
     const teams = document.getElementById('hmTeamsBtn');
@@ -156,9 +159,9 @@ $hmRow = function (string $key, array $def) use ($hmSaved) {
 
     const boardBtn = document.getElementById('hmBoardBtn');
     if (boardBtn) boardBtn.addEventListener('click', async () => {
-        if (!confirm('Wirklich in den Modus "Punkte-Board" wechseln? Das aktuelle Spiel wird verlassen.')) return;
+        if (!confirm(TX.bestaetigen_board)) return;
         const res = await post({ action: 'switch_mode', switch_mode: 'points' });
-        if (res.ok) window.location.href = res.redirect; else alert(res.error || 'Fehler beim Wechseln');
+        if (res.ok) window.location.href = res.redirect; else alert(res.error || TX.fehler);
     });
 })();
 </script>

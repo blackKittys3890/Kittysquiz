@@ -1,9 +1,11 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Stadt Land Fluss: Raum-Seite. Ohne Code wird ein neuer Raum angelegt.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
+require_once dirname(__DIR__, 2) . '/i18n.php';
+kr_lang(); // Sprache früh festlegen, damit das Cookie noch gesetzt werden kann
 
 $user = $_SESSION['discord_user'] ?? null;
 if (!$user) { header('Location: /index.php'); exit; }
@@ -30,12 +32,12 @@ $isHost = (string)$room['host_id'] === $me;
 $codeEsc = htmlspecialchars($code, ENT_QUOTES);
 ?>
 <!DOCTYPE html>
-<html lang="de">
+<html lang="<?= kr_lang() ?>">
 <head>
     <meta charset="UTF-8">
     <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Stadt Land Fluss <?= $codeEsc ?> – KittysQuiz</title>
+    <title><?= t('slf.titel') ?> <?= $codeEsc ?> – KittysQuiz</title>
     <link rel="stylesheet" href="/css/theme.css?v=1">
     <style>
         body { margin: 0; font-family: system-ui, sans-serif; color: #fff; background: #1a0f2e; }
@@ -76,15 +78,16 @@ $codeEsc = htmlspecialchars($code, ENT_QUOTES);
     <?php require dirname(__DIR__) . '/host_menu.php'; ?>
 
     <div class="wrap">
-        <h1>Stadt Land Fluss – Raum <?= $codeEsc ?></h1>
+        <h1><?= t('slf.titel') ?> – <?= t('slf.raum') ?> <?= $codeEsc ?></h1>
+        <div class="hinweis"><?= kr_sprach_umschalter() ?></div>
 
         <div class="karte kopf">
             <div>
-                <div class="hinweis">Buchstabe</div>
+                <div class="hinweis"><?= t('slf.buchstabe') ?></div>
                 <div class="buchstabe" id="buchstabe">–</div>
             </div>
             <div>
-                <div class="phase" id="phaseText">Lädt …</div>
+                <div class="phase" id="phaseText"><?= t('slf.laedt') ?></div>
                 <div class="countdown" id="countdown"></div>
                 <div class="hinweis" id="rundeText"></div>
             </div>
@@ -93,37 +96,37 @@ $codeEsc = htmlspecialchars($code, ENT_QUOTES);
 
         <?php if ($isHost): ?>
         <div class="karte" id="hostPanel">
-            <div class="kat-titel">Kategorien für die nächste Runde</div>
-            <div class="hinweis">Eine pro Zeile oder mit Komma getrennt, 1 bis 12 Stück.</div>
+            <div class="kat-titel"><?= t('slf.kat_titel') ?></div>
+            <div class="hinweis"><?= t('slf.kat_hinweis') ?></div>
             <textarea class="kats" id="katInput" placeholder="Stadt&#10;Land&#10;Fluss&#10;Tier&#10;Name&#10;Essen"></textarea>
-            <div style="margin-top:8px"><button class="btn gold" id="startBtn" type="button">Runde starten</button></div>
+            <div style="margin-top:8px"><button class="btn gold" id="startBtn" type="button"><?= t('slf.starten') ?></button></div>
             <div class="status" id="hostStatus"></div>
         </div>
         <?php endif; ?>
 
         <div class="karte" id="schreibPanel" style="display:none">
-            <div class="kat-titel">Deine Antworten</div>
+            <div class="kat-titel"><?= t('slf.antworten') ?></div>
             <div id="felder"></div>
             <div style="margin-top:10px; display:flex; gap:10px; align-items:center">
-                <button class="btn rot" id="stoppBtn" type="button">STOPP</button>
-                <span class="hinweis">Wer stoppt, lässt die anderen noch 10 Sekunden schreiben.</span>
+                <button class="btn rot" id="stoppBtn" type="button"><?= t('slf.stopp') ?></button>
+                <span class="hinweis"><?= t('slf.stopp_hinweis') ?></span>
             </div>
             <div class="status" id="saveStatus"></div>
         </div>
 
         <div class="karte" id="abstimmPanel" style="display:none">
-            <div class="kat-titel">Abstimmung</div>
-            <div class="hinweis">Gib jeder fremden Antwort ein Daumen hoch oder runter. Eine Antwort gilt, wenn sie mehr Hoch- als Runterstimmen hat.</div>
+            <div class="kat-titel"><?= t('slf.abstimmung') ?></div>
+            <div class="hinweis"><?= t('slf.abstimmung_hinweis') ?></div>
             <div id="abstimmListe"></div>
         </div>
 
         <div class="karte" id="ergebnisPanel" style="display:none">
-            <div class="kat-titel">Ergebnis der Runde</div>
+            <div class="kat-titel"><?= t('slf.ergebnis') ?></div>
             <div id="ergebnisListe"></div>
         </div>
 
         <div class="karte">
-            <div class="kat-titel">Punkte</div>
+            <div class="kat-titel"><?= t('slf.punkte') ?></div>
             <table class="punkte" id="punkteTabelle"></table>
         </div>
     </div>
@@ -133,6 +136,7 @@ $codeEsc = htmlspecialchars($code, ENT_QUOTES);
     const CODE = <?= json_encode($code) ?>;
     const ME_HOST = <?= json_encode($isHost) ?>;
     const API = '/modes/stadt_land_fluss/slf_api.php?code=' + encodeURIComponent(CODE);
+    const TX = <?= json_encode(t_gruppe('slf.')) ?>;
 
     let S = null;
     let lastRunde = -1;
@@ -165,7 +169,7 @@ $codeEsc = htmlspecialchars($code, ENT_QUOTES);
     async function speichern() {
         if (!S || !['schreiben', 'stopp'].includes(S.phase)) return true;
         const res = await call('antwort', { antworten: JSON.stringify(sammeln()) });
-        $('saveStatus').textContent = res.ok ? 'Gespeichert' : ('Fehler: ' + (res.error || '?'));
+        $('saveStatus').textContent = res.ok ? TX.gespeichert : (TX.fehler + ': ' + (res.error || '?'));
         return res.ok;
     }
     function eingabeGeaendert() {
@@ -196,18 +200,11 @@ $codeEsc = htmlspecialchars($code, ENT_QUOTES);
     function render() {
         if (!S) return;
         $('buchstabe').textContent = S.buchstabe || '–';
-        const phasen = {
-            lobby: 'Warten auf den Start',
-            schreiben: 'Alle schreiben jetzt',
-            stopp: 'Gestoppt – letzte Sekunden',
-            abstimmung: 'Abstimmung läuft',
-            auswertung: 'Auswertung',
-        };
-        $('phaseText').textContent = phasen[S.phase] || S.phase;
-        $('rundeText').textContent = S.runde ? ('Runde ' + S.runde) : '';
+        $('phaseText').textContent = TX['phase.' + S.phase] || S.phase;
+        $('rundeText').textContent = S.runde ? TX.runde.replace('{nr}', S.runde) : '';
 
         if (S.phase === 'stopp') {
-            $('countdown').textContent = S.restSek + ' s';
+            $('countdown').textContent = S.restSek + ' ' + TX.s;
         } else {
             $('countdown').textContent = '';
         }
@@ -222,7 +219,7 @@ $codeEsc = htmlspecialchars($code, ENT_QUOTES);
                 const b = document.createElement('button');
                 b.className = 'btn gold';
                 b.type = 'button';
-                b.textContent = 'Auswerten';
+                b.textContent = TX.auswerten;
                 b.addEventListener('click', async () => {
                     const r = await call('auswerten');
                     if (!r.ok) alert(r.error);
@@ -274,8 +271,8 @@ $codeEsc = htmlspecialchars($code, ENT_QUOTES);
                 zeile.className = 'antw' + (a.eigene ? ' eigene' : '');
                 const passt = S.buchstabe && a.antwort.toUpperCase().startsWith(S.buchstabe);
                 zeile.innerHTML = '<div class="text">' + esc(a.antwort) +
-                    (passt ? '' : ' <span class="hinweis">(passt nicht zum Buchstaben)</span>') +
-                    '<div class="name">' + esc(a.name) + (a.eigene ? ' (du)' : '') + ' · ▲ ' + a.up + ' ▼ ' + a.down + '</div></div>';
+                    (passt ? '' : ' <span class="hinweis">' + TX.passt_nicht + '</span>') +
+                    '<div class="name">' + esc(a.name) + (a.eigene ? ' ' + TX.du : '') + ' · ▲ ' + a.up + ' ▼ ' + a.down + '</div></div>';
                 if (!a.eigene) {
                     const v = document.createElement('div');
                     v.className = 'votes';
@@ -296,7 +293,7 @@ $codeEsc = htmlspecialchars($code, ENT_QUOTES);
                 box.appendChild(zeile);
             });
         });
-        if (!box.innerHTML) box.innerHTML = '<div class="hinweis">Keine Antworten abgegeben.</div>';
+        if (!box.innerHTML) box.innerHTML = '<div class="hinweis">' + TX.keine_antworten + '</div>';
     }
 
     async function vote(id, wert) {
@@ -324,7 +321,7 @@ $codeEsc = htmlspecialchars($code, ENT_QUOTES);
                 box.appendChild(zeile);
             });
         });
-        if (!box.innerHTML) box.innerHTML = '<div class="hinweis">Keine Antworten abgegeben.</div>';
+        if (!box.innerHTML) box.innerHTML = '<div class="hinweis">' + TX.keine_antworten + '</div>';
     }
 
     function renderPunkte() {
@@ -332,7 +329,7 @@ $codeEsc = htmlspecialchars($code, ENT_QUOTES);
         t.innerHTML = '';
         (S.punkte || []).forEach((p) => {
             const tr = document.createElement('tr');
-            tr.innerHTML = '<td>' + esc(p.name) + (p.eigene ? ' (du)' : '') + '</td><td style="text-align:right"><b>' + p.punkte + '</b></td>';
+            tr.innerHTML = '<td>' + esc(p.name) + (p.eigene ? ' ' + TX.du : '') + '</td><td style="text-align:right"><b>' + p.punkte + '</b></td>';
             t.appendChild(tr);
         });
     }
@@ -356,7 +353,7 @@ $codeEsc = htmlspecialchars($code, ENT_QUOTES);
     if (ME_HOST && $('startBtn')) {
         $('startBtn').addEventListener('click', async () => {
             const r = await call('start', { kategorien: $('katInput').value });
-            $('hostStatus').textContent = r.ok ? 'Runde gestartet' : ('Fehler: ' + (r.error || '?'));
+            $('hostStatus').textContent = r.ok ? TX.gestartet : (TX.fehler + ': ' + (r.error || '?'));
             if (r.ok) $('katInput').value = '';
             refresh();
         });

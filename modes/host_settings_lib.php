@@ -1,5 +1,6 @@
 <?php
-// Version 1.1
+// Version 1.2
+require_once dirname(__DIR__) . '/i18n.php';
 // Gemeinsame Helfer für das Host-Menü: Einstellungen je Raum speichern und abrufen.
 // Jede Einstellung hat einen aktiven Wert (sval) und optional einen vorgemerkten Wert (pval),
 // der mit hs_apply_pending() zum nächsten Rundenstart übernommen wird.
@@ -12,14 +13,14 @@ function hs_q(string $sql, array $p = []): PDOStatement {
 
 function hs_defs(): array {
     return [
-        'zeit_frage'  => ['label' => 'Zeit pro Frage', 'unit' => 'Sekunden', 'min' => 5, 'max' => 120],
-        'startleben'  => ['label' => 'Startleben (Der Dümmste fliegt)', 'unit' => '', 'min' => 1, 'max' => 5],
-        'startjoker'  => ['label' => 'Startjoker (Eingeschult)', 'unit' => '', 'min' => 0, 'max' => 5],
-        'runden'      => ['label' => 'Anzahl der Boards (Punkte-Board)', 'unit' => '1 oder 2', 'min' => 1, 'max' => 2],
-        'sechs_modus' => ['label' => 'Sechs-Regel (Eingeschult)', 'unit' => '', 'min' => 0, 'max' => 1,
-                          'choices' => [0 => 'Nach 3 Sechsen kicken', 1 => 'Sechsen zählen']],
-        'nacht_modus' => ['label' => 'Nacht-Modus (Werwolf)', 'unit' => '', 'min' => 0, 'max' => 1,
-                          'choices' => [0 => 'Jeder handelt selbst (in der App)', 1 => 'Host führt die Nacht']],
+        'zeit_frage'  => ['label' => t('hs.zeit_frage'), 'unit' => t('hs.sekunden'), 'min' => 5, 'max' => 120],
+        'startleben'  => ['label' => t('hs.startleben'), 'unit' => '', 'min' => 1, 'max' => 5],
+        'startjoker'  => ['label' => t('hs.startjoker'), 'unit' => '', 'min' => 0, 'max' => 5],
+        'runden'      => ['label' => t('hs.boards'), 'unit' => t('hs.boards_wert'), 'min' => 1, 'max' => 2],
+        'sechs_modus' => ['label' => t('hs.sechs'), 'unit' => '', 'min' => 0, 'max' => 1,
+                          'choices' => [0 => t('hs.sechs_0'), 1 => t('hs.sechs_1')]],
+        'nacht_modus' => ['label' => t('hs.nacht'), 'unit' => '', 'min' => 0, 'max' => 1,
+                          'choices' => [0 => t('hs.nacht_0'), 1 => t('hs.nacht_1')]],
     ];
 }
 
