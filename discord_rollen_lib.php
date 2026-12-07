@@ -1,5 +1,5 @@
 <?php
-// Version 1.1
+// Version 1.2
 // Discord-Rollen: Verifiziert und Discord bei Discord-Verknüpfung, Google, Vector, Lehrer, VIP und Premium nach Badge.
 // Fällt ein Badge weg oder wird die Verknüpfung getrennt, werden die Rollen wieder entfernt.
 // Badges kommen aus user_badges() in auth.php; Premium läuft automatisch ab, deshalb gibt es einen täglichen Abgleich.
@@ -31,8 +31,13 @@ function discord_rolle_aendern(string $discordId, string $roleId, bool $vergeben
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_TIMEOUT        => 8,
     ]);
-    curl_exec($ch);
+    $antwort = curl_exec($ch);
+    $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
     curl_close($ch);
+    // 204 = erledigt. Alles andere steht im Server-Fehlerprotokoll, damit man die Ursache sieht.
+    if ($code !== 204) {
+        error_log('KittysQuiz Discord-Rolle ' . $roleId . ' fuer ' . $discordId . ': HTTP ' . $code . ' ' . substr((string)$antwort, 0, 200));
+    }
 }
 
 // Die numerische Discord-Kennung eines Kontos (Google-, Vector- und lokale Kennungen sind keine Discord-IDs)
@@ -55,7 +60,10 @@ function discord_rollen_entfernen(string $discordId): void
 // Rollen nach Verknüpfung und Badges eines Profils abgleichen
 function discord_rollen_sync(string $profilKey): void
 {
-    if (!discord_rollen_bereit()) return;
+    if (!discord_rollen_bereit()) {
+        error_log('KittysQuiz Discord-Rollen: DISCORD_GUILD_ID oder DISCORD_BOT_TOKEN fehlen in config.php');
+        return;
+    }
     $discordId = discord_id_fuer($profilKey);
     if ($discordId === null) return; // ohne Discord-Verknüpfung keine Rollen
 

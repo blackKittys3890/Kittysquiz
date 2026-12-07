@@ -1,5 +1,5 @@
 <?php
-// Version 2.2
+// Version 2.3
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
@@ -21,8 +21,12 @@ function kittys_discord_beitreten(string $accessToken, string $userId): void
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_TIMEOUT        => 8,
     ]);
-    curl_exec($ch); // 201 = hinzugefügt, 204 = war schon Mitglied; Fehler stoppen die Anmeldung nicht
+    $antwort = curl_exec($ch); // 201 = hinzugefügt, 204 = war schon Mitglied; Fehler stoppen die Anmeldung nicht
+    $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
     curl_close($ch);
+    if ($code !== 201 && $code !== 204) {
+        error_log('KittysQuiz Discord-Beitritt fuer ' . $userId . ': HTTP ' . $code . ' ' . substr((string)$antwort, 0, 200));
+    }
 }
 
 // 1. State prüfen (Schutz gegen CSRF)
@@ -136,4 +140,4 @@ $target = $_SESSION['after_login'] ?? 'lobby.php';
 unset($_SESSION['after_login']);
 header('Location: ' . $target);
 exit;
-// Version 2.2
+// Version 2.3
