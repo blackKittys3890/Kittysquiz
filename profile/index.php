@@ -1,5 +1,5 @@
 <?php
-// Version 1.34
+// Version 1.35
 // Profil: Konto-Übersicht, E-Mail ändern (mit Bestätigung), Passwort ändern (nur lokal), Konto löschen.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
@@ -8,6 +8,7 @@ require_once dirname(__DIR__) . '/invite/mail_helper.php';
 require_once dirname(__DIR__) . '/referral_lib.php';
 require_once dirname(__DIR__) . '/achievements_lib.php';
 require_once dirname(__DIR__) . '/i18n.php';
+require_once dirname(__DIR__) . '/discord_rollen_lib.php';
 kr_lang();
 
 $user = $_SESSION['discord_user'] ?? null;
@@ -221,6 +222,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $store = $valid ? implode(',', $valid) : null;
             db()->prepare('UPDATE kr_profiles SET badge = ? WHERE user_key = ?')->execute([$store, $key]);
+            discord_rollen_sync($key);
             $profile['badge'] = $store;
             $msg = t('prof.badge_ok');
         }
@@ -274,6 +276,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $err = t('prof.trennen_nicht');
         } else {
             db()->prepare('DELETE FROM kr_links WHERE login_key = ? AND profile_key = ?')->execute([$login, $key]);
+            if (ctype_digit((string)$login)) discord_rollen_entfernen((string)$login);
             $msg = t('prof.getrennt');
         }
     }

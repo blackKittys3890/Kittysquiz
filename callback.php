@@ -1,8 +1,9 @@
 <?php
-// Version 2.1
+// Version 2.2
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/discord_rollen_lib.php';
 
 // Discord-Server beitreten: nur wenn der Nutzer im Discord-Bildschirm zugestimmt hat (Berechtigung guilds.join).
 // Der Zugriffs-Token wird nur für diesen einen Aufruf genutzt und nicht gespeichert.
@@ -97,6 +98,7 @@ $discordAvatarUrl = !empty($discordUser['avatar'])
 if (($_SESSION['link_mode'] ?? '') === 'discord' && !empty($_SESSION['discord_user'])) {
     unset($_SESSION['link_mode']);
     $_SESSION['profile_msg'] = auth_link_login($loginKey, $discordAvatarUrl);
+    discord_rollen_sync((string)$_SESSION['discord_user']['id']);
     header('Location: /profile/index.php');
     exit;
 }
@@ -122,6 +124,7 @@ $_SESSION['begruessung'] = (string)($_SESSION['discord_user']['name'] ?? $_SESSI
 // E-Mail von Discord übernehmen (nur wenn bestätigt und frei)
 $key = $main;
 auth_store_provider_email($key, (string)($discordUser['email'] ?? ''), !empty($discordUser['verified']));
+discord_rollen_sync($key);
 
 // Angemeldet bleiben, wenn im Formular gewählt
 if (remember_wanted()) {
@@ -133,4 +136,4 @@ $target = $_SESSION['after_login'] ?? 'lobby.php';
 unset($_SESSION['after_login']);
 header('Location: ' . $target);
 exit;
-// Version 2.1
+// Version 2.2
