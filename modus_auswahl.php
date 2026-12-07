@@ -1,8 +1,9 @@
 <?php
-// Version 1.7
+// Version 1.8
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 // modus_auswahl.php
+require_once __DIR__ . '/i18n.php';
 if (!isset($room) || !isset($isHost) || !$isHost) return;
 
 $code = $room['code'] ?? strtoupper($_GET['code'] ?? '');
@@ -56,18 +57,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mode'])) {
 </style>
 
 <form method="POST" class="mode-switch-box" id="modeForm">
-    <span style="font-size:14px; color:#fff;">Modus:</span>
+    <span style="font-size:14px; color:#fff;"><?= htmlspecialchars(t('modus.label')) ?></span>
     <?php require_once __DIR__ . '/db.php'; require_once __DIR__ . '/auth.php'; ?>
 <select name="switch_mode" id="globalModeSel">
-        <?php if (mode_selectable('points')): ?><option value="points" <?= $currentMode === 'points' ? 'selected' : '' ?>>Punkte-Board<?= (!mode_enabled('points') ? ' (Test)' : '') ?></option><?php endif; ?>
-        <?php if (mode_selectable('hearts')): ?><option value="hearts" <?= $currentMode === 'hearts' ? 'selected' : '' ?>>Der Dümmste Fliegt<?= (!mode_enabled('hearts') ? ' (Test)' : '') ?></option><?php endif; ?>
-        <?php if (mode_selectable('eingestuhlt')): ?><option value="eingestuhlt" <?= $currentMode === 'eingestuhlt' ? 'selected' : '' ?>>Eingeschult<?= (!mode_enabled('eingestuhlt') ? ' (Test)' : '') ?></option><?php endif; ?>
-        <?php if (mode_selectable('schnellmodus')): ?><option value="schnellmodus" <?= $currentMode === 'schnellmodus' ? 'selected' : '' ?>>Schnellmodus<?= (!mode_enabled('schnellmodus') ? ' (Test)' : '') ?></option><?php endif; ?>
-        <?php if (mode_selectable('dumm_drauf')): ?><option value="dumm_drauf" <?= $currentMode === 'dumm_drauf' ? 'selected' : '' ?>>Hau drauf<?= (!mode_enabled('dumm_drauf') ? ' (Test)' : '') ?></option><?php endif; ?>
-        <?php if (mode_selectable('werwolf')): ?><option value="werwolf" <?= $currentMode === 'werwolf' ? 'selected' : '' ?>>Werwolf<?= (!mode_enabled('werwolf') ? ' (Test)' : '') ?></option><?php endif; ?>
-        <?php if (mode_selectable('stadt_land_fluss')): ?><option value="stadt_land_fluss" <?= $currentMode === 'stadt_land_fluss' ? 'selected' : '' ?>>Stadt Land Fluss<?= (!mode_enabled('stadt_land_fluss') ? ' (Test)' : '') ?></option><?php endif; ?>
-        <?php if (mode_selectable('aktivitaet')): ?><option value="aktivitaet" <?= $currentMode === 'aktivitaet' ? 'selected' : '' ?>>Activity-Raum<?= (!mode_enabled('aktivitaet') ? ' (Test)' : '') ?></option><?php endif; ?>
-        <?php if (mode_selectable('higher_lower')): ?><option value="higher_lower" <?= $currentMode === 'higher_lower' ? 'selected' : '' ?>>Höher oder tiefer<?= (!mode_enabled('higher_lower') ? ' (Test)' : '') ?></option><?php endif; ?>
+        <?php if (mode_selectable('points')): ?><option value="points" <?= $currentMode === 'points' ? 'selected' : '' ?>><?= t('modus.punkte') ?><?= (!mode_enabled('points') ? t('modus.test') : '') ?></option><?php endif; ?>
+        <?php if (mode_selectable('hearts')): ?><option value="hearts" <?= $currentMode === 'hearts' ? 'selected' : '' ?>>Der Dümmste Fliegt<?= (!mode_enabled('hearts') ? t('modus.test') : '') ?></option><?php endif; ?>
+        <?php if (mode_selectable('eingestuhlt')): ?><option value="eingestuhlt" <?= $currentMode === 'eingestuhlt' ? 'selected' : '' ?>>Eingeschult<?= (!mode_enabled('eingestuhlt') ? t('modus.test') : '') ?></option><?php endif; ?>
+        <?php if (mode_selectable('schnellmodus')): ?><option value="schnellmodus" <?= $currentMode === 'schnellmodus' ? 'selected' : '' ?>><?= t('modus.schnell') ?><?= (!mode_enabled('schnellmodus') ? t('modus.test') : '') ?></option><?php endif; ?>
+        <?php if (mode_selectable('dumm_drauf')): ?><option value="dumm_drauf" <?= $currentMode === 'dumm_drauf' ? 'selected' : '' ?>>Hau drauf<?= (!mode_enabled('dumm_drauf') ? t('modus.test') : '') ?></option><?php endif; ?>
+        <?php if (mode_selectable('werwolf')): ?><option value="werwolf" <?= $currentMode === 'werwolf' ? 'selected' : '' ?>>Werwolf<?= (!mode_enabled('werwolf') ? t('modus.test') : '') ?></option><?php endif; ?>
+        <?php if (mode_selectable('stadt_land_fluss')): ?><option value="stadt_land_fluss" <?= $currentMode === 'stadt_land_fluss' ? 'selected' : '' ?>>Stadt Land Fluss<?= (!mode_enabled('stadt_land_fluss') ? t('modus.test') : '') ?></option><?php endif; ?>
+        <?php if (mode_selectable('aktivitaet')): ?><option value="aktivitaet" <?= $currentMode === 'aktivitaet' ? 'selected' : '' ?>>Activity-Raum<?= (!mode_enabled('aktivitaet') ? t('modus.test') : '') ?></option><?php endif; ?>
+        <?php if (mode_selectable('higher_lower')): ?><option value="higher_lower" <?= $currentMode === 'higher_lower' ? 'selected' : '' ?>><?= t('modus.hoeher') ?><?= (!mode_enabled('higher_lower') ? t('modus.test') : '') ?></option><?php endif; ?>
     </select>
 </form>
 
@@ -78,7 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
     
     sel.addEventListener('change', (e) => {
         const text = sel.options[sel.selectedIndex].text;
-        if (confirm(`Wirklich in den Modus "` + text + `" wechseln? Das aktuelle Spiel wird verlassen.`)) {
+        if (confirm(<?= json_encode(t('modus.bestaetigen')) ?>.replace('{name}', text))) {
             document.getElementById('modeForm').submit();
         } else {
             sel.value = "<?= $currentMode ?>";

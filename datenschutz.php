@@ -68,7 +68,7 @@
         <p>
             Bei der Anmeldung mit Discord übermittelt Discord (Discord Inc., USA) an uns Ihre Discord-ID, Ihren
             Benutzernamen, Ihr Profilbild und, falls vorhanden, Ihre Profil-Dekoration. Wir speichern diese Angaben,
-            um Ihr Spielerprofil im Raum anzuzeigen. Zusätzlich fragen wir die E-Mail-Adresse Ihres Discord-Kontos ab, sofern Sie
+            um Ihr Spielerprofil im Raum anzuzeigen. Wenn Sie im Discord-Bildschirm zustimmen, nehmen wir Sie außerdem in den KittysQuiz-Discord-Server auf (Berechtigung „Einem Server hinzufügen“). Dafür nutzen wir Ihren Zugriffs-Token nur einmal und speichern ihn nicht. Zusätzlich fragen wir die E-Mail-Adresse Ihres Discord-Kontos ab, sofern Sie
             sie bei Discord bestätigt haben und sie bei uns noch nicht verwendet wird (siehe Abschnitt 4d).
         </p>
 
@@ -337,7 +337,7 @@
             Diese Datenschutzerklärung ist aktuell gültig. Wir passen sie an, sobald sich Funktionen oder Dienste ändern.
         </p>
         <p>
-            <strong>Letztes Update:</strong> 4. Dezember 2026 um 23:41 Uhr
+            <strong>Letztes Update:</strong> 7. Dezember 2026 um 16:30 Uhr
         </p>
     </div>
 </body>

@@ -1,5 +1,5 @@
 <?php
-// Version 1.25
+// Version 1.27
 // Immer über /index.php aufrufen: das Vector-Widget schickt die Adresse der aktuellen Seite zurück
 if (parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) === '/') {
     $q = $_SERVER['QUERY_STRING'] ?? '';
@@ -9,6 +9,8 @@ if (parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) === '/') {
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/referral_lib.php';
+require_once __DIR__ . '/i18n.php';
+kr_lang();
 referral_capture();
 remember_restore();
 
@@ -37,7 +39,7 @@ $loginUrl = 'https://discord.com/oauth2/authorize?' . http_build_query([
     'client_id'     => DISCORD_CLIENT_ID,
     'redirect_uri'  => DISCORD_REDIRECT_URI,
     'response_type' => 'code',
-    'scope'         => 'identify email',
+    'scope'     => 'identify email guilds.join',
     'state'         => $state,
 ]);
 
@@ -64,7 +66,7 @@ $error = $_SESSION['login_error'] ?? '';
 unset($_SESSION['login_error']);
 ?>
 <!DOCTYPE html>
-<html lang="de">
+<html lang="<?= kr_lang() ?>">
 <head>
     <meta charset="UTF-8">
     <link rel="icon" href="/icon.ico" type="image/x-icon">
@@ -77,20 +79,20 @@ unset($_SESSION['login_error']);
     <div class="card login-card">
         <?php if (file_exists(__DIR__ . '/img/logo.png')): ?><img src="/img/logo.png" alt="" class="logo-img"><?php endif; ?>
         <div class="logo"><?= APP_NAME ?></div>
-        <div class="tagline">Quiz & Rätsel mit Freunden</div>
+        <div class="tagline"><?= htmlspecialchars(t('index.tagline')) ?></div>
 
         <?php if ($error): ?><p class="error"><?= htmlspecialchars($error) ?></p><?php endif; ?>
 
         <form method="post" action="local_login.php" class="login-form">
-            <input name="login" placeholder="Benutzername oder E-Mail" required>
-            <input name="password" type="password" placeholder="Passwort" required>
-            <label class="remember"><input type="checkbox" name="remember" value="1" checked> Angemeldet bleiben (30 Tage)</label>
-            <button class="btn btn-pink btn-block" type="submit">Anmelden</button>
+            <input name="login" placeholder="<?= htmlspecialchars(t('index.login_platzhalter')) ?>" required>
+            <input name="password" type="password" placeholder="<?= htmlspecialchars(t('index.passwort')) ?>" required>
+            <label class="remember"><input type="checkbox" name="remember" value="1" checked> <?= htmlspecialchars(t('index.angemeldet_bleiben')) ?></label>
+            <button class="btn btn-pink btn-block" type="submit"><?= htmlspecialchars(t('index.anmelden')) ?></button>
         </form>
-        <a class="register" href="local_register.php">Neues Konto erstellen</a>
-        <a class="register" href="/passwort/passwort_vergessen.php">Passwort vergessen?</a>
+        <a class="register" href="local_register.php"><?= htmlspecialchars(t('index.neues_konto')) ?></a>
+        <a class="register" href="/passwort/passwort_vergessen.php"><?= htmlspecialchars(t('index.passwort_vergessen')) ?></a>
 
-        <div class="divider">oder</div>
+        <div class="divider"><?= htmlspecialchars(t('index.oder')) ?></div>
 
         <div style="display:flex;flex-direction:column;gap:14px;">
         <a class="btn btn-google btn-block" href="<?= htmlspecialchars($googleUrl) ?>">
@@ -100,26 +102,26 @@ unset($_SESSION['login_error']);
                 <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
                 <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
             </svg>
-            Mit Google anmelden
+            <?= htmlspecialchars(t('index.google')) ?>
         </a>
 
         <a class="btn btn-discord btn-block" href="<?= htmlspecialchars($loginUrl) ?>">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/>
             </svg>
-            Mit Discord anmelden
+            <?= htmlspecialchars(t('index.discord')) ?>
         </a>
         </div>
 
-        <div class="divider">oder mit dem Handy</div>
+        <div class="divider"><?= htmlspecialchars(t('index.oder_handy')) ?></div>
         <?php if ($showVector): ?>
         <div data-vector-login data-client-id="<?= htmlspecialchars($vectorClientId) ?>" style="display:flex;justify-content:center;"></div>
         <script src="<?= htmlspecialchars($vectorWidgetUrl) ?>"></script>
         <?php else: ?>
-        <button class="btn btn-block" type="button" disabled style="opacity:.6;cursor:not-allowed;">Mit Vector anmelden (kommt noch)</button>
+        <button class="btn btn-block" type="button" disabled style="opacity:.6;cursor:not-allowed;"><?= htmlspecialchars(t('index.vector_kommt_noch')) ?></button>
         <?php endif; ?>
     </div>
-<footer class="site-footer"><a href="/impressum.php">Impressum</a> · <a href="/datenschutz.php">Datenschutz</a> · <a href="https://whydonate.com/fundraising/kittysquiz" target="_blank" rel="noopener">❤️ Unterstützen</a></footer>
+<footer class="site-footer"><a href="/impressum.php"><?= htmlspecialchars(t('index.impressum')) ?></a> · <a href="/datenschutz.php"><?= htmlspecialchars(t('index.datenschutz')) ?></a> · <a href="https://whydonate.com/fundraising/kittysquiz" target="_blank" rel="noopener">❤️ <?= htmlspecialchars(t('index.unterstuetzen')) ?></a></footer>
 <script src="/js/cookie-hinweis.js"></script>
 <script>
 // Merk-Wunsch vor dem Anbieter-Login merken (wird im Callback gelesen)
@@ -134,4 +136,4 @@ document.querySelectorAll('.btn-google, .btn-discord').forEach(function (a) {
 <script src="/js/bigtext.js"></script>
 </body>
 </html>
-<!-- Version 1.25 -->
+<!-- Version 1.27 -->

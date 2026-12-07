@@ -2,12 +2,14 @@
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 
-// Version 3.53
+// Version 3.54
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/referral_lib.php';
 require_once __DIR__ . '/achievements_lib.php';
+require_once __DIR__ . '/i18n.php';
+kr_lang();
 
 // Empfehlung verknüpfen, sobald der Nutzer angemeldet ist
 if (!empty($_SESSION['discord_user']) && !is_guest()) referral_attach((string)$_SESSION['discord_user']['id']);
@@ -100,12 +102,12 @@ try {
 ?>
 
 <!DOCTYPE html>
-<html lang="de">
+<html lang="<?= kr_lang() ?>">
 <head>
     <meta charset="UTF-8">
     <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Lobby – <?= APP_NAME ?></title>
+    <title><?= htmlspecialchars(t('lobby.titel')) ?> – <?= APP_NAME ?></title>
     <link rel="stylesheet" href="/css/base.css?v=1.4">
     <link rel="stylesheet" href="/css/lobby.css?v=1.1">
     <link rel="stylesheet" href="/css/theme.css?v=1">
@@ -181,7 +183,7 @@ $hatKrone = in_array('krone', user_designs((string)$user['id']), true);
 ?>
 <body<?= $lobbyBg ? ' class="' . htmlspecialchars($lobbyBg) . '"' : '' ?>>
 <?php if (!empty($_SESSION['begruessung'])): $bg = htmlspecialchars((string)$_SESSION['begruessung'], ENT_QUOTES, 'UTF-8'); unset($_SESSION['begruessung']); ?>
-<div id="begruessung" style="position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:9999;background:#2c1f55;color:#fff;padding:12px 20px;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.35);font-weight:bold;max-width:90%;text-align:center">Schön dich wieder zu sehen, <?= $bg ?>! 👋</div>
+<div id="begruessung" style="position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:9999;background:#2c1f55;color:#fff;padding:12px 20px;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.35);font-weight:bold;max-width:90%;text-align:center"><?= htmlspecialchars(t('lobby.begruessung', ['name' => $bg])) ?></div>
 <script>setTimeout(() => { const b = document.getElementById('begruessung'); if (b) b.remove(); }, 4000);</script>
 <?php endif; ?>
 <div class="page">
@@ -189,29 +191,30 @@ $hatKrone = in_array('krone', user_designs((string)$user['id']), true);
     <header class="topbar">
         <div class="brand"><?php if (file_exists(__DIR__ . '/img/logo.png')): ?><img src="/img/logo.png" alt="" class="logo-img logo-img-small"><?php endif; ?><span><?= APP_NAME ?></span></div>
         <div class="who">
-            <a class="top-icon" href="/ideen.php" data-label="Ideen" aria-label="Ideen"><span>💡</span></a>
-            <a class="top-icon" href="/scoreboard.php" data-label="Scoreboard" aria-label="Scoreboard"><span>🏆</span></a>
-            <a class="top-icon" href="/profile/freunde.php" data-label="Freunde" aria-label="Freunde"><span>👥</span></a>
-            <a class="top-icon" href="/updates/updates.php" data-label="Blog" aria-label="Blog"><span>📖</span></a>
-            <a class="top-icon" href="/shared/fragen/fragen.php" data-label="Kategorien &amp; Fragen" aria-label="Kategorien und Fragen"><span>📚</span></a>
-            <a class="top-icon" href="/turnier.php" data-label="Turnier" aria-label="Turnier"><span>🏆</span></a>
-            <a class="top-icon" href="/hilfe.php" data-label="Hilfe" aria-label="Hilfe für Neulinge"><span>❓</span></a>
-            <a class="top-icon" href="/raetsel_des_tages.php" data-label="Rätsel des Tages" aria-label="Rätsel des Tages"><span>🧩</span></a>
-            <a class="top-icon" href="verfuegbarkeit.php" data-label="Verfügbarkeit" aria-label="Verfügbarkeit planen"><span>📅</span></a>
+            <a class="top-icon" href="/ideen.php" data-label="<?= htmlspecialchars(t('lobby.nav.ideen')) ?>" aria-label="<?= htmlspecialchars(t('lobby.nav.ideen')) ?>"><span>💡</span></a>
+            <a class="top-icon" href="/scoreboard.php" data-label="<?= htmlspecialchars(t('lobby.nav.scoreboard')) ?>" aria-label="<?= htmlspecialchars(t('lobby.nav.scoreboard')) ?>"><span>🏆</span></a>
+            <a class="top-icon" href="/profile/freunde.php" data-label="<?= htmlspecialchars(t('lobby.nav.freunde')) ?>" aria-label="<?= htmlspecialchars(t('lobby.nav.freunde')) ?>"><span>👥</span></a>
+            <a class="top-icon" href="/updates/updates.php" data-label="<?= htmlspecialchars(t('lobby.nav.blog')) ?>" aria-label="<?= htmlspecialchars(t('lobby.nav.blog')) ?>"><span>📖</span></a>
+            <a class="top-icon" href="/shared/fragen/fragen.php" data-label="<?= htmlspecialchars(t('lobby.nav.kategorien')) ?>" aria-label="<?= htmlspecialchars(t('lobby.nav.kategorien')) ?>"><span>📚</span></a>
+            <a class="top-icon" href="/turnier.php" data-label="<?= htmlspecialchars(t('lobby.nav.turnier')) ?>" aria-label="<?= htmlspecialchars(t('lobby.nav.turnier')) ?>"><span>🏆</span></a>
+            <a class="top-icon" href="/hilfe.php" data-label="<?= htmlspecialchars(t('lobby.nav.hilfe')) ?>" aria-label="<?= htmlspecialchars(t('lobby.nav.hilfe')) ?>"><span>❓</span></a>
+            <a class="top-icon" href="/raetsel_des_tages.php" data-label="<?= htmlspecialchars(t('lobby.nav.raetsel')) ?>" aria-label="<?= htmlspecialchars(t('lobby.nav.raetsel')) ?>"><span>🧩</span></a>
+            <a class="top-icon" href="verfuegbarkeit.php" data-label="<?= htmlspecialchars(t('lobby.nav.verfuegbarkeit')) ?>" aria-label="<?= htmlspecialchars(t('lobby.nav.verfuegbarkeit')) ?>"><span>📅</span></a>
             <details class="bell">
-                <summary class="bell-btn" aria-label="Benachrichtigungen">
+                <summary class="bell-btn" aria-label="<?= htmlspecialchars(t('lobby.benachrichtigungen')) ?>">
                     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
                     <?php if ($notes): ?><span class="bell-count"><?= count($notes) ?></span><?php endif; ?>
                 </summary>
                 <div class="bell-menu">
-                    <?php if (!$notes): ?><p class="muted">Keine neuen Benachrichtigungen.</p><?php endif; ?>
+                    <?php if (!$notes): ?><p class="muted"><?= htmlspecialchars(t('lobby.keine_benachrichtigungen')) ?></p><?php endif; ?>
                     <?php foreach ($notes as $t): ?>
                         <a href="<?= htmlspecialchars($t['href']) ?>"><?= htmlspecialchars($t['text']) ?></a>
                     <?php endforeach; ?>
                 </div>
             </details>
             <span class="name"<?= $nameFarbe ? ' style="color:' . $nameFarbe . '"' : '' ?>><?= htmlspecialchars($user['name'] ?? $user['username'] ?? '') ?><?= $hatKrone ? ' 👑' : '' ?><?php $advTitel = advent_titel((string)$user['id']); if ($advTitel): ?><small class="advent-titel"><?= htmlspecialchars($advTitel) ?></small><?php endif; ?></span>
-            <a class="btn btn-ghost btn-small" href="logout.php">Abmelden</a>
+            <?= kr_sprach_umschalter() ?>
+            <a class="btn btn-ghost btn-small" href="logout.php"><?= htmlspecialchars(t('lobby.abmelden')) ?></a>
         </div>
     </header>
 
@@ -219,8 +222,8 @@ $hatKrone = in_array('krone', user_designs((string)$user['id']), true);
 
     <div id="rejoin" class="banner">
         <span id="rejoinText" class="banner-text"></span>
-        <button id="rejoinBtn" class="btn btn-pink btn-small" type="button">Wieder beitreten</button>
-        <button id="rejoinX" class="btn btn-ghost btn-small" type="button" title="Ausblenden">×</button>
+        <button id="rejoinBtn" class="btn btn-pink btn-small" type="button"><?= htmlspecialchars(t('lobby.wieder_beitreten')) ?></button>
+        <button id="rejoinX" class="btn btn-ghost btn-small" type="button" title="<?= htmlspecialchars(t('lobby.ausblenden')) ?>">×</button>
     </div>
 
     <a class="advent-big" href="/advent.php">🎄 Adventskalender · Türchen öffnen</a>
@@ -229,62 +232,62 @@ $hatKrone = in_array('krone', user_designs((string)$user['id']), true);
 
         <div class="stack">
             <section class="card">
-                <h2>Neuer Raum</h2>
-                <p class="muted">Erstelle einen Raum und lade Mitspieler mit dem Code ein.</p>
+                <h2><?= htmlspecialchars(t('lobby.neuer_raum')) ?></h2>
+                <p class="muted"><?= htmlspecialchars(t('lobby.neuer_raum_text')) ?></p>
                 <form method="post">
                     <input type="hidden" name="action" value="create">
-                    <button type="submit" class="btn btn-block">Neuen Raum gründen</button>
+                    <button type="submit" class="btn btn-block"><?= htmlspecialchars(t('lobby.raum_gruenden')) ?></button>
                 </form>
             </section>
 
             <section class="card">
-                <h2>Raum beitreten</h2>
+                <h2><?= htmlspecialchars(t('lobby.beitreten_titel')) ?></h2>
                 <form method="get" action="/modes/board/board.php" class="join-row">
-                    <input type="text" name="code" placeholder="Code, z. B. AB12CD" maxlength="8" required>
-                    <button type="submit" class="btn btn-pink">Beitreten</button>
+                    <input type="text" name="code" placeholder="<?= htmlspecialchars(t('lobby.code_platzhalter')) ?>" maxlength="8" required>
+                    <button type="submit" class="btn btn-pink"><?= htmlspecialchars(t('lobby.beitreten')) ?></button>
                 </form>
             </section>
         </div>
 
         <section class="card">
-            <h2>Deine Räume (als Host)</h2>
+            <h2><?= htmlspecialchars(t('lobby.meine_raeume')) ?></h2>
             <?php if (!$myRooms): ?>
-                <p class="muted">Du hast noch keine Räume erstellt.</p>
+                <p class="muted"><?= htmlspecialchars(t('lobby.keine_raeume')) ?></p>
             <?php else: ?>
                 <div class="room-list">
                     <?php foreach ($myRooms as $r): ?>
                         <div class="room">
                             <div>
                                 <div class="code"><?= htmlspecialchars($r['code']) ?></div>
-                                <div class="date">Erstellt am <?= date('d.m.Y H:i', strtotime($r['created_at'])) ?></div>
+                                <div class="date"><?= htmlspecialchars(t('lobby.erstellt_am', ['datum' => date('d.m.Y H:i', strtotime($r['created_at']))])) ?></div>
                             </div>
-                            <a href="/modes/board/board.php?code=<?= htmlspecialchars($r['code']) ?>" class="btn btn-small">Öffnen</a>
-                            <form method="post" action="/raum_loeschen.php" class="inline" onsubmit="return confirm('Raum wirklich löschen? Alle Spieldaten gehen verloren.');">
+                            <a href="/modes/board/board.php?code=<?= htmlspecialchars($r['code']) ?>" class="btn btn-small"><?= htmlspecialchars(t('lobby.oeffnen')) ?></a>
+                            <form method="post" action="/raum_loeschen.php" class="inline" onsubmit="return confirm('<?= htmlspecialchars(t('lobby.loeschen_frage'), ENT_QUOTES) ?>');">
                                 <input type="hidden" name="code" value="<?= htmlspecialchars($r['code']) ?>">
-                                <button type="submit" class="btn btn-ghost btn-small">Löschen</button>
+                                <button type="submit" class="btn btn-ghost btn-small"><?= htmlspecialchars(t('lobby.loeschen')) ?></button>
                             </form>
                         </div>
                         <details class="invite-box">
-                            <summary>Einladen oder erinnern</summary>
+                            <summary><?= htmlspecialchars(t('lobby.einladen')) ?></summary>
                             <?php if ($friendList): ?>
                             <form method="post" action="/invite/invite_friends.php" class="invite-form">
                                 <input type="hidden" name="code" value="<?= htmlspecialchars($r['code']) ?>">
                                 <?php foreach ($friendList as $fr): ?>
                                     <label class="friend-pick"><input type="checkbox" name="friends[]" value="<?= htmlspecialchars($fr['key']) ?>"> <?= htmlspecialchars($fr['name']) ?></label>
                                 <?php endforeach; ?>
-                                <button type="submit" class="btn btn-small">Freunde einladen</button>
+                                <button type="submit" class="btn btn-small"><?= htmlspecialchars(t('lobby.freunde_einladen')) ?></button>
                             </form>
                             <?php endif; ?>
                             <form method="post" action="/invite/invite.php" class="invite-form">
                                 <input type="hidden" name="code" value="<?= htmlspecialchars($r['code']) ?>">
-                                <textarea name="emails" rows="2" placeholder="E-Mail-Adressen, mit Komma oder Leerzeichen getrennt" required></textarea>
+                                <textarea name="emails" rows="2" placeholder="<?= htmlspecialchars(t('lobby.mails_platzhalter')) ?>" required></textarea>
                                 <select name="mode">
-                                    <option value="invite">Jetzt einladen</option>
-                                    <option value="remind">Erinnerung zum Termin</option>
+                                    <option value="invite"><?= htmlspecialchars(t('lobby.jetzt_einladen')) ?></option>
+                                    <option value="remind"><?= htmlspecialchars(t('lobby.erinnerung')) ?></option>
                                 </select>
-                                <input type="datetime-local" name="remind_at" aria-label="Termin für die Erinnerung">
-                                <button type="submit" class="btn btn-small">Senden</button>
-                                <span class="muted">Max. 20 Mails pro Tag.</span>
+                                <input type="datetime-local" name="remind_at" aria-label="<?= htmlspecialchars(t('lobby.termin_aria')) ?>">
+                                <button type="submit" class="btn btn-small"><?= htmlspecialchars(t('lobby.senden')) ?></button>
+                                <span class="muted"><?= htmlspecialchars(t('lobby.mail_limit')) ?></span>
                             </form>
                         </details>
                     <?php endforeach; ?>
@@ -294,27 +297,27 @@ $hatKrone = in_array('krone', user_designs((string)$user['id']), true);
 
     </div>
 
-    <h2 class="menu-title">Menü</h2>
+    <h2 class="menu-title"><?= htmlspecialchars(t('lobby.menue')) ?></h2>
     <nav class="nav-grid">
         <?php if (str_starts_with((string)$me, 'local_')): ?>
-            <a class="nav-tile" href="/2fa_setup.php"><span class="nav-icon">🔐</span>2FA einrichten</a>
+            <a class="nav-tile" href="/2fa_setup.php"><span class="nav-icon">🔐</span><?= htmlspecialchars(t('lobby.zwei_fa')) ?></a>
         <?php endif; ?>
         <?php if ($isTeacher): ?>
-            <h3 class="menu-sub">Spielmodi</h3>
+            <h3 class="menu-sub"><?= htmlspecialchars(t('lobby.spielmodi')) ?></h3>
             <a class="nav-tile" href="/modes/quiz/quiz.php"><span class="nav-icon">🎯</span>Quiz-Duell (Lehrer)</a>
             <a class="nav-tile" href="/modes/mathe_fussball/mathe_fussball.php"><span class="nav-icon">⚽</span>Mathe-Fußball (Lehrer)</a>
             <a class="nav-tile" href="/modes/bibel_fussball/bibel_fussball.php"><span class="nav-icon">📖</span>Bibelfußball (Lehrer)</a>
-            <h3 class="menu-sub">Lehrer-Werkzeuge</h3>
-            <a class="nav-tile" href="/gast_link.php"><span class="nav-icon">🔗</span>Gast-Link</a>
-            <a class="nav-tile" href="/modes/rueckblick/rueckblick.php"><span class="nav-icon">📊</span>Lehrer-Rückblick</a>
+            <h3 class="menu-sub"><?= htmlspecialchars(t('lobby.lehrer_werkzeuge')) ?></h3>
+            <a class="nav-tile" href="/gast_link.php"><span class="nav-icon">🔗</span><?= htmlspecialchars(t('lobby.gast_link')) ?></a>
+            <a class="nav-tile" href="/modes/rueckblick/rueckblick.php"><span class="nav-icon">📊</span><?= htmlspecialchars(t('lobby.lehrer_rueckblick')) ?></a>
         <?php endif; ?>
         <?php if (auth_is_admin()): ?>
-            <a class="nav-tile" href="/admin/index.php"><span class="nav-icon">🛠️</span>Admin-Features</a>
+            <a class="nav-tile" href="/admin/index.php"><span class="nav-icon">🛠️</span><?= htmlspecialchars(t('lobby.admin')) ?></a>
         <?php endif; ?>
     </nav>
 </div>
 
-<footer class="site-footer"><a href="/impressum.php">Impressum</a> · <a href="/datenschutz.php">Datenschutz</a> · <a href="https://whydonate.com/fundraising/kittysquiz" target="_blank" rel="noopener">❤️ Unterstützen</a></footer>
+<footer class="site-footer"><a href="/impressum.php">Impressum</a> · <a href="/datenschutz.php"><?= htmlspecialchars(t('lobby.datenschutz')) ?></a> · <a href="https://whydonate.com/fundraising/kittysquiz" target="_blank" rel="noopener">❤️ <?= htmlspecialchars(t('lobby.unterstuetzen')) ?></a></footer>
 
 <script>
 (function () {

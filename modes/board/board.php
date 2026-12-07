@@ -1,11 +1,11 @@
-<?php require_once __DIR__ . '/board_setup.php'; // Version 8.47 ?>
+<?php require_once __DIR__ . '/board_setup.php'; require_once __DIR__ . '/../../i18n.php'; // Version 8.48 ?>
 <!DOCTYPE html>
-<html lang="de">
+<html lang="<?= kr_lang() ?>">
 <head>
     <meta charset="UTF-8">
     <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Spielfeld <?= htmlspecialchars($code) ?> – <?= APP_NAME ?></title>
+    <title><?= htmlspecialchars(t('board.titel', ['code' => $code])) ?> – <?= APP_NAME ?></title>
     <link rel="stylesheet" href="/css/board.css?v=2">
     <link rel="stylesheet" href="/css/theme.css?v=1">
 </head>
@@ -21,26 +21,26 @@
 
     <div class="topbar" style="margin-top: 88px;">
         <?php if ($isHost): ?>
-            <button class="btn grey" id="undoBtn" type="button" style="display:none">↶ Rückgängig</button>
+            <button class="btn grey" id="undoBtn" type="button" style="display:none">↶ <?= htmlspecialchars(t('board.rueckgaengig')) ?></button>
             <select id="roundSel" class="btn" <?= $currentMode === 'schnellmodus' ? 'style="display:none"' : '' ?>>
                 <option value="1">Board 1</option>
-                <option value="2">Board 2 (höhere Punkte)</option>
+                <option value="2"><?= htmlspecialchars(t('board.board2')) ?></option>
             </select>
         <?php endif; ?>
     </div>
 
-    <h1>Spielfeld – Raum <span id="roomCodeTxt" data-code="<?= htmlspecialchars($code) ?>"><?= htmlspecialchars($code) ?></span></h1>
+    <h1><?= htmlspecialchars(t('board.raum_titel')) ?> <span id="roomCodeTxt" data-code="<?= htmlspecialchars($code) ?>"><?= htmlspecialchars($code) ?></span></h1>
     <?php if ($isGuest): ?>
-        <div class="card small" id="gastHinweis"><strong>🎓 Du spielst als Gast. Deine Ergebnisse werden nicht gespeichert. Melde dich an, damit deine Statistik zählt.</strong></div>
+        <div class="card small" id="gastHinweis"><strong>🎓 <?= htmlspecialchars(t('board.gast')) ?></strong></div>
     <?php endif; ?>
     <?php if ($isHost && $gastLink !== ''): ?>
         <div class="card small joinBox" id="joinBox">
-            <button type="button" class="btn" id="qrToggle" aria-expanded="false" aria-controls="joinQrWrap">QR-Code anzeigen</button>
+            <button type="button" class="btn" id="qrToggle" aria-expanded="false" aria-controls="joinQrWrap"><?= htmlspecialchars(t('board.qr_zeigen')) ?></button>
             <div id="joinQrWrap" hidden>
                 <div id="joinQr" style="max-width:220px;background:#fff;padding:8px;border-radius:8px"></div>
-                <p>Scanne den Code oder öffne den Gast-Link. Gäste können nur beitreten.</p>
+                <p><?= htmlspecialchars(t('board.qr_text')) ?></p>
             </div>
-            <label><input type="checkbox" id="hideCodeOn"> Raum-Code verbergen (Streamer)</label>
+            <label><input type="checkbox" id="hideCodeOn"> <?= htmlspecialchars(t('board.code_verbergen')) ?></label>
         </div>
     <?php endif; ?>
 
@@ -50,12 +50,12 @@
     <div class="boardWrap"><div class="board" id="board"></div></div>
 
     <div class="camBar">
-        <button class="btn camBtn" id="camBtn" type="button">Kamera an</button>
-        <button class="btn camBtn" id="micBtn" type="button">Mikrofon an</button>
+        <button class="btn camBtn" id="camBtn" type="button"><?= htmlspecialchars(t('board.kamera')) ?></button>
+        <button class="btn camBtn" id="micBtn" type="button"><?= htmlspecialchars(t('board.mikro')) ?></button>
         <button class="btn camBtn" id="fullBtn" type="button">Full Mute</button>
-        <button class="btn camBtn" id="shareAudioBtn" type="button" style="display:none">🔊 Song für alle teilen</button>
-        <select id="shareSrc" title="Audioquelle" style="display:none;max-width:260px;padding:6px;border-radius:8px;background:#3b2a6b;color:#fff;border:none;">
-            <option value="">Tab-Audio (Browser-Fenster wählen)</option>
+        <button class="btn camBtn" id="shareAudioBtn" type="button" style="display:none">🔊 <?= htmlspecialchars(t('board.song_teilen')) ?></button>
+        <select id="shareSrc" title="<?= htmlspecialchars(t('board.audioquelle')) ?>" style="display:none;max-width:260px;padding:6px;border-radius:8px;background:#3b2a6b;color:#fff;border:none;">
+            <option value=""><?= htmlspecialchars(t('board.tab_audio')) ?></option>
         </select>
         <span class="lkStatus" id="lkStatus"></span>
     </div>
@@ -64,7 +64,7 @@
 
     <div class="zoom" id="zoom">
         <div class="zoomBox" id="zoomBox"></div>
-        <button class="btn grey" id="zoomClose" type="button">✕ Schließen</button>
+        <button class="btn grey" id="zoomClose" type="button">✕ <?= htmlspecialchars(t('board.schliessen')) ?></button>
     </div>
 
     <div class="question" id="questionOverlay">
@@ -74,41 +74,41 @@
             <?php if ($isHost && dev_mode_on()): ?>
             <button id="kiSayBtn" type="button" style="margin-top:12px;padding:8px 14px;border-radius:8px;border:0;background:#15803d;color:#fff;font-weight:bold;cursor:pointer;pointer-events:auto">🔊 Frage vorlesen (Test)</button>
             <?php endif; ?>
-            <img id="qImage" class="qImage" style="display:none" alt="Frage Bild" onclick="openImageZoom(this.src)">
-            <div class="qPreview" id="qPreview" style="display:none">Vorschau – nur du siehst die Frage, bis du sie anzeigst.</div>
+            <img id="qImage" class="qImage" style="display:none" alt="<?= htmlspecialchars(t('board.frage_bild')) ?>" onclick="openImageZoom(this.src)">
+            <div class="qPreview" id="qPreview" style="display:none"><?= htmlspecialchars(t('board.vorschau')) ?></div>
             <div class="qAnswer" id="qAnswer" style="display:none"></div>
             <div class="qButtons" id="qButtons" style="display:none"></div>
-            <div class="qWait" id="qWait">Warte auf den Host …</div>
+            <div class="qWait" id="qWait"><?= htmlspecialchars(t('board.warte')) ?></div>
         </div>
     </div>
 
     <div class="image-zoom" id="imageZoom" onclick="closeImageZoom()">
-        <img id="imageZoomSrc" src="" alt="Großansicht">
+        <img id="imageZoomSrc" src="" alt="<?= htmlspecialchars(t('board.grossansicht')) ?>">
     </div>
 
     <div class="modal" id="hostModal">
         <div class="box">
-            <h3>Host-Menü</h3>
+            <h3><?= htmlspecialchars(t('board.teams_titel')) ?></h3>
             <div class="section">
-                <strong>Teams</strong>
+                <strong><?= htmlspecialchars(t('board.teams')) ?></strong>
                 <div id="hostTeams"></div>
                 <form class="addTeam" id="addTeamForm">
-                    <input type="text" id="newTeamName" maxlength="40" placeholder="Teamname" required>
+                    <input type="text" id="newTeamName" maxlength="40" placeholder="<?= htmlspecialchars(t('board.teamname')) ?>" required>
                     <input type="color" id="newTeamColor" value="#22c55e">
-                    <button class="btn small" type="submit">Team hinzufügen</button>
+                    <button class="btn small" type="submit"><?= htmlspecialchars(t('board.team_add')) ?></button>
                 </form>
             </div>
             <div class="section">
-                <strong>Spieler zuordnen</strong>
+                <strong><?= htmlspecialchars(t('board.spieler_zuordnen')) ?></strong>
                 <div id="hostPlayers"></div>
             </div>
             <div class="section">
-                <strong>Punkte korrigieren</strong>
+                <strong><?= htmlspecialchars(t('board.punkte_korrigieren')) ?></strong>
                 <div id="hostScores"></div>
-                <div class="row"><button class="btn danger small" id="resetBtn" type="button">Punkte aller Teams auf 0</button></div>
-                <div class="row"><button class="btn small" id="podiumBtn" type="button">🏆 Podium zeigen</button></div>
+                <div class="row"><button class="btn danger small" id="resetBtn" type="button"><?= htmlspecialchars(t('board.punkte_reset')) ?></button></div>
+                <div class="row"><button class="btn small" id="podiumBtn" type="button">🏆 <?= htmlspecialchars(t('board.podium')) ?></button></div>
             </div>
-            <button class="btn block grey" id="hostClose" type="button">Schließen</button>
+            <button class="btn block grey" id="hostClose" type="button"><?= htmlspecialchars(t('board.schliessen')) ?></button>
         </div>
     </div>
 
@@ -116,17 +116,17 @@
         <div class="box">
             <h3 id="pickerTitle"></h3>
             <div id="pickerList"></div>
-            <button class="btn block grey" id="pickerClose" type="button">Abbrechen</button>
+            <button class="btn block grey" id="pickerClose" type="button"><?= htmlspecialchars(t('board.abbrechen')) ?></button>
         </div>
     </div>
 
     <div class="modal" id="keepDialog">
         <div class="box">
-            <h3>Punkte behalten?</h3>
-            <p>Die Kategorie wird getauscht. Sollen die bisher erspielten Punkte bleiben?</p>
-            <button class="btn block" id="keepYes" type="button">Punkte behalten</button>
-            <button class="btn block danger" id="keepNo" type="button">Punkte zurücksetzen</button>
-            <button class="btn block grey" id="keepCancel" type="button">Abbrechen</button>
+            <h3><?= htmlspecialchars(t('board.keep_titel')) ?></h3>
+            <p><?= htmlspecialchars(t('board.keep_text')) ?></p>
+            <button class="btn block" id="keepYes" type="button"><?= htmlspecialchars(t('board.keep_ja')) ?></button>
+            <button class="btn block danger" id="keepNo" type="button"><?= htmlspecialchars(t('board.keep_nein')) ?></button>
+            <button class="btn block grey" id="keepCancel" type="button"><?= htmlspecialchars(t('board.abbrechen')) ?></button>
         </div>
     </div>
 

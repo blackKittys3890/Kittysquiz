@@ -1,8 +1,28 @@
 <?php
-// Version 2.0
+// Version 2.1
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
+
+// Discord-Server beitreten: nur wenn der Nutzer im Discord-Bildschirm zugestimmt hat (Berechtigung guilds.join).
+// Der Zugriffs-Token wird nur für diesen einen Aufruf genutzt und nicht gespeichert.
+function kittys_discord_beitreten(string $accessToken, string $userId): void
+{
+    if (!defined('DISCORD_GUILD_ID') || !defined('DISCORD_BOT_TOKEN')
+        || DISCORD_GUILD_ID === '' || DISCORD_BOT_TOKEN === '') {
+        return; // Noch nicht eingerichtet: Anmeldung läuft trotzdem weiter
+    }
+    $ch = curl_init('https://discord.com/api/guilds/' . DISCORD_GUILD_ID . '/members/' . $userId);
+    curl_setopt_array($ch, [
+        CURLOPT_CUSTOMREQUEST  => 'PUT',
+        CURLOPT_POSTFIELDS     => json_encode(['access_token' => $accessToken]),
+        CURLOPT_HTTPHEADER     => ['Authorization: Bot ' . DISCORD_BOT_TOKEN, 'Content-Type: application/json'],
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT        => 8,
+    ]);
+    curl_exec($ch); // 201 = hinzugefügt, 204 = war schon Mitglied; Fehler stoppen die Anmeldung nicht
+    curl_close($ch);
+}
 
 // 1. State prüfen (Schutz gegen CSRF)
 if (!isset($_GET['state'], $_SESSION['oauth_state']) ||
@@ -47,6 +67,11 @@ curl_close($ch);
 
 if (empty($discordUser['id'])) {
     die('Benutzerdaten konnten nicht geladen werden.');
+}
+
+// Beitritt zum Server nur mit Zustimmung (scope enthält guilds.join)
+if (str_contains((string)($tokenData['scope'] ?? ''), 'guilds.join')) {
+    kittys_discord_beitreten($tokenData['access_token'], (string)$discordUser['id']);
 }
 
 // Anzeigename: der Discord-Anzeigename, sonst der Benutzername
@@ -108,4 +133,4 @@ $target = $_SESSION['after_login'] ?? 'lobby.php';
 unset($_SESSION['after_login']);
 header('Location: ' . $target);
 exit;
-// Version 2.0
+// Version 2.1

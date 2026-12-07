@@ -1,5 +1,5 @@
 <?php
-// Version 1.33
+// Version 1.34
 // Profil: Konto-Übersicht, E-Mail ändern (mit Bestätigung), Passwort ändern (nur lokal), Konto löschen.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
@@ -7,13 +7,15 @@ require_once dirname(__DIR__) . '/auth.php';
 require_once dirname(__DIR__) . '/invite/mail_helper.php';
 require_once dirname(__DIR__) . '/referral_lib.php';
 require_once dirname(__DIR__) . '/achievements_lib.php';
+require_once dirname(__DIR__) . '/i18n.php';
+kr_lang();
 
 $user = $_SESSION['discord_user'] ?? null;
 if (!$user) { header('Location: /index.php'); exit; }
 
 $key = (string)$user['id'];
 $isLocal = str_starts_with($key, 'local_');
-$provider = $isLocal ? 'Lokales Konto' : (str_starts_with($key, 'google_') ? 'Google' : (str_starts_with($key, 'vector_') ? 'Vector' : 'Discord'));
+$provider = $isLocal ? t('prof.lokal') : (str_starts_with($key, 'google_') ? 'Google' : (str_starts_with($key, 'vector_') ? 'Vector' : 'Discord'));
 $msg = '';
 $err = '';
 
@@ -90,7 +92,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($action === 'change_password') {
         if (!$isLocal) {
-            $err = 'Das Passwort gehört zu deinem Discord- bzw. Google-Konto und wird dort geändert.';
+            $err = t('prof.pw_extern');
         } else {
             $current = $_POST['current'] ?? '';
             $new = $_POST['new'] ?? '';
@@ -99,13 +101,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $st = db()->prepare('SELECT password_hash FROM kr_users WHERE id = ?');
             $st->execute([$id]);
             $hash = $st->fetchColumn();
-            if (!$hash || !password_verify($current, $hash)) $err = 'Das aktuelle Passwort stimmt nicht.';
-            elseif (mb_strlen($new) < 8) $err = 'Das neue Passwort braucht mindestens 8 Zeichen.';
-            elseif ($new !== $new2) $err = 'Die beiden neuen Passwörter stimmen nicht überein.';
+            if (!$hash || !password_verify($current, $hash)) $err = t('prof.pw_falsch');
+            elseif (mb_strlen($new) < 8) $err = t('prof.pw_kurz');
+            elseif ($new !== $new2) $err = t('prof.pw_ungleich');
             else {
                 db()->prepare('UPDATE kr_users SET password_hash = ? WHERE id = ?')
                     ->execute([password_hash($new, PASSWORD_DEFAULT), $id]);
-                $msg = 'Passwort wurde geändert.';
+                $msg = t('prof.pw_ok');
             }
         }
     }
@@ -114,9 +116,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $display = trim($_POST['display_name'] ?? '');
         $handle = strtolower(trim($_POST['handle'] ?? ''));
         if (mb_strlen($display) < 1 || mb_strlen($display) > 32) {
-            $err = 'Der Anzeigename braucht 1 bis 32 Zeichen.';
+            $err = t('prof.name_laenge');
         } elseif (!preg_match('/^[a-z0-9_.]{3,20}$/', $handle)) {
-            $err = 'Der Benutzername braucht 3 bis 20 Zeichen: Buchstaben (a–z), Zahlen, Punkt oder Unterstrich.';
+            $err = t('prof.handle_regel');
         } else {
             $c = db()->prepare('SELECT 1 FROM kr_profiles WHERE handle = ? AND user_key <> ?');
             $c->execute([$handle, $key]);
@@ -127,7 +129,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $taken = $taken || (bool)$c2->fetchColumn();
             }
             if ($taken) {
-                $err = 'Dieser Benutzername ist schon vergeben.';
+                $err = t('prof.handle_vergeben');
             } else {
                 $p = db();
                 $p->prepare('UPDATE kr_profiles SET display_name = ?, handle = ? WHERE user_key = ?')->execute([$display, $handle, $key]);
@@ -148,7 +150,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         ->execute([json_encode($data, JSON_UNESCAPED_UNICODE), $r['id']]);
                 }
                 $profile = ['display_name' => $display, 'handle' => $handle];
-                $msg = 'Name und Benutzername wurden gespeichert.';
+                $msg = t('prof.namen_ok');
             }
         }
     }
@@ -169,7 +171,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $info = $f['error'] === UPLOAD_ERR_OK ? @getimagesize($f['tmp_name']) : false;
             $ext = ['image/png' => 'png', 'image/jpeg' => 'jpg', 'image/gif' => 'gif', 'image/webp' => 'webp'][$info['mime'] ?? ''] ?? null;
             if (!$info || !$ext || $f['size'] > 2 * 1024 * 1024) {
-                $err = 'Profilbild: nur PNG, JPG, GIF oder WebP bis 2 MB.';
+                $err = t('prof.bild_regel');
             } else {
                 $dir = dirname(__DIR__) . '/uploads/avatars';
                 if (!is_dir($dir)) mkdir($dir, 0755, true);
@@ -177,11 +179,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (move_uploaded_file($f['tmp_name'], $dir . '/' . $name)) {
                     $value = '/uploads/avatars/' . $name;
                 } else {
-                    $err = 'Das Bild konnte nicht gespeichert werden.';
+                    $err = t('prof.bild_fehler');
                 }
             }
         } else {
-            $err = 'Bitte wähle ein Profilbild aus.';
+            $err = t('prof.bild_waehlen');
         }
 
         if ($value !== null && !$err) {
@@ -199,7 +201,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $p->prepare('UPDATE kr_remember SET payload = ? WHERE id = ?')
                     ->execute([json_encode($data, JSON_UNESCAPED_UNICODE), $r['id']]);
             }
-            $msg = 'Profilbild wurde gespeichert.';
+            $msg = t('prof.bild_ok');
         }
     }
 
@@ -215,12 +217,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $available = array_values(array_unique($available));
         $valid = array_values(array_intersect($picked, $available));
         if (count($valid) !== count($picked)) {
-            $err = 'Ein gewähltes Badge ist für dein Profil nicht verfügbar.';
+            $err = t('prof.badge_nicht');
         } else {
             $store = $valid ? implode(',', $valid) : null;
             db()->prepare('UPDATE kr_profiles SET badge = ? WHERE user_key = ?')->execute([$store, $key]);
             $profile['badge'] = $store;
-            $msg = 'Badges wurden gespeichert.';
+            $msg = t('prof.badge_ok');
         }
     }
 
@@ -229,14 +231,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $farbe = strtolower(trim((string)($_POST['profil_farbe'] ?? '')));
         $farbe2 = strtolower(trim((string)($_POST['profil_farbe2'] ?? '')));
         if (!preg_match('/^#[0-9a-f]{6}$/', $farbe)) {
-            $err = 'Bitte eine gültige Farbe wählen.';
+            $err = t('prof.farbe_ungueltig');
         } else {
             $zweite = null;
             if (preg_match('/^#[0-9a-f]{6}$/', $farbe2) && farben_perk($key)) $zweite = $farbe2;
             db()->prepare('UPDATE kr_profiles SET profil_farbe = ?, profil_farbe2 = ? WHERE user_key = ?')->execute([$farbe, $zweite, $key]);
             $profile['profil_farbe'] = $farbe;
             $profile['profil_farbe2'] = $zweite;
-            $msg = 'Profilfarbe wurde gespeichert.';
+            $msg = t('prof.farbe_ok');
         }
     }
 
@@ -245,7 +247,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         db()->prepare('UPDATE kr_profiles SET profil_farbe = NULL, profil_farbe2 = NULL WHERE user_key = ?')->execute([$key]);
         $profile['profil_farbe'] = null;
         $profile['profil_farbe2'] = null;
-        $msg = 'Profilfarben wurden zurückgesetzt.';
+        $msg = t('prof.farbe_reset');
     }
 
     elseif ($action === 'set_kosmetik') {
@@ -259,51 +261,50 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $b = $pruef((string)($_POST['hintergrund'] ?? ''), $opt['hintergrund']);
         $f = $pruef((string)($_POST['farbe'] ?? ''), $opt['farbe']);
         if ($r === null || $b === null || $f === null) {
-            $err = 'Diese Auswahl ist nicht freigeschaltet.';
+            $err = t('prof.kos_nicht');
         } else {
             db()->prepare('INSERT INTO kr_profil_auswahl (user_key, rahmen, hintergrund, farbe) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE rahmen = VALUES(rahmen), hintergrund = VALUES(hintergrund), farbe = VALUES(farbe)')->execute([$key, $r, $b, $f]);
-            $msg = 'Kosmetik wurde gespeichert.';
+            $msg = t('prof.kos_ok');
         }
     }
 
     elseif ($action === 'unlink') {
         $login = $_POST['login_key'] ?? '';
         if (!in_array($login, linked_logins($key), true) || $login === $key) {
-            $err = 'Dieses Konto kann hier nicht getrennt werden.';
+            $err = t('prof.trennen_nicht');
         } else {
             db()->prepare('DELETE FROM kr_links WHERE login_key = ? AND profile_key = ?')->execute([$login, $key]);
-            $msg = 'Konto getrennt. Es ist jetzt wieder ein eigenes Konto.';
+            $msg = t('prof.getrennt');
         }
     }
 
     elseif ($action === 'change_email') {
         $new = strtolower(trim($_POST['email'] ?? ''));
         if (!filter_var($new, FILTER_VALIDATE_EMAIL) || mb_strlen($new) > 190) {
-            $err = 'Bitte eine gültige E-Mail-Adresse eingeben.';
+            $err = t('prof.mail_ungueltig');
         } else {
             $st = db()->prepare('SELECT 1 FROM kr_emails WHERE email = ? AND user_key <> ?');
             $st->execute([$new, $key]);
             if ($st->fetchColumn()) {
-                $err = 'Diese E-Mail-Adresse wird schon verwendet.';
+                $err = t('prof.mail_vergeben');
             } else {
                 $raw = bin2hex(random_bytes(32));
                 db()->prepare('INSERT INTO kr_tokens (type, user_key, token_hash, payload, expires_at) VALUES (?, ?, ?, ?, NOW() + INTERVAL 1 DAY)')
                     ->execute(['email', $key, hash('sha256', $raw), json_encode(['email' => $new])]);
                 $url = 'https://kittysquiz.app/profile/confirm_email.php?token=' . $raw;
-                $text = "Hallo,\n\nbitte bestätige die neue E-Mail-Adresse für dein KittysQuiz-Konto:\n\n$url\n\n"
-                      . "Der Link ist 24 Stunden gültig. Wenn du das nicht warst, ignoriere diese Mail.\n\nKittysQuiz\nhttps://kittysquiz.app\n";
-                if (send_app_mail($new, 'Bitte neue E-Mail bestätigen', $text)) {
-                    $msg = 'Wir haben einen Bestätigungslink an die neue Adresse geschickt. Die Adresse wird erst nach dem Klick geändert.';
+                $text = t('prof.mail_text', ['url' => $url]);
+                if (send_app_mail($new, t('prof.mail_betreff'), $text)) {
+                    $msg = t('prof.mail_ok');
                 } else {
-                    $err = 'Die Bestätigungsmail konnte nicht verschickt werden. Bitte später erneut versuchen.';
+                    $err = t('prof.mail_fehler');
                 }
             }
         }
     }
 
     elseif ($action === 'delete_account') {
-        if (trim($_POST['confirm'] ?? '') !== 'LÖSCHEN') {
-            $err = 'Bitte gib zur Bestätigung genau LÖSCHEN ein.';
+        if (trim($_POST['confirm'] ?? '') !== t('prof.loeschen_wort')) {
+            $err = t('prof.loeschen_bestaetigen');
         } else {
             $p = db();
             $p->prepare('DELETE FROM kr_room_players WHERE discord_id = ?')->execute([$key]);
@@ -327,20 +328,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $email = auth_email_for($key);
 ?>
 <!DOCTYPE html>
-<html lang="de">
+<html lang="<?= kr_lang() ?>">
 <head>
     <meta charset="UTF-8">
     <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Mein Profil – <?= htmlspecialchars(defined('APP_NAME') ? APP_NAME : 'KittysQuiz') ?></title>
+    <title><?= htmlspecialchars(t('prof.titel')) ?> – <?= htmlspecialchars(defined('APP_NAME') ? APP_NAME : 'KittysQuiz') ?></title>
     <link rel="stylesheet" href="/css/base.css?v=1.4">
     <link rel="stylesheet" href="/css/lobby.css?v=1.1">
 </head>
 <body>
 <div class="page">
     <header class="topbar">
-        <div class="brand">Mein Profil</div>
-        <a class="btn btn-ghost btn-small" href="/lobby.php">Zur Lobby</a>
+        <div class="brand"><?= htmlspecialchars(t('prof.titel')) ?></div>
+        <a class="btn btn-ghost btn-small" href="/lobby.php"><?= htmlspecialchars(t('prof.zur_lobby')) ?></a>
     </header>
 
     <?php if ($msg): ?><div class="card msg" style="margin-bottom:18px;"><?= htmlspecialchars($msg) ?></div><?php endif; ?>
@@ -348,18 +349,18 @@ $email = auth_email_for($key);
 
     <div class="stack">
         <section class="card">
-            <h2>Konto</h2>
-            <p><strong>Anzeigename:</strong> <?= htmlspecialchars($profile['display_name']) ?></p>
-            <p><strong>Benutzername:</strong> @<?= htmlspecialchars($profile['handle']) ?></p>
-            <p><strong>Anmeldung:</strong> <?= htmlspecialchars($provider) ?></p>
-            <p><strong>E-Mail:</strong> <?= htmlspecialchars($email ?? 'nicht hinterlegt') ?></p>
-            <p class="muted">Name und Profilbild bei Discord und Google kommen vom Anbieter.</p>
+            <h2><?= htmlspecialchars(t('prof.h_konto')) ?></h2>
+            <p><strong><?= htmlspecialchars(t('prof.anzeigename')) ?>:</strong> <?= htmlspecialchars($profile['display_name']) ?></p>
+            <p><strong><?= htmlspecialchars(t('prof.benutzername')) ?>:</strong> @<?= htmlspecialchars($profile['handle']) ?></p>
+            <p><strong><?= htmlspecialchars(t('prof.anmeldung')) ?>:</strong> <?= htmlspecialchars($provider) ?></p>
+            <p><strong><?= htmlspecialchars(t('prof.email')) ?>:</strong> <?= htmlspecialchars($email ?? t('prof.nicht_hinterlegt')) ?></p>
+            <p class="muted"><?= htmlspecialchars(t('prof.anbieter_hinweis')) ?></p>
         </section>
 
         <section class="card">
-            <h2>Profilfarbe</h2>
+            <h2><?= htmlspecialchars(t('prof.h_farbe')) ?></h2>
             <?php $farbe = preg_match('/^#[0-9a-f]{6}$/', (string)($profile['profil_farbe'] ?? '')) ? $profile['profil_farbe'] : '#7c3aed'; ?>
-            <p class="muted">Die Farbe bildet mit einer zweiten Farbe einen Verlauf auf deinem Profil.</p>
+            <p class="muted"><?= htmlspecialchars(t('prof.farbe_text')) ?></p>
             <?php
             // Die zweite Farbe gilt nur mit Recht (Premium, Admin, Developer, VIP). Ohne Recht zeigt die Seite den Standard.
             $istPremium = farben_perk($key);
@@ -368,30 +369,30 @@ $email = auth_email_for($key);
             <div style="height:48px;border-radius:12px;background:linear-gradient(90deg,<?= htmlspecialchars($farbe) ?>,<?= htmlspecialchars($farbe2) ?>);margin-bottom:10px"></div>
             <form method="post" class="invite-form">
                 <input type="hidden" name="action" value="set_farbe">
-                <label>Farbe 1 <input type="color" name="profil_farbe" value="<?= htmlspecialchars($farbe) ?>"></label>
+                <label><?= htmlspecialchars(t('prof.farbe1')) ?> <input type="color" name="profil_farbe" value="<?= htmlspecialchars($farbe) ?>"></label>
                 <?php if ($istPremium): ?>
-                    <label>Farbe 2 (Premium) <input type="color" name="profil_farbe2" value="<?= htmlspecialchars($farbe2) ?>"></label>
+                    <label><?= htmlspecialchars(t('prof.farbe2')) ?> <input type="color" name="profil_farbe2" value="<?= htmlspecialchars($farbe2) ?>"></label>
                 <?php else: ?>
-                    <p class="muted">Die zweite Farbe ist für Premium-Mitglieder. Freunde einladen bringt Premium-Tage.</p>
+                    <p class="muted"><?= htmlspecialchars(t('prof.farbe2_hinweis')) ?></p>
                 <?php endif; ?>
-                <button type="submit" class="btn">Farbe speichern</button>
+                <button type="submit" class="btn"><?= htmlspecialchars(t('prof.farbe_speichern')) ?></button>
             </form>
             <form method="post" class="invite-form" style="margin-top:8px">
                 <input type="hidden" name="action" value="reset_farbe">
-                <button type="submit" class="btn">Auf Standard zurücksetzen</button>
+                <button type="submit" class="btn"><?= htmlspecialchars(t('prof.standard_reset')) ?></button>
             </form>
         </section>
 
         <section class="card">
-            <h2>Kosmetik</h2>
+            <h2><?= htmlspecialchars(t('prof.h_kosmetik')) ?></h2>
             <?php
             $kOpt = kosmetik_optionen($key);
             $kAkt = kosmetik_aktiv($key);
             $kleer = !$kOpt['rahmen'] && !$kOpt['hintergrund'] && !$kOpt['farbe'];
             ?>
-            <p class="muted">Rahmen, Lobby-Hintergrund und Namensfarbe aus dem Adventskalender.</p>
+            <p class="muted"><?= htmlspecialchars(t('prof.kos_text')) ?></p>
             <?php if ($kleer): ?>
-                <p class="muted">Noch nichts freigeschaltet. Öffne Türchen im Adventskalender.</p>
+                <p class="muted"><?= htmlspecialchars(t('prof.kos_leer')) ?></p>
             <?php else: ?>
             <style>
                 .kos-vorschau-bg { position: relative; display: flex; align-items: center; gap: 14px; min-height: 110px; padding: 18px; border-radius: 16px; border: 1px solid rgba(255,255,255,.1); background: linear-gradient(180deg, #14233b, #0b1626); transition: background .3s; }
@@ -399,48 +400,48 @@ $email = auth_email_for($key);
                 .kos-bubble img { width: 100%; height: 100%; object-fit: cover; display: block; }
                 .kos-name { font-size: 20px; font-weight: 800; color: #fff; transition: color .3s; word-break: break-word; }
             </style>
-            <div class="kos-vorschau-bg" id="kosBg" aria-label="Vorschau">
+            <div class="kos-vorschau-bg" id="kosBg" aria-label="<?= htmlspecialchars(t('prof.vorschau'), ENT_QUOTES) ?>">
                 <span class="kos-bubble" id="kosBubble"><img src="<?= htmlspecialchars(kr_avatar($key, $user['avatar'] ?? null)) ?>" alt=""></span>
                 <span class="kos-name" id="kosName"><?= htmlspecialchars($user['name'] ?? $user['username'] ?? '') ?><?= in_array('krone', user_designs($key), true) ? ' 👑' : '' ?></span>
             </div>
-            <p class="muted">Vorschau: so sieht es aus, bevor du speicherst. Die Animationen der Hintergründe laufen nur in der Lobby.</p>
+            <p class="muted"><?= htmlspecialchars(t('prof.vorschau_text')) ?></p>
             <form method="post" class="invite-form" id="kosForm">
                 <input type="hidden" name="action" value="set_kosmetik">
-                <label>Rahmen
+                <label><?= htmlspecialchars(t('prof.rahmen')) ?>
                     <select name="rahmen">
-                        <option value="" <?= $kAkt['rahmen'] === null ? 'selected' : '' ?>>Keiner</option>
+                        <option value="" <?= $kAkt['rahmen'] === null ? 'selected' : '' ?>><?= htmlspecialchars(t('prof.keiner')) ?></option>
                         <?php foreach ($kOpt['rahmen'] as $code => $label): ?>
                             <option value="<?= htmlspecialchars($code) ?>" <?= ($kAkt['rahmen'] ?? '') === $code ? 'selected' : '' ?>><?= htmlspecialchars($label) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </label>
-                <label>Lobby-Hintergrund
+                <label><?= htmlspecialchars(t('prof.hintergrund')) ?>
                     <select name="hintergrund">
-                        <option value="" <?= $kAkt['hintergrund'] === null ? 'selected' : '' ?>>Keiner</option>
+                        <option value="" <?= $kAkt['hintergrund'] === null ? 'selected' : '' ?>><?= htmlspecialchars(t('prof.keiner')) ?></option>
                         <?php foreach ($kOpt['hintergrund'] as $code => $label): ?>
                             <option value="<?= htmlspecialchars($code) ?>" <?= ($kAkt['hintergrund'] ?? '') === $code ? 'selected' : '' ?>><?= htmlspecialchars($label) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </label>
-                <label>Namensfarbe
+                <label><?= htmlspecialchars(t('prof.namensfarbe')) ?>
                     <select name="farbe">
-                        <option value="" <?= $kAkt['farbe'] === null ? 'selected' : '' ?>>Keine</option>
+                        <option value="" <?= $kAkt['farbe'] === null ? 'selected' : '' ?>><?= htmlspecialchars(t('prof.keine')) ?></option>
                         <?php foreach ($kOpt['farbe'] as $code => $label): ?>
                             <option value="<?= htmlspecialchars($code) ?>" <?= ($kAkt['farbe'] ?? '') === $code ? 'selected' : '' ?>><?= htmlspecialchars($label) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </label>
-                <button type="submit" class="btn">Speichern</button>
+                <button type="submit" class="btn"><?= htmlspecialchars(t('prof.speichern')) ?></button>
             </form>
             <?php endif; ?>
         </section>
 
         <section class="card">
-            <h2>Badge</h2>
-            <p class="muted">Wähle alle Badges, die bei deinem Profil stehen sollen. Angezeigt werden sie später.</p>
+            <h2><?= htmlspecialchars(t('prof.h_badge')) ?></h2>
+            <p class="muted"><?= htmlspecialchars(t('prof.badge_text')) ?></p>
             <?php
             $badgeOptions = [];
-            if ($isLocal) $badgeOptions['local'] = 'Lokales Konto';
+            if ($isLocal) $badgeOptions['local'] = t('prof.lokal');
             $hasG = false; $hasD = false; $hasV = false;
             foreach ($links as $lk) {
                 if (str_starts_with($lk, 'google_')) $hasG = true;
@@ -460,44 +461,44 @@ $email = auth_email_for($key);
                         <?= htmlspecialchars($bl) ?>
                     </label>
                 <?php endforeach; ?>
-                <button type="submit" class="btn btn-block">Badge speichern</button>
+                <button type="submit" class="btn btn-block"><?= htmlspecialchars(t('prof.badge_speichern')) ?></button>
             </form>
         </section>
 
         <section class="card">
-            <h2>Freunde einladen</h2>
+            <h2><?= htmlspecialchars(t('prof.h_freunde')) ?></h2>
             <?php
             $refKey = (string)($user['id'] ?? '');
             $refCode = referral_code_for($refKey);
             $refUrl = 'https://kittysquiz.app/index.php?ref=' . $refCode;
             ?>
-            <p class="muted">Lade Freunde ein. Sobald jemand über deinen Link angemeldet ist und mindestens <?= REFERRAL_MIN_QUIZ ?> verschiedene Quiz gespielt hat, bekommst du <?= REFERRAL_TAGE ?> Tage Premium.</p>
+            <p class="muted"><?= htmlspecialchars(t('prof.ref_text', ['min' => REFERRAL_MIN_QUIZ, 'tage' => REFERRAL_TAGE])) ?></p>
             <p><input type="text" readonly value="<?= htmlspecialchars($refUrl, ENT_QUOTES, 'UTF-8') ?>" style="width:100%" onclick="this.select()"></p>
-            <p class="muted"><?= premium_active($refKey) ? 'Premium ist gerade aktiv.' : 'Kein Premium aktiv.' ?></p>
+            <p class="muted"><?= premium_active($refKey) ? t('prof.premium_aktiv') : t('prof.premium_kein') ?></p>
         </section>
 
         <section class="card">
-            <h2>API-Schlüssel</h2>
-            <p class="muted">Eigene Schlüssel für KI-Anbieter (Groq, Gemini, Claude, ChatGPT, DeepSeek) verschlüsselt hinterlegen.</p>
-            <a class="btn btn-small" href="/profile/api_keys.php">API-Schlüssel verwalten</a>
+            <h2><?= htmlspecialchars(t('prof.h_api')) ?></h2>
+            <p class="muted"><?= htmlspecialchars(t('prof.api_text')) ?></p>
+            <a class="btn btn-small" href="/profile/api_keys.php"><?= htmlspecialchars(t('prof.api_verwalten')) ?></a>
         </section>
 
         <section class="card">
-            <h2>Verbundene Konten</h2>
-            <p class="muted">Mehrere Anmeldungen teilen sich ein Profil. Mit jedem verbundenen Konto kannst du dich anmelden und dasselbe Profil nutzen.</p>
+            <h2><?= htmlspecialchars(t('prof.h_verbunden')) ?></h2>
+            <p class="muted"><?= htmlspecialchars(t('prof.verbunden_text')) ?></p>
             <?php foreach (linked_logins($key) as $lk):
-                $lp = str_starts_with($lk, 'google_') ? 'Google' : (str_starts_with($lk, 'local_') ? 'Lokales Konto' : (str_starts_with($lk, 'vector_') ? 'Vector' : 'Discord'));
+                $lp = str_starts_with($lk, 'google_') ? 'Google' : (str_starts_with($lk, 'local_') ? t('prof.lokal') : (str_starts_with($lk, 'vector_') ? 'Vector' : 'Discord'));
             ?>
                 <div class="room" style="margin-bottom:8px;">
-                    <div><strong><?= htmlspecialchars($lp) ?></strong><?= $lk === $key ? ' <span class="muted">(Hauptkonto)</span>' : '' ?></div>
+                    <div><strong><?= htmlspecialchars($lp) ?></strong><?= $lk === $key ? ' <span class="muted">(' . htmlspecialchars(t('prof.hauptkonto')) . ')</span>' : '' ?></div>
                     <?php if (!str_starts_with($lk, 'local_')): ?>
-                        <a class="btn btn-ghost btn-small" href="/profile/link.php?provider=<?= str_starts_with($lk, 'google_') ? 'google' : (str_starts_with($lk, 'vector_') ? 'vector' : 'discord') ?>">Bild aktualisieren</a>
+                        <a class="btn btn-ghost btn-small" href="/profile/link.php?provider=<?= str_starts_with($lk, 'google_') ? 'google' : (str_starts_with($lk, 'vector_') ? 'vector' : 'discord') ?>"><?= htmlspecialchars(t('prof.bild_aktualisieren')) ?></a>
                     <?php endif; ?>
                     <?php if ($lk !== $key): ?>
-                        <form method="post" class="inline" onsubmit="return confirm('Dieses Konto wirklich trennen?');">
+                        <form method="post" class="inline" onsubmit="return confirm('<?= A('prof.trennen_frage') ?>');">
                             <input type="hidden" name="action" value="unlink">
                             <input type="hidden" name="login_key" value="<?= htmlspecialchars($lk) ?>">
-                            <button class="btn btn-ghost btn-small" type="submit">Trennen</button>
+                            <button class="btn btn-ghost btn-small" type="submit"><?= htmlspecialchars(t('prof.trennen')) ?></button>
                         </form>
                     <?php endif; ?>
                 </div>
@@ -511,25 +512,25 @@ $email = auth_email_for($key);
                     elseif (!str_starts_with($lk, 'local_')) $hasDiscord = true;
                 }
                 ?>
-                <?php if (!$hasDiscord): ?><a class="btn btn-small" href="/profile/link.php?provider=discord">Discord verbinden</a><?php endif; ?>
-                <?php if (!$hasGoogle): ?><a class="btn btn-small" href="/profile/link.php?provider=google">Google verbinden</a><?php endif; ?>
-                <?php if (!$hasVector): ?><a class="btn btn-small" href="/profile/link.php?provider=vector">Vector verbinden</a><?php endif; ?>
+                <?php if (!$hasDiscord): ?><a class="btn btn-small" href="/profile/link.php?provider=discord"><?= htmlspecialchars(t('prof.discord_verbinden')) ?></a><?php endif; ?>
+                <?php if (!$hasGoogle): ?><a class="btn btn-small" href="/profile/link.php?provider=google"><?= htmlspecialchars(t('prof.google_verbinden')) ?></a><?php endif; ?>
+                <?php if (!$hasVector): ?><a class="btn btn-small" href="/profile/link.php?provider=vector"><?= htmlspecialchars(t('prof.vector_verbinden')) ?></a><?php endif; ?>
             </div>
         </section>
 
         <section class="card">
-            <h2>Anzeigename &amp; Benutzername</h2>
-            <p class="muted">Der Anzeigename ist frei wählbar und darf doppelt vorkommen. Der Benutzername ist einmalig und dient zur Identifikation.<?= $isLocal ? ' Mit dem Benutzernamen meldest du dich auch an.' : '' ?></p>
+            <h2><?= htmlspecialchars(t('prof.h_namen')) ?></h2>
+            <p class="muted"><?= htmlspecialchars(t('prof.namen_text')) ?><?= $isLocal ? ' ' . htmlspecialchars(t('prof.namen_text_lokal')) : '' ?></p>
             <form method="post" class="invite-form">
                 <input type="hidden" name="action" value="change_names">
-                <input type="text" name="display_name" required maxlength="32" value="<?= htmlspecialchars($profile['display_name']) ?>" placeholder="Anzeigename">
-                <input type="text" name="handle" required minlength="3" maxlength="20" pattern="[a-zA-Z0-9_.]{3,20}" value="<?= htmlspecialchars($profile['handle']) ?>" placeholder="Benutzername">
-                <button type="submit" class="btn btn-block">Speichern</button>
+                <input type="text" name="display_name" required maxlength="32" value="<?= htmlspecialchars($profile['display_name']) ?>" placeholder="<?= htmlspecialchars(t('prof.anzeigename'), ENT_QUOTES) ?>">
+                <input type="text" name="handle" required minlength="3" maxlength="20" pattern="[a-zA-Z0-9_.]{3,20}" value="<?= htmlspecialchars($profile['handle']) ?>" placeholder="<?= htmlspecialchars(t('prof.benutzername'), ENT_QUOTES) ?>">
+                <button type="submit" class="btn btn-block"><?= htmlspecialchars(t('prof.speichern')) ?></button>
             </form>
         </section>
 
         <section class="card">
-            <h2>Profilbild</h2>
+            <h2><?= htmlspecialchars(t('prof.h_bild')) ?></h2>
             <p><img src="<?= htmlspecialchars(kr_avatar($key, $user['avatar'] ?? null)) ?>" alt="" style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid var(--mint);"></p>
             <form method="post" enctype="multipart/form-data" class="invite-form">
                 <input type="hidden" name="action" value="set_avatar">
@@ -540,7 +541,7 @@ $email = auth_email_for($key);
                 $history = $hist->fetchAll();
                 ?>
                 <?php if ($history): ?>
-                    <p class="muted" style="margin:8px 0 4px;">Deine bisherigen Bilder:</p>
+                    <p class="muted" style="margin:8px 0 4px;"><?= htmlspecialchars(t('prof.bisherige')) ?></p>
                     <div style="display:flex;gap:10px;flex-wrap:wrap;">
                         <?php foreach ($history as $h): ?>
                             <label style="cursor:pointer;">
@@ -551,64 +552,64 @@ $email = auth_email_for($key);
                     </div>
                 <?php endif; ?>
 
-                <p class="muted" style="margin:8px 0 4px;">Standardbilder:</p>
+                <p class="muted" style="margin:8px 0 4px;"><?= htmlspecialchars(t('prof.standardbilder')) ?></p>
                 <div style="display:flex;gap:10px;flex-wrap:wrap;">
                     <?php foreach (linked_logins($key) as $lk):
                         $lu = linked_avatar_url($key, $lk);
                         if (!$lu) continue;
-                        $lp = str_starts_with($lk, 'google_') ? 'Google' : (str_starts_with($lk, 'local_') ? 'Lokal' : 'Discord');
+                        $lp = str_starts_with($lk, 'google_') ? 'Google' : (str_starts_with($lk, 'local_') ? t('prof.lokal_kurz') : 'Discord');
                     ?>
-                        <label style="cursor:pointer;" title="Mein <?= htmlspecialchars($lp) ?>-Bild">
+                        <label style="cursor:pointer;" title="<?= htmlspecialchars(t('prof.mein_bild', ['name' => $lp])) ?>">
                             <input type="radio" name="avatar_choice" value="provider:<?= htmlspecialchars($lk) ?>" style="display:none;">
-                            <img src="<?= htmlspecialchars($lu) ?>" alt="Mein <?= htmlspecialchars($lp) ?>-Bild" style="width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid transparent;">
+                            <img src="<?= htmlspecialchars($lu) ?>" alt="<?= htmlspecialchars(t('prof.mein_bild', ['name' => $lp])) ?>" style="width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid transparent;">
                         </label>
                     <?php endforeach; ?>
                     <?php foreach (avatar_presets() as $n => $pathPreset): ?>
                         <label style="cursor:pointer;">
                             <input type="radio" name="avatar_choice" value="preset:<?= htmlspecialchars(basename($pathPreset)) ?>" style="display:none;">
-                            <img src="<?= htmlspecialchars($pathPreset) ?>" alt="Standardbild <?= $n + 1 ?>" style="width:56px;height:56px;border-radius:50%;border:2px solid transparent;">
+                            <img src="<?= htmlspecialchars($pathPreset) ?>" alt="<?= htmlspecialchars(t('prof.standardbild', ['nr' => $n + 1])) ?>" style="width:56px;height:56px;border-radius:50%;border:2px solid transparent;">
                         </label>
                     <?php endforeach; ?>
                 </div>
 
-                <p class="muted" style="margin:8px 0 4px;">Oder eigenes Bild:</p>
-                <label class="remember"><input type="radio" name="avatar_choice" value="upload"> Eigenes Bild hochladen</label>
+                <p class="muted" style="margin:8px 0 4px;"><?= htmlspecialchars(t('prof.oder_bild')) ?></p>
+                <label class="remember"><input type="radio" name="avatar_choice" value="upload"> <?= htmlspecialchars(t('prof.bild_hochladen')) ?></label>
                 <input type="file" name="avatar_file" accept="image/png,image/jpeg,image/gif,image/webp">
 
-                <button type="submit" class="btn btn-block">Profilbild speichern</button>
+                <button type="submit" class="btn btn-block"><?= htmlspecialchars(t('prof.bild_speichern')) ?></button>
             </form>
         </section>
 
         <section class="card">
-            <h2>E-Mail ändern</h2>
-            <p class="muted">Du bekommst einen Bestätigungslink an die neue Adresse. Erst nach dem Klick wird sie geändert.</p>
+            <h2><?= htmlspecialchars(t('prof.h_mail')) ?></h2>
+            <p class="muted"><?= htmlspecialchars(t('prof.mail_text_hinweis')) ?></p>
             <form method="post" class="invite-form">
                 <input type="hidden" name="action" value="change_email">
-                <input type="email" name="email" required maxlength="190" placeholder="Neue E-Mail-Adresse">
-                <button type="submit" class="btn btn-block">Bestätigungslink schicken</button>
+                <input type="email" name="email" required maxlength="190" placeholder="<?= htmlspecialchars(t('prof.mail_neu'), ENT_QUOTES) ?>">
+                <button type="submit" class="btn btn-block"><?= htmlspecialchars(t('prof.link_schicken')) ?></button>
             </form>
         </section>
 
         <?php if ($isLocal): ?>
         <section class="card">
-            <h2>Passwort ändern</h2>
+            <h2><?= htmlspecialchars(t('prof.h_pw')) ?></h2>
             <form method="post" class="invite-form">
                 <input type="hidden" name="action" value="change_password">
-                <input type="password" name="current" required placeholder="Aktuelles Passwort" autocomplete="current-password">
-                <input type="password" name="new" required minlength="8" placeholder="Neues Passwort (mind. 8 Zeichen)" autocomplete="new-password">
-                <input type="password" name="new2" required minlength="8" placeholder="Neues Passwort wiederholen" autocomplete="new-password">
-                <button type="submit" class="btn btn-block">Passwort ändern</button>
+                <input type="password" name="current" required placeholder="<?= htmlspecialchars(t('prof.pw_aktuell'), ENT_QUOTES) ?>" autocomplete="current-password">
+                <input type="password" name="new" required minlength="8" placeholder="<?= htmlspecialchars(t('prof.pw_neu'), ENT_QUOTES) ?>" autocomplete="new-password">
+                <input type="password" name="new2" required minlength="8" placeholder="<?= htmlspecialchars(t('prof.pw_wiederholen'), ENT_QUOTES) ?>" autocomplete="new-password">
+                <button type="submit" class="btn btn-block"><?= htmlspecialchars(t('prof.pw_aendern')) ?></button>
             </form>
         </section>
         <?php endif; ?>
 
         <section class="card">
-            <h2>Konto löschen</h2>
-            <p class="muted">Dabei werden dein Konto, deine E-Mail, deine Räume und deine Teilnahmen dauerhaft entfernt. Das lässt sich nicht rückgängig machen.</p>
-            <form method="post" class="invite-form" onsubmit="return confirm('Konto wirklich löschen?');">
+            <h2><?= htmlspecialchars(t('prof.h_loeschen')) ?></h2>
+            <p class="muted"><?= htmlspecialchars(t('prof.loeschen_text')) ?></p>
+            <form method="post" class="invite-form" onsubmit="return confirm('<?= A('prof.loeschen_frage') ?>');">
                 <input type="hidden" name="action" value="delete_account">
-                <input type="text" name="confirm" required placeholder="Zur Bestätigung LÖSCHEN eingeben">
-                <button type="submit" class="btn btn-pink btn-block">Konto endgültig löschen</button>
+                <input type="text" name="confirm" required placeholder="<?= htmlspecialchars(t('prof.loeschen_platzhalter'), ENT_QUOTES) ?>">
+                <button type="submit" class="btn btn-pink btn-block"><?= htmlspecialchars(t('prof.loeschen_knopf')) ?></button>
             </form>
         </section>
     </div>
