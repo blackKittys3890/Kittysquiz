@@ -208,7 +208,7 @@
             ausführen (z. B. /idee). Dabei sieht der Bot den Benutzernamen und den Befehlsinhalt. Der Server selbst unterliegt
             den Datenschutzbestimmungen von Discord Inc. (USA). Wir betreiben den Bot auf eigener Infrastruktur, die Daten
             werden nur für die Funktion des Servers genutzt. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b und lit. f DSGVO.
-            Haben Sie Ihr Discord-Konto mit KittysQuiz verknüpft, vergeben wir auf dem Server Rollen (Verifiziert, Discord sowie Google und Vector, wenn Sie das Badge gewählt haben). Die Rollen entfernen wir, sobald die Verknüpfung getrennt oder das Badge abgewählt wird.
+            Haben Sie Ihr Discord-Konto mit KittysQuiz verknüpft, vergeben wir auf dem Server Rollen (Verifiziert und Discord sowie, je nach Ihren Badges, Google, Vector, Lehrer, VIP und Premium). Die Rollen entfernen wir, sobald die Verknüpfung getrennt wird oder das Badge wegfällt, etwa wenn Premium abläuft. Dafür gleichen wir die Rollen einmal täglich ab.
         </p>
 
         <h2>14. Profilbilder und verknüpfte Konten</h2>
@@ -338,7 +338,7 @@
             Diese Datenschutzerklärung ist aktuell gültig. Wir passen sie an, sobald sich Funktionen oder Dienste ändern.
         </p>
         <p>
-            <strong>Letztes Update:</strong> 7. Dezember 2026 um 17:02 Uhr
+            <strong>Letztes Update:</strong> 7. Dezember 2026 um 17:08 Uhr
         </p>
     </div>
 </body>

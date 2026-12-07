@@ -1,14 +1,17 @@
 <?php
-// Version 1.0
-// Discord-Rollen: Verifiziert und Discord bei Discord-Verknüpfung, Google und Vector nach gewähltem Badge.
+// Version 1.1
+// Discord-Rollen: Verifiziert und Discord bei Discord-Verknüpfung, Google, Vector, Lehrer, VIP und Premium nach Badge.
 // Fällt ein Badge weg oder wird die Verknüpfung getrennt, werden die Rollen wieder entfernt.
-// Lehrer, VIP und Premium sind hier noch nicht eingebunden.
+// Badges kommen aus user_badges() in auth.php; Premium läuft automatisch ab, deshalb gibt es einen täglichen Abgleich.
 
 const KR_DISCORD_ROLLEN = [
     'verifiziert' => '1579526773433962577',
     'discord'     => '1579527192398925884',
     'google'      => '1579527251081560274',
     'vector'      => '1579527305032761364',
+    'teacher'     => '1579527406866145421',
+    'vip'         => '1579527523513929748',
+    'premium'     => '1579527560214220800',
 ];
 
 function discord_rollen_bereit(): bool
@@ -56,9 +59,7 @@ function discord_rollen_sync(string $profilKey): void
     $discordId = discord_id_fuer($profilKey);
     if ($discordId === null) return; // ohne Discord-Verknüpfung keine Rollen
 
-    $st = db()->prepare('SELECT badge FROM kr_profiles WHERE user_key = ?');
-    $st->execute([$profilKey]);
-    $badges = array_filter(explode(',', (string)$st->fetchColumn()));
+    $badges = user_badges($profilKey);
 
     $verknuepft = [];
     foreach (linked_logins($profilKey) as $lk) {
@@ -71,6 +72,9 @@ function discord_rollen_sync(string $profilKey): void
         'discord'     => true,
         'google'      => in_array('google', $badges, true) && in_array('google', $verknuepft, true),
         'vector'      => in_array('vector', $badges, true) && in_array('vector', $verknuepft, true),
+        'teacher'     => in_array('teacher', $badges, true),
+        'vip'         => in_array('vip', $badges, true),
+        'premium'     => in_array('premium', $badges, true),
     ];
     foreach (KR_DISCORD_ROLLEN as $name => $roleId) {
         discord_rolle_aendern($discordId, $roleId, $soll[$name]);
