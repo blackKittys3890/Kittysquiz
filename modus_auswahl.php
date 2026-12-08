@@ -12,7 +12,7 @@ $currentMode = $room['mode'] ?? 'points';
 // Wenn das Formular abgeschickt wurde, direkt weiterleiten
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mode'])) {
     $newMode = $_POST['switch_mode'];
-    if (in_array($newMode, ['points', 'hearts', 'eingestuhlt', 'dumm_drauf', 'schnellmodus', 'aktivitaet', 'higher_lower', 'werwolf', 'stadt_land_fluss'], true)) {
+    if (in_array($newMode, ['points', 'hearts', 'eingestuhlt', 'dumm_drauf', 'schnellmodus', 'aktivitaet', 'higher_lower', 'werwolf', 'stadt_land_fluss', 'montagsmaler'], true)) {
         $upd = db()->prepare('UPDATE kr_rooms SET mode = ? WHERE code = ?');
         $upd->execute([$newMode, $code]);
         if ($newMode === 'schnellmodus') { db()->prepare('UPDATE kr_rooms SET board_round = 1 WHERE code = ?')->execute([$code]); }
@@ -20,6 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mode'])) {
         if ($newMode === 'points' || $newMode === 'schnellmodus') { header('Location: /modes/board/board.php?code=' . $code); exit; }
         elseif ($newMode === 'werwolf') { header('Location: /modes/werwolf/werwolf.php?code=' . $code); exit; }
         elseif ($newMode === 'stadt_land_fluss') { header('Location: /modes/stadt_land_fluss/slf.php?code=' . $code); exit; }
+        elseif ($newMode === 'montagsmaler') { header('Location: /modes/montagsmaler/mm.php?code=' . $code); exit; }
         elseif ($newMode === 'hearts') { header('Location: /modes/herzen/herzen.php?code=' . $code); exit; }
         elseif ($newMode === 'eingestuhlt') { header('Location: /modes/eingestuhlt/eingestuhlt.php?code=' . $code); exit; }
         elseif ($newMode === 'dumm_drauf') { header('Location: /modes/dumm_drauf/dumm_drauf.php?code=' . $code); exit; }
@@ -67,6 +68,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mode'])) {
         <?php if (mode_selectable('dumm_drauf')): ?><option value="dumm_drauf" <?= $currentMode === 'dumm_drauf' ? 'selected' : '' ?>>Hau drauf<?= (!mode_enabled('dumm_drauf') ? t('modus.test') : '') ?></option><?php endif; ?>
         <?php if (mode_selectable('werwolf')): ?><option value="werwolf" <?= $currentMode === 'werwolf' ? 'selected' : '' ?>>Werwolf<?= (!mode_enabled('werwolf') ? t('modus.test') : '') ?></option><?php endif; ?>
         <?php if (mode_selectable('stadt_land_fluss')): ?><option value="stadt_land_fluss" <?= $currentMode === 'stadt_land_fluss' ? 'selected' : '' ?>>Stadt Land Fluss<?= (!mode_enabled('stadt_land_fluss') ? t('modus.test') : '') ?></option><?php endif; ?>
+        <?php if (mode_selectable('montagsmaler')): ?><option value="montagsmaler" <?= $currentMode === 'montagsmaler' ? 'selected' : '' ?>>Montagsmaler<?= (!mode_enabled('montagsmaler') ? t('modus.test') : '') ?></option><?php endif; ?>
         <?php if (mode_selectable('aktivitaet')): ?><option value="aktivitaet" <?= $currentMode === 'aktivitaet' ? 'selected' : '' ?>>Activity-Raum<?= (!mode_enabled('aktivitaet') ? t('modus.test') : '') ?></option><?php endif; ?>
         <?php if (mode_selectable('higher_lower')): ?><option value="higher_lower" <?= $currentMode === 'higher_lower' ? 'selected' : '' ?>><?= t('modus.hoeher') ?><?= (!mode_enabled('higher_lower') ? t('modus.test') : '') ?></option><?php endif; ?>
     </select>

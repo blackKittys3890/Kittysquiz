@@ -378,7 +378,7 @@ db()->prepare('
     // Alle Spieler im Raum folgen dem Moduswechsel des Hosts
     (function () {
         const CUR = 'werwolf';
-        const PAGES = { points: '/modes/board/board.php', hearts: '/modes/herzen/herzen.php', dumm_drauf: '/modes/dumm_drauf/dumm_drauf.php', eingestuhlt: '/modes/eingestuhlt/eingestuhlt.php', werwolf: '/modes/werwolf/werwolf.php', stadt_land_fluss: '/modes/stadt_land_fluss/slf.php' };
+        const PAGES = { points: '/modes/board/board.php', hearts: '/modes/herzen/herzen.php', dumm_drauf: '/modes/dumm_drauf/dumm_drauf.php', eingestuhlt: '/modes/eingestuhlt/eingestuhlt.php', werwolf: '/modes/werwolf/werwolf.php', stadt_land_fluss: '/modes/stadt_land_fluss/slf.php', montagsmaler: '/modes/montagsmaler/mm.php' };
         const code = new URLSearchParams(location.search).get('code') || '';
         async function checkMode() {
             try {

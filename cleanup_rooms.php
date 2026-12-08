@@ -17,6 +17,7 @@ const ROOM_TABLES = [
     'kr_hearts_answers', 'kr_hearts_game', 'kr_hearts_players', 'kr_hearts_votes',
     'kr_ww_aktionen', 'kr_ww_stimmen', 'kr_ww_players', 'kr_ww_game',
     'kr_slf_antworten', 'kr_slf_punkte', 'kr_slf_game',
+    'kr_mm_game', 'kr_mm_striche', 'kr_mm_chat', 'kr_mm_treffer', 'kr_mm_woerter',
     'kr_hl_tipps', 'kr_hl_punkte', 'kr_hl_state',
     'kr_aktivitaet_punkte', 'kr_aktivitaet_state',
     'kr_room_settings',

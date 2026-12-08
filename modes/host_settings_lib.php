@@ -40,6 +40,7 @@ function hs_mode_urls(): array {
         'aktivitaet'   => '/modes/aktivitaet/raum.php',
         'higher_lower' => '/modes/higher_lower/raum.php',
         'stadt_land_fluss' => '/modes/stadt_land_fluss/slf.php',
+        'montagsmaler' => '/modes/montagsmaler/mm.php',
     ];
 }
 
@@ -54,6 +55,7 @@ function hs_mode_labels(): array {
         'aktivitaet'   => 'Activity-Raum',
         'higher_lower' => 'Höher oder tiefer',
         'stadt_land_fluss' => 'Stadt Land Fluss',
+        'montagsmaler' => 'Montagsmaler',
     ];
 }
 

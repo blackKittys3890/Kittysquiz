@@ -38,6 +38,7 @@ $pages = [
     'higher_lower' => '/modes/higher_lower/raum.php',
     'aktivitaet' => '/modes/aktivitaet/raum.php',
     'stadt_land_fluss' => '/modes/stadt_land_fluss/slf.php',
+    'montagsmaler' => '/modes/montagsmaler/mm.php',
 ];
 header('Location: ' . ($pages[$mode] ?? $pages['points']) . '?code=' . urlencode($code));
 exit;

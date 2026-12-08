@@ -127,6 +127,7 @@
             Ihr Profilbild, Ihre Team-Zuordnung, Ihre Punkte und Spielergebnisse sowie den Zeitpunkt Ihrer letzten
             Aktivität im Raum. Die Daten dienen allein dem Spielbetrieb.
             Bei Stadt Land Fluss speichern wir außerdem Ihre eingetragenen Antworten und Ihre Bewertungen (Up- und Downvotes) für die Dauer des Raums.
+            Bei Montagsmaler speichern wir die Striche der Zeichnungen, die Rateversuche im Chat sowie die Treffer Ihres Teams für die Dauer des Raums.
         </p>
         <p>
             <strong>Speicherdauer:</strong> Räume und die zugehörigen Spieldaten werden 30 Tage nach ihrer Erstellung
@@ -338,7 +339,7 @@
             Diese Datenschutzerklärung ist aktuell gültig. Wir passen sie an, sobald sich Funktionen oder Dienste ändern.
         </p>
         <p>
-            <strong>Letztes Update:</strong> 7. Dezember 2026 um 17:08 Uhr
+            <strong>Letztes Update:</strong> 8. Dezember 2026 um 16:00 Uhr
         </p>
     </div>
 </body>

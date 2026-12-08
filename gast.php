@@ -12,6 +12,7 @@ $pages = [
     'dumm_drauf'  => '/modes/dumm_drauf/dumm_drauf.php',
     'werwolf'     => '/modes/werwolf/werwolf.php',
     'stadt_land_fluss' => '/modes/stadt_land_fluss/slf.php',
+    'montagsmaler' => '/modes/montagsmaler/mm.php',
 ];
 
 // Raum und Geheimschlüssel prüfen

@@ -19,6 +19,7 @@ $modes = [
     'dumm_drauf' => 'Hau drauf',
         'werwolf' => 'Werwolf',
         'stadt_land_fluss' => 'Stadt Land Fluss',
+        'montagsmaler' => 'Montagsmaler',
     'schnellmodus' => 'Schnellmodus (Punkte-Board)',
 ];
 
