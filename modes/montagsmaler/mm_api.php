@@ -1,5 +1,5 @@
 <?php
-// Version 1.3
+// Version 1.4
 // Montagsmaler: Schnittstelle für Status, Teams, Runden, Striche und Rateversuche.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
@@ -7,6 +7,7 @@ require_once dirname(__DIR__, 2) . '/auth.php';
 require_once dirname(__DIR__, 2) . '/i18n.php';
 require_once dirname(__DIR__) . '/host_settings_lib.php';
 require_once dirname(__DIR__, 2) . '/api_keys_lib.php';
+require_once dirname(__DIR__, 2) . '/dev_panel_lib.php';
 require_once dirname(__DIR__, 2) . '/rate_lib.php';
 require_once __DIR__ . '/mm_lib.php';
 
@@ -56,7 +57,7 @@ $maler = $spiel['maler_id'] ?? null;
 $wort = (string)($spiel['wort'] ?? '');
 
 if ($aktion === 'bots_add') {
-    if (!$isHost) mm_fail(403, 'host_only');
+    if (!$isHost || !dev_mode_on()) mm_fail(403, 'dev_only');
     if (!in_array($phase, ['lobby', 'auswertung'], true)) mm_fail(409, 'running');
     $teams = mm_q('SELECT id FROM kr_teams WHERE room_id = ? ORDER BY sort, id', [$roomId])->fetchAll(PDO::FETCH_COLUMN);
     if (count($teams) < 2) mm_fail(409, 'teams_zu_wenig');
@@ -73,7 +74,7 @@ if ($aktion === 'bots_add') {
 }
 
 if ($aktion === 'bots_remove') {
-    if (!$isHost) mm_fail(403, 'host_only');
+    if (!$isHost || !dev_mode_on()) mm_fail(403, 'dev_only');
     if (!in_array($phase, ['lobby', 'auswertung'], true)) mm_fail(409, 'running');
     mm_q("DELETE FROM kr_room_players WHERE room_id = ? AND LEFT(discord_id, 4) = 'bot_'", [$roomId]);
     mm_ok();

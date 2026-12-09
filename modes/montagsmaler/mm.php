@@ -1,5 +1,5 @@
 <?php
-// Version 1.5
+// Version 1.6
 // Montagsmaler: Raum-Seite. Ohne Code wird ein neuer Raum angelegt.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
@@ -7,6 +7,7 @@ require_once dirname(__DIR__, 2) . '/auth.php';
 require_once dirname(__DIR__, 2) . '/i18n.php';
 require_once __DIR__ . '/../host_settings_lib.php';
 require_once __DIR__ . '/mm_lib.php';
+require_once dirname(__DIR__, 2) . '/dev_panel_lib.php';
 mm_schema(); // Tabelle für KI-Zähler wird beim Öffnen automatisch angelegt
 kr_lang(); // Sprache früh festlegen, damit das Cookie noch gesetzt werden kann
 
@@ -94,6 +95,21 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
     <?php require dirname(__DIR__) . '/lobby_button.php'; ?>
     <?php require dirname(__DIR__, 2) . '/modus_auswahl.php'; ?>
     <?php require dirname(__DIR__) . '/host_menu.php'; ?>
+    <?php if ($isHost && dev_mode_on()): ?>
+    <div style="position:fixed;left:10px;bottom:10px;z-index:9999;display:flex;gap:6px;align-items:center;background:#111;color:#eee;border:2px solid #ffd23f;border-radius:10px;padding:8px 10px;font:13px system-ui,sans-serif">
+        <b>Dev:</b>
+        <button class="btn" id="botAddBtn" type="button"><?= t('mm.bots_add') ?></button>
+        <button class="btn" id="botRemBtn" type="button"><?= t('mm.bots_remove') ?></button>
+    </div>
+    <script>
+    document.addEventListener('click', async e => {
+        if (e.target.id !== 'botAddBtn' && e.target.id !== 'botRemBtn') return;
+        const r = await fetch('/modes/montagsmaler/mm_api.php?code=' + encodeURIComponent(<?= json_encode($code) ?>) + '&action=' + (e.target.id === 'botAddBtn' ? 'bots_add' : 'bots_remove'), { method: 'POST' });
+        const j = await r.json();
+        if (!j.ok) alert(j.error || 'Fehler');
+    });
+    </script>
+    <?php endif; ?>
 
     <div class="wrap">
         <h1><?= t('mm.titel') ?> – <?= t('mm.raum') ?> <?= $codeEsc ?></h1>
@@ -139,8 +155,6 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
                     <?php if ($isHost): ?>
                     <div class="host" style="margin-top:8px">
                         <button class="btn" id="teamAddBtn" type="button"><?= t('mm.team_add') ?></button>
-                        <button class="btn" id="botAddBtn" type="button"><?= t('mm.bots_add') ?></button>
-                        <button class="btn" id="botRemBtn" type="button"><?= t('mm.bots_remove') ?></button>
                         <div style="margin-top:10px"><strong><?= t('mm.spieler_zuordnen') ?></strong></div>
                         <div id="spielerListe"></div>
                         <div style="margin-top:12px"><strong><?= t('mm.wort_eigen') ?></strong></div>
@@ -342,8 +356,6 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
             if (e.target.id === 'startBtn') { pruefe(await post('start', { sprache: SPRACHE })); return; }
             if (e.target.id === 'endeBtn') { pruefe(await post('beenden')); return; }
             if (e.target.id === 'teamAddBtn') pruefe(await post('team_add'));
-            if (e.target.id === 'botAddBtn') pruefe(await post('bots_add'));
-            if (e.target.id === 'botRemBtn') pruefe(await post('bots_remove'));
             if (e.target.id === 'wortAddBtn') {
                 const w = $('wortNeu').value.trim();
                 if (w) { const j = await post('wort_add', { wort: w }); if (j.ok) $('wortNeu').value = ''; pruefe(j); }
