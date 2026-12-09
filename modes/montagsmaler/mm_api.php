@@ -1,5 +1,5 @@
 <?php
-// Version 1.2
+// Version 1.3
 // Montagsmaler: Schnittstelle für Status, Teams, Runden, Striche und Rateversuche.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
@@ -204,6 +204,10 @@ $teams = mm_q('SELECT id, name, color, points FROM kr_teams WHERE room_id = ? OR
 $spielerListe = mm_q('SELECT discord_id, username, team_id, last_seen > NOW() - INTERVAL 10 SECOND AS online
     FROM kr_room_players WHERE room_id = ? ORDER BY username', [$roomId])->fetchAll();
 
+// Nur Teammitglieder dürfen raten
+$meinTeam = null;
+foreach ($spielerListe as $sp) if ((string)$sp['discord_id'] === $me && $sp['team_id']) $meinTeam = (int)$sp['team_id'];
+
 $malerName = '';
 foreach ($spielerListe as $sp) if ((string)$sp['discord_id'] === (string)$maler) $malerName = (string)$sp['username'];
 
@@ -220,6 +224,7 @@ mm_ok([
     'host' => $isHost,
     'teams' => array_map(fn($t) => ['id' => (int)$t['id'], 'name' => $t['name'], 'color' => $t['color'], 'points' => (int)$t['points']], $teams),
     'treffer' => $treffer,
+    'ich_team' => $meinTeam,
     'spieler' => array_map(fn($s) => ['id' => (string)$s['discord_id'], 'name' => $s['username'], 'team' => $s['team_id'] ? (int)$s['team_id'] : null, 'bot' => mm_ist_bot((string)$s['discord_id']), 'online' => mm_ist_bot((string)$s['discord_id']) || (bool)$s['online']], $spielerListe),
     'striche' => $striche,
     'chat' => $chat,

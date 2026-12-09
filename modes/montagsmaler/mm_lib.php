@@ -1,5 +1,5 @@
 <?php
-// Version 1.2
+// Version 1.3
 // Montagsmaler: Hilfsfunktionen für Runden, Begriffe, Maler-Reihenfolge, Teams und Punkte.
 
 const MM_PUNKTE = 1;          // Punkte pro Team, das richtig rät
@@ -71,13 +71,32 @@ function mm_toleranz(string $wort): int {
 
 // Richtig, wenn gleich oder nur knapp daneben. Unklare Fälle gehen an die KI.
 function mm_ist_treffer(string $wort, string $versuch, int $roomId, int $runde, string $me): bool {
-    $w = mm_norm($wort);
     $v = mm_norm($versuch);
-    if ($w === $v) return true;
+    // Erst gleich oder knapp daneben, in beiden Sprachen
+    foreach (mm_formen($wort) as $form) {
+        $w = mm_norm($form);
+        if ($w === $v || mm_abstand($w, $v) <= mm_toleranz($w)) return true;
+    }
+    // Sonst unklare Fälle an die KI, nur mit dem Originalwort
+    $w = mm_norm($wort);
     $abstand = mm_abstand($w, $v);
-    if ($abstand <= mm_toleranz($w)) return true;
     if ($abstand > max(3, intdiv(mb_strlen($w, 'UTF-8'), 2))) return false;
     return mm_ki_pruefen($w, $v, $roomId, $runde, $me);
+}
+
+// Das Wort und seine Übersetzung in der anderen Sprache. Beide Listen sind gleich aufgebaut.
+function mm_formen(string $wort): array {
+    $liste = require __DIR__ . '/mm_words.php';
+    $formen = [$wort];
+    $klein = mb_strtolower(trim($wort), 'UTF-8');
+    foreach (['de' => 'en', 'en' => 'de'] as $von => $nach) {
+        $i = null;
+        foreach ($liste[$von] as $idx => $eintrag) {
+            if (mb_strtolower($eintrag, 'UTF-8') === $klein) { $i = $idx; break; }
+        }
+        if ($i !== null && isset($liste[$nach][$i])) $formen[] = $liste[$nach][$i];
+    }
+    return array_values(array_unique($formen));
 }
 
 // KI-Prüfung über Groq. Eigener Schlüssel des Spielers: 5 pro Runde.
