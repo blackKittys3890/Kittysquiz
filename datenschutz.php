@@ -348,6 +348,12 @@
             in deinem Auftrag an den jeweiligen Anbieter zu senden, zum Beispiel zum Erstellen von Quizfragen. Dabei
             können Inhalte deiner Anfrage an den Anbieter übermittelt werden. Dessen Datenschutzhinweise gelten dafür.
             Die Abrechnung erfolgt über dein Konto beim Anbieter. Du kannst den Schlüssel jederzeit in deinem Profil löschen.
+        </p>
+        <p>
+            Im Spielmodus Montagsmaler wird ein Rateversuch nur dann an Groq gesendet, wenn er dem gesuchten Begriff
+            ähnlich, aber nicht gleich ist. Dabei werden der gesuchte Begriff und der Versuch übermittelt, sonst nichts.
+            Genutzt wird der eigene Schlüssel des Spielers oder, falls keiner hinterlegt ist, der Schlüssel des Betreibers
+            mit strengeren Grenzen pro Runde und Spiel.
             Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.
         </p>
 
@@ -356,7 +362,7 @@
             Diese Datenschutzerklärung ist aktuell gültig. Wir passen sie an, sobald sich Funktionen oder Dienste ändern.
         </p>
         <p>
-            <strong>Letztes Update:</strong> 9. Dezember 2026 um 21:30 Uhr</p>
+            <strong>Letztes Update:</strong> 9. Dezember 2026 um 22:10 Uhr</p>
     </div>
 </body>
 </html>
