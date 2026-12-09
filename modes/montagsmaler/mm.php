@@ -1,10 +1,12 @@
 <?php
 // Version 1.0
+// Version 1.1
 // Montagsmaler: Raum-Seite. Ohne Code wird ein neuer Raum angelegt.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
 require_once dirname(__DIR__, 2) . '/i18n.php';
+require_once __DIR__ . '/../host_settings_lib.php';
 kr_lang(); // Sprache früh festlegen, damit das Cookie noch gesetzt werden kann
 
 $user = $_SESSION['discord_user'] ?? null;
@@ -31,6 +33,17 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
 $isHost = (string)$room['host_id'] === $me;
 $codeEsc = htmlspecialchars($code, ENT_QUOTES);
 $sprache = kr_lang() === 'en' ? 'en' : 'de';
+
+// Modus wechseln (nur Host). Muss vor der HTML-Ausgabe stehen, sonst scheitert die Weiterleitung.
+if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mode'])) {
+    $newMode = (string)$_POST['switch_mode'];
+    if (array_key_exists($newMode, hs_mode_urls()) && mode_selectable($newMode)) {
+        db()->prepare('UPDATE kr_rooms SET mode = ? WHERE id = ?')->execute([$newMode, $room['id']]);
+        if ($newMode === 'schnellmodus') db()->prepare('UPDATE kr_rooms SET board_round = 1 WHERE id = ?')->execute([$room['id']]);
+        header('Location: ' . hs_mode_url($newMode, $code));
+        exit;
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="<?= kr_lang() ?>">
@@ -78,6 +91,7 @@ $sprache = kr_lang() === 'en' ? 'en' : 'de';
 </head>
 <body>
     <?php require dirname(__DIR__) . '/lobby_button.php'; ?>
+    <?php require dirname(__DIR__, 2) . '/modus_auswahl.php'; ?>
     <?php require dirname(__DIR__) . '/host_menu.php'; ?>
 
     <div class="wrap">
