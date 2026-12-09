@@ -1,5 +1,5 @@
 <?php
-// Version 1.1
+// Version 1.2
 // Admin: Creator anlegen (Code vergeben), Status entziehen oder wieder geben.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
@@ -45,7 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $nutzer = db()->query("SELECT p.user_key, p.display_name, p.handle FROM kr_profiles p
-    WHERE p.user_key NOT IN (SELECT user_key FROM kr_creators)
+    WHERE p.user_key COLLATE utf8mb4_unicode_ci NOT IN (SELECT user_key COLLATE utf8mb4_unicode_ci FROM kr_creators)
     ORDER BY p.display_name LIMIT 1000")->fetchAll();
 
 $liste = db()->query('SELECT c.*, (SELECT COUNT(*) FROM kr_creator_support s WHERE s.creator_id = c.id) AS anzahl FROM kr_creators c ORDER BY c.id')->fetchAll();
