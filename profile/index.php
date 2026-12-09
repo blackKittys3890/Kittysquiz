@@ -9,6 +9,7 @@ require_once dirname(__DIR__) . '/referral_lib.php';
 require_once dirname(__DIR__) . '/achievements_lib.php';
 require_once dirname(__DIR__) . '/i18n.php';
 require_once dirname(__DIR__) . '/discord_rollen_lib.php';
+require_once dirname(__DIR__) . '/oauth_anmeldung_lib.php';
 kr_lang();
 
 $user = $_SESSION['discord_user'] ?? null;
@@ -16,7 +17,7 @@ if (!$user) { header('Location: /index.php'); exit; }
 
 $key = (string)$user['id'];
 $isLocal = str_starts_with($key, 'local_');
-$provider = $isLocal ? t('prof.lokal') : (str_starts_with($key, 'google_') ? 'Google' : (str_starts_with($key, 'vector_') ? 'Vector' : 'Discord'));
+$provider = $isLocal ? t('prof.lokal') : (KR_ANBIETER_NAMEN[login_anbieter($key)] ?? 'Discord');
 $msg = '';
 $err = '';
 
@@ -77,7 +78,7 @@ function ensure_profile(string $key, string $name, bool $isLocal): array
 
 $links = linked_logins($key);
 // Discord-Bild für bestehende Discord-Konten nachtragen (falls noch nicht gespeichert)
-if (!$isLocal && !str_starts_with($key, 'google_')) {
+if (!$isLocal && login_anbieter($key) === 'discord') {
     $cur = $user['avatar'] ?? '';
     $ownUrl = ($cur && !str_starts_with($cur, '/') && !str_starts_with($cur, 'http'))
         ? 'https://cdn.discordapp.com/avatars/' . $key . '/' . $cur . '.png'
@@ -211,9 +212,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $available = [];
         if ($isLocal) $available[] = 'local';
         foreach ($links as $lk) {
-            if (str_starts_with($lk, 'google_')) $available[] = 'google';
-            elseif (str_starts_with($lk, 'vector_')) $available[] = 'vector';
-            elseif (!str_starts_with($lk, 'local_')) $available[] = 'discord';
+            $a = login_anbieter($lk);
+            if ($a !== 'local') $available[] = $a;
         }
         $available = array_values(array_unique($available));
         $valid = array_values(array_intersect($picked, $available));
@@ -445,15 +445,14 @@ $email = auth_email_for($key);
             <?php
             $badgeOptions = [];
             if ($isLocal) $badgeOptions['local'] = t('prof.lokal');
-            $hasG = false; $hasD = false; $hasV = false;
+            $vorhanden = [];
             foreach ($links as $lk) {
-                if (str_starts_with($lk, 'google_')) $hasG = true;
-                elseif (str_starts_with($lk, 'vector_')) $hasV = true;
-                elseif (!str_starts_with($lk, 'local_')) $hasD = true;
+                $a = login_anbieter($lk);
+                if ($a !== 'local') $vorhanden[$a] = true;
             }
-            if ($hasD) $badgeOptions['discord'] = 'Discord';
-            if ($hasG) $badgeOptions['google'] = 'Google';
-            if ($hasV) $badgeOptions['vector'] = 'Vector';
+            foreach (KR_ANBIETER_NAMEN as $a => $an) {
+                if (isset($vorhanden[$a])) $badgeOptions[$a] = $an;
+            }
             ?>
             <form method="post" class="invite-form">
                 <input type="hidden" name="action" value="set_badge">
@@ -490,12 +489,12 @@ $email = auth_email_for($key);
             <h2><?= htmlspecialchars(t('prof.h_verbunden')) ?></h2>
             <p class="muted"><?= htmlspecialchars(t('prof.verbunden_text')) ?></p>
             <?php foreach (linked_logins($key) as $lk):
-                $lp = str_starts_with($lk, 'google_') ? 'Google' : (str_starts_with($lk, 'local_') ? t('prof.lokal') : (str_starts_with($lk, 'vector_') ? 'Vector' : 'Discord'));
+                $lp = login_anbieter($lk) === 'local' ? t('prof.lokal') : (KR_ANBIETER_NAMEN[login_anbieter($lk)] ?? 'Discord');
             ?>
                 <div class="room" style="margin-bottom:8px;">
                     <div><strong><?= htmlspecialchars($lp) ?></strong><?= $lk === $key ? ' <span class="muted">(' . htmlspecialchars(t('prof.hauptkonto')) . ')</span>' : '' ?></div>
                     <?php if (!str_starts_with($lk, 'local_')): ?>
-                        <a class="btn btn-ghost btn-small" href="/profile/link.php?provider=<?= str_starts_with($lk, 'google_') ? 'google' : (str_starts_with($lk, 'vector_') ? 'vector' : 'discord') ?>"><?= htmlspecialchars(t('prof.bild_aktualisieren')) ?></a>
+                        <a class="btn btn-ghost btn-small" href="/profile/link.php?provider=<?= htmlspecialchars(login_anbieter($lk)) ?>"><?= htmlspecialchars(t('prof.bild_aktualisieren')) ?></a>
                     <?php endif; ?>
                     <?php if ($lk !== $key): ?>
                         <form method="post" class="inline" onsubmit="return confirm('<?= A('prof.trennen_frage') ?>');">
@@ -508,16 +507,16 @@ $email = auth_email_for($key);
             <?php endforeach; ?>
             <div class="links" style="margin-top:10px;">
                 <?php
-                $hasDiscord = false; $hasGoogle = false; $hasVector = false;
-                foreach ($links as $lk) {
-                    if (str_starts_with($lk, 'google_')) $hasGoogle = true;
-                    elseif (str_starts_with($lk, 'vector_')) $hasVector = true;
-                    elseif (!str_starts_with($lk, 'local_')) $hasDiscord = true;
+                // Verbinden-Schaltflächen: nur für Anbieter, die noch nicht verbunden sind
+                $vorhanden = [];
+                foreach ($links as $lk) $vorhanden[login_anbieter($lk)] = true;
+                $verbindbar = ['discord', 'google', 'vector', 'github', 'steam'];
+                foreach ($verbindbar as $a) {
+                    if (isset($vorhanden[$a])) continue;
+                    if (in_array($a, ['github', 'steam'], true) && !oauth_anbieter_aktiv($a)) continue;
+                    echo '<a class="btn btn-small" href="/profile/link.php?provider=' . $a . '">' . htmlspecialchars(t('prof.' . $a . '_verbinden')) . '</a>';
                 }
                 ?>
-                <?php if (!$hasDiscord): ?><a class="btn btn-small" href="/profile/link.php?provider=discord"><?= htmlspecialchars(t('prof.discord_verbinden')) ?></a><?php endif; ?>
-                <?php if (!$hasGoogle): ?><a class="btn btn-small" href="/profile/link.php?provider=google"><?= htmlspecialchars(t('prof.google_verbinden')) ?></a><?php endif; ?>
-                <?php if (!$hasVector): ?><a class="btn btn-small" href="/profile/link.php?provider=vector"><?= htmlspecialchars(t('prof.vector_verbinden')) ?></a><?php endif; ?>
             </div>
         </section>
 
@@ -560,7 +559,7 @@ $email = auth_email_for($key);
                     <?php foreach (linked_logins($key) as $lk):
                         $lu = linked_avatar_url($key, $lk);
                         if (!$lu) continue;
-                        $lp = str_starts_with($lk, 'google_') ? 'Google' : (str_starts_with($lk, 'local_') ? t('prof.lokal_kurz') : 'Discord');
+                        $lp = login_anbieter($lk) === 'local' ? t('prof.lokal_kurz') : (KR_ANBIETER_NAMEN[login_anbieter($lk)] ?? 'Discord');
                     ?>
                         <label style="cursor:pointer;" title="<?= htmlspecialchars(t('prof.mein_bild', ['name' => $lp])) ?>">
                             <input type="radio" name="avatar_choice" value="provider:<?= htmlspecialchars($lk) ?>" style="display:none;">

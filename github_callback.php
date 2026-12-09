@@ -44,5 +44,15 @@ if (is_array($mails)) {
 }
 
 $name = (string)($user['name'] ?? '') !== '' ? (string)$user['name'] : (string)($user['login'] ?? 'Spieler');
-oauth_anmelden('github_' . $user['id'], $name, $user['avatar_url'] ?? null, $email, $verifiziert);
+$avatar = $user['avatar_url'] ?? null;
+
+// Verknüpfen statt anmelden (aus dem Profil heraus gestartet)
+if (($_SESSION['link_mode'] ?? '') === 'github' && !empty($_SESSION['discord_user'])) {
+    unset($_SESSION['link_mode']);
+    $_SESSION['profile_msg'] = auth_link_login('github_' . $user['id'], $avatar);
+    header('Location: /profile/index.php');
+    exit;
+}
+unset($_SESSION['link_mode']);
+oauth_anmelden('github_' . $user['id'], $name, $avatar, $email, $verifiziert);
 // Version 1.0

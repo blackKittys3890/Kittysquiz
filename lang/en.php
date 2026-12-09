@@ -332,4 +332,6 @@ return [
     'mm.richtig' => 'Correct!',
     'index.github' => 'Sign in with GitHub',
     'index.steam' => 'Sign in with Steam',
+    'prof.github_verbinden' => 'Connect GitHub',
+    'prof.steam_verbinden' => 'Connect Steam',
 ];

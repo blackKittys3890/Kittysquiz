@@ -229,6 +229,8 @@ const KR_BADGE_LABELS = [
     'punktejaeger' => 'Punktejäger',
     'testpilot' => 'Testpilot',
     'hilfsbereit' => 'Hilfsbereit',
+    'github' => 'GitHub',
+    'steam' => 'Steam',
     'ki_pionier' => 'KI-Pionier',
     'ki_sammler' => 'KI-Sammler',
 ];
@@ -248,7 +250,7 @@ function user_badges(string $key): array
     $st->execute([$key]);
     $row = $st->fetch() ?: [];
     $b = (string)($row['badge'] ?? '');
-    $list = array_values(array_intersect(array_filter(explode(',', $b)), ['discord', 'google', 'vector']));
+    $list = array_values(array_intersect(array_filter(explode(',', $b)), ['discord', 'google', 'vector', 'github', 'steam']));
     // Lehrer-Badge: nur vom Admin vergeben, nicht selbst wählbar
     if (!empty($row['is_teacher'])) array_unshift($list, 'teacher');
     // Rollen und automatische Abzeichen. Fehlen die Tabellen, bleibt die Liste unverändert.
@@ -410,13 +412,31 @@ function farben_perk(string $key): bool
     }
 }
 
+// Anbieter eines Anmelde-Schlüssels (z. B. 'google_123' -> 'google'). Ohne Präfix: Discord.
+const KR_ANBIETER_NAMEN = [
+    'discord' => 'Discord',
+    'google'  => 'Google',
+    'vector'  => 'Vector',
+    'github'  => 'GitHub',
+    'steam'   => 'Steam',
+];
+function login_anbieter(string $loginKey): string
+{
+    foreach (['local', 'google', 'vector', 'github', 'steam', 'twitch'] as $a) {
+        if (str_starts_with($loginKey, $a . '_')) return $a;
+    }
+    return 'discord';
+}
+
 // Badge-Bilder als HTML (neben dem Namen)
 function badge_imgs(array $badges): string
 {
     $html = '';
     foreach ($badges as $b) {
         $label = KR_BADGE_LABELS[$b] ?? ucfirst($b);
-        $html .= '<img class="badge-icon" src="/img/badges/' . htmlspecialchars($b) . '-badge.png" alt="' . htmlspecialchars($label) . '" title="' . htmlspecialchars($label) . '">';
+        // Neue Abzeichen gibt es als SVG, die älteren als PNG
+        $ext = is_file(__DIR__ . '/img/badges/' . $b . '-badge.svg') ? 'svg' : 'png';
+        $html .= '<img class="badge-icon" src="/img/badges/' . htmlspecialchars($b) . '-badge.' . $ext . '" alt="' . htmlspecialchars($label) . '" title="' . htmlspecialchars($label) . '">';
     }
     return $html;
 }

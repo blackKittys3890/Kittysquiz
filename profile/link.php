@@ -4,6 +4,7 @@
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
 require_once dirname(__DIR__) . '/auth.php';
+require_once dirname(__DIR__) . '/oauth_anmeldung_lib.php';
 
 if (empty($_SESSION['discord_user'])) { header('Location: /index.php'); exit; }
 
@@ -33,6 +34,24 @@ if ($provider === 'google') {
         'state' => $state,
         'prompt' => 'select_account',
     ]));
+    exit;
+}
+if ($provider === 'github' && oauth_anbieter_aktiv('github')) {
+    $state = bin2hex(random_bytes(16));
+    $_SESSION['github_state'] = $state;
+    $_SESSION['link_mode'] = 'github';
+    header('Location: https://github.com/login/oauth/authorize?' . http_build_query([
+        'client_id' => GITHUB_CLIENT_ID,
+        'redirect_uri' => GITHUB_REDIRECT_URI,
+        'scope' => 'read:user user:email',
+        'state' => $state,
+    ]));
+    exit;
+}
+if ($provider === 'steam' && oauth_anbieter_aktiv('steam')) {
+    // Steam-Anmeldung läuft über steam_login.php, der Callback erkennt den Verknüpfungsmodus
+    $_SESSION['link_mode'] = 'steam';
+    header('Location: /steam_login.php');
     exit;
 }
 if ($provider === 'vector') {

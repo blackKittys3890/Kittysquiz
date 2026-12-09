@@ -54,5 +54,14 @@ if (defined('STEAM_API_KEY') && STEAM_API_KEY !== '') {
     }
 }
 
+// Verknüpfen statt anmelden (aus dem Profil heraus gestartet)
+if (($_SESSION['link_mode'] ?? '') === 'steam' && !empty($_SESSION['discord_user'])) {
+    unset($_SESSION['link_mode']);
+    $_SESSION['profile_msg'] = auth_link_login('steam_' . $steamId, $avatar);
+    header('Location: /profile/index.php');
+    exit;
+}
+unset($_SESSION['link_mode']);
+
 oauth_anmelden('steam_' . $steamId, $name, $avatar, '', false);
 // Version 1.0
