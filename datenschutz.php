@@ -79,11 +79,11 @@
             sofern sie bestätigt ist und bei uns noch nicht verwendet wird (siehe Abschnitt 4d).
         </p>
 
-        <h3>b2) Anmeldung mit GitHub, Microsoft, Reddit oder Steam</h3>
+        <h3>b2) Anmeldung mit GitHub, Reddit oder Steam</h3>
         <p>
-            Bei der Anmeldung über GitHub (GitHub Inc., USA), Microsoft (Microsoft Ireland / Microsoft Corporation, USA),
+            Bei der Anmeldung über GitHub (GitHub Inc., USA),
             Reddit (Reddit Inc., USA) oder Steam (Valve Corporation, USA) übermittelt der jeweilige Anbieter Ihren Anzeigenamen
-            und, soweit verfügbar, Ihr Profilbild an uns. Bei GitHub und Microsoft erhalten wir Ihre E-Mail-Adresse nur,
+            und, soweit verfügbar, Ihr Profilbild an uns. Bei GitHub erhalten wir Ihre E-Mail-Adresse nur,
             wenn sie dort bestätigt ist und bei uns noch nicht verwendet wird (siehe Abschnitt 4d). Reddit und Steam übermitteln
             keine bestätigte E-Mail-Adresse. Diese fragen wir in der Lobby bei Bedarf ab. Die Angaben dienen allein dem Spielerprofil.
             Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.
@@ -349,8 +349,7 @@
             Diese Datenschutzerklärung ist aktuell gültig. Wir passen sie an, sobald sich Funktionen oder Dienste ändern.
         </p>
         <p>
-            <strong>Letztes Update:</strong> 9. Dezember 2026 um 15:10 Uhr
-        </p>
+            <strong>Letztes Update:</strong> 9. Dezember 2026 um 17:52 Uhr</p>
     </div>
 </body>
 </html>
