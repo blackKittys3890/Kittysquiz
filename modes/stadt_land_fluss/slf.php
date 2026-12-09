@@ -1,5 +1,5 @@
 <?php
-// Version 1.1
+// Version 1.2
 // Stadt Land Fluss: Raum-Seite. Ohne Code wird ein neuer Raum angelegt.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
@@ -30,6 +30,19 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
     ->execute([$room['id'], $me, $user['name'] ?? ($user['username'] ?? ''), $user['avatar'] ?? null]);
 $isHost = (string)$room['host_id'] === $me;
 $codeEsc = htmlspecialchars($code, ENT_QUOTES);
+
+// Modus wechseln (nur Host). Muss vor der HTML-Ausgabe stehen, sonst scheitert die Weiterleitung.
+require_once dirname(__DIR__) . '/host_settings_lib.php';
+require_once __DIR__ . '/../mode_redirect.php';
+if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mode'])) {
+    $newMode = (string)$_POST['switch_mode'];
+    if (array_key_exists($newMode, hs_mode_urls()) && mode_selectable($newMode)) {
+        db()->prepare('UPDATE kr_rooms SET mode = ? WHERE id = ?')->execute([$newMode, $room['id']]);
+        if ($newMode === 'schnellmodus') db()->prepare('UPDATE kr_rooms SET board_round = 1 WHERE id = ?')->execute([$room['id']]);
+        header('Location: ' . hs_mode_url($newMode, $code));
+        exit;
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="<?= kr_lang() ?>">
@@ -75,7 +88,9 @@ $codeEsc = htmlspecialchars($code, ENT_QUOTES);
 </head>
 <body>
     <?php require dirname(__DIR__) . '/lobby_button.php'; ?>
+    <?php require dirname(__DIR__, 2) . '/modus_auswahl.php'; ?>
     <?php require dirname(__DIR__) . '/host_menu.php'; ?>
+    <?= mode_redirect_script('stadt_land_fluss') ?>
 
     <div class="wrap">
         <h1><?= t('slf.titel') ?> – <?= t('slf.raum') ?> <?= $codeEsc ?></h1>

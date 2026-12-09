@@ -7,6 +7,7 @@ require_once dirname(__DIR__, 2) . '/auth.php';
 require_once dirname(__DIR__, 2) . '/i18n.php';
 require_once __DIR__ . '/../host_settings_lib.php';
 require_once __DIR__ . '/mm_lib.php';
+require_once __DIR__ . '/../mode_redirect.php';
 require_once dirname(__DIR__, 2) . '/dev_panel_lib.php';
 mm_schema(); // Tabelle für KI-Zähler wird beim Öffnen automatisch angelegt
 kr_lang(); // Sprache früh festlegen, damit das Cookie noch gesetzt werden kann
@@ -110,6 +111,7 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
     });
     </script>
     <?php endif; ?>
+    <?= mode_redirect_script('montagsmaler') ?>
 
     <div class="wrap">
         <h1><?= t('mm.titel') ?> – <?= t('mm.raum') ?> <?= $codeEsc ?></h1>
