@@ -2,7 +2,7 @@
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 
-// Version 3.55
+// Version 3.56
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
@@ -213,7 +213,6 @@ $hatKrone = in_array('krone', user_designs((string)$user['id']), true);
                 </div>
             </details>
             <span class="name"<?= $nameFarbe ? ' style="color:' . $nameFarbe . '"' : '' ?>><?= htmlspecialchars($user['name'] ?? $user['username'] ?? '') ?><?= $hatKrone ? ' 👑' : '' ?><?php $advTitel = advent_titel((string)$user['id']); if ($advTitel): ?><small class="advent-titel"><?= htmlspecialchars($advTitel) ?></small><?php endif; ?></span>
-            <?= kr_sprach_umschalter() ?>
             <a class="btn btn-ghost btn-small" href="https://discord.gg/ZSEZfxKwb8" target="_blank" rel="noopener" style="white-space:nowrap;">Discord</a>
             <span class="kr-socials" style="display:inline-flex;gap:6px;margin-left:4px;white-space:nowrap;"><a class="btn btn-ghost btn-small" href="https://www.tiktok.com/@kittysquiz" target="_blank" rel="noopener" style="white-space:nowrap;">TikTok</a><a class="btn btn-ghost btn-small" href="https://www.youtube.com/@kittysquiz" target="_blank" rel="noopener" style="white-space:nowrap;">YouTube</a><a class="btn btn-ghost btn-small" href="https://www.instagram.com/kittysquiz/" target="_blank" rel="noopener" style="white-space:nowrap;">Instagram</a></span>
             <a class="btn btn-ghost btn-small" href="logout.php"><?= htmlspecialchars(t('lobby.abmelden')) ?></a>
@@ -391,4 +390,4 @@ $hatKrone = in_array('krone', user_designs((string)$user['id']), true);
 </script>
 </body>
 </html>
-<!-- Version 3.55 -->
+<!-- Version 3.56 -->
