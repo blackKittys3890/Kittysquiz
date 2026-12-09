@@ -1,5 +1,5 @@
 <?php
-// Version 1.35
+// Version 1.36
 // Profil: Konto-Übersicht, E-Mail ändern (mit Bestätigung), Passwort ändern (nur lokal), Konto löschen.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
@@ -503,7 +503,7 @@ $email = auth_email_for($key);
                         <a class="btn btn-ghost btn-small" href="/profile/link.php?provider=<?= htmlspecialchars(login_anbieter($lk)) ?>"><?= htmlspecialchars(t('prof.bild_aktualisieren')) ?></a>
                     <?php endif; ?>
                     <?php if ($lk !== $key): ?>
-                        <form method="post" class="inline" onsubmit="return confirm('<?= A('prof.trennen_frage') ?>');">
+                        <form method="post" class="inline" onsubmit="return confirm(<?= htmlspecialchars(json_encode(t('prof.trennen_frage')), ENT_QUOTES) ?>);">
                             <input type="hidden" name="action" value="unlink">
                             <input type="hidden" name="login_key" value="<?= htmlspecialchars($lk) ?>">
                             <button class="btn btn-ghost btn-small" type="submit"><?= htmlspecialchars(t('prof.trennen')) ?></button>
@@ -627,7 +627,7 @@ $email = auth_email_for($key);
         <section class="card">
             <h2><?= htmlspecialchars(t('prof.h_loeschen')) ?></h2>
             <p class="muted"><?= htmlspecialchars(t('prof.loeschen_text')) ?></p>
-            <form method="post" class="invite-form" onsubmit="return confirm('<?= A('prof.loeschen_frage') ?>');">
+            <form method="post" class="invite-form" onsubmit="return confirm(<?= htmlspecialchars(json_encode(t('prof.loeschen_frage')), ENT_QUOTES) ?>);">
                 <input type="hidden" name="action" value="delete_account">
                 <input type="text" name="confirm" required placeholder="<?= htmlspecialchars(t('prof.loeschen_platzhalter'), ENT_QUOTES) ?>">
                 <button type="submit" class="btn btn-pink btn-block"><?= htmlspecialchars(t('prof.loeschen_knopf')) ?></button>
@@ -677,4 +677,4 @@ $email = auth_email_for($key);
 </script>
 </body>
 </html>
-<!-- Version 1.33 -->
+<!-- Version 1.36 -->
