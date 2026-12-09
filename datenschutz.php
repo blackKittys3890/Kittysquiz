@@ -89,6 +89,13 @@
             Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.
         </p>
 
+        <h3>b3) Creator-Badges</h3>
+        <p>
+            Mit einem Creator-Code speichern wir, welchen Creator Sie unterstützen, damit das Creator-Badge angezeigt werden kann.
+            Creator, die ihr Badge gestalten, speichern wir mit ihrem Anzeigenamen, ihrer Gestaltung und ggf. dem hochgeladenen Bild.
+            Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.
+        </p>
+
         <h3>c) Lokales Konto</h3>
         <p>
             Bei einem lokalen Konto speichern wir Ihren gewählten Benutzernamen, Ihre E-Mail-Adresse, optional ein
@@ -349,7 +356,7 @@
             Diese Datenschutzerklärung ist aktuell gültig. Wir passen sie an, sobald sich Funktionen oder Dienste ändern.
         </p>
         <p>
-            <strong>Letztes Update:</strong> 9. Dezember 2026 um 18:10 Uhr</p>
+            <strong>Letztes Update:</strong> 9. Dezember 2026 um 19:05 Uhr</p>
     </div>
 </body>
 </html>

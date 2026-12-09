@@ -207,6 +207,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
+    elseif ($action === 'creator_code') {
+        $fehler = creator_code_einloesen($key, (string)($_POST['code'] ?? ''));
+        if ($fehler === null) { $msg = t('creator.code_ok'); }
+        else { $err = t('creator.' . $fehler); }
+    }
+
     elseif ($action === 'set_badge') {
         $picked = array_values(array_unique((array)($_POST['badge'] ?? [])));
         $available = [];
@@ -518,6 +524,19 @@ $email = auth_email_for($key);
                 }
                 ?>
             </div>
+        </section>
+
+        <section class="card">
+            <h2><?= htmlspecialchars(t('creator.h_code')) ?></h2>
+            <p class="muted"><?= htmlspecialchars(t('creator.code_text')) ?></p>
+            <form method="post" class="invite-form">
+                <input type="hidden" name="action" value="creator_code">
+                <input type="text" name="code" maxlength="32" placeholder="<?= htmlspecialchars(t('creator.code_platz'), ENT_QUOTES) ?>">
+                <button type="submit" class="btn btn-block"><?= htmlspecialchars(t('creator.einloesen')) ?></button>
+            </form>
+            <?php if ($eigenerCreator = creator_by_user($key)): ?>
+                <p style="margin-top:10px;"><a class="btn btn-small" href="/profile/creator.php"><?= htmlspecialchars(t('creator.gestalten')) ?></a></p>
+            <?php endif; ?>
         </section>
 
         <section class="card">

@@ -1,0 +1,88 @@
+<?php
+// Version 1.0
+// Admin: Creator anlegen (Code vergeben), Status entziehen oder wieder geben.
+require_once dirname(__DIR__) . '/config.php';
+require_once dirname(__DIR__) . '/db.php';
+require_once dirname(__DIR__) . '/auth.php';
+require_once dirname(__DIR__) . '/creator/creator_lib.php';
+
+$user = $_SESSION['discord_user'] ?? null;
+if (!$user) { header('Location: /index.php'); exit; }
+if (!auth_is_admin()) {
+    http_response_code(403);
+    exit('Kein Zugriff. <a href="/lobby.php">Zur Lobby</a>');
+}
+
+$meldung = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $aktion = $_POST['aktion'] ?? '';
+    if ($aktion === 'anlegen') {
+        $schluessel = trim((string)($_POST['user_key'] ?? ''));
+        $name = mb_substr(trim((string)($_POST['name'] ?? '')), 0, 60, 'UTF-8');
+        $code = strtoupper(trim((string)($_POST['code'] ?? '')));
+        if ($schluessel === '' || $name === '') {
+            $meldung = 'Schlüssel und Name sind Pflicht.';
+        } elseif (!preg_match('/^[A-Z0-9_-]{3,20}$/', $code)) {
+            $meldung = 'Code: 3 bis 20 Zeichen, nur A–Z, 0–9, _ und -.';
+        } else {
+            try {
+                db()->prepare('INSERT INTO kr_creators (user_key, code, name) VALUES (?, ?, ?)')
+                    ->execute([$schluessel, $code, $name]);
+                $meldung = 'Creator angelegt.';
+            } catch (PDOException $e) {
+                $meldung = 'Konnte nicht angelegt werden (Schlüssel oder Code schon vergeben).';
+            }
+        }
+    } elseif ($aktion === 'status') {
+        db()->prepare('UPDATE kr_creators SET aktiv = 1 - aktiv WHERE id = ?')->execute([(int)($_POST['id'] ?? 0)]);
+        $meldung = 'Status geändert. Unterstützer behalten ihr OG-Badge, wenn der Status entzogen wird.';
+    }
+}
+
+$liste = db()->query('SELECT c.*, (SELECT COUNT(*) FROM kr_creator_support s WHERE s.creator_id = c.id) AS anzahl FROM kr_creators c ORDER BY c.id')->fetchAll();
+?>
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Creator verwalten – KittysQuiz</title>
+    <link rel="stylesheet" href="/css/base.css?v=1.4">
+</head>
+<body>
+<div class="page">
+    <h1>Creator verwalten</h1>
+    <?php if ($meldung): ?><p><strong><?= htmlspecialchars($meldung) ?></strong></p><?php endif; ?>
+
+    <h2>Neuen Creator anlegen</h2>
+    <form method="post" class="invite-form">
+        <input type="hidden" name="aktion" value="anlegen">
+        <input type="text" name="user_key" placeholder="Profil-Schlüssel (z. B. Discord-ID)" required>
+        <input type="text" name="name" maxlength="60" placeholder="Anzeigename" required>
+        <input type="text" name="code" maxlength="20" placeholder="Creator-Code" required>
+        <button type="submit" class="btn">Anlegen</button>
+    </form>
+
+    <h2>Alle Creator</h2>
+    <table>
+        <tr><th>ID</th><th>Name</th><th>Code</th><th>Schlüssel</th><th>Unterstützer</th><th>Status</th><th></th></tr>
+        <?php foreach ($liste as $c): ?>
+            <tr>
+                <td><?= (int)$c['id'] ?></td>
+                <td><?= htmlspecialchars((string)$c['name']) ?></td>
+                <td><?= htmlspecialchars((string)$c['code']) ?></td>
+                <td><?= htmlspecialchars((string)$c['user_key']) ?></td>
+                <td><?= (int)$c['anzahl'] ?></td>
+                <td><?= (int)$c['aktiv'] === 1 ? 'aktiv' : 'entzogen (OG)' ?></td>
+                <td>
+                    <form method="post">
+                        <input type="hidden" name="aktion" value="status">
+                        <input type="hidden" name="id" value="<?= (int)$c['id'] ?>">
+                        <button type="submit" class="btn btn-small"><?= (int)$c['aktiv'] === 1 ? 'Status entziehen' : 'Wieder aktivieren' ?></button>
+                    </form>
+                </td>
+            </tr>
+        <?php endforeach; ?>
+    </table>
+</div>
+</body>
+</html>

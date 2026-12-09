@@ -286,6 +286,8 @@ function badge_auto_list(string $key): array
         if (badge_is_punktejaeger($key)) $out[] = 'punktejaeger';
         if (badge_is_ki_pionier($key)) $out[] = 'ki_pionier';
         if (badge_is_ki_sammler($key)) $out[] = 'ki_sammler';
+        // Creator- und OG-Badges (automatisch durch den Creator-Code)
+        foreach (creator_badge_keys($key) as $ck) $out[] = $ck;
     } catch (Throwable $e) {
     }
     return $out;
@@ -430,11 +432,18 @@ function login_anbieter(string $loginKey): string
     return 'discord';
 }
 
+require_once __DIR__ . '/creator/creator_lib.php';
+
 // Badge-Bilder als HTML (neben dem Namen)
 function badge_imgs(array $badges): string
 {
     $html = '';
     foreach ($badges as $b) {
+        // Creator-Badges zeichnet der Creator selbst (Bild oder Vorlage)
+        if (str_starts_with($b, 'creator:') || str_starts_with($b, 'creator_og:')) {
+            $html .= creator_badge_html((int)substr($b, strpos($b, ':') + 1), str_starts_with($b, 'creator_og:'));
+            continue;
+        }
         $label = KR_BADGE_LABELS[$b] ?? ucfirst($b);
         // Neue Abzeichen gibt es als SVG, die älteren als PNG
         $ext = is_file(__DIR__ . '/img/badges/' . $b . '-badge.svg') ? 'svg' : 'png';

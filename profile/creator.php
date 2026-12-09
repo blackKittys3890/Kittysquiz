@@ -1,0 +1,95 @@
+<?php
+// Version 1.0
+// Creator gestaltet das eigene Badge: Vorlage (Symbol, Farbe, Text) oder eigenes Bild.
+require_once dirname(__DIR__) . '/config.php';
+require_once dirname(__DIR__) . '/db.php';
+require_once dirname(__DIR__) . '/auth.php';
+require_once dirname(__DIR__) . '/i18n.php';
+require_once dirname(__DIR__) . '/creator/creator_lib.php';
+kr_lang();
+
+$user = $_SESSION['discord_user'] ?? null;
+if (!$user) { header('Location: /index.php'); exit; }
+$key = (string)$user['id'];
+
+$c = creator_by_user($key);
+if (!$c || (int)$c['aktiv'] !== 1) {
+    http_response_code(403);
+    exit(htmlspecialchars(t('creator.nur_creator')) . ' <a href="/profile/index.php">' . htmlspecialchars(t('creator.zurueck')) . '</a>');
+}
+
+$msg = '';
+$err = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $fehler = creator_design_speichern((int)$c['id'], $_POST, $_FILES['badge_bild'] ?? null);
+    if ($fehler === null) {
+        $msg = t('creator.gespeichert');
+        $c = creator_by_user($key);
+    } else {
+        $err = t('creator.' . $fehler);
+    }
+}
+$farbe = preg_match('/^#[0-9a-fA-F]{6}$/', (string)$c['badge_color']) ? $c['badge_color'] : '#f5a623';
+?>
+<!DOCTYPE html>
+<html lang="<?= kr_lang() ?>">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="/icon.ico" type="image/x-icon">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><?= htmlspecialchars(t('creator.gestalten')) ?> – KittysQuiz</title>
+    <link rel="stylesheet" href="/css/base.css?v=1.4">
+    <link rel="stylesheet" href="/css/lobby.css?v=1.1">
+</head>
+<body>
+<div class="page">
+    <header class="topbar">
+        <div class="brand"><?= htmlspecialchars(t('creator.gestalten')) ?></div>
+        <a class="btn btn-ghost btn-small" href="/profile/index.php"><?= htmlspecialchars(t('creator.zurueck')) ?></a>
+    </header>
+
+    <section class="card">
+        <p class="muted"><?= htmlspecialchars(t('creator.gestalten_text')) ?></p>
+        <?php if ($msg): ?><p class="ok"><?= htmlspecialchars($msg) ?></p><?php endif; ?>
+        <?php if ($err): ?><p class="error"><?= htmlspecialchars($err) ?></p><?php endif; ?>
+
+        <p><strong><?= htmlspecialchars(t('creator.vorschau')) ?>:</strong> <?= creator_badge_html((int)$c['id'], false) ?></p>
+
+        <form method="post" enctype="multipart/form-data" class="invite-form">
+            <label><?= htmlspecialchars(t('creator.name')) ?>
+                <input type="text" name="name" maxlength="60" value="<?= htmlspecialchars((string)$c['name']) ?>">
+            </label>
+
+            <label><?= htmlspecialchars(t('creator.modus')) ?>
+                <select name="badge_mode">
+                    <option value="vorlage" <?= $c['badge_mode'] === 'vorlage' ? 'selected' : '' ?>><?= htmlspecialchars(t('creator.modus_vorlage')) ?></option>
+                    <option value="bild" <?= $c['badge_mode'] === 'bild' ? 'selected' : '' ?>><?= htmlspecialchars(t('creator.modus_bild')) ?></option>
+                </select>
+            </label>
+
+            <label><?= htmlspecialchars(t('creator.farbe')) ?>
+                <input type="color" name="badge_color" value="<?= htmlspecialchars($farbe) ?>">
+            </label>
+
+            <label><?= htmlspecialchars(t('creator.symbol')) ?>
+                <select name="badge_vorlage">
+                    <?php foreach (KR_CREATOR_VORLAGEN as $schl => $zeichen): ?>
+                        <option value="<?= htmlspecialchars($schl) ?>" <?= $c['badge_vorlage'] === $schl ? 'selected' : '' ?>><?= htmlspecialchars($zeichen) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
+
+            <label><?= htmlspecialchars(t('creator.text')) ?>
+                <input type="text" name="badge_text" maxlength="4" value="<?= htmlspecialchars((string)$c['badge_text']) ?>">
+            </label>
+
+            <label><?= htmlspecialchars(t('creator.bild')) ?>
+                <input type="file" name="badge_bild" accept="image/png,image/jpeg,image/webp">
+            </label>
+
+            <button type="submit" class="btn btn-block"><?= htmlspecialchars(t('creator.speichern')) ?></button>
+        </form>
+    </section>
+</div>
+</body>
+</html>
