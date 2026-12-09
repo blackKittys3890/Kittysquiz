@@ -8,6 +8,7 @@ if (parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) === '/') {
 }
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/oauth_anmeldung_lib.php';
 require_once __DIR__ . '/referral_lib.php';
 require_once __DIR__ . '/i18n.php';
 kr_lang();
@@ -55,6 +56,35 @@ $googleUrl = 'https://accounts.google.com/o/oauth2/v2/auth?' . http_build_query(
     'state'         => $googleState,
     'prompt'        => 'select_account',
 ]);
+
+// Weitere Anbieter: Links nur, wenn sie in config.php eingerichtet sind
+$githubUrl = $microsoftUrl = $redditUrl = '';
+if (oauth_anbieter_aktiv('github')) {
+    $s = bin2hex(random_bytes(16));
+    $_SESSION['github_state'] = $s;
+    $githubUrl = 'https://github.com/login/oauth/authorize?' . http_build_query([
+        'client_id' => GITHUB_CLIENT_ID, 'redirect_uri' => GITHUB_REDIRECT_URI,
+        'scope' => 'read:user user:email', 'state' => $s,
+    ]);
+}
+if (oauth_anbieter_aktiv('microsoft')) {
+    $s = bin2hex(random_bytes(16));
+    $_SESSION['microsoft_state'] = $s;
+    $microsoftUrl = 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize?' . http_build_query([
+        'client_id' => MICROSOFT_CLIENT_ID, 'response_type' => 'code', 'response_mode' => 'query',
+        'redirect_uri' => MICROSOFT_REDIRECT_URI, 'scope' => 'openid profile email',
+        'state' => $s, 'prompt' => 'select_account',
+    ]);
+}
+if (oauth_anbieter_aktiv('reddit')) {
+    $s = bin2hex(random_bytes(16));
+    $_SESSION['reddit_state'] = $s;
+    $redditUrl = 'https://www.reddit.com/api/v1/authorize?' . http_build_query([
+        'client_id' => REDDIT_CLIENT_ID, 'response_type' => 'code', 'state' => $s,
+        'redirect_uri' => REDDIT_REDIRECT_URI, 'duration' => 'temporary', 'scope' => 'identity',
+    ]);
+}
+$steamUrl = oauth_anbieter_aktiv('steam') ? '/steam_login.php' : '';
 
 // Vector-Login: Client-ID und Widget-Adresse aus config.php.
 // Solange nichts eingetragen ist, wird der Block nicht angezeigt.
@@ -111,6 +141,26 @@ unset($_SESSION['login_error']);
             </svg>
             <?= htmlspecialchars(t('index.discord')) ?>
         </a>
+        <?php if ($githubUrl !== ''): ?>
+        <a class="btn btn-block btn-github" href="<?= htmlspecialchars($githubUrl) ?>" style="background:#24292f;color:#fff;">
+            <?= htmlspecialchars(t('index.github')) ?>
+        </a>
+        <?php endif; ?>
+        <?php if ($microsoftUrl !== ''): ?>
+        <a class="btn btn-block btn-microsoft" href="<?= htmlspecialchars($microsoftUrl) ?>" style="background:#fff;color:#333;">
+            <?= htmlspecialchars(t('index.microsoft')) ?>
+        </a>
+        <?php endif; ?>
+        <?php if ($redditUrl !== ''): ?>
+        <a class="btn btn-block btn-reddit" href="<?= htmlspecialchars($redditUrl) ?>" style="background:#ff4500;color:#fff;">
+            <?= htmlspecialchars(t('index.reddit')) ?>
+        </a>
+        <?php endif; ?>
+        <?php if ($steamUrl !== ''): ?>
+        <a class="btn btn-block btn-steam" href="<?= htmlspecialchars($steamUrl) ?>" style="background:#171a21;color:#fff;">
+            <?= htmlspecialchars(t('index.steam')) ?>
+        </a>
+        <?php endif; ?>
         </div>
 
         <div class="divider"><?= htmlspecialchars(t('index.oder_handy')) ?></div>
@@ -125,7 +175,7 @@ unset($_SESSION['login_error']);
 <script src="/js/cookie-hinweis.js"></script>
 <script>
 // Merk-Wunsch vor dem Anbieter-Login merken (wird im Callback gelesen)
-document.querySelectorAll('.btn-google, .btn-discord').forEach(function (a) {
+document.querySelectorAll('.btn-google, .btn-discord, .btn-github, .btn-microsoft, .btn-reddit, .btn-steam').forEach(function (a) {
     a.addEventListener('click', function () {
         var box = document.querySelector('input[name="remember"]');
         var on = box && box.checked ? '1' : '0';

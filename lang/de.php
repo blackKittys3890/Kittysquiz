@@ -330,4 +330,8 @@ return [
     'mm.keine_teams' => 'Noch keine Teams.',
     'mm.kein_team' => 'kein Team',
     'mm.richtig' => 'Richtig!',
+    'index.github' => 'Mit GitHub anmelden',
+    'index.microsoft' => 'Mit Microsoft anmelden',
+    'index.reddit' => 'Mit Reddit anmelden',
+    'index.steam' => 'Mit Steam anmelden',
 ];

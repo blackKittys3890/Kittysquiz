@@ -330,4 +330,8 @@ return [
     'mm.keine_teams' => 'No teams yet.',
     'mm.kein_team' => 'no team',
     'mm.richtig' => 'Correct!',
+    'index.github' => 'Sign in with GitHub',
+    'index.microsoft' => 'Sign in with Microsoft',
+    'index.reddit' => 'Sign in with Reddit',
+    'index.steam' => 'Sign in with Steam',
 ];
