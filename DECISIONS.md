@@ -32,3 +32,13 @@ Stand: 2026-12-09
 
 ## Spielerzahl
 - Alle Modi müssen mit 10 bis 30 Spielern funktionieren. Abstimmungen zeigen Fortschritt („18 / 24 haben abgestimmt“) und einen Host-Button „Jetzt auswerten“.
+
+## Datenschutzerklärung (Stand 2026-12-09, Version 1.20)
+- Widerspruch aufgelöst: Die Erklärung sagt jetzt klar, dass Gäste über einen Gast-Link ohne Konto mitspielen. Für Konten gelten Anmeldung und Funktionen wie Profil, Freunde, Erfolge und Historie.
+- E-Mail-Pflicht: Der Code leitet angemeldete Konten ohne Adresse auf `email_setzen.php` (auth.php, `require_email()`). Die Erklärung spricht deshalb von einer Pflicht für Konten, nicht von einer weicheren Formulierung. Gäste brauchen keine Adresse.
+- Avatare: Der Text nennt jetzt alle Anbieter, die tatsächlich Bilder speichern (Discord, Google, GitHub, Steam, Twitch, Facebook, Vector).
+- E-Mail-Adressen: Bestätigte Adressen übernehmen wir nur bei Discord, Google und GitHub. Steam, Twitch, Facebook und Vector werden direkt abgefragt.
+- Aufsichtsbehörde: Der frühere Text nannte Baden-Württemberg. Die Stelle sitzt in Hungen (Hessen), deshalb steht jetzt der Hessische Beauftragte. Bitte bestätigen.
+- Drittländer: Die Standardvertragsklauseln und das EU-US Data Privacy Framework (Angemessenheitsbeschluss vom 10. Juli 2023) werden allgemein erwähnt. Ob LiveKit und die KI-Anbieter zertifiziert sind, habe ich nicht geprüft. Der Betreiber sollte das vor Veröffentlichung nachsehen.
+- DeepSeek (China): Die Übermittlung wird mit Art. 49 Abs. 1 lit. b DSGVO begründet, weil sie auf Veranlassung des Nutzers erfolgt. Das ist eine Einschätzung und ersetzt keine rechtliche Prüfung.
+- Geplante Spielmodi werden als geplant gekennzeichnet und nicht beschrieben. Die Kategorien-Bombe kommt erst in die Erklärung, wenn sie live ist.

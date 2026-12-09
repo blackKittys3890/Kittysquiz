@@ -1,5 +1,5 @@
 <?php
-// Version 1.19
+// Version 1.20
 ?>
 <!DOCTYPE html>
 <html lang="de">
@@ -42,9 +42,10 @@
 
         <h2>2. Überblick</h2>
         <p>
-            KittysQuiz ist ein Quiz- und Spielportal für Gruppen. Spieler melden sich an, treten Räumen bei und
-            spielen gemeinsam, optional mit Kamera und Mikrofon. Im Folgenden erfahren Sie, welche Daten dabei
-            verarbeitet werden, warum und wie lange.
+            KittysQuiz ist ein Quiz- und Spielportal für Gruppen. Spielerinnen und Spieler treten Räumen bei und
+            spielen gemeinsam, optional mit Kamera und Mikrofon. Dafür gibt es zwei Wege: ein Konto (mit Anmeldung)
+            oder einen Gast-Zugang über einen Gast-Link, bei dem nur ein Name eingegeben wird (siehe Abschnitt 19).
+            Im Folgenden erfahren Sie, welche Daten dabei verarbeitet werden, warum und wie lange.
         </p>
 
         <h2>3. Hosting und Server-Logdateien</h2>
@@ -61,7 +62,11 @@
 
         <h2>4. Anmeldung</h2>
         <p>
-            Sie können sich auf vier Wegen anmelden. Die Anmeldung ist freiwillig. Ohne Anmeldung können Sie nicht spielen.
+            Für ein Konto können Sie sich auf mehreren Wegen anmelden: über Discord, Google, GitHub, Steam, Twitch, Facebook,
+            Vector oder mit einem lokalen Konto. Die Anmeldung ist freiwillig. Wer kein Konto anlegen möchte, kann
+            über einen Gast-Link mit einem Namen an einer Runde teilnehmen (Abschnitt 19). Für Konten gilt: Ohne Anmeldung
+            können Sie keine Funktionen nutzen, die an ein Konto gebunden sind, etwa Ihr Spielerprofil, Freunde, Erfolge,
+            die Spielhistorie oder die Verwaltung von Räumen.
         </p>
 
         <h3>a) Anmeldung mit Discord</h3>
@@ -84,8 +89,8 @@
             Bei der Anmeldung über GitHub (GitHub Inc., USA),
             Steam (Valve Corporation, USA), Twitch (Twitch Interactive, Inc., USA) oder Facebook (Meta Platforms, Inc., USA) übermittelt der jeweilige Anbieter Ihren Anzeigenamen
             und, soweit verfügbar, Ihr Profilbild an uns. Bei GitHub erhalten wir Ihre E-Mail-Adresse nur,
-            wenn sie dort bestätigt ist und bei uns noch nicht verwendet wird (siehe Abschnitt 4d). Steam übermittelt
-            keine bestätigte E-Mail-Adresse. Diese fragen wir in der Lobby bei Bedarf ab. Die Angaben dienen allein dem Spielerprofil.
+            wenn sie dort bestätigt ist und bei uns noch nicht verwendet wird (siehe Abschnitt 4d). Steam, Twitch und Facebook
+            liefern keine als bestätigt geltende Adresse, deshalb fragen wir sie direkt ab (siehe Abschnitt 4d). Die Angaben dienen allein dem Spielerprofil.
             Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.
         </p>
 
@@ -105,11 +110,13 @@
 
         <h3>d) E-Mail-Adresse</h3>
         <p>
-            Für jedes Konto speichern wir eine E-Mail-Adresse. Sie wird bei lokalen Konten bei der Registrierung angegeben.
-            Bei Discord- und Google-Konten übernehmen wir die bestätigte Adresse des Anbieters. Ist keine vorhanden oder
-            schon bei uns verwendet, fragen wir sie direkt ab.
-            Wir nutzen sie ausschließlich, um Ihnen den Zugang zurückzusetzen und wichtige Hinweise zum Konto zu senden.
-            Die Angabe ist Pflicht, um die Seite zu nutzen. Eine Weitergabe an Dritte erfolgt nicht.
+            Jedes Konto braucht eine E-Mail-Adresse. Wer sich mit Discord, Google oder GitHub anmeldet, dessen
+            bestätigte Adresse des Anbieters übernehmen wir, sofern sie frei ist. Bei Steam, Twitch, Facebook, Vector und lokalen Konten
+            bzw. wenn keine Adresse übernommen werden kann, fragen wir sie direkt ab. Angemeldete Konten ohne
+            hinterlegte E-Mail-Adresse werden auf die Eingabeseite geleitet, bevor sie die übrigen Seiten nutzen können.
+            Gäste ohne Konto brauchen keine E-Mail-Adresse.
+            Wir nutzen die Adresse ausschließlich, um Ihnen den Zugang zurückzusetzen und wichtige Hinweise zum Konto zu senden,
+            sowie für die optionalen Benachrichtigungen aus den Abschnitten 11 und 17. Eine Weitergabe an Dritte erfolgt nicht.
             Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.
         </p>
 
@@ -140,12 +147,19 @@
 
         <h2>6. Spielräume und Spieldaten</h2>
         <p>
-            Wenn Sie einem Raum beitreten, speichern wir Ihre Discord-ID bzw. Kontokennung, Ihren Anzeigenamen,
-            Ihr Profilbild, Ihre Team-Zuordnung, Ihre Punkte und Spielergebnisse sowie den Zeitpunkt Ihrer letzten
-            Aktivität im Raum. Die Daten dienen allein dem Spielbetrieb.
-            Bei Stadt Land Fluss speichern wir außerdem Ihre eingetragenen Antworten und Ihre Bewertungen (Up- und Downvotes) für die Dauer des Raums.
-            Bei Montagsmaler speichern wir die Striche der Zeichnungen, die Rateversuche im Chat sowie die Treffer Ihres Teams für die Dauer des Raums.
+            Wenn Sie einem Raum beitreten, speichern wir Ihre Discord-ID bzw. Kontokennung (bei Gästen eine technische Kennung
+            ohne Konto), Ihren Anzeigenamen, Ihr Profilbild, Ihre Team-Zuordnung, Ihre Punkte und Spielergebnisse sowie den
+            Zeitpunkt Ihrer letzten Aktivität im Raum. Die Daten dienen allein dem Spielbetrieb.
         </p>
+        <p>
+            Je nach Spielmodus kommen weitere Angaben hinzu, jeweils für die Dauer des Raums:
+        </p>
+        <ul>
+            <li><strong>Stadt Land Fluss:</strong> Ihre eingetragenen Antworten, Ihre Bewertungen (Up- und Downvotes) sowie Themenvorschläge, die Sie einreichen. Vorschläge bleiben offen, bis der Host sie annimmt oder ablehnt.</li>
+            <li><strong>Montagsmaler:</strong> die Striche der Zeichnungen, die Rateversuche im Chat und die Treffer Ihres Teams.</li>
+            <li><strong>Wer würde eher…?:</strong> die gestellte Frage und Ihre geheime Stimme (anderen wird nur das Gesamtergebnis gezeigt).</li>
+            <li><strong>2 Wahrheiten, 1 Lüge:</strong> die drei Aussagen, die Sie eingeben, welche davon die Lüge ist, Ihre Abstimmung und die Punkte.</li>
+        </ul>
         <p>
             <strong>Speicherdauer:</strong> Räume und die zugehörigen Spieldaten werden 30 Tage nach ihrer Erstellung
             automatisch gelöscht. Benutzerkonten bleiben bestehen, bis Sie deren Löschung verlangen.
@@ -166,25 +180,37 @@
 
         <h2>8. Videodienst LiveKit</h2>
         <p>
-            Für die Videoverbindung nutzen wir den Dienst LiveKit Cloud der LiveKit Inc. (USA). Dabei erhält der Dienst
-            einen Verbindungs-Token, Ihre IP-Adresse und technische Verbindungsdaten. Der Server steht in
-            den Vereinigten Staaten von Amerika (USA). Mit dem Anbieter besteht ein Vertrag zur
-            Auftragsverarbeitung nach Art. 28 DSGVO. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b und lit. f DSGVO.
+            Für die Videoverbindung nutzen wir den Dienst LiveKit Cloud der LiveKit Inc. (Sitz in den USA). Dabei erhält der Dienst
+            einen Verbindungs-Token, Ihre IP-Adresse und technische Verbindungsdaten. Mit dem Anbieter besteht ein Vertrag zur
+            Auftragsverarbeitung nach Art. 28 DSGVO. Die Verbindung wird über Server des Anbieters geleitet, deren Standort
+            je nach Region auch außerhalb der Europäischen Union liegen kann. Für eine Übermittlung in die USA stützt sich der Anbieter
+            auf die Standardvertragsklauseln der EU-Kommission (Art. 46 Abs. 2 lit. c DSGVO) bzw. auf das EU-US Data Privacy Framework,
+            sofern er dafür zertifiziert ist. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b und lit. f DSGVO.
         </p>
 
         <h2>9. Externe Dienste im Browser</h2>
         <p>
-            Die Seite lädt Profilbilder vom Discord-CDN (cdn.discordapp.com), eine Bibliothek vom CDN jsDelivr
+            Die Seite lädt Profilbilder von den Servern der Anbieter (u. a. cdn.discordapp.com), eine Bibliothek vom CDN jsDelivr
             (cdn.jsdelivr.net) und auf der Anmeldeseite das Script des Vector-Logins (europe-west3-jarvis-konto.cloudfunctions.net).
             Beim Laden dieser Inhalte wird Ihre IP-Adresse an die jeweiligen Anbieter übermittelt.
             Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (Darstellung und Funktion der Seite).
         </p>
 
-        <h2>10. Weitergabe an Dritte</h2>
+        <h2>10. Weitergabe an Dritte und Übermittlung in Drittländer</h2>
         <p>
             Eine Weitergabe Ihrer Daten erfolgt nur, soweit dies für den Betrieb der Seite nötig ist (Hosting, Datenbank,
-            Mailversand, Videodienst, Anmeldedienste) oder gesetzlich vorgeschrieben ist. Hosting, Datenbank und Mailversand
-            erfolgen über die Hetzner Online GmbH. Eine Weitergabe zu Werbezwecken findet nicht statt.
+            Mailversand, Videodienst, Anmeldedienste, KI-Anbieter nach Abschnitt 22) oder gesetzlich vorgeschrieben ist. Hosting, Datenbank und Mailversand
+            erfolgen über die Hetzner Online GmbH in Deutschland. Eine Weitergabe zu Werbezwecken findet nicht statt.
+        </p>
+        <p>
+            Die Anbieter der Anmeldung (Discord, Google, GitHub, Steam, Twitch, Facebook, Vector) handeln bei der Anmeldung als eigenständig
+            Verantwortliche. Für deren Verarbeitung gelten deren eigene Datenschutzhinweise. LiveKit und Hetzner verarbeiten Daten in unserem Auftrag.
+        </p>
+        <p>
+            Einige dieser Anbieter haben ihren Sitz in den USA. Dorthin können Daten übermittelt werden. Soweit die Empfänger nach dem
+            EU-US Data Privacy Framework zertifiziert sind, stützt sich die Übermittlung auf den Angemessenheitsbeschluss der EU-Kommission
+            vom 10. Juli 2023. Andernfalls werden die Standardvertragsklauseln der EU-Kommission (Art. 46 Abs. 2 lit. c DSGVO) verwendet.
+            Welche Schutzmechanismen ein Anbieter konkret nutzt, steht in dessen Datenschutzhinweisen.
         </p>
 
         <h2>11. Einladungen und Erinnerungen per E-Mail</h2>
@@ -231,15 +257,16 @@
 
         <h2>14. Profilbilder und verknüpfte Konten</h2>
         <p>
-            Du kannst ein Profilbild wählen: ein eigenes Bild, ein Standardbild oder das Bild deines Discord- bzw.
-            Google-Kontos. Eigene Bilder speichern wir auf unserem Server. Die Bild-Adressen deiner Discord- und
-            Google- und Vector-Konten speichern wir ebenfalls. Discord-, Google- und Vector-Bilder werden von den Servern dieser Anbieter geladen,
-            dabei wird deine IP-Adresse an sie übermittelt. Wir speichern außerdem einen Verlauf deiner bisher genutzten Bilder,
-            damit du sie wiederverwenden kannst. Du kannst Bilder jederzeit ersetzen und einzelne verknüpfte Konten trennen.
+            Du kannst ein Profilbild wählen: ein eigenes Bild, ein Standardbild oder das Bild eines verknüpften Kontos.
+            Eigene Bilder speichern wir auf unserem Server. Die Bild-Adressen der verknüpften Konten von Discord, Google, GitHub,
+            Steam, Twitch, Facebook und Vector speichern wir, soweit der Anbieter ein Bild übermittelt. Diese Bilder werden
+            von den Servern des jeweiligen Anbieters geladen, dabei wird deine IP-Adresse an ihn übermittelt.
+            Wir speichern außerdem einen Verlauf deiner bisher genutzten Bilder, damit du sie wiederverwenden kannst.
+            Du kannst Bilder jederzeit ersetzen und einzelne verknüpfte Konten trennen.
             Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.
         </p>
         <p>
-            Mehrere Anmeldungen (Discord, Google, lokal) können zu einem Profil verbunden werden. Dazu speichern wir die
+            Mehrere Anmeldungen (z. B. Discord, Google, lokal) können zu einem Profil verbunden werden. Dazu speichern wir die
             interne Kennung jeder verbundenen Anmeldung. Beim Löschen des Kontos werden alle zugehörigen Angaben entfernt.
         </p>
 
@@ -261,8 +288,8 @@
         </p>
         <p>
             Zur Ausübung Ihrer Rechte wenden Sie sich bitte an die oben genannte Kontaktadresse. Sie haben zudem das Recht,
-            sich bei einer Datenschutz-Aufsichtsbehörde zu beschweren. Zuständig ist für Baden-Württemberg der
-            Landesbeauftragte für den Datenschutz und die Informationsfreiheit.
+            sich bei einer Datenschutz-Aufsichtsbehörde zu beschweren. Zuständig ist für Hessen, wo der Verantwortliche seinen Sitz hat,
+            der Hessische Beauftragte für Datenschutz und Informationsfreiheit.
         </p>
 
         <h2>17. Freundesystem</h2>
@@ -297,9 +324,9 @@
         <h2>19. Schulnutzung und Gäste</h2>
         <p>
             Lehrkräfte können Räume für den Unterricht anlegen und einen Gast-Link an ihre Schülerinnen und Schüler weitergeben.
-            Gäste geben nur einen Namen ein und brauchen kein Konto. Dieser Name wird ausschließlich für die laufende Runde
-            verwendet. Gäste werden nicht in der Spielhistorie gespeichert. Inaktive Gäste werden nach 6 Stunden aus den Räumen
-            entfernt. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (Durchführung des Unterrichts).
+            Gäste geben nur einen Namen ein und brauchen kein Konto. Gäste können so an einer laufenden Runde teilnehmen.
+            Dieser Name wird ausschließlich für die laufende Runde verwendet. Gäste werden nicht in der Spielhistorie gespeichert.
+            Inaktive Gäste werden nach 6 Stunden aus den Räumen entfernt. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (Durchführung des Unterrichts).
         </p>
         <p>
             Die Verantwortung für den Einsatz im Unterricht, insbesondere für die Information der Schülerinnen und Schüler und
@@ -350,6 +377,12 @@
             Die Abrechnung erfolgt über dein Konto beim Anbieter. Du kannst den Schlüssel jederzeit in deinem Profil löschen.
         </p>
         <p>
+            Die Anbieter sitzen überwiegend in den USA. DeepSeek hat seinen Sitz in China. Eine Übermittlung dorthin erfolgt nur,
+            wenn du selbst einen solchen Schlüssel hinterlegst und die Funktion nutzt. Für die Übermittlung in ein Land ohne
+            Angemessenheitsbeschluss stützen wir uns deshalb auf deine Veranlassung (Art. 49 Abs. 1 lit. b DSGVO). Für US-Anbieter gilt
+            Abschnitt 10.
+        </p>
+        <p>
             Im Spielmodus Montagsmaler wird ein Rateversuch nur dann an Groq gesendet, wenn er dem gesuchten Begriff
             ähnlich, aber nicht gleich ist. Dabei werden der gesuchte Begriff und der Versuch übermittelt, sonst nichts.
             Genutzt wird der eigene Schlüssel des Spielers oder, falls keiner hinterlegt ist, der Schlüssel des Betreibers
@@ -362,8 +395,11 @@
             Diese Datenschutzerklärung ist aktuell gültig. Wir passen sie an, sobald sich Funktionen oder Dienste ändern.
         </p>
         <p>
-            <strong>Letztes Update:</strong> 9. Dezember 2026 um 22:10 Uhr</p>
+            Geplante, noch nicht verfügbare Spielmodi (z. B. Imposter-Wortspiel, Stadt Land Lüge, Schätz-Imposter, Meinungs-Imposter,
+            Emoji-Erklärer, Stille Post) sind hier noch nicht beschrieben. Ihre Angaben ergänzen wir, bevor sie live gehen.
+        </p>
+        <p>
+            <strong>Letztes Update:</strong> 9. Dezember 2026 um 23:21 Uhr</p>
     </div>
 </body>
 </html>
-<!-- Version 1.18 -->
