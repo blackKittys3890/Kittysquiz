@@ -1,5 +1,5 @@
 <?php
-// Version 1.5
+// Version 1.6
 // Montagsmaler: Schnittstelle für Status, Teams, Runden, Striche und Rateversuche.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
@@ -88,6 +88,16 @@ if ($aktion === 'team_add') {
     $farben = ['#e63946', '#2a9d8f', '#f4a261', '#7b2ff7', '#43aa8b', '#f15bb5', '#4cc9f0', '#f9c74f'];
     mm_q('INSERT INTO kr_teams (room_id, name, color, points, sort) VALUES (?, ?, ?, 0, ?)',
         [$roomId, 'Team ' . ($anz + 1), $farben[$anz % count($farben)], $anz + 1]);
+    mm_ok();
+}
+
+if ($aktion === 'team_loeschen') {
+    if (!$isHost) mm_fail(403, 'host_only');
+    if (!in_array($phase, ['lobby', 'auswertung'], true)) mm_fail(409, 'running');
+    $team = (int)($_POST['team_id'] ?? 0);
+    if (!mm_q('SELECT 1 FROM kr_teams WHERE id = ? AND room_id = ?', [$team, $roomId])->fetchColumn()) mm_fail(404, 'team');
+    mm_q('UPDATE kr_room_players SET team_id = NULL WHERE room_id = ? AND team_id = ?', [$roomId, $team]);
+    mm_q('DELETE FROM kr_teams WHERE id = ? AND room_id = ?', [$team, $roomId]);
     mm_ok();
 }
 

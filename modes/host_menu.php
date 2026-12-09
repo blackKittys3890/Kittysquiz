@@ -1,5 +1,5 @@
 <?php
-// Version 1.2
+// Version 1.3
 // Gemeinsames Host-Menü, oben rechts neben der Lobby, in allen Spielmodi.
 // Erwartet: $room (mit id, mode), $code, $isHost. Nur für den Host sichtbar.
 if (!isset($room, $isHost, $code) || !$isHost) return;
@@ -13,6 +13,8 @@ $hmApi      = '/modes/host_settings_api.php?code=' . urlencode($code);
 $hmSaved    = hs_load($hmRoomId);
 $hmModes    = hs_mode_options();
 $hmOnBoard  = basename($_SERVER['SCRIPT_NAME'] ?? '') === 'board.php';
+$hmMM       = basename(dirname($_SERVER['SCRIPT_NAME'] ?? '')) === 'montagsmaler';
+$hmMmApi    = '/modes/montagsmaler/mm_api.php?code=' . urlencode($code);
 $hmDefs     = hs_defs();
 
 // Eine Zeile mit Eingabe, Wirkung und Speichern-Knopf
@@ -89,6 +91,14 @@ $hmRow = function (string $key, array $def) use ($hmSaved) {
                 <div class="hm-row">
                     <button type="button" id="hmTeamsBtn"><?= t('hm.teams_oeffnen') ?></button>
                 </div>
+            <?php elseif ($hmMM): ?>
+                <div id="hmMmTeams"></div>
+                <div class="hm-row">
+                    <button type="button" id="hmMmTeamAdd"><?= t('hm.mm_team_add') ?></button>
+                </div>
+                <div class="hm-hint"><?= t('hm.mm_spieler') ?></div>
+                <div id="hmMmSpieler"></div>
+                <div class="hm-hint" id="hmMmStatus"></div>
             <?php else: ?>
                 <div class="hm-hint"><?= t('hm.nur_board') ?></div>
                 <div class="hm-row">
@@ -156,6 +166,58 @@ $hmRow = function (string $key, array $def) use ($hmSaved) {
         ov.style.display = 'none';
         document.dispatchEvent(new Event('kr-open-host-menu'));
     });
+
+    // Montagsmaler: Teams und Spieler direkt im Host-Menü
+    if (<?= $hmMM ? 'true' : 'false' ?>) {
+        const mmApi = <?= json_encode($hmMmApi) ?>;
+        const mmTx = { loeschen: <?= json_encode(t('hm.mm_loeschen')) ?>, kein: <?= json_encode(t('hm.mm_kein_team')) ?>, fehler: <?= json_encode(t('hm.mm_fehler')) ?> };
+        const mmStatus = document.getElementById('hmMmStatus');
+        const mmPost = async (action, data = {}) => {
+            const r = await fetch(mmApi + '&action=' + action, { method: 'POST', body: new URLSearchParams(data) });
+            return r.json();
+        };
+        const mmEl = (tag, text) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; return e; };
+        async function mmLaden() {
+            const r = await fetch(mmApi + '&action=state', { cache: 'no-store' });
+            const s = await r.json();
+            if (!s.ok) return;
+            const teamBox = document.getElementById('hmMmTeams');
+            teamBox.innerHTML = '';
+            s.teams.forEach(t => {
+                const zeile = mmEl('div'); zeile.className = 'hm-row';
+                const name = mmEl('span', t.name + ' (' + t.points + ')');
+                name.style.flex = '1';
+                const del = mmEl('button', mmTx.loeschen); del.type = 'button';
+                del.addEventListener('click', async () => {
+                    const j = await mmPost('team_loeschen', { team_id: t.id });
+                    if (!j.ok) mmStatus.textContent = mmTx.fehler; else mmLaden();
+                });
+                zeile.append(name, del);
+                teamBox.append(zeile);
+            });
+            const spBox = document.getElementById('hmMmSpieler');
+            spBox.innerHTML = '';
+            s.spieler.forEach(sp => {
+                const zeile = mmEl('div'); zeile.className = 'hm-row';
+                const name = mmEl('span', sp.name); name.style.flex = '1';
+                const sel = mmEl('select');
+                sel.append(new Option(mmTx.kein, '0', false, !sp.team));
+                s.teams.forEach(t => sel.append(new Option(t.name, String(t.id), false, sp.team === t.id)));
+                sel.addEventListener('change', async () => {
+                    const j = await mmPost('team_setzen', { discord_id: sp.id, team_id: sel.value });
+                    if (!j.ok) mmStatus.textContent = mmTx.fehler; else mmLaden();
+                });
+                zeile.append(name, sel);
+                spBox.append(zeile);
+            });
+            mmStatus.textContent = '';
+        }
+        document.getElementById('hmMmTeamAdd').addEventListener('click', async () => {
+            const j = await mmPost('team_add');
+            if (!j.ok) mmStatus.textContent = mmTx.fehler; else mmLaden();
+        });
+        document.getElementById('hmOpen').addEventListener('click', mmLaden);
+    }
 
     const boardBtn = document.getElementById('hmBoardBtn');
     if (boardBtn) boardBtn.addEventListener('click', async () => {
