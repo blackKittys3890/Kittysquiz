@@ -1,5 +1,5 @@
 <?php
-// Version 1.1
+// Version 1.2
 // Höher oder tiefer für mehrere Spieler. Der Gastgeber startet die Runde, alle tippen, beim Aufdecken gibt es Punkte.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
@@ -39,6 +39,7 @@ $isHost = (string)$room['host_id'] === $me;
 <body>
     <?php require dirname(__DIR__) . '/lobby_button.php'; ?>
     <?php require dirname(__DIR__) . '/host_menu.php'; ?>
+    <?php require_once dirname(__DIR__) . '/mode_redirect.php'; echo mode_redirect_script('higher_lower'); ?>
     <h1>Höher oder tiefer <span class="code"><?= htmlspecialchars($code) ?></span></h1>
     <p class="hl-info">Lade Freunde mit diesem Code ein. Alle tippen, ob der zweite Wert höher oder tiefer liegt.</p>
     <div class="hl-karten">
