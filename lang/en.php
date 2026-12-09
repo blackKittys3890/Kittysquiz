@@ -360,4 +360,11 @@ return [
     'creator.bild' => 'Upload image (PNG, JPG or WebP, max. 300 KB)',
     'creator.speichern' => 'Save',
     'creator.vorschau' => 'Preview',
+    'prof.tab_konto' => 'Account',
+    'prof.tab_aussehen' => 'Appearance',
+    'prof.tab_creator' => 'Creator & friends',
+    'prof.tab_sicherheit' => 'Security & deletion',
+    'prof.tab_vorschau' => 'Preview',
+    'prof.vorschau_knopf' => 'Profile preview',
+    'prof.vorschau_titel' => 'How others see your profile',
 ];

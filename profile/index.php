@@ -1,5 +1,5 @@
 <?php
-// Version 1.36
+// Version 1.37
 // Profil: Konto-Übersicht, E-Mail ändern (mit Bestätigung), Passwort ändern (nur lokal), Konto löschen.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
@@ -345,19 +345,40 @@ $email = auth_email_for($key);
     <title><?= htmlspecialchars(t('prof.titel')) ?> – <?= htmlspecialchars(defined('APP_NAME') ? APP_NAME : 'KittysQuiz') ?></title>
     <link rel="stylesheet" href="/css/base.css?v=1.4">
     <link rel="stylesheet" href="/css/lobby.css?v=1.1">
+<style>
+        .profil-layout { display: grid; grid-template-columns: 200px 1fr; gap: 18px; align-items: start; }
+        .profil-tabs { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 8px; }
+        .profil-tab { display: block; padding: 10px 14px; border-radius: 12px; background: rgba(255,255,255,.08); color: #fff; border: 1px solid rgba(255,255,255,.12); text-decoration: none; font-weight: 600; }
+        .profil-tab:hover { background: rgba(255,255,255,.16); }
+        .profil-tab.aktiv { background: rgba(124,58,237,.55); border-color: #a78bfa; }
+        .profil-vorschau-knopf { background: rgba(255,210,63,.18); border-color: #ffd23f; }
+        @media (max-width: 760px) {
+            .profil-layout { grid-template-columns: 1fr; }
+            .profil-tabs { position: static; flex-direction: row; overflow-x: auto; white-space: nowrap; padding-bottom: 4px; }
+        }
+    </style>
 </head>
 <body>
 <div class="page">
     <header class="topbar">
         <div class="brand"><?= htmlspecialchars(t('prof.titel')) ?></div>
+        <?= kr_sprach_umschalter() ?>
         <a class="btn btn-ghost btn-small" href="/lobby.php"><?= htmlspecialchars(t('prof.zur_lobby')) ?></a>
     </header>
 
     <?php if ($msg): ?><div class="card msg" style="margin-bottom:18px;"><?= htmlspecialchars($msg) ?></div><?php endif; ?>
     <?php if ($err): ?><div class="card error" style="margin-bottom:18px;"><?= htmlspecialchars($err) ?></div><?php endif; ?>
 
+    <div class="profil-layout">
+        <nav class="profil-tabs">
+            <a href="#vorschau" data-tab-btn="vorschau" class="profil-tab profil-vorschau-knopf"><?= htmlspecialchars(t('prof.vorschau_knopf')) ?></a>
+            <a href="#konto" data-tab-btn="konto" class="profil-tab"><?= htmlspecialchars(t('prof.tab_konto')) ?></a>
+            <a href="#aussehen" data-tab-btn="aussehen" class="profil-tab"><?= htmlspecialchars(t('prof.tab_aussehen')) ?></a>
+            <a href="#creator" data-tab-btn="creator" class="profil-tab"><?= htmlspecialchars(t('prof.tab_creator')) ?></a>
+            <a href="#sicherheit" data-tab-btn="sicherheit" class="profil-tab"><?= htmlspecialchars(t('prof.tab_sicherheit')) ?></a>
+        </nav>
     <div class="stack">
-        <section class="card">
+        <section class="card" data-tab="konto">
             <h2><?= htmlspecialchars(t('prof.h_konto')) ?></h2>
             <p><strong><?= htmlspecialchars(t('prof.anzeigename')) ?>:</strong> <?= htmlspecialchars($profile['display_name']) ?></p>
             <p><strong><?= htmlspecialchars(t('prof.benutzername')) ?>:</strong> @<?= htmlspecialchars($profile['handle']) ?></p>
@@ -366,7 +387,7 @@ $email = auth_email_for($key);
             <p class="muted"><?= htmlspecialchars(t('prof.anbieter_hinweis')) ?></p>
         </section>
 
-        <section class="card">
+        <section class="card" data-tab="aussehen">
             <h2><?= htmlspecialchars(t('prof.h_farbe')) ?></h2>
             <?php $farbe = preg_match('/^#[0-9a-f]{6}$/', (string)($profile['profil_farbe'] ?? '')) ? $profile['profil_farbe'] : '#7c3aed'; ?>
             <p class="muted"><?= htmlspecialchars(t('prof.farbe_text')) ?></p>
@@ -392,7 +413,7 @@ $email = auth_email_for($key);
             </form>
         </section>
 
-        <section class="card">
+        <section class="card" data-tab="aussehen">
             <h2><?= htmlspecialchars(t('prof.h_kosmetik')) ?></h2>
             <?php
             $kOpt = kosmetik_optionen($key);
@@ -445,7 +466,7 @@ $email = auth_email_for($key);
             <?php endif; ?>
         </section>
 
-        <section class="card">
+        <section class="card" data-tab="aussehen">
             <h2><?= htmlspecialchars(t('prof.h_badge')) ?></h2>
             <p class="muted"><?= htmlspecialchars(t('prof.badge_text')) ?></p>
             <?php
@@ -473,7 +494,7 @@ $email = auth_email_for($key);
             </form>
         </section>
 
-        <section class="card">
+        <section class="card" data-tab="creator">
             <h2><?= htmlspecialchars(t('prof.h_freunde')) ?></h2>
             <?php
             $refKey = (string)($user['id'] ?? '');
@@ -485,13 +506,13 @@ $email = auth_email_for($key);
             <p class="muted"><?= premium_active($refKey) ? t('prof.premium_aktiv') : t('prof.premium_kein') ?></p>
         </section>
 
-        <section class="card">
+        <section class="card" data-tab="konto">
             <h2><?= htmlspecialchars(t('prof.h_api')) ?></h2>
             <p class="muted"><?= htmlspecialchars(t('prof.api_text')) ?></p>
             <a class="btn btn-small" href="/profile/api_keys.php"><?= htmlspecialchars(t('prof.api_verwalten')) ?></a>
         </section>
 
-        <section class="card">
+        <section class="card" data-tab="konto">
             <h2><?= htmlspecialchars(t('prof.h_verbunden')) ?></h2>
             <p class="muted"><?= htmlspecialchars(t('prof.verbunden_text')) ?></p>
             <?php foreach (linked_logins($key) as $lk):
@@ -526,7 +547,7 @@ $email = auth_email_for($key);
             </div>
         </section>
 
-        <section class="card">
+        <section class="card" data-tab="creator">
             <h2><?= htmlspecialchars(t('creator.h_code')) ?></h2>
             <p class="muted"><?= htmlspecialchars(t('creator.code_text')) ?></p>
             <form method="post" class="invite-form">
@@ -539,7 +560,7 @@ $email = auth_email_for($key);
             <?php endif; ?>
         </section>
 
-        <section class="card">
+        <section class="card" data-tab="konto">
             <h2><?= htmlspecialchars(t('prof.h_namen')) ?></h2>
             <p class="muted"><?= htmlspecialchars(t('prof.namen_text')) ?><?= $isLocal ? ' ' . htmlspecialchars(t('prof.namen_text_lokal')) : '' ?></p>
             <form method="post" class="invite-form">
@@ -550,7 +571,7 @@ $email = auth_email_for($key);
             </form>
         </section>
 
-        <section class="card">
+        <section class="card" data-tab="aussehen">
             <h2><?= htmlspecialchars(t('prof.h_bild')) ?></h2>
             <p><img src="<?= htmlspecialchars(kr_avatar($key, $user['avatar'] ?? null)) ?>" alt="" style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid var(--mint);"></p>
             <form method="post" enctype="multipart/form-data" class="invite-form">
@@ -601,7 +622,7 @@ $email = auth_email_for($key);
             </form>
         </section>
 
-        <section class="card">
+        <section class="card" data-tab="sicherheit">
             <h2><?= htmlspecialchars(t('prof.h_mail')) ?></h2>
             <p class="muted"><?= htmlspecialchars(t('prof.mail_text_hinweis')) ?></p>
             <form method="post" class="invite-form">
@@ -612,7 +633,7 @@ $email = auth_email_for($key);
         </section>
 
         <?php if ($isLocal): ?>
-        <section class="card">
+        <section class="card" data-tab="sicherheit">
             <h2><?= htmlspecialchars(t('prof.h_pw')) ?></h2>
             <form method="post" class="invite-form">
                 <input type="hidden" name="action" value="change_password">
@@ -624,7 +645,7 @@ $email = auth_email_for($key);
         </section>
         <?php endif; ?>
 
-        <section class="card">
+        <section class="card" data-tab="sicherheit">
             <h2><?= htmlspecialchars(t('prof.h_loeschen')) ?></h2>
             <p class="muted"><?= htmlspecialchars(t('prof.loeschen_text')) ?></p>
             <form method="post" class="invite-form" onsubmit="return confirm(<?= htmlspecialchars(json_encode(t('prof.loeschen_frage')), ENT_QUOTES) ?>);">
@@ -633,6 +654,12 @@ $email = auth_email_for($key);
                 <button type="submit" class="btn btn-pink btn-block"><?= htmlspecialchars(t('prof.loeschen_knopf')) ?></button>
             </form>
         </section>
+
+        <section class="card" data-tab="vorschau">
+            <h2><?= htmlspecialchars(t('prof.vorschau_titel')) ?></h2>
+            <iframe src="/profile/spieler.php?handle=<?= urlencode((string)$profile['handle']) ?>" style="width:100%;height:900px;border:0;border-radius:12px;background:transparent;"></iframe>
+        </section>
+    </div>
     </div>
 </div>
 <script src="/js/bigtext.js"></script>
@@ -675,6 +702,27 @@ $email = auth_email_for($key);
     vorschau();
 })();
 </script>
+<script>
+(function () {
+    const knoepfe = [...document.querySelectorAll('[data-tab-btn]')];
+    const abschnitte = [...document.querySelectorAll('section[data-tab]')];
+    const namen = knoepfe.map(b => b.dataset.tabBtn);
+    function zeige(name) {
+        if (!namen.includes(name)) name = 'konto';
+        abschnitte.forEach(a => { a.style.display = a.dataset.tab === name ? '' : 'none'; });
+        knoepfe.forEach(b => b.classList.toggle('aktiv', b.dataset.tabBtn === name));
+        try { sessionStorage.setItem('profilTab', name); } catch (e) {}
+    }
+    knoepfe.forEach(b => b.addEventListener('click', e => {
+        e.preventDefault();
+        history.replaceState(null, '', '#' + b.dataset.tabBtn);
+        zeige(b.dataset.tabBtn);
+    }));
+    let start = location.hash.replace('#', '');
+    if (!start) { try { start = sessionStorage.getItem('profilTab') || ''; } catch (e) {} }
+    zeige(start || 'konto');
+})();
+</script>
 </body>
 </html>
-<!-- Version 1.36 -->
+<!-- Version 1.37 -->

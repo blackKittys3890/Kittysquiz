@@ -360,4 +360,11 @@ return [
     'creator.bild' => 'Bild hochladen (PNG, JPG oder WebP, max. 300 KB)',
     'creator.speichern' => 'Speichern',
     'creator.vorschau' => 'Vorschau',
+    'prof.tab_konto' => 'Konto',
+    'prof.tab_aussehen' => 'Aussehen',
+    'prof.tab_creator' => 'Creator & Freunde',
+    'prof.tab_sicherheit' => 'Sicherheit & Löschen',
+    'prof.tab_vorschau' => 'Vorschau',
+    'prof.vorschau_knopf' => 'Profil-Vorschau',
+    'prof.vorschau_titel' => 'So sehen andere dein Profil',
 ];

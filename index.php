@@ -1,5 +1,5 @@
 <?php
-// Version 1.27
+// Version 1.28
 // Immer über /index.php aufrufen: das Vector-Widget schickt die Adresse der aktuellen Seite zurück
 if (parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) === '/') {
     $q = $_SERVER['QUERY_STRING'] ?? '';
@@ -98,6 +98,7 @@ unset($_SESSION['login_error']);
 </head>
 <body>
     <div class="card login-card">
+        <div style="text-align:right;margin-bottom:6px;"><?= kr_sprach_umschalter() ?></div>
         <?php if (file_exists(__DIR__ . '/img/logo.png')): ?><img src="/img/logo.png" alt="" class="logo-img"><?php endif; ?>
         <div class="logo"><?= APP_NAME ?></div>
         <div class="tagline"><?= htmlspecialchars(t('index.tagline')) ?></div>
@@ -172,4 +173,4 @@ document.querySelectorAll('.btn-google, .btn-discord, .btn-github, .btn-steam, .
 <script src="/js/bigtext.js"></script>
 </body>
 </html>
-<!-- Version 1.27 -->
+<!-- Version 1.28 -->

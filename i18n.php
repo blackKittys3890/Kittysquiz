@@ -1,5 +1,5 @@
 <?php
-// Version 1.1
+// Version 1.2
 // Sprachen: Deutsch ist die Hauptsprache, weitere Sprachen liegen in lang/<kürzel>.php.
 // Verwendung: echo t('schluessel'); mit Platzhaltern t('hallo', ['name' => 'Kitty']).
 
@@ -48,15 +48,15 @@ function t_gruppe(string $praefix): array {
     return $out;
 }
 
-// Kleiner Umschalter DE | EN
+// Sprach-Dropdown: wächst mit den Sprachen in KR_SPRACHEN
 function kr_sprach_umschalter(): string {
     $aktuell = kr_lang();
-    $teile = [];
+    $namen = ['de' => 'Deutsch', 'en' => 'English'];
+    $optionen = '';
     foreach (KR_SPRACHEN as $code) {
-        $name = strtoupper($code);
-        $teile[] = $code === $aktuell
-            ? '<strong>' . $name . '</strong>'
-            : '<a href="?' . htmlspecialchars(http_build_query(array_merge($_GET, ['lang' => $code]))) . '">' . $name . '</a>';
+        $url = '?' . http_build_query(array_merge($_GET, ['lang' => $code]));
+        $optionen .= '<option value="' . htmlspecialchars($url) . '"' . ($code === $aktuell ? ' selected' : '') . '>'
+            . htmlspecialchars($namen[$code] ?? strtoupper($code)) . '</option>';
     }
-    return '<span class="kr-sprache">' . implode(' | ', $teile) . '</span>';
+    return '<select class="kr-sprache" aria-label="Sprache" onchange="location.href=this.value">' . $optionen . '</select>';
 }
