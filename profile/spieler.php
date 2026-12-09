@@ -1,5 +1,5 @@
 <?php
-// Version 1.4
+// Version 1.5
 // Öffentliche Profilseite eines Spielers (nur für angemeldete Nutzer): Name, @-Name, Profilbild, Badges.
 // Erfolge folgen später.
 require_once dirname(__DIR__) . '/config.php';
@@ -112,10 +112,26 @@ if ($p) {
                     <p class="muted">Noch keine Abzeichen.</p>
                 <?php else: ?>
                     <div style="display:flex;gap:16px;flex-wrap:wrap;">
-                        <?php foreach ($badges as $b): ?>
+                        <?php foreach ($badges as $b):
+                            // Creator-Badges: Bild oder Vorlage des Creators, Beschriftung mit dem Creator-Namen
+                            $istCreator = str_starts_with($b, 'creator:') || str_starts_with($b, 'creator_og:');
+                            if ($istCreator) {
+                                $cid = (int)substr($b, strpos($b, ':') + 1);
+                                $cn = db()->prepare('SELECT name FROM kr_creators WHERE id = ?');
+                                $cn->execute([$cid]);
+                                $label = (str_starts_with($b, 'creator_og:') ? 'OG: ' : 'Creator: ') . (string)$cn->fetchColumn();
+                            } else {
+                                $label = KR_BADGE_LABELS[$b] ?? ucfirst($b);
+                                $ext = is_file(dirname(__DIR__) . '/img/badges/' . $b . '-badge.svg') ? 'svg' : 'png';
+                            }
+                        ?>
                             <div style="text-align:center;min-width:90px;">
-                                <img src="/img/badges/<?= htmlspecialchars($b) ?>-badge.png" alt="<?= htmlspecialchars(KR_BADGE_LABELS[$b] ?? ucfirst($b)) ?>" style="width:72px;height:72px;object-fit:contain;">
-                                <div class="muted" style="margin-top:6px;"><?= htmlspecialchars(KR_BADGE_LABELS[$b] ?? ucfirst($b)) ?></div>
+                                <?php if ($istCreator): ?>
+                                    <div style="width:72px;height:72px;display:flex;align-items:center;justify-content:center;margin:0 auto;transform:scale(2.5);"><?= creator_badge_html($cid, str_starts_with($b, 'creator_og:')) ?></div>
+                                <?php else: ?>
+                                    <img src="/img/badges/<?= htmlspecialchars($b) ?>-badge.<?= $ext ?>" alt="<?= htmlspecialchars($label) ?>" style="width:72px;height:72px;object-fit:contain;">
+                                <?php endif; ?>
+                                <div class="muted" style="margin-top:6px;"><?= htmlspecialchars($label) ?></div>
                             </div>
                         <?php endforeach; ?>
                     </div>
@@ -158,4 +174,4 @@ if ($p) {
 </div>
 </body>
 </html>
-<!-- Version 1.4 -->
+<!-- Version 1.5 -->
