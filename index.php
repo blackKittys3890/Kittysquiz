@@ -102,6 +102,7 @@ unset($_SESSION['login_error']);
         <?php if (file_exists(__DIR__ . '/img/logo.png')): ?><img src="/img/logo.png" alt="" class="logo-img"><?php endif; ?>
         <div class="logo"><?= APP_NAME ?></div>
         <div class="tagline"><?= htmlspecialchars(t('index.tagline')) ?></div>
+        <p style="margin:10px 0;"><a class="btn btn-ghost btn-small" href="https://discord.gg/ZSEZfxKwb8" target="_blank" rel="noopener"><?= htmlspecialchars(t('discord.beitritt')) ?></a></p>
 
         <?php if ($error): ?><p class="error"><?= htmlspecialchars($error) ?></p><?php endif; ?>
 

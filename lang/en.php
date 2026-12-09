@@ -367,4 +367,5 @@ return [
     'prof.tab_vorschau' => 'Preview',
     'prof.vorschau_knopf' => 'Profile preview',
     'prof.vorschau_titel' => 'How others see your profile',
+    'discord.beitritt' => 'Join our Discord',
 ];
