@@ -1,5 +1,5 @@
 <?php
-// Version 1.1
+// Version 1.2
 // Montagsmaler: Hilfsfunktionen für Runden, Begriffe, Maler-Reihenfolge, Teams und Punkte.
 
 const MM_PUNKTE = 1;          // Punkte pro Team, das richtig rät
@@ -20,6 +20,22 @@ function mm_game(int $roomId): array {
 // Vergleichsform: Groß/Klein und Leerzeichen egal
 function mm_norm(string $text): string {
     return mb_strtolower(trim(preg_replace('/\s+/u', ' ', $text)), 'UTF-8');
+}
+
+// Legt die Zähltabelle für KI-Prüfungen selbst an, einmal pro Seitenaufruf
+function mm_schema(): void {
+    static $fertig = false;
+    if ($fertig) return;
+    db()->exec('CREATE TABLE IF NOT EXISTS kr_mm_ki (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        room_id INT NOT NULL,
+        runde INT NOT NULL,
+        discord_id VARCHAR(190) NOT NULL,
+        typ VARCHAR(10) NOT NULL,
+        erstellt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        KEY idx_mm_ki (room_id, discord_id, typ, runde)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+    $fertig = true;
 }
 
 // Bots füllen Teams nur auf. Sie malen nicht und raten nicht.
