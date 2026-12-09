@@ -170,7 +170,7 @@ return [
     'prof.anmeldung' => 'Sign-in',
     'prof.email' => 'Email',
     'prof.nicht_hinterlegt' => 'not set',
-    'prof.anbieter_hinweis' => 'Name and profile picture for Discord and Google come from the provider.',
+    'prof.anbieter_hinweis' => 'Name and profile picture come from Discord, Google, GitHub, Vector and Steam.',
     'prof.lokal' => 'Local account',
     'prof.lokal_kurz' => 'Local',
     'prof.h_farbe' => 'Profile colour',
