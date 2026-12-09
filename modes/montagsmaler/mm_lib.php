@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Montagsmaler: Hilfsfunktionen für Runden, Begriffe, Maler-Reihenfolge, Teams und Punkte.
 
 const MM_PUNKTE = 1;          // Punkte pro Team, das richtig rät
@@ -22,6 +22,89 @@ function mm_norm(string $text): string {
     return mb_strtolower(trim(preg_replace('/\s+/u', ' ', $text)), 'UTF-8');
 }
 
+// Bots füllen Teams nur auf. Sie malen nicht und raten nicht.
+function mm_ist_bot(string $discordId): bool {
+    return str_starts_with($discordId, 'bot_');
+}
+
+// Zeichen-Abstand (Levenshtein) für Tippfehler
+function mm_abstand(string $a, string $b): int {
+    $a = preg_split('//u', $a, -1, PREG_SPLIT_NO_EMPTY);
+    $b = preg_split('//u', $b, -1, PREG_SPLIT_NO_EMPTY);
+    $n = count($a);
+    $m = count($b);
+    if ($n === 0) return $m;
+    if ($m === 0) return $n;
+    $prev = range(0, $m);
+    for ($i = 1; $i <= $n; $i++) {
+        $cur = [$i];
+        for ($j = 1; $j <= $m; $j++) {
+            $kosten = $a[$i - 1] === $b[$j - 1] ? 0 : 1;
+            $cur[$j] = min($prev[$j] + 1, $cur[$j - 1] + 1, $prev[$j - 1] + $kosten);
+        }
+        $prev = $cur;
+    }
+    return $prev[$m];
+}
+
+// Erlaubter Abstand: kurze Wörter streng, lange etwas nachsichtiger
+function mm_toleranz(string $wort): int {
+    $len = mb_strlen($wort, 'UTF-8');
+    return $len <= 4 ? 0 : ($len <= 7 ? 1 : 2);
+}
+
+// Richtig, wenn gleich oder nur knapp daneben. Unklare Fälle gehen an die KI.
+function mm_ist_treffer(string $wort, string $versuch, int $roomId, int $runde, string $me): bool {
+    $w = mm_norm($wort);
+    $v = mm_norm($versuch);
+    if ($w === $v) return true;
+    $abstand = mm_abstand($w, $v);
+    if ($abstand <= mm_toleranz($w)) return true;
+    if ($abstand > max(3, intdiv(mb_strlen($w, 'UTF-8'), 2))) return false;
+    return mm_ki_pruefen($w, $v, $roomId, $runde, $me);
+}
+
+// KI-Prüfung über Groq. Eigener Schlüssel des Spielers: 5 pro Runde.
+// Server-Schlüssel (MM_GROQ_KEY in config.php): 2 pro Runde, 8 pro Spiel und global begrenzt.
+function mm_ki_pruefen(string $wort, string $versuch, int $roomId, int $runde, string $me): bool {
+    $eigen = ak_get($me, 'groq');
+    if ($eigen) {
+        $key = $eigen;
+        $typ = 'eigen';
+        $rundeMax = 5;
+        $spielMax = null;
+    } else {
+        $key = defined('MM_GROQ_KEY') ? (string)MM_GROQ_KEY : '';
+        if ($key === '') return false;
+        $typ = 'server';
+        $rundeMax = 2;
+        $spielMax = 8;
+    }
+
+    $inRunde = (int)mm_q('SELECT COUNT(*) FROM kr_mm_ki WHERE room_id = ? AND discord_id = ? AND runde = ? AND typ = ?',
+        [$roomId, $me, $runde, $typ])->fetchColumn();
+    if ($inRunde >= $rundeMax) return false;
+
+    if ($spielMax !== null) {
+        $imSpiel = (int)mm_q('SELECT COUNT(*) FROM kr_mm_ki WHERE room_id = ? AND discord_id = ? AND typ = ?',
+            [$roomId, $me, $typ])->fetchColumn();
+        if ($imSpiel >= $spielMax) return false;
+        if (!rate_hit('mm_ki_server', 200, 3600)) return false;
+    }
+
+    mm_q('INSERT INTO kr_mm_ki (room_id, runde, discord_id, typ) VALUES (?, ?, ?, ?)', [$roomId, $runde, $me, $typ]);
+
+    try {
+        $antwort = ak_chat('groq', $key,
+            'Du prüfst Ratelösungen für ein Zeichenspiel. Antworte nur mit JA oder NEIN. '
+            . 'JA nur, wenn der Versuch dasselbe Wort meint und nur Tipp- oder Rechtschreibfehler enthält.',
+            "Gesuchtes Wort: $wort\nVersuch: $versuch", 5);
+    } catch (Throwable $e) {
+        return false;
+    }
+    return mb_strtoupper(trim($antwort), 'UTF-8') === 'JA';
+}
+
 // Feste Begriffe der Sprache plus die vom Host eingegebenen Begriffe des Raums
 function mm_woerter(int $roomId, string $sprache): array {
     $liste = require __DIR__ . '/mm_words.php';
@@ -32,8 +115,10 @@ function mm_woerter(int $roomId, string $sprache): array {
 
 // Spieler mit Team, feste Reihenfolge für die Maler-Rotation
 function mm_spieler(int $roomId): array {
-    return mm_q('SELECT discord_id, username, team_id, last_seen > NOW() - INTERVAL 10 SECOND AS online
+    $alle = mm_q('SELECT discord_id, username, team_id, last_seen > NOW() - INTERVAL 10 SECOND AS online
         FROM kr_room_players WHERE room_id = ? AND team_id IS NOT NULL ORDER BY discord_id', [$roomId])->fetchAll();
+    // Bots malen nie, also nicht in der Malerreihenfolge
+    return array_values(array_filter($alle, fn($s) => !mm_ist_bot((string)$s['discord_id'])));
 }
 
 function mm_maler(int $roomId, int $runde): ?string {
@@ -55,7 +140,8 @@ function mm_teams_fehler(int $roomId): ?string {
 
 // Haben alle Teams mit Spielern in dieser Runde richtig geraten?
 function mm_alle_getroffen(int $roomId, int $runde): bool {
-    $teams = (int)mm_q('SELECT COUNT(DISTINCT team_id) FROM kr_room_players WHERE room_id = ? AND team_id IS NOT NULL', [$roomId])->fetchColumn();
+    // Nur Teams mit echten Spielern zählen, Bot-Teams könnten nie raten
+    $teams = (int)mm_q("SELECT COUNT(DISTINCT team_id) FROM kr_room_players WHERE room_id = ? AND team_id IS NOT NULL AND LEFT(discord_id, 4) <> 'bot_'", [$roomId])->fetchColumn();
     $treffer = (int)mm_q('SELECT COUNT(*) FROM kr_mm_treffer WHERE room_id = ? AND runde = ?', [$roomId, $runde])->fetchColumn();
     return $teams > 0 && $treffer >= $teams;
 }

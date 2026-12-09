@@ -292,6 +292,8 @@ return [
     'mm.senden' => 'Send',
     'mm.teams' => 'Teams',
     'mm.team_add' => 'Add team',
+    'mm.bots_add' => 'Fill teams with bots',
+    'mm.bots_remove' => 'Remove bots',
     'mm.spieler_zuordnen' => 'Assign players',
     'mm.wort_eigen' => 'Own words',
     'mm.wort_platzhalter' => 'New word',

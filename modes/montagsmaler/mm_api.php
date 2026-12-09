@@ -1,11 +1,13 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Montagsmaler: Schnittstelle für Status, Teams, Runden, Striche und Rateversuche.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
 require_once dirname(__DIR__, 2) . '/i18n.php';
 require_once dirname(__DIR__) . '/host_settings_lib.php';
+require_once dirname(__DIR__, 2) . '/api_keys_lib.php';
+require_once dirname(__DIR__, 2) . '/rate_lib.php';
 require_once __DIR__ . '/mm_lib.php';
 
 header('Content-Type: application/json; charset=utf-8');
@@ -52,6 +54,30 @@ $runde = (int)$spiel['runde'];
 $phase = (string)$spiel['phase'];
 $maler = $spiel['maler_id'] ?? null;
 $wort = (string)($spiel['wort'] ?? '');
+
+if ($aktion === 'bots_add') {
+    if (!$isHost) mm_fail(403, 'host_only');
+    if (!in_array($phase, ['lobby', 'auswertung'], true)) mm_fail(409, 'running');
+    $teams = mm_q('SELECT id FROM kr_teams WHERE room_id = ? ORDER BY sort, id', [$roomId])->fetchAll(PDO::FETCH_COLUMN);
+    if (count($teams) < 2) mm_fail(409, 'teams_zu_wenig');
+    $nr = (int)mm_q("SELECT COUNT(*) FROM kr_room_players WHERE room_id = ? AND LEFT(discord_id, 4) = 'bot_'", [$roomId])->fetchColumn();
+    foreach ($teams as $tid) {
+        $n = (int)mm_q('SELECT COUNT(*) FROM kr_room_players WHERE room_id = ? AND team_id = ?', [$roomId, $tid])->fetchColumn();
+        for (; $n < MM_TEAM_MIN; $n++) {
+            $nr++;
+            mm_q('INSERT INTO kr_room_players (room_id, discord_id, username, avatar, team_id, last_seen) VALUES (?, ?, ?, NULL, ?, NOW())',
+                [$roomId, 'bot_' . bin2hex(random_bytes(6)), 'Bot ' . $nr, $tid]);
+        }
+    }
+    mm_ok();
+}
+
+if ($aktion === 'bots_remove') {
+    if (!$isHost) mm_fail(403, 'host_only');
+    if (!in_array($phase, ['lobby', 'auswertung'], true)) mm_fail(409, 'running');
+    mm_q("DELETE FROM kr_room_players WHERE room_id = ? AND LEFT(discord_id, 4) = 'bot_'", [$roomId]);
+    mm_ok();
+}
 
 if ($aktion === 'team_add') {
     if (!$isHost) mm_fail(403, 'host_only');
@@ -123,7 +149,7 @@ if ($aktion === 'raten') {
     $text = trim((string)($_POST['text'] ?? ''));
     if ($text === '' || mb_strlen($text, 'UTF-8') > 80) mm_fail(400, 'text');
 
-    if (mm_norm($text) === mm_norm($wort)) {
+    if (mm_ist_treffer($wort, $text, $roomId, $runde, $me)) {
         // Richtig: Team bekommt einen Punkt, das Wort bleibt verborgen
         mm_q('INSERT IGNORE INTO kr_mm_treffer (room_id, runde, team_id) VALUES (?, ?, ?)', [$roomId, $runde, $team]);
         mm_q('UPDATE kr_teams SET points = points + ? WHERE id = ? AND room_id = ?', [MM_PUNKTE, $team, $roomId]);
@@ -193,7 +219,7 @@ mm_ok([
     'host' => $isHost,
     'teams' => array_map(fn($t) => ['id' => (int)$t['id'], 'name' => $t['name'], 'color' => $t['color'], 'points' => (int)$t['points']], $teams),
     'treffer' => $treffer,
-    'spieler' => array_map(fn($s) => ['id' => (string)$s['discord_id'], 'name' => $s['username'], 'team' => $s['team_id'] ? (int)$s['team_id'] : null, 'online' => (bool)$s['online']], $spielerListe),
+    'spieler' => array_map(fn($s) => ['id' => (string)$s['discord_id'], 'name' => $s['username'], 'team' => $s['team_id'] ? (int)$s['team_id'] : null, 'bot' => mm_ist_bot((string)$s['discord_id']), 'online' => mm_ist_bot((string)$s['discord_id']) || (bool)$s['online']], $spielerListe),
     'striche' => $striche,
     'chat' => $chat,
     'teams_fehler' => mm_teams_fehler($roomId),

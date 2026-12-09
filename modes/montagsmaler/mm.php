@@ -1,5 +1,5 @@
 <?php
-// Version 1.1
+// Version 1.2
 // Montagsmaler: Raum-Seite. Ohne Code wird ein neuer Raum angelegt.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
@@ -138,6 +138,8 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
                     <?php if ($isHost): ?>
                     <div class="host" style="margin-top:8px">
                         <button class="btn" id="teamAddBtn" type="button"><?= t('mm.team_add') ?></button>
+                        <button class="btn" id="botAddBtn" type="button"><?= t('mm.bots_add') ?></button>
+                        <button class="btn" id="botRemBtn" type="button"><?= t('mm.bots_remove') ?></button>
                         <div style="margin-top:10px"><strong><?= t('mm.spieler_zuordnen') ?></strong></div>
                         <div id="spielerListe"></div>
                         <div style="margin-top:12px"><strong><?= t('mm.wort_eigen') ?></strong></div>
@@ -339,6 +341,8 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
             if (e.target.id === 'startBtn') { pruefe(await post('start', { sprache: SPRACHE })); return; }
             if (e.target.id === 'endeBtn') { pruefe(await post('beenden')); return; }
             if (e.target.id === 'teamAddBtn') pruefe(await post('team_add'));
+            if (e.target.id === 'botAddBtn') pruefe(await post('bots_add'));
+            if (e.target.id === 'botRemBtn') pruefe(await post('bots_remove'));
             if (e.target.id === 'wortAddBtn') {
                 const w = $('wortNeu').value.trim();
                 if (w) { const j = await post('wort_add', { wort: w }); if (j.ok) $('wortNeu').value = ''; pruefe(j); }
