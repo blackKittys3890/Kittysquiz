@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Admin: Creator anlegen (Code vergeben), Status entziehen oder wieder geben.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
@@ -19,6 +19,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($aktion === 'anlegen') {
         $schluessel = trim((string)($_POST['user_key'] ?? ''));
         $name = mb_substr(trim((string)($_POST['name'] ?? '')), 0, 60, 'UTF-8');
+        if ($name === '' && $schluessel !== '') {
+            $st = db()->prepare('SELECT display_name FROM kr_profiles WHERE user_key = ?');
+            $st->execute([$schluessel]);
+            $name = mb_substr(trim((string)$st->fetchColumn()), 0, 60, 'UTF-8');
+        }
         $code = strtoupper(trim((string)($_POST['code'] ?? '')));
         if ($schluessel === '' || $name === '') {
             $meldung = 'Schlüssel und Name sind Pflicht.';
@@ -39,6 +44,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+$nutzer = db()->query("SELECT p.user_key, p.display_name, p.handle FROM kr_profiles p
+    WHERE p.user_key NOT IN (SELECT user_key FROM kr_creators)
+    ORDER BY p.display_name LIMIT 1000")->fetchAll();
+
 $liste = db()->query('SELECT c.*, (SELECT COUNT(*) FROM kr_creator_support s WHERE s.creator_id = c.id) AS anzahl FROM kr_creators c ORDER BY c.id')->fetchAll();
 ?>
 <!DOCTYPE html>
@@ -56,8 +65,16 @@ $liste = db()->query('SELECT c.*, (SELECT COUNT(*) FROM kr_creator_support s WHE
     <h2>Neuen Creator anlegen</h2>
     <form method="post" class="invite-form">
         <input type="hidden" name="aktion" value="anlegen">
-        <input type="text" name="user_key" placeholder="Profil-Schlüssel (z. B. Discord-ID)" required>
-        <input type="text" name="name" maxlength="60" placeholder="Anzeigename" required>
+        <select name="user_key" required>
+            <option value="">– Nutzer wählen –</option>
+            <?php foreach ($nutzer as $n): ?>
+                <option value="<?= htmlspecialchars((string)$n['user_key']) ?>">
+                    <?= htmlspecialchars((string)($n['display_name'] ?: $n['handle'] ?: $n['user_key'])) ?>
+                    (<?= htmlspecialchars((string)$n['user_key']) ?>)
+                </option>
+            <?php endforeach; ?>
+        </select>
+        <input type="text" name="name" maxlength="60" placeholder="Anzeigename (leer = Profilname)">
         <input type="text" name="code" maxlength="20" placeholder="Creator-Code" required>
         <button type="submit" class="btn">Anlegen</button>
     </form>
