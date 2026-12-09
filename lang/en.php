@@ -1,5 +1,5 @@
 <?php
-// Version 1.2
+// Version 1.3
 // English texts.
 return [
     'sprache.wechseln' => 'Language',
@@ -122,6 +122,25 @@ return [
     'zwl.laeuft' => 'A round is still running. Wait until it is over.',
     'zwl.fehler' => 'Error',
     'zwl.du' => '(you)',
+    'kb.titel' => 'Category Bomb',
+    'kb.punkte' => 'Minus points',
+    'kb.punkte_hinweis' => 'Whoever holds the bomb when it explodes gets a minus point. Fewest minus points is at the top.',
+    'kb.start' => 'Start the bomb',
+    'kb.stopp' => 'Stop',
+    'kb.aus_titel' => 'The bomb is quiet',
+    'kb.aus_host' => 'Start the bomb when everyone is ready.',
+    'kb.aus_text' => 'The host starts the bomb.',
+    'kb.buchstabe' => 'Letter',
+    'kb.du_halter' => 'You have the bomb! Name a fitting word quickly, then press "Done".',
+    'kb.weiter_gibt' => '{name} has the bomb. It may go off soon!',
+    'kb.boom' => 'BOOM! {name} lost',
+    'kb.boom_text' => 'Short pause, then the next bomb comes.',
+    'kb.geschafft' => 'Done! Pass the bomb',
+    'kb.laeuft' => 'A bomb is already running.',
+    'kb.zu_wenige' => 'At least 2 players are needed.',
+    'kb.nicht_halter' => 'Only the bomb holder can pass it on.',
+    'kb.fehler' => 'Error',
+    'kb.du' => '(you)',
     'hs.zeit_frage' => 'Time per question',
     'hs.sekunden' => 'seconds',
     'hs.startleben' => 'Starting lives (The Dumbest Falls)',

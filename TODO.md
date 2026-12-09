@@ -6,7 +6,7 @@
   - [x] Verdrahtung in Modus-Liste, Lobby, Admin, Weiterleitungen
   - [ ] Test mit Bots (Dev-Modus), noch nicht im Browser geprüft
 - [x] 3. 2 Wahrheiten, 1 Lüge (`modes/zwei_wahrheiten/`): Eingabe, Vorstellen, Abstimmung, Auflösung, Punkte (Browser-Test offen)
-- [ ] 4. Kategorien-Bombe (`modes/kategorien_bombe/`): Logik, API und Seite geschrieben; noch nicht verdrahtet, nicht committet, nicht getestet
+- [x] 4. Kategorien-Bombe (`modes/kategorien_bombe/`): Timer, Weitergabe, Explosion, Minuspunkte, Ton und Vibration (Browser-Test offen)
 - [ ] 1. Imposter-Wortspiel (`modes/imposter/`)
 - [ ] 7. Stadt, Land, Lüge (Erweiterung von Stadt Land Fluss)
 - [ ] 8. Schätz-Imposter (`modes/schaetz_imposter/`)

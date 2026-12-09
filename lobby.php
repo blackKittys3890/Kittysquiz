@@ -2,7 +2,7 @@
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 
-// Version 3.59
+// Version 3.60
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
@@ -81,7 +81,7 @@ try {
     $st->execute([$me]);
     $pages = ['points' => '/modes/board/board.php', 'hearts' => '/modes/herzen/herzen.php',
               'eingestuhlt' => '/modes/eingestuhlt/eingestuhlt.php', 'dumm_drauf' => '/modes/dumm_drauf/dumm_drauf.php',
-              'aktivitaet' => '/modes/aktivitaet/raum.php', 'higher_lower' => '/modes/higher_lower/raum.php', 'werwolf' => '/modes/werwolf/werwolf.php', 'stadt_land_fluss' => '/modes/stadt_land_fluss/slf.php', 'montagsmaler' => '/modes/montagsmaler/mm.php', 'wuerde_eher' => '/modes/wuerde_eher/wuerde_eher.php', 'zwei_wahrheiten' => '/modes/zwei_wahrheiten/zwl.php'];
+              'aktivitaet' => '/modes/aktivitaet/raum.php', 'higher_lower' => '/modes/higher_lower/raum.php', 'werwolf' => '/modes/werwolf/werwolf.php', 'stadt_land_fluss' => '/modes/stadt_land_fluss/slf.php', 'montagsmaler' => '/modes/montagsmaler/mm.php', 'wuerde_eher' => '/modes/wuerde_eher/wuerde_eher.php', 'zwei_wahrheiten' => '/modes/zwei_wahrheiten/zwl.php', 'kategorien_bombe' => '/modes/kategorien_bombe/kb.php'];
     foreach ($st->fetchAll() as $inv) {
         $page = $pages[(string)($inv['mode'] ?? 'points')] ?? '/modes/board/board.php';
         $notes[] = ['text' => ($inv['display_name'] ?: 'Ein Freund') . ' lädt dich in Raum ' . $inv['room_code'] . ' ein',
@@ -369,6 +369,7 @@ $hatKrone = in_array('krone', user_designs((string)$user['id']), true);
         montagsmaler: '/modes/montagsmaler/mm.php',
         wuerde_eher: '/modes/wuerde_eher/wuerde_eher.php',
         zwei_wahrheiten: '/modes/zwei_wahrheiten/zwl.php'
+        zwei_wahrheiten: '/modes/kategorien_bombe/kb.php'
     };
     const box = document.getElementById('rejoin');
     let data = null;

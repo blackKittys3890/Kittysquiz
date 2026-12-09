@@ -1,5 +1,5 @@
 <?php
-// Version 1.2
+// Version 1.3
 // Deutsche Texte (Hauptsprache).
 return [
     'sprache.wechseln' => 'Sprache',
@@ -122,6 +122,25 @@ return [
     'zwl.laeuft' => 'Gerade läuft noch eine Runde. Warte, bis sie vorbei ist.',
     'zwl.fehler' => 'Fehler',
     'zwl.du' => '(du)',
+    'kb.titel' => 'Kategorien-Bombe',
+    'kb.punkte' => 'Minuspunkte',
+    'kb.punkte_hinweis' => 'Wer die Bombe hat, wenn sie hochgeht, bekommt einen Minuspunkt. Wenige Minuspunkte stehen oben.',
+    'kb.start' => 'Bombe starten',
+    'kb.stopp' => 'Stoppen',
+    'kb.aus_titel' => 'Die Bombe liegt still',
+    'kb.aus_host' => 'Starte die Bombe, wenn alle bereit sind.',
+    'kb.aus_text' => 'Der Host startet die Bombe.',
+    'kb.buchstabe' => 'Buchstabe',
+    'kb.du_halter' => 'Du hast die Bombe! Nenne schnell ein passendes Wort und drück dann „Geschafft“.',
+    'kb.weiter_gibt' => '{name} hat die Bombe. Gleich geht sie vielleicht hoch!',
+    'kb.boom' => 'BUMM! {name} hat verloren',
+    'kb.boom_text' => 'Kurze Pause, dann kommt die nächste Bombe.',
+    'kb.geschafft' => 'Geschafft! Bombe weitergeben',
+    'kb.laeuft' => 'Gerade läuft schon eine Bombe.',
+    'kb.zu_wenige' => 'Mindestens 2 Spieler sind nötig.',
+    'kb.nicht_halter' => 'Nur der Halter der Bombe kann sie weitergeben.',
+    'kb.fehler' => 'Fehler',
+    'kb.du' => '(du)',
     'hs.zeit_frage' => 'Zeit pro Frage',
     'hs.sekunden' => 'Sekunden',
     'hs.startleben' => 'Startleben (Der Dümmste fliegt)',

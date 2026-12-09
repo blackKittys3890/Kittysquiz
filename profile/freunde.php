@@ -1,5 +1,5 @@
 <?php
-// Version 1.8
+// Version 1.9
 // Freundesystem: Freunde per Benutzername hinzufügen, Anfragen annehmen oder ablehnen, Freunde entfernen.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
@@ -28,7 +28,7 @@ function friend_row(string $a, string $b): ?array
 // Spielmodus-Name und Seite, wie in der Lobby
 function mode_label(string $m): string
 {
-    return ['points' => 'Punkte-Board', 'hearts' => 'Der Dümmste fliegt', 'eingestuhlt' => 'Eingeschult', 'dumm_drauf' => 'Hau drauf', 'werwolf' => 'Werwolf', 'stadt_land_fluss' => 'Stadt Land Fluss', 'montagsmaler' => 'Montagsmaler', 'wuerde_eher' => 'Wer würde eher…?', 'zwei_wahrheiten' => '2 Wahrheiten, 1 Lüge', 'higher_lower' => 'Höher oder tiefer', 'aktivitaet' => 'Activity'][$m] ?? 'einem Spielmodus';
+    return ['points' => 'Punkte-Board', 'hearts' => 'Der Dümmste fliegt', 'eingestuhlt' => 'Eingeschult', 'dumm_drauf' => 'Hau drauf', 'werwolf' => 'Werwolf', 'stadt_land_fluss' => 'Stadt Land Fluss', 'montagsmaler' => 'Montagsmaler', 'wuerde_eher' => 'Wer würde eher…?', 'zwei_wahrheiten' => '2 Wahrheiten, 1 Lüge', 'kategorien_bombe' => 'Kategorien-Bombe', 'higher_lower' => 'Höher oder tiefer', 'aktivitaet' => 'Activity'][$m] ?? 'einem Spielmodus';
 }
 
 function mode_page(string $m): string
