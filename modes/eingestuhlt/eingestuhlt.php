@@ -1,5 +1,5 @@
 <?php
-// Version 1.54
+// Version 1.55
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -19,13 +19,14 @@ $currentMode = $room['mode'] ?? 'points';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mode'])) {
     $newMode = $_POST['switch_mode'];
     if ($isHost && $newMode === 'werwolf' && mode_selectable('werwolf')) { db()->prepare('UPDATE kr_rooms SET mode = ? WHERE code = ?')->execute(['werwolf', $code]); header('Location: /modes/werwolf/werwolf.php?code=' . $code); exit; }
-    if ($isHost && in_array($newMode, ['points', 'hearts', 'eingestuhlt', 'dumm_drauf', 'werwolf', 'stadt_land_fluss', 'montagsmaler', 'wuerde_eher', 'zwei_wahrheiten', 'kategorien_bombe'], true) && mode_selectable($newMode)) {
+    if ($isHost && in_array($newMode, ['points', 'hearts', 'eingestuhlt', 'dumm_drauf', 'werwolf', 'stadt_land_fluss', 'montagsmaler', 'wuerde_eher', 'zwei_wahrheiten', 'kategorien_bombe', 'imposter'], true) && mode_selectable($newMode)) {
         db()->prepare('UPDATE kr_rooms SET mode = ? WHERE code = ?')->execute([$newMode, $code]);
         if ($newMode === 'stadt_land_fluss') { header('Location: /modes/stadt_land_fluss/slf.php?code=' . $code); exit; }
         if ($newMode === 'montagsmaler') { header('Location: /modes/montagsmaler/mm.php?code=' . $code); exit; }
         if ($newMode === 'wuerde_eher') { header('Location: /modes/wuerde_eher/wuerde_eher.php?code=' . $code); exit; }
         if ($newMode === 'zwei_wahrheiten') { header('Location: /modes/zwei_wahrheiten/zwl.php?code=' . $code); exit; }
         if ($newMode === 'kategorien_bombe') { header('Location: /modes/kategorien_bombe/kb.php?code=' . $code); exit; }
+        if ($newMode === 'imposter') { header('Location: /modes/imposter/imp.php?code=' . $code); exit; }
         if ($newMode === 'points') { header('Location: /modes/board/board.php?code=' . $code); exit; }
         elseif ($newMode === 'hearts') { header('Location: /modes/herzen/herzen.php?code=' . $code); exit; }
         elseif ($newMode === 'dumm_drauf') { header('Location: /modes/dumm_drauf/dumm_drauf.php?code=' . $code); exit; }
@@ -40,6 +41,7 @@ if ($currentMode === 'montagsmaler') { header('Location: /modes/montagsmaler/mm.
 if ($currentMode === 'wuerde_eher') { header('Location: /modes/wuerde_eher/wuerde_eher.php?code=' . $code); exit; }
 if ($currentMode === 'zwei_wahrheiten') { header('Location: /modes/zwei_wahrheiten/zwl.php?code=' . $code); exit; }
 if ($currentMode === 'kategorien_bombe') { header('Location: /modes/kategorien_bombe/kb.php?code=' . $code); exit; }
+if ($currentMode === 'imposter') { header('Location: /modes/imposter/imp.php?code=' . $code); exit; }
     if ($currentMode === 'hearts') { header('Location: /modes/herzen/herzen.php?code=' . urlencode($code)); exit; }
     elseif ($currentMode === 'dumm_drauf') { header('Location: /modes/dumm_drauf/dumm_drauf.php?code=' . urlencode($code)); exit; }
     else { header('Location: /modes/board/board.php?code=' . urlencode($code)); exit; }
@@ -1260,7 +1262,7 @@ connectLiveKit();
 // Alle Spieler im Raum folgen dem Moduswechsel des Hosts
 (function () {
     const CUR = 'eingestuhlt';
-    const PAGES = { points: '/modes/board/board.php', hearts: '/modes/herzen/herzen.php', dumm_drauf: '/modes/dumm_drauf/dumm_drauf.php', eingestuhlt: '/modes/eingestuhlt/eingestuhlt.php', werwolf: '/modes/werwolf/werwolf.php', stadt_land_fluss: '/modes/stadt_land_fluss/slf.php', montagsmaler: '/modes/montagsmaler/mm.php', wuerde_eher: '/modes/wuerde_eher/wuerde_eher.php', zwei_wahrheiten: '/modes/zwei_wahrheiten/zwl.php', kategorien_bombe: '/modes/kategorien_bombe/kb.php', aktivitaet: '/modes/aktivitaet/raum.php', higher_lower: '/modes/higher_lower/raum.php' };
+    const PAGES = { points: '/modes/board/board.php', hearts: '/modes/herzen/herzen.php', dumm_drauf: '/modes/dumm_drauf/dumm_drauf.php', eingestuhlt: '/modes/eingestuhlt/eingestuhlt.php', werwolf: '/modes/werwolf/werwolf.php', stadt_land_fluss: '/modes/stadt_land_fluss/slf.php', montagsmaler: '/modes/montagsmaler/mm.php', wuerde_eher: '/modes/wuerde_eher/wuerde_eher.php', zwei_wahrheiten: '/modes/zwei_wahrheiten/zwl.php', kategorien_bombe: '/modes/kategorien_bombe/kb.php', imposter: '/modes/imposter/imp.php', aktivitaet: '/modes/aktivitaet/raum.php', higher_lower: '/modes/higher_lower/raum.php' };
     const code = new URLSearchParams(location.search).get('code') || '';
     async function checkMode() {
         try {

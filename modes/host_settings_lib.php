@@ -1,5 +1,5 @@
 <?php
-// Version 1.5
+// Version 1.6
 require_once dirname(__DIR__) . '/i18n.php';
 // Gemeinsame Helfer für das Host-Menü: Einstellungen je Raum speichern und abrufen.
 // Jede Einstellung hat einen aktiven Wert (sval) und optional einen vorgemerkten Wert (pval),
@@ -44,6 +44,7 @@ function hs_mode_urls(): array {
         'wuerde_eher' => '/modes/wuerde_eher/wuerde_eher.php',
         'zwei_wahrheiten' => '/modes/zwei_wahrheiten/zwl.php',
         'kategorien_bombe' => '/modes/kategorien_bombe/kb.php',
+        'imposter' => '/modes/imposter/imp.php',
     ];
 }
 
@@ -62,6 +63,7 @@ function hs_mode_labels(): array {
         'wuerde_eher' => 'Wer würde eher…?',
         'zwei_wahrheiten' => '2 Wahrheiten, 1 Lüge',
         'kategorien_bombe' => 'Kategorien-Bombe',
+        'imposter' => 'Imposter-Wortspiel',
     ];
 }
 

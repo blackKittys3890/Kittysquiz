@@ -1,5 +1,5 @@
 <?php
-// Version 1.3
+// Version 1.4
 // Gast-Beitritt über den Lehrer-Link: nur einen Namen eingeben, kein Konto nötig.
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
@@ -16,6 +16,7 @@ $pages = [
     'wuerde_eher' => '/modes/wuerde_eher/wuerde_eher.php',
     'zwei_wahrheiten' => '/modes/zwei_wahrheiten/zwl.php',
     'kategorien_bombe' => '/modes/kategorien_bombe/kb.php',
+    'imposter' => '/modes/imposter/imp.php',
 ];
 
 // Raum und Geheimschlüssel prüfen
