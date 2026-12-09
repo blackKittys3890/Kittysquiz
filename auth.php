@@ -232,6 +232,7 @@ const KR_BADGE_LABELS = [
     'github' => 'GitHub',
     'steam' => 'Steam',
     'twitch' => 'Twitch',
+    'facebook' => 'Facebook',
     'ki_pionier' => 'KI-Pionier',
     'ki_sammler' => 'KI-Sammler',
 ];
@@ -251,7 +252,7 @@ function user_badges(string $key): array
     $st->execute([$key]);
     $row = $st->fetch() ?: [];
     $b = (string)($row['badge'] ?? '');
-    $list = array_values(array_intersect(array_filter(explode(',', $b)), ['discord', 'google', 'vector', 'github', 'steam', 'twitch']));
+    $list = array_values(array_intersect(array_filter(explode(',', $b)), ['discord', 'google', 'vector', 'github', 'steam', 'twitch', 'facebook']));
     // Lehrer-Badge: nur vom Admin vergeben, nicht selbst wählbar
     if (!empty($row['is_teacher'])) array_unshift($list, 'teacher');
     // Rollen und automatische Abzeichen. Fehlen die Tabellen, bleibt die Liste unverändert.
@@ -423,10 +424,11 @@ const KR_ANBIETER_NAMEN = [
     'github'  => 'GitHub',
     'steam'   => 'Steam',
     'twitch'  => 'Twitch',
+    'facebook' => 'Facebook',
 ];
 function login_anbieter(string $loginKey): string
 {
-    foreach (['local', 'google', 'vector', 'github', 'steam', 'twitch'] as $a) {
+    foreach (['local', 'google', 'vector', 'github', 'steam', 'twitch', 'facebook'] as $a) {
         if (str_starts_with($loginKey, $a . '_')) return $a;
     }
     return 'discord';

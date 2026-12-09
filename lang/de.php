@@ -368,4 +368,6 @@ return [
     'prof.vorschau_knopf' => 'Profil-Vorschau',
     'prof.vorschau_titel' => 'So sehen andere dein Profil',
     'discord.beitritt' => 'Discord-Server beitreten',
+    'index.facebook' => 'Mit Facebook anmelden',
+    'prof.facebook_verbinden' => 'Facebook verbinden',
 ];

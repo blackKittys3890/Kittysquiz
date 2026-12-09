@@ -58,7 +58,7 @@ $googleUrl = 'https://accounts.google.com/o/oauth2/v2/auth?' . http_build_query(
 ]);
 
 // Weitere Anbieter: Links nur, wenn sie in config.php eingerichtet sind
-$githubUrl = $twitchUrl = '';
+$githubUrl = $twitchUrl = $facebookUrl = '';
 if (oauth_anbieter_aktiv('github')) {
     $s = bin2hex(random_bytes(16));
     $_SESSION['github_state'] = $s;
@@ -74,6 +74,15 @@ if (oauth_anbieter_aktiv('twitch')) {
     $twitchUrl = 'https://id.twitch.tv/oauth2/authorize?' . http_build_query([
         'client_id' => TWITCH_CLIENT_ID, 'redirect_uri' => TWITCH_REDIRECT_URI,
         'response_type' => 'code', 'scope' => 'user:read:email', 'state' => $s,
+    ]);
+}
+
+if (oauth_anbieter_aktiv('facebook')) {
+    $s = bin2hex(random_bytes(16));
+    $_SESSION['facebook_state'] = $s;
+    $facebookUrl = 'https://www.facebook.com/v19.0/dialog/oauth?' . http_build_query([
+        'client_id' => FACEBOOK_APP_ID, 'redirect_uri' => FACEBOOK_REDIRECT_URI,
+        'response_type' => 'code', 'scope' => 'email,public_profile', 'state' => $s,
     ]);
 }
 
@@ -139,6 +148,11 @@ unset($_SESSION['login_error']);
             <?= htmlspecialchars(t('index.github')) ?>
         </a>
         <?php endif; ?>
+        <?php if ($facebookUrl !== ''): ?>
+        <a class="btn btn-block btn-facebook" href="<?= htmlspecialchars($facebookUrl) ?>" style="background:#1877f2;color:#fff;">
+            <?= htmlspecialchars(t('index.facebook')) ?>
+        </a>
+        <?php endif; ?>
         <?php if ($twitchUrl !== ''): ?>
         <a class="btn btn-block btn-twitch" href="<?= htmlspecialchars($twitchUrl) ?>" style="background:#9146ff;color:#fff;">
             <?= htmlspecialchars(t('index.twitch')) ?>
@@ -163,7 +177,7 @@ unset($_SESSION['login_error']);
 <script src="/js/cookie-hinweis.js"></script>
 <script>
 // Merk-Wunsch vor dem Anbieter-Login merken (wird im Callback gelesen)
-document.querySelectorAll('.btn-google, .btn-discord, .btn-github, .btn-steam, .btn-twitch').forEach(function (a) {
+document.querySelectorAll('.btn-google, .btn-discord, .btn-github, .btn-steam, .btn-twitch, .btn-facebook').forEach(function (a) {
     a.addEventListener('click', function () {
         var box = document.querySelector('input[name="remember"]');
         var on = box && box.checked ? '1' : '0';

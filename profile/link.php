@@ -48,6 +48,19 @@ if ($provider === 'github' && oauth_anbieter_aktiv('github')) {
     ]));
     exit;
 }
+if ($provider === 'facebook' && oauth_anbieter_aktiv('facebook')) {
+    $state = bin2hex(random_bytes(16));
+    $_SESSION['facebook_state'] = $state;
+    $_SESSION['link_mode'] = 'facebook';
+    header('Location: https://www.facebook.com/v19.0/dialog/oauth?' . http_build_query([
+        'client_id' => FACEBOOK_APP_ID,
+        'redirect_uri' => FACEBOOK_REDIRECT_URI,
+        'response_type' => 'code',
+        'scope' => 'email,public_profile',
+        'state' => $state,
+    ]));
+    exit;
+}
 if ($provider === 'twitch' && oauth_anbieter_aktiv('twitch')) {
     $state = bin2hex(random_bytes(16));
     $_SESSION['twitch_state'] = $state;
