@@ -1,5 +1,5 @@
 <?php
-// Version 1.8
+// Version 1.9
 require_once dirname(__DIR__) . '/i18n.php';
 // Gemeinsame Helfer für das Host-Menü: Einstellungen je Raum speichern und abrufen.
 // Jede Einstellung hat einen aktiven Wert (sval) und optional einen vorgemerkten Wert (pval),
@@ -47,6 +47,7 @@ function hs_mode_urls(): array {
         'imposter' => '/modes/imposter/imp.php',
         'stadt_land_luege' => '/modes/stadt_land_luege/slg.php',
         'schaetz_imposter' => '/modes/schaetz_imposter/sch.php',
+        'meinungs_imposter' => '/modes/meinungs_imposter/mei.php',
     ];
 }
 
@@ -68,6 +69,7 @@ function hs_mode_labels(): array {
         'imposter' => 'Imposter-Wortspiel',
         'stadt_land_luege' => 'Stadt, Land, Lüge',
         'schaetz_imposter' => 'Schätz-Imposter',
+        'meinungs_imposter' => 'Meinungs-Imposter',
     ];
 }
 

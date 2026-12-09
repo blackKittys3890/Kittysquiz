@@ -1,0 +1,122 @@
+<?php
+// Version 1.0
+// Meinungs-Imposter: Tabellen, Fragenpool und Spiellogik. Skala 1 bis 10.
+
+function mei_q(string $sql, array $p = []): PDOStatement {
+    $s = db()->prepare($sql);
+    $s->execute($p);
+    return $s;
+}
+
+function mei_schema(): void {
+    static $fertig = false;
+    if ($fertig) return;
+    db()->exec("CREATE TABLE IF NOT EXISTS kr_mei_game (
+        room_id INT NOT NULL PRIMARY KEY,
+        phase VARCHAR(12) NOT NULL DEFAULT 'aus',
+        runde INT NOT NULL DEFAULT 0,
+        frage_idx INT NOT NULL DEFAULT -1,
+        gefangen VARCHAR(190) NULL,
+        gewinner VARCHAR(12) NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    db()->exec("CREATE TABLE IF NOT EXISTS kr_mei_rollen (
+        room_id INT NOT NULL,
+        discord_id VARCHAR(190) NOT NULL,
+        imposter TINYINT NOT NULL DEFAULT 0,
+        wert INT NULL,
+        PRIMARY KEY (room_id, discord_id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    db()->exec("CREATE TABLE IF NOT EXISTS kr_mei_stimmen (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        room_id INT NOT NULL,
+        runde INT NOT NULL,
+        waehler VARCHAR(190) NOT NULL,
+        ziel VARCHAR(190) NOT NULL,
+        UNIQUE KEY uq_mei_stimme (room_id, runde, waehler)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    $fertig = true;
+}
+
+// Fragen mit Crew-Haltung: [Frage, Haltung der Crew als Wort, Wert auf der Skala 1-10]
+function mei_fragen(): array {
+    return [
+        ['Wie gut schmeckt Pizza mit Ananas?', 'eher gut', 7],
+        ['Wie sehr magst du Montage?', 'eher wenig', 2],
+        ['Wie wichtig ist dir Pünktlichkeit?', 'sehr wichtig', 9],
+        ['Wie spannend findest du Mathe?', 'kaum spannend', 3],
+        ['Wie gern gehst du ins Kino?', 'ziemlich gern', 7],
+        ['Wie gut ist Kaffee ohne Zucker?', 'gut, aber herb', 6],
+        ['Wie wichtig sind dir soziale Medien?', 'eher unwichtig', 3],
+        ['Wie gern fährst du Achterbahn?', 'sehr gern', 9],
+        ['Wie gut findest du Sommer im Vergleich zu Winter?', 'deutlich besser', 9],
+        ['Wie sehr magst du Gurken?', 'neutral', 5],
+        ['Wie gern würdest du auf eine Insel ziehen?', 'eher nicht', 3],
+        ['Wie wichtig ist dir Schlaf?', 'sehr wichtig', 9],
+        ['Wie gut sind Hausaufgaben?', 'eher schlecht', 2],
+        ['Wie gern kochst du selbst?', 'ziemlich gern', 7],
+        ['Wie gut ist Schokolade mit Chili?', 'überraschend gut', 6],
+        ['Wie gern hörst du Hörbücher?', 'eher selten', 3],
+        ['Wie gern machst du Sport?', 'mittelmäßig', 5],
+        ['Wie gut sind Hausschuhe im Klassenzimmer?', 'sehr angenehm', 8],
+        ['Wie wichtig sind dir Freundschaften?', 'die wichtigste Sache', 10],
+        ['Wie gern gehst du früh ins Bett?', 'gar nicht', 1],
+        ['Wie gut ist Regen für die Stimmung?', 'eher schlecht', 3],
+        ['Wie gern gehst du shoppen?', 'mittelmäßig', 5],
+        ['Wie gut schmeckt Eis im Winter?', 'auch gut', 7],
+        ['Wie wichtig ist dir Musik beim Lernen?', 'eher wichtig', 7],
+        ['Wie gern spielst du Brettspiele?', 'sehr gern', 9],
+        ['Wie gut sind Hausaufgaben am Wochenende?', 'gar nicht gut', 1],
+        ['Wie gern fährst du mit dem Zug?', 'eher gern', 6],
+        ['Wie gern verreist du?', 'sehr gern', 9],
+        ['Wie gut ist Fernsehen unter der Woche?', 'eher wenig gut', 3],
+        ['Wie gern übernimmst du Verantwortung?', 'eher ungern', 3],
+        ['Wie gut sind Partys im Klassenzimmer?', 'sehr gut', 9],
+        ['Wie gern gehst du wandern?', 'ziemlich gern', 7],
+        ['Wie gut ist Tee ohne Milch?', 'okay', 5],
+        ['Wie wichtig sind dir gute Noten?', 'mittelmäßig wichtig', 5],
+        ['Wie gern zeichnest du?', 'eher nicht', 2],
+        ['Wie gut sind Tiere als Haustiere?', 'sehr gut', 10],
+        ['Wie gern redest du vor der Klasse?', 'gar nicht', 1],
+        ['Wie gut ist Pizza zum Frühstück?', 'eher schlecht', 2],
+        ['Wie gern gehst du ins Schwimmbad?', 'sehr gern', 9],
+    ];
+}
+
+function mei_anzahl(int $n): int {
+    return $n >= 10 ? 2 : 1;
+}
+
+function mei_spieler(int $roomId): array {
+    return mei_q("SELECT discord_id, username FROM kr_room_players
+        WHERE room_id = ? AND last_seen > NOW() - INTERVAL 60 SECOND AND discord_id NOT LIKE 'bot\\_%'
+        ORDER BY username", [$roomId])->fetchAll();
+}
+
+function mei_neue_runde(int $roomId): bool {
+    $spieler = mei_spieler($roomId);
+    if (count($spieler) < 3) return false;
+    $ids = array_map(fn($p) => (string)$p['discord_id'], $spieler);
+    shuffle($ids);
+    $imposter = array_slice($ids, 0, mei_anzahl(count($ids)));
+    $frage = random_int(0, count(mei_fragen()) - 1);
+    mei_q('DELETE FROM kr_mei_rollen WHERE room_id = ?', [$roomId]);
+    foreach ($ids as $id) {
+        mei_q('INSERT INTO kr_mei_rollen (room_id, discord_id, imposter, wert) VALUES (?, ?, ?, NULL)',
+            [$roomId, $id, in_array($id, $imposter, true) ? 1 : 0]);
+    }
+    mei_q("UPDATE kr_mei_game SET phase = 'bewerten', runde = runde + 1, frage_idx = ?, gefangen = NULL, gewinner = NULL WHERE room_id = ?",
+        [$frage, $roomId]);
+    return true;
+}
+
+function mei_auszaehlen(int $roomId): void {
+    $runde = (int)mei_q('SELECT runde FROM kr_mei_game WHERE room_id = ?', [$roomId])->fetchColumn();
+    $zaehl = mei_q('SELECT ziel, COUNT(*) AS n FROM kr_mei_stimmen WHERE room_id = ? AND runde = ? GROUP BY ziel ORDER BY n DESC',
+        [$roomId, $runde])->fetchAll();
+    $gefangen = null;
+    if ($zaehl && (count($zaehl) === 1 || (int)$zaehl[0]['n'] > (int)$zaehl[1]['n'])) $gefangen = (string)$zaehl[0]['ziel'];
+    $istImposter = $gefangen !== null
+        && (int)mei_q('SELECT imposter FROM kr_mei_rollen WHERE room_id = ? AND discord_id = ?', [$roomId, $gefangen])->fetchColumn() === 1;
+    mei_q("UPDATE kr_mei_game SET phase = 'ende', gefangen = ?, gewinner = ? WHERE room_id = ? AND phase = 'abstimmung'",
+        [$gefangen, $istImposter ? 'crew' : 'imposter', $roomId]);
+}
