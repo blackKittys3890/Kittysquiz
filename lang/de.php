@@ -69,6 +69,7 @@ return [
     'slf.spieler' => 'Spieler',
     'slf.s' => 's',
     'slf.zu_spaet' => 'Zu spät',
+    'slf.laeuft' => 'Die Runde läuft noch. Warte, bis sie vorbei ist.',
     'hs.zeit_frage' => 'Zeit pro Frage',
     'hs.sekunden' => 'Sekunden',
     'hs.startleben' => 'Startleben (Der Dümmste fliegt)',

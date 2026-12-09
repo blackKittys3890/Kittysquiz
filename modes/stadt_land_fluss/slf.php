@@ -1,5 +1,5 @@
 <?php
-// Version 1.5
+// Version 1.6
 // Stadt Land Fluss: Raum-Seite. Ohne Code wird ein neuer Raum angelegt.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
@@ -181,7 +181,8 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
         fd.append('action', action);
         for (const k in (data || {})) fd.append(k, data[k]);
         const r = await fetch(API, { method: 'POST', body: fd, credentials: 'same-origin' });
-        return r.json();
+        try { return await r.json(); }
+        catch (e) { console.error('SLF Antwort ist kein JSON', action, e); return { ok: false, error: 'netz' }; }
     }
 
     async function state() {
@@ -440,7 +441,8 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
     if (ME_HOST && $('startBtn')) {
         $('startBtn').addEventListener('click', async () => {
             const r = await call('start', { kategorien: $('katInput').value });
-            $('hostStatus').textContent = r.ok ? TX.gestartet : (TX.fehler + ': ' + (r.error || '?'));
+            $('hostStatus').textContent = r.ok ? TX.gestartet
+                : (r.error === 'running' ? TX.laeuft : TX.fehler + ': ' + (r.error || '?'));
             if (r.ok) $('katInput').value = '';
             refresh();
         });

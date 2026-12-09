@@ -69,6 +69,7 @@ return [
     'slf.spieler' => 'Player',
     'slf.s' => 's',
     'slf.zu_spaet' => 'Too late',
+    'slf.laeuft' => 'The round is still running. Wait until it is over.',
     'hs.zeit_frage' => 'Time per question',
     'hs.sekunden' => 'seconds',
     'hs.startleben' => 'Starting lives (The Dumbest Falls)',
