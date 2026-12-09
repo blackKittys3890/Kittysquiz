@@ -1,6 +1,6 @@
 <?php
 // Version 1.0
-// Gemeinsame Anmeldung für GitHub, Reddit und Steam.
+// Gemeinsame Anmeldung für GitHub und Steam.
 // Setzt die Session wie bei Discord und Google und leitet weiter.
 require_once __DIR__ . '/auth.php';
 
@@ -9,7 +9,6 @@ function oauth_anbieter_aktiv(string $anbieter): bool
 {
     switch ($anbieter) {
         case 'github':    return defined('GITHUB_CLIENT_ID') && defined('GITHUB_CLIENT_SECRET') && defined('GITHUB_REDIRECT_URI');
-        case 'reddit':    return defined('REDDIT_CLIENT_ID') && defined('REDDIT_CLIENT_SECRET') && defined('REDDIT_REDIRECT_URI');
         case 'steam':     return defined('STEAM_RETURN_URI');
     }
     return false;

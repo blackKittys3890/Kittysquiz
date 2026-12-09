@@ -331,6 +331,5 @@ return [
     'mm.kein_team' => 'no team',
     'mm.richtig' => 'Correct!',
     'index.github' => 'Sign in with GitHub',
-    'index.reddit' => 'Sign in with Reddit',
     'index.steam' => 'Sign in with Steam',
 ];
