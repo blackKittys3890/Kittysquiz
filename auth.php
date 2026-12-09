@@ -436,6 +436,18 @@ function login_anbieter(string $loginKey): string
 
 require_once __DIR__ . '/creator/creator_lib.php';
 
+// Vom Admin hochgeladenes Bild eines Abzeichens, falls vorhanden (sonst null)
+function badge_override_url(string $key): ?string
+{
+    if (!preg_match('/^[a-z0-9_]+$/', $key)) return null;
+    foreach (['png', 'webp', 'jpg'] as $ext) {
+        if (is_file(__DIR__ . '/uploads/badges/' . $key . '.' . $ext)) {
+            return '/uploads/badges/' . $key . '.' . $ext;
+        }
+    }
+    return null;
+}
+
 // Badge-Bilder als HTML (neben dem Namen)
 function badge_imgs(array $badges): string
 {
@@ -447,9 +459,14 @@ function badge_imgs(array $badges): string
             continue;
         }
         $label = KR_BADGE_LABELS[$b] ?? ucfirst($b);
-        // Neue Abzeichen gibt es als SVG, die älteren als PNG
-        $ext = is_file(__DIR__ . '/img/badges/' . $b . '-badge.svg') ? 'svg' : 'png';
-        $html .= '<img class="badge-icon" src="/img/badges/' . htmlspecialchars($b) . '-badge.' . $ext . '" alt="' . htmlspecialchars($label) . '" title="' . htmlspecialchars($label) . '">';
+        // Vom Admin hochgeladenes Bild hat Vorrang vor dem Standardbild
+        $src = badge_override_url($b);
+        if ($src === null) {
+            // Neue Abzeichen gibt es als SVG, die älteren als PNG
+            $ext = is_file(__DIR__ . '/img/badges/' . $b . '-badge.svg') ? 'svg' : 'png';
+            $src = '/img/badges/' . $b . '-badge.' . $ext;
+        }
+        $html .= '<img class="badge-icon" src="' . htmlspecialchars($src) . '" alt="' . htmlspecialchars($label) . '" title="' . htmlspecialchars($label) . '">';
     }
     return $html;
 }

@@ -1,5 +1,5 @@
 <?php
-// Version 1.3
+// Version 1.4
 // Admin-Übersicht: alle Verwaltungsseiten an einem Ort. Nur für Admins.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
@@ -30,6 +30,7 @@ $sections = [
         ['/admin/admin_loeschantraege.php', '🗑️', 'Löschanträge', $offeneLoeschungen ? $offeneLoeschungen . ' offen' : 'Anträge und Einsprüche'],
         ['/admin/admin_emails.php', '✉️', 'E-Mails verwalten', 'E-Mail vom falschen Konto lösen oder übertragen'],
         ['/admin/creators.php', '⭐', 'Creator', 'Creator anlegen, Code vergeben, Status verwalten'],
+        ['/admin/badge_bilder.php', '🖼️', 'Abzeichen-Bilder', 'Bild jedes Abzeichens ersetzen oder zurücksetzen'],
     ],
     'Spiel & Inhalte' => [
         ['/admin/admin_modes.php', '⚙️', 'Modi verwalten', 'Modi ein- und ausschalten'],
