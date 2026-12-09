@@ -334,4 +334,6 @@ return [
     'index.steam' => 'Mit Steam anmelden',
     'prof.github_verbinden' => 'GitHub verbinden',
     'prof.steam_verbinden' => 'Steam verbinden',
+    'index.twitch' => 'Mit Twitch anmelden',
+    'prof.twitch_verbinden' => 'Twitch verbinden',
 ];

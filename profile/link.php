@@ -48,6 +48,19 @@ if ($provider === 'github' && oauth_anbieter_aktiv('github')) {
     ]));
     exit;
 }
+if ($provider === 'twitch' && oauth_anbieter_aktiv('twitch')) {
+    $state = bin2hex(random_bytes(16));
+    $_SESSION['twitch_state'] = $state;
+    $_SESSION['link_mode'] = 'twitch';
+    header('Location: https://id.twitch.tv/oauth2/authorize?' . http_build_query([
+        'client_id' => TWITCH_CLIENT_ID,
+        'redirect_uri' => TWITCH_REDIRECT_URI,
+        'response_type' => 'code',
+        'scope' => 'user:read:email',
+        'state' => $state,
+    ]));
+    exit;
+}
 if ($provider === 'steam' && oauth_anbieter_aktiv('steam')) {
     // Steam-Anmeldung läuft über steam_login.php, der Callback erkennt den Verknüpfungsmodus
     $_SESSION['link_mode'] = 'steam';

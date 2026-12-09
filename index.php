@@ -58,7 +58,7 @@ $googleUrl = 'https://accounts.google.com/o/oauth2/v2/auth?' . http_build_query(
 ]);
 
 // Weitere Anbieter: Links nur, wenn sie in config.php eingerichtet sind
-$githubUrl = '';
+$githubUrl = $twitchUrl = '';
 if (oauth_anbieter_aktiv('github')) {
     $s = bin2hex(random_bytes(16));
     $_SESSION['github_state'] = $s;
@@ -68,6 +68,14 @@ if (oauth_anbieter_aktiv('github')) {
     ]);
 }
 $steamUrl = oauth_anbieter_aktiv('steam') ? '/steam_login.php' : '';
+if (oauth_anbieter_aktiv('twitch')) {
+    $s = bin2hex(random_bytes(16));
+    $_SESSION['twitch_state'] = $s;
+    $twitchUrl = 'https://id.twitch.tv/oauth2/authorize?' . http_build_query([
+        'client_id' => TWITCH_CLIENT_ID, 'redirect_uri' => TWITCH_REDIRECT_URI,
+        'response_type' => 'code', 'scope' => 'user:read:email', 'state' => $s,
+    ]);
+}
 
 // Vector-Login: Client-ID und Widget-Adresse aus config.php.
 // Solange nichts eingetragen ist, wird der Block nicht angezeigt.
@@ -129,6 +137,11 @@ unset($_SESSION['login_error']);
             <?= htmlspecialchars(t('index.github')) ?>
         </a>
         <?php endif; ?>
+        <?php if ($twitchUrl !== ''): ?>
+        <a class="btn btn-block btn-twitch" href="<?= htmlspecialchars($twitchUrl) ?>" style="background:#9146ff;color:#fff;">
+            <?= htmlspecialchars(t('index.twitch')) ?>
+        </a>
+        <?php endif; ?>
         <?php if ($steamUrl !== ''): ?>
         <a class="btn btn-block btn-steam" href="<?= htmlspecialchars($steamUrl) ?>" style="background:#171a21;color:#fff;">
             <?= htmlspecialchars(t('index.steam')) ?>
@@ -148,7 +161,7 @@ unset($_SESSION['login_error']);
 <script src="/js/cookie-hinweis.js"></script>
 <script>
 // Merk-Wunsch vor dem Anbieter-Login merken (wird im Callback gelesen)
-document.querySelectorAll('.btn-google, .btn-discord, .btn-github, .btn-steam').forEach(function (a) {
+document.querySelectorAll('.btn-google, .btn-discord, .btn-github, .btn-steam, .btn-twitch').forEach(function (a) {
     a.addEventListener('click', function () {
         var box = document.querySelector('input[name="remember"]');
         var on = box && box.checked ? '1' : '0';

@@ -510,10 +510,10 @@ $email = auth_email_for($key);
                 // Verbinden-Schaltflächen: nur für Anbieter, die noch nicht verbunden sind
                 $vorhanden = [];
                 foreach ($links as $lk) $vorhanden[login_anbieter($lk)] = true;
-                $verbindbar = ['discord', 'google', 'vector', 'github', 'steam'];
+                $verbindbar = ['discord', 'google', 'vector', 'github', 'steam', 'twitch'];
                 foreach ($verbindbar as $a) {
                     if (isset($vorhanden[$a])) continue;
-                    if (in_array($a, ['github', 'steam'], true) && !oauth_anbieter_aktiv($a)) continue;
+                    if (in_array($a, ['github', 'steam', 'twitch'], true) && !oauth_anbieter_aktiv($a)) continue;
                     echo '<a class="btn btn-small" href="/profile/link.php?provider=' . $a . '">' . htmlspecialchars(t('prof.' . $a . '_verbinden')) . '</a>';
                 }
                 ?>
