@@ -1,5 +1,5 @@
 <?php
-// Version 1.28
+// Version 1.29
 // Immer über /index.php aufrufen: das Vector-Widget schickt die Adresse der aktuellen Seite zurück
 if (parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) === '/') {
     $q = $_SERVER['QUERY_STRING'] ?? '';
@@ -145,12 +145,12 @@ unset($_SESSION['login_error']);
         </a>
         <?php if ($githubUrl !== ''): ?>
         <a class="btn btn-block btn-github" href="<?= htmlspecialchars($githubUrl) ?>" style="background:#24292f;color:#fff;">
-            <?= htmlspecialchars(t('index.github')) ?>
+            <img src="/img/badges/github-badge.png" alt="" style="width:20px;height:20px;vertical-align:middle;margin-right:8px;border-radius:4px;"><?= htmlspecialchars(t('index.github')) ?>
         </a>
         <?php endif; ?>
         <?php if ($facebookUrl !== ''): ?>
         <a class="btn btn-block btn-facebook" href="<?= htmlspecialchars($facebookUrl) ?>" style="background:#1877f2;color:#fff;">
-            <?= htmlspecialchars(t('index.facebook')) ?>
+            <img src="/img/badges/facebook-badge.png" alt="" style="width:20px;height:20px;vertical-align:middle;margin-right:8px;border-radius:4px;"><?= htmlspecialchars(t('index.facebook')) ?>
         </a>
         <?php endif; ?>
         <?php if ($twitchUrl !== ''): ?>
@@ -160,7 +160,7 @@ unset($_SESSION['login_error']);
         <?php endif; ?>
         <?php if ($steamUrl !== ''): ?>
         <a class="btn btn-block btn-steam" href="<?= htmlspecialchars($steamUrl) ?>" style="background:#171a21;color:#fff;">
-            <?= htmlspecialchars(t('index.steam')) ?>
+            <img src="/img/badges/steam-badge.png" alt="" style="width:20px;height:20px;vertical-align:middle;margin-right:8px;border-radius:4px;"><?= htmlspecialchars(t('index.steam')) ?>
         </a>
         <?php endif; ?>
         </div>
@@ -188,4 +188,4 @@ document.querySelectorAll('.btn-google, .btn-discord, .btn-github, .btn-steam, .
 <script src="/js/bigtext.js"></script>
 </body>
 </html>
-<!-- Version 1.28 -->
+<!-- Version 1.29 -->
