@@ -1,5 +1,5 @@
 <?php
-// Version 1.4
+// Version 1.5
 // Stadt Land Fluss: Raum-Seite. Ohne Code wird ein neuer Raum angelegt.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
@@ -368,8 +368,9 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
             const d = await state();
             if (d.ok === false) return;
             S = d;
-            render();
+            // Vorschläge zuerst zeichnen, damit ein Fehler im übrigen Rendern sie nicht verdeckt
             renderVorschlaege();
+            render();
         } catch (e) { /* Netzfehler: nächster Versuch */ }
     }
 
