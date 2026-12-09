@@ -1,10 +1,12 @@
 <?php
-// Version 1.3
+// Version 1.4
 // Stadt Land Fluss: Raum-Seite. Ohne Code wird ein neuer Raum angelegt.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
 require_once dirname(__DIR__, 2) . '/i18n.php';
+require_once __DIR__ . '/slf_lib.php';
+slf_schema(); // Tabellen werden beim Öffnen automatisch angelegt
 kr_lang(); // Sprache früh festlegen, damit das Cookie noch gesetzt werden kann
 
 $user = $_SESSION['discord_user'] ?? null;
@@ -94,7 +96,6 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
 
     <div class="wrap">
         <h1><?= t('slf.titel') ?> – <?= t('slf.raum') ?> <?= $codeEsc ?></h1>
-        <div class="hinweis"><?= kr_sprach_umschalter() ?></div>
 
         <div class="karte kopf">
             <div>

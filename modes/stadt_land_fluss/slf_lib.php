@@ -1,5 +1,5 @@
 <?php
-// Version 1.1
+// Version 1.2
 // Stadt Land Fluss: Hilfsfunktionen für Buchstabe, Normalisierung, Auswertung und Punkte.
 
 const SLF_BUCHSTABEN = 'ABCDEFGHIJKLMNOPRSTUVWZ';
@@ -9,10 +9,44 @@ const SLF_NACHLAUF = 10;
 const SLF_PUNKTE_GUELTIG = 10;
 const SLF_PUNKTE_EINZIG = 5;
 
-// Tabelle für Themen-Vorschläge der Spieler, einmal pro Aufruf geprüft
+// Alle Tabellen von Stadt Land Fluss, einmal pro Aufruf geprüft (legt sie bei Bedarf selbst an)
 function slf_schema(): void {
     static $fertig = false;
     if ($fertig) return;
+    db()->exec("CREATE TABLE IF NOT EXISTS kr_slf_game (
+        room_id INT NOT NULL PRIMARY KEY,
+        phase ENUM('lobby', 'schreiben', 'stopp', 'abstimmung', 'auswertung') NOT NULL DEFAULT 'lobby',
+        runde INT NOT NULL DEFAULT 0,
+        buchstabe CHAR(1) NULL,
+        kategorien TEXT NULL,
+        stopp_am DATETIME NULL,
+        ende_am DATETIME NULL,
+        updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    db()->exec("CREATE TABLE IF NOT EXISTS kr_slf_antworten (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        room_id INT NOT NULL,
+        runde INT NOT NULL,
+        discord_id VARCHAR(32) NOT NULL,
+        kat_index INT NOT NULL,
+        antwort VARCHAR(80) NOT NULL,
+        gueltig TINYINT(1) NOT NULL DEFAULT 0,
+        punkte INT NOT NULL DEFAULT 0,
+        UNIQUE KEY uq_antwort (room_id, runde, discord_id, kat_index),
+        KEY idx_runde (room_id, runde)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    db()->exec("CREATE TABLE IF NOT EXISTS kr_slf_stimmen (
+        antwort_id INT NOT NULL,
+        discord_id VARCHAR(32) NOT NULL,
+        wert TINYINT NOT NULL,
+        PRIMARY KEY (antwort_id, discord_id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    db()->exec("CREATE TABLE IF NOT EXISTS kr_slf_punkte (
+        room_id INT NOT NULL,
+        discord_id VARCHAR(32) NOT NULL,
+        punkte INT NOT NULL DEFAULT 0,
+        PRIMARY KEY (room_id, discord_id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     db()->exec("CREATE TABLE IF NOT EXISTS kr_slf_vorschlaege (
         id INT AUTO_INCREMENT PRIMARY KEY,
         room_id INT NOT NULL,
