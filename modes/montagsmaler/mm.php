@@ -1,5 +1,4 @@
 <?php
-// Version 1.0
 // Version 1.1
 // Montagsmaler: Raum-Seite. Ohne Code wird ein neuer Raum angelegt.
 require_once dirname(__DIR__, 2) . '/config.php';
