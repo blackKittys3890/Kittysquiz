@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Gast-Beitritt über den Lehrer-Link: nur einen Namen eingeben, kein Konto nötig.
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
@@ -13,6 +13,7 @@ $pages = [
     'werwolf'     => '/modes/werwolf/werwolf.php',
     'stadt_land_fluss' => '/modes/stadt_land_fluss/slf.php',
     'montagsmaler' => '/modes/montagsmaler/mm.php',
+    'wuerde_eher' => '/modes/wuerde_eher/wuerde_eher.php',
 ];
 
 // Raum und Geheimschlüssel prüfen

@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Deutsche Texte (Hauptsprache).
 return [
     'sprache.wechseln' => 'Sprache',
@@ -70,6 +70,20 @@ return [
     'slf.s' => 's',
     'slf.zu_spaet' => 'Zu spät',
     'slf.laeuft' => 'Die Runde läuft noch. Warte, bis sie vorbei ist.',
+    'we.titel' => 'Wer würde eher…?',
+    'we.prefix' => 'Wer würde eher …',
+    'we.leer' => 'Noch keine Frage. Der Host startet die erste Runde.',
+    'we.starten' => 'Frage starten',
+    'we.weiter' => 'Nächste Frage',
+    'we.auswerten' => 'Jetzt auswerten',
+    'we.ergebnis' => 'Ergebnis',
+    'we.abstimmen_hinweis' => 'Wähle eine Person. Deine Stimme bleibt geheim.',
+    'we.mindestens' => 'Mindestens 3 aktive Spieler sind nötig.',
+    'we.fortschritt' => '{n} / {m} haben abgestimmt',
+    'we.laeuft' => 'Die Runde läuft noch. Warte, bis sie vorbei ist.',
+    'we.fehler' => 'Fehler',
+    'we.runde' => 'Runde',
+    'we.du' => '(du)',
     'hs.zeit_frage' => 'Zeit pro Frage',
     'hs.sekunden' => 'Sekunden',
     'hs.startleben' => 'Startleben (Der Dümmste fliegt)',

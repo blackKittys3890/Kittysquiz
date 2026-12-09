@@ -1,5 +1,5 @@
 <?php
-// Version 1.2
+// Version 1.3
 // Admin-Seite: Spielmodi ein- und ausschalten (z. B. für die Testphase).
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
@@ -20,6 +20,7 @@ $modes = [
         'werwolf' => 'Werwolf',
         'stadt_land_fluss' => 'Stadt Land Fluss',
         'montagsmaler' => 'Montagsmaler',
+    'wuerde_eher' => 'Wer würde eher…?',
     'schnellmodus' => 'Schnellmodus (Punkte-Board)',
 ];
 

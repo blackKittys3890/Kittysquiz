@@ -1,5 +1,5 @@
 <?php
-// Version 1.2
+// Version 1.3
 require_once dirname(__DIR__) . '/i18n.php';
 // Gemeinsame Helfer für das Host-Menü: Einstellungen je Raum speichern und abrufen.
 // Jede Einstellung hat einen aktiven Wert (sval) und optional einen vorgemerkten Wert (pval),
@@ -41,6 +41,7 @@ function hs_mode_urls(): array {
         'higher_lower' => '/modes/higher_lower/raum.php',
         'stadt_land_fluss' => '/modes/stadt_land_fluss/slf.php',
         'montagsmaler' => '/modes/montagsmaler/mm.php',
+        'wuerde_eher' => '/modes/wuerde_eher/wuerde_eher.php',
     ];
 }
 
@@ -56,6 +57,7 @@ function hs_mode_labels(): array {
         'higher_lower' => 'Höher oder tiefer',
         'stadt_land_fluss' => 'Stadt Land Fluss',
         'montagsmaler' => 'Montagsmaler',
+        'wuerde_eher' => 'Wer würde eher…?',
     ];
 }
 

@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // English texts.
 return [
     'sprache.wechseln' => 'Language',
@@ -70,6 +70,20 @@ return [
     'slf.s' => 's',
     'slf.zu_spaet' => 'Too late',
     'slf.laeuft' => 'The round is still running. Wait until it is over.',
+    'we.titel' => 'Who would rather…?',
+    'we.prefix' => 'Who would rather …',
+    'we.leer' => 'No question yet. The host starts the first round.',
+    'we.starten' => 'Start question',
+    'we.weiter' => 'Next question',
+    'we.auswerten' => 'Evaluate now',
+    'we.ergebnis' => 'Result',
+    'we.abstimmen_hinweis' => 'Pick a person. Your vote stays secret.',
+    'we.mindestens' => 'At least 3 active players are needed.',
+    'we.fortschritt' => '{n} / {m} have voted',
+    'we.laeuft' => 'The round is still running. Wait until it is over.',
+    'we.fehler' => 'Error',
+    'we.runde' => 'Round',
+    'we.du' => '(you)',
     'hs.zeit_frage' => 'Time per question',
     'hs.sekunden' => 'seconds',
     'hs.startleben' => 'Starting lives (The Dumbest Falls)',
