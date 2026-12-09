@@ -1,5 +1,5 @@
 <?php
-// Version 1.1
+// Version 1.2
 // modes/board/board_setup.php – Raum laden, Mitgliedschaft prüfen, Spieler eintragen (aus board.php ausgelagert, unverändert).
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
@@ -30,11 +30,12 @@ $currentMode = $room['mode'] ?? 'points';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mode'])) {
     $newMode = $_POST['switch_mode'];
     if ($isHost && $newMode === 'werwolf' && mode_selectable('werwolf')) { db()->prepare('UPDATE kr_rooms SET mode = ? WHERE code = ?')->execute(['werwolf', $code]); header('Location: /modes/werwolf/werwolf.php?code=' . $code); exit; }
-    if ($isHost && in_array($newMode, ['points', 'hearts', 'eingestuhlt', 'dumm_drauf', 'schnellmodus', 'werwolf', 'stadt_land_fluss', 'montagsmaler', 'wuerde_eher'], true) && mode_selectable($newMode)) {
+    if ($isHost && in_array($newMode, ['points', 'hearts', 'eingestuhlt', 'dumm_drauf', 'schnellmodus', 'werwolf', 'stadt_land_fluss', 'montagsmaler', 'wuerde_eher', 'zwei_wahrheiten'], true) && mode_selectable($newMode)) {
         db()->prepare('UPDATE kr_rooms SET mode = ? WHERE code = ?')->execute([$newMode, $code]);
         if ($newMode === 'stadt_land_fluss') { header('Location: /modes/stadt_land_fluss/slf.php?code=' . $code); exit; }
         if ($newMode === 'montagsmaler') { header('Location: /modes/montagsmaler/mm.php?code=' . $code); exit; }
         if ($newMode === 'wuerde_eher') { header('Location: /modes/wuerde_eher/wuerde_eher.php?code=' . $code); exit; }
+        if ($newMode === 'zwei_wahrheiten') { header('Location: /modes/zwei_wahrheiten/zwl.php?code=' . $code); exit; }
         if ($newMode === 'schnellmodus') { db()->prepare('UPDATE kr_rooms SET board_round = 1 WHERE code = ?')->execute([$code]); }
         if ($newMode === 'hearts') { header('Location: /modes/herzen/herzen.php?code=' . $code); exit; }
         elseif ($newMode === 'eingestuhlt') { header('Location: /modes/eingestuhlt/eingestuhlt.php?code=' . $code); exit; }
@@ -47,6 +48,7 @@ if ($currentMode === 'werwolf') { header('Location: /modes/werwolf/werwolf.php?c
 if ($currentMode === 'stadt_land_fluss') { header('Location: /modes/stadt_land_fluss/slf.php?code=' . $code); exit; }
 if ($currentMode === 'montagsmaler') { header('Location: /modes/montagsmaler/mm.php?code=' . $code); exit; }
 if ($currentMode === 'wuerde_eher') { header('Location: /modes/wuerde_eher/wuerde_eher.php?code=' . $code); exit; }
+if ($currentMode === 'zwei_wahrheiten') { header('Location: /modes/zwei_wahrheiten/zwl.php?code=' . $code); exit; }
 if ($currentMode === 'hearts') { header('Location: /modes/herzen/herzen.php?code=' . urlencode($code)); exit; }
 elseif ($currentMode === 'eingestuhlt') { header('Location: /modes/eingestuhlt/eingestuhlt.php?code=' . urlencode($code)); exit; }
 elseif ($currentMode === 'dumm_drauf') { header('Location: /modes/dumm_drauf/dumm_drauf.php?code=' . urlencode($code)); exit; }

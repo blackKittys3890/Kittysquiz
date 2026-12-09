@@ -1,4 +1,4 @@
-<?php require_once __DIR__ . '/board_setup.php'; require_once __DIR__ . '/../../i18n.php'; // Version 8.49 ?>
+<?php require_once __DIR__ . '/board_setup.php'; require_once __DIR__ . '/../../i18n.php'; // Version 8.50 ?>
 <!DOCTYPE html>
 <html lang="<?= kr_lang() ?>">
 <head>
@@ -146,7 +146,7 @@ const GAST_LINK = <?= json_encode($gastLink) ?>;
     <script>
     (function () {
         const CUR = 'points';
-        const PAGES = { points: '/modes/board/board.php', hearts: '/modes/herzen/herzen.php', dumm_drauf: '/modes/dumm_drauf/dumm_drauf.php', eingestuhlt: '/modes/eingestuhlt/eingestuhlt.php', werwolf: '/modes/werwolf/werwolf.php', stadt_land_fluss: '/modes/stadt_land_fluss/slf.php', montagsmaler: '/modes/montagsmaler/mm.php', wuerde_eher: '/modes/wuerde_eher/wuerde_eher.php', aktivitaet: '/modes/aktivitaet/raum.php', higher_lower: '/modes/higher_lower/raum.php' };
+        const PAGES = { points: '/modes/board/board.php', hearts: '/modes/herzen/herzen.php', dumm_drauf: '/modes/dumm_drauf/dumm_drauf.php', eingestuhlt: '/modes/eingestuhlt/eingestuhlt.php', werwolf: '/modes/werwolf/werwolf.php', stadt_land_fluss: '/modes/stadt_land_fluss/slf.php', montagsmaler: '/modes/montagsmaler/mm.php', wuerde_eher: '/modes/wuerde_eher/wuerde_eher.php', zwei_wahrheiten: '/modes/zwei_wahrheiten/zwl.php', aktivitaet: '/modes/aktivitaet/raum.php', higher_lower: '/modes/higher_lower/raum.php' };
         const code = new URLSearchParams(location.search).get('code') || '';
         async function checkMode() {
             try {

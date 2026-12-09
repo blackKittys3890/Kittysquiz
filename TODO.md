@@ -1,11 +1,11 @@
 # TODO – Neue Spielmodi
 
 - [ ] 6. Wer würde eher…? (`modes/wuerde_eher/`)
-  - [ ] Schema, Fragenpool, Phasen (Frage, Abstimmung, Auswertung)
-  - [ ] Seite mit Host-Steuerung und Abstimmungsfortschritt
-  - [ ] Verdrahtung in Modus-Liste, Lobby, Admin, Weiterleitungen
-  - [ ] Test mit Bots (Dev-Modus)
-- [ ] 3. 2 Wahrheiten, 1 Lüge (`modes/zwei_wahrheiten/`)
+  - [x] Schema, Fragenpool, Phasen (Frage, Abstimmung, Auswertung)
+  - [x] Seite mit Host-Steuerung und Abstimmungsfortschritt
+  - [x] Verdrahtung in Modus-Liste, Lobby, Admin, Weiterleitungen
+  - [ ] Test mit Bots (Dev-Modus), noch nicht im Browser geprüft
+- [x] 3. 2 Wahrheiten, 1 Lüge (`modes/zwei_wahrheiten/`): Eingabe, Vorstellen, Abstimmung, Auflösung, Punkte (Browser-Test offen)
 - [ ] 4. Kategorien-Bombe (`modes/kategorien_bombe/`)
 - [ ] 1. Imposter-Wortspiel (`modes/imposter/`)
 - [ ] 7. Stadt, Land, Lüge (Erweiterung von Stadt Land Fluss)
@@ -16,3 +16,11 @@
 - [x] Werwolf: bereits vorhanden, nicht neu gebaut (siehe DECISIONS.md)
 - [ ] Mehrspieler-Test mit 12 Bots über alle Modi
 - [ ] README: Spielregeln und Starten ergänzen
+
+## Login- & Einstiegs-Anweisung (separat, noch nicht begonnen)
+- [ ] Gast-Login ohne Account mit Hinweis „Deine Daten werden nicht gespeichert“, optional später verknüpfbar
+- [ ] Raumcode-Direkteinstieg auf der Login-Seite
+- [ ] QR-Code-Login (Stub-Anteile in DECISIONS.md dokumentieren)
+- [ ] Passkey / WebAuthn
+- [ ] Magic Link per E-Mail (Einmal-Nutzung, Ablaufzeit)
+- [ ] OAuth-Buttons im 2er-Grid, „Zuletzt genutzt“-Badge
