@@ -2,13 +2,14 @@
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 
-// Version 3.56
+// Version 3.57
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/referral_lib.php';
 require_once __DIR__ . '/achievements_lib.php';
 require_once __DIR__ . '/i18n.php';
+require_once __DIR__ . '/packs_lib.php';
 kr_lang();
 
 // Empfehlung verknüpfen, sobald der Nutzer angemeldet ist
@@ -229,6 +230,40 @@ $hatKrone = in_array('krone', user_designs((string)$user['id']), true);
 
     <a class="advent-big" href="/advent.php">🎄 Adventskalender · Türchen öffnen</a>
 
+    <?php $lobbyPacks = pack_liste(); $modiNamen = hs_mode_labels(); ?>
+    <?php if ($lobbyPacks): ?>
+    <section class="packs-lobby">
+        <h2>Packs</h2>
+        <style>
+            .packs-lobby { margin: 16px 0; }
+            .pack-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+            .pack-karte { background: rgba(20,10,40,0.6); border: 2px solid #7b2ff7; border-radius: 12px; padding: 12px; }
+            .pack-karte summary { cursor: pointer; font-weight: bold; list-style: none; }
+            .pack-karte .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+            .pack-karte .chip { background: #3b2a6b; border-radius: 999px; padding: 3px 9px; font-size: 13px; }
+            .pack-karte .beschr { font-size: 14px; opacity: 0.85; margin: 6px 0 0; }
+        </style>
+        <div class="pack-grid">
+            <?php foreach ($lobbyPacks as $p): ?>
+                <details class="pack-karte">
+                    <summary><?= htmlspecialchars((string)$p['name']) ?></summary>
+                    <?php if ($p['beschreibung'] !== ''): ?><p class="beschr"><?= htmlspecialchars((string)$p['beschreibung']) ?></p><?php endif; ?>
+                    <?php if ($p['modes']): ?>
+                        <div class="chips">
+                            <?php foreach ($p['modes'] as $m): ?><span class="chip"><?= htmlspecialchars($modiNamen[$m] ?? $m) ?></span><?php endforeach; ?>
+                        </div>
+                    <?php endif; ?>
+                    <?php if ($p['kategorien']): ?>
+                        <div class="chips">
+                            <?php foreach ($p['kategorien'] as $k): ?><span class="chip">📂 <?= htmlspecialchars($k) ?></span><?php endforeach; ?>
+                        </div>
+                    <?php endif; ?>
+                </details>
+            <?php endforeach; ?>
+        </div>
+    </section>
+    <?php endif; ?>
+
     <div class="grid">
 
         <div class="stack">
@@ -390,4 +425,4 @@ $hatKrone = in_array('krone', user_designs((string)$user['id']), true);
 </script>
 </body>
 </html>
-<!-- Version 3.56 -->
+<!-- Version 3.57 -->

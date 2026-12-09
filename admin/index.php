@@ -1,5 +1,5 @@
 <?php
-// Version 1.2
+// Version 1.3
 // Admin-Übersicht: alle Verwaltungsseiten an einem Ort. Nur für Admins.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
@@ -33,6 +33,7 @@ $sections = [
     ],
     'Spiel & Inhalte' => [
         ['/admin/admin_modes.php', '⚙️', 'Modi verwalten', 'Modi ein- und ausschalten'],
+        ['/admin/packs.php', '🎁', 'Packs', 'Lobby-Packs mit Modi und Kategorien erstellen'],
         ['/admin/admin_ideen.php', '🗂️', 'Ideen verwalten', 'Ideen aus der Community bearbeiten'],
         ['/updates/updates_admin.php', '📣', 'Updates schreiben', 'Blog-Einträge und Discord-Meldung'],
     ],
