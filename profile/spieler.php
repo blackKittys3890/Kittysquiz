@@ -1,5 +1,5 @@
 <?php
-// Version 1.5
+// Version 1.6
 // Öffentliche Profilseite eines Spielers (nur für angemeldete Nutzer): Name, @-Name, Profilbild, Badges.
 // Erfolge folgen später.
 require_once dirname(__DIR__) . '/config.php';
@@ -77,10 +77,12 @@ if ($p) {
 </head>
 <body>
 <div class="page">
+    <?php if (empty($_GET['embed'])): ?>
     <header class="topbar">
         <div class="brand">Spielerprofil</div>
         <a class="btn btn-ghost btn-small" href="/lobby.php">Zur Lobby</a>
     </header>
+    <?php endif; ?>
 
     <div class="stack">
         <?php if (!$p): ?>
@@ -98,7 +100,7 @@ if ($p) {
                 <div>
                     <h2 style="margin:0;"><?= htmlspecialchars($name) ?></h2>
                     <div class="muted">@<?= htmlspecialchars((string)$p['handle']) ?></div>
-                    <?php if ($isMe): ?>
+                    <?php if ($isMe && empty($_GET['embed'])): ?>
                         <p style="margin:10px 0 0;"><a class="btn btn-ghost btn-small" href="/profile/index.php">Mein Profil bearbeiten</a></p>
                     <?php else: ?>
                         <p style="margin:10px 0 0;"><a class="btn btn-ghost btn-small" href="/profile/freunde.php">Freunde</a></p>
@@ -174,4 +176,4 @@ if ($p) {
 </div>
 </body>
 </html>
-<!-- Version 1.5 -->
+<!-- Version 1.6 -->
