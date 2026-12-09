@@ -215,6 +215,7 @@ $hatKrone = in_array('krone', user_designs((string)$user['id']), true);
             <span class="name"<?= $nameFarbe ? ' style="color:' . $nameFarbe . '"' : '' ?>><?= htmlspecialchars($user['name'] ?? $user['username'] ?? '') ?><?= $hatKrone ? ' 👑' : '' ?><?php $advTitel = advent_titel((string)$user['id']); if ($advTitel): ?><small class="advent-titel"><?= htmlspecialchars($advTitel) ?></small><?php endif; ?></span>
             <?= kr_sprach_umschalter() ?>
             <a class="btn btn-ghost btn-small" href="https://discord.gg/ZSEZfxKwb8" target="_blank" rel="noopener"><?= htmlspecialchars(t('discord.beitritt')) ?></a>
+            <span class="kr-socials" style="display:inline-flex;gap:8px;margin-left:8px;"><a class="btn btn-ghost btn-small" href="https://www.tiktok.com/@kittysquiz" target="_blank" rel="noopener">TikTok</a><a class="btn btn-ghost btn-small" href="https://www.youtube.com/@kittysquiz" target="_blank" rel="noopener">YouTube</a><a class="btn btn-ghost btn-small" href="https://www.instagram.com/kittysquiz/" target="_blank" rel="noopener">Instagram</a></span>
             <a class="btn btn-ghost btn-small" href="logout.php"><?= htmlspecialchars(t('lobby.abmelden')) ?></a>
         </div>
     </header>

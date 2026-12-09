@@ -111,7 +111,7 @@ unset($_SESSION['login_error']);
         <?php if (file_exists(__DIR__ . '/img/logo.png')): ?><img src="/img/logo.png" alt="" class="logo-img"><?php endif; ?>
         <div class="logo"><?= APP_NAME ?></div>
         <div class="tagline"><?= htmlspecialchars(t('index.tagline')) ?></div>
-        <p style="margin:10px 0;"><a class="btn btn-ghost btn-small" href="https://discord.gg/ZSEZfxKwb8" target="_blank" rel="noopener"><?= htmlspecialchars(t('discord.beitritt')) ?></a></p>
+        <p style="margin:10px 0;"><a class="btn btn-ghost btn-small" href="https://discord.gg/ZSEZfxKwb8" target="_blank" rel="noopener"><?= htmlspecialchars(t('discord.beitritt')) ?></a><span class="kr-socials" style="display:inline-flex;gap:8px;"><a class="btn btn-ghost btn-small" href="https://www.tiktok.com/@kittysquiz" target="_blank" rel="noopener">TikTok</a><a class="btn btn-ghost btn-small" href="https://www.youtube.com/@kittysquiz" target="_blank" rel="noopener">YouTube</a><a class="btn btn-ghost btn-small" href="https://www.instagram.com/kittysquiz/" target="_blank" rel="noopener">Instagram</a></span></p>
 
         <?php if ($error): ?><p class="error"><?= htmlspecialchars($error) ?></p><?php endif; ?>
 
