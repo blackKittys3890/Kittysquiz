@@ -1,5 +1,5 @@
 <?php
-// Version 1.3
+// Version 1.4
 // Montagsmaler: Raum-Seite. Ohne Code wird ein neuer Raum angelegt.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
@@ -97,7 +97,6 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
 
     <div class="wrap">
         <h1><?= t('mm.titel') ?> – <?= t('mm.raum') ?> <?= $codeEsc ?></h1>
-        <div class="hinweis"><?= kr_sprach_umschalter() ?></div>
 
         <div class="karte kopf">
             <div>

@@ -1,5 +1,5 @@
 <?php
-// Version 1.1
+// Version 1.2
 // Montagsmaler: Schnittstelle für Status, Teams, Runden, Striche und Rateversuche.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
@@ -155,7 +155,8 @@ if ($aktion === 'raten') {
         mm_q('UPDATE kr_teams SET points = points + ? WHERE id = ? AND room_id = ?', [MM_PUNKTE, $team, $roomId]);
         mm_q('INSERT INTO kr_mm_chat (room_id, runde, discord_id, name, text, treffer) VALUES (?, ?, ?, ?, ?, 1)',
             [$roomId, $runde, $me, $meName, '']);
-        if (mm_alle_getroffen($roomId, $runde)) mm_runde_ende($roomId);
+        // Erstes richtiges Wort stoppt die Zeit und beendet die Runde
+        mm_runde_ende($roomId);
         mm_ok(['treffer' => true]);
     }
     mm_q('INSERT INTO kr_mm_chat (room_id, runde, discord_id, name, text, treffer) VALUES (?, ?, ?, ?, ?, 0)',
