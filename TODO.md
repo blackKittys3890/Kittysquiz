@@ -8,7 +8,7 @@
 - [x] 3. 2 Wahrheiten, 1 Lüge (`modes/zwei_wahrheiten/`): Eingabe, Vorstellen, Abstimmung, Auflösung, Punkte (Browser-Test offen)
 - [x] 4. Kategorien-Bombe (`modes/kategorien_bombe/`): Timer, Weitergabe, Explosion, Minuspunkte, Ton und Vibration (Browser-Test offen)
 - [x] 1. Imposter-Wortspiel (`modes/imposter/`): 250 Wörter in 10 Kategorien, Rollen, Sprecher, Abstimmung, Tipp mit Toleranz (Browser-Test offen)
-- [ ] 7. Stadt, Land, Lüge (Erweiterung von Stadt Land Fluss)
+- [x] 7. Stadt, Land, Lüge (`modes/stadt_land_luege/`): Buchstabe, 5 Kategorien aus 56, Imposter schummelt in 2 markierten, 15-Sek.-Countdown, Abstimmung (Browser-Test offen)
 - [ ] 8. Schätz-Imposter (`modes/schaetz_imposter/`)
 - [ ] 9. Meinungs-Imposter (`modes/meinungs_imposter/`)
 - [ ] 10. Emoji-Erklärer mit Saboteur (`modes/emoji_erklaerer/`)

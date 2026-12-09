@@ -1,5 +1,5 @@
 <?php
-// Version 1.12
+// Version 1.13
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 // modus_auswahl.php
@@ -12,7 +12,7 @@ $currentMode = $room['mode'] ?? 'points';
 // Wenn das Formular abgeschickt wurde, direkt weiterleiten
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mode'])) {
     $newMode = $_POST['switch_mode'];
-    if (in_array($newMode, ['points', 'hearts', 'eingestuhlt', 'dumm_drauf', 'schnellmodus', 'aktivitaet', 'higher_lower', 'werwolf', 'stadt_land_fluss', 'montagsmaler', 'wuerde_eher', 'zwei_wahrheiten', 'kategorien_bombe', 'imposter'], true)) {
+    if (in_array($newMode, ['points', 'hearts', 'eingestuhlt', 'dumm_drauf', 'schnellmodus', 'aktivitaet', 'higher_lower', 'werwolf', 'stadt_land_fluss', 'montagsmaler', 'wuerde_eher', 'zwei_wahrheiten', 'kategorien_bombe', 'imposter', 'stadt_land_luege'], true)) {
         $upd = db()->prepare('UPDATE kr_rooms SET mode = ? WHERE code = ?');
         $upd->execute([$newMode, $code]);
         if ($newMode === 'schnellmodus') { db()->prepare('UPDATE kr_rooms SET board_round = 1 WHERE code = ?')->execute([$code]); }
@@ -25,6 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mode'])) {
         elseif ($newMode === 'zwei_wahrheiten') { header('Location: /modes/zwei_wahrheiten/zwl.php?code=' . $code); exit; }
         elseif ($newMode === 'kategorien_bombe') { header('Location: /modes/kategorien_bombe/kb.php?code=' . $code); exit; }
         elseif ($newMode === 'imposter') { header('Location: /modes/imposter/imp.php?code=' . $code); exit; }
+        elseif ($newMode === 'stadt_land_luege') { header('Location: /modes/stadt_land_luege/slg.php?code=' . $code); exit; }
         elseif ($newMode === 'hearts') { header('Location: /modes/herzen/herzen.php?code=' . $code); exit; }
         elseif ($newMode === 'eingestuhlt') { header('Location: /modes/eingestuhlt/eingestuhlt.php?code=' . $code); exit; }
         elseif ($newMode === 'dumm_drauf') { header('Location: /modes/dumm_drauf/dumm_drauf.php?code=' . $code); exit; }
@@ -79,6 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mode'])) {
         <?php if (mode_selectable('zwei_wahrheiten')): ?><option value="zwei_wahrheiten" <?= $currentMode === 'zwei_wahrheiten' ? 'selected' : '' ?>>2 Wahrheiten, 1 Lüge<?= (!mode_enabled('zwei_wahrheiten') ? t('modus.test') : '') ?></option><?php endif; ?>
         <?php if (mode_selectable('kategorien_bombe')): ?><option value="kategorien_bombe" <?= $currentMode === 'kategorien_bombe' ? 'selected' : '' ?>>Kategorien-Bombe<?= (!mode_enabled('kategorien_bombe') ? t('modus.test') : '') ?></option><?php endif; ?>
         <?php if (mode_selectable('imposter')): ?><option value="imposter" <?= $currentMode === 'imposter' ? 'selected' : '' ?>>Imposter-Wortspiel<?= (!mode_enabled('imposter') ? t('modus.test') : '') ?></option><?php endif; ?>
+        <?php if (mode_selectable('stadt_land_luege')): ?><option value="stadt_land_luege" <?= $currentMode === 'stadt_land_luege' ? 'selected' : '' ?>>Stadt, Land, Lüge<?= (!mode_enabled('stadt_land_luege') ? t('modus.test') : '') ?></option><?php endif; ?>
     </select>
 </form>
 

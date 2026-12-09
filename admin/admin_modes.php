@@ -1,5 +1,5 @@
 <?php
-// Version 1.6
+// Version 1.7
 // Admin-Seite: Spielmodi ein- und ausschalten (z. B. für die Testphase).
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
@@ -24,6 +24,7 @@ $modes = [
     'zwei_wahrheiten' => '2 Wahrheiten, 1 Lüge',
     'kategorien_bombe' => 'Kategorien-Bombe',
     'imposter' => 'Imposter-Wortspiel',
+    'stadt_land_luege' => 'Stadt, Land, Lüge',
     'schnellmodus' => 'Schnellmodus (Punkte-Board)',
 ];
 
