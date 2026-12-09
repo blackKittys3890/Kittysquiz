@@ -1,5 +1,5 @@
 <?php
-// Version 1.29
+// Version 1.30
 // Immer über /index.php aufrufen: das Vector-Widget schickt die Adresse der aktuellen Seite zurück
 if (parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) === '/') {
     $q = $_SERVER['QUERY_STRING'] ?? '';
@@ -155,7 +155,7 @@ unset($_SESSION['login_error']);
         <?php endif; ?>
         <?php if ($twitchUrl !== ''): ?>
         <a class="btn btn-block btn-twitch" href="<?= htmlspecialchars($twitchUrl) ?>" style="background:#9146ff;color:#fff;">
-            <?= htmlspecialchars(t('index.twitch')) ?>
+            <img src="/img/badges/twitch-badge.png" alt="" style="width:20px;height:20px;vertical-align:middle;margin-right:8px;border-radius:4px;"><?= htmlspecialchars(t('index.twitch')) ?>
         </a>
         <?php endif; ?>
         <?php if ($steamUrl !== ''): ?>
@@ -188,4 +188,4 @@ document.querySelectorAll('.btn-google, .btn-discord, .btn-github, .btn-steam, .
 <script src="/js/bigtext.js"></script>
 </body>
 </html>
-<!-- Version 1.29 -->
+<!-- Version 1.30 -->
