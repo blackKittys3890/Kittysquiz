@@ -1,5 +1,5 @@
 <?php
-// Version 1.2
+// Version 1.3
 // Stadt Land Fluss: Raum-Seite. Ohne Code wird ein neuer Raum angelegt.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
@@ -118,6 +118,19 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
             <div class="status" id="hostStatus"></div>
         </div>
         <?php endif; ?>
+
+        <div class="karte" id="vorschlagPanel">
+            <div class="kat-titel"><?= t('slf.vorschlag_titel') ?></div>
+            <div class="hinweis"><?= t('slf.vorschlag_hinweis') ?></div>
+            <?php if (!$isHost): ?>
+            <div class="eingabe" style="display:flex; gap:8px; margin-top:8px">
+                <input id="vorschlagText" maxlength="60" placeholder="<?= htmlspecialchars(t('slf.vorschlag_platz')) ?>" style="flex:1">
+                <button class="btn" id="vorschlagBtn" type="button"><?= t('slf.vorschlag_senden') ?></button>
+            </div>
+            <?php endif; ?>
+            <div id="vorschlagListe" style="margin-top:8px"></div>
+            <div class="status" id="vorschlagStatus"></div>
+        </div>
 
         <div class="karte" id="schreibPanel" style="display:none">
             <div class="kat-titel"><?= t('slf.antworten') ?></div>
@@ -355,7 +368,64 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
             if (d.ok === false) return;
             S = d;
             render();
+            renderVorschlaege();
         } catch (e) { /* Netzfehler: nächster Versuch */ }
+    }
+
+    // Themen-Vorschläge: Spieler schlagen vor, der Host übernimmt oder lehnt ab
+    const VORSCHLAG_TX = {
+        leer: <?= json_encode(t('slf.vorschlag_leer')) ?>,
+        annehmen: <?= json_encode(t('slf.vorschlag_annehmen')) ?>,
+        ablehnen: <?= json_encode(t('slf.vorschlag_ablehnen')) ?>,
+        zu_viele: <?= json_encode(t('slf.vorschlag_zu_viele')) ?>
+    };
+    function renderVorschlaege() {
+        const box = $('vorschlagListe');
+        if (!box || !S) return;
+        const liste = S.vorschlaege || [];
+        box.innerHTML = '';
+        if (liste.length === 0) {
+            const leer = document.createElement('div');
+            leer.className = 'hinweis';
+            leer.textContent = VORSCHLAG_TX.leer;
+            box.append(leer);
+            return;
+        }
+        liste.forEach((v) => {
+            const zeile = document.createElement('div');
+            zeile.style.cssText = 'display:flex; gap:8px; align-items:center; margin:4px 0';
+            const text = document.createElement('span');
+            text.style.flex = '1';
+            text.textContent = v.name + ': ' + v.text;
+            zeile.append(text);
+            if (ME_HOST) {
+                const ja = document.createElement('button');
+                ja.className = 'btn small'; ja.type = 'button'; ja.textContent = VORSCHLAG_TX.annehmen;
+                ja.addEventListener('click', async () => {
+                    const k = $('katInput');
+                    if (k) k.value = (k.value.trim() ? k.value.trimEnd() + '\n' : '') + v.text;
+                    await call('vorschlag_annehmen', { id: v.id });
+                    refresh();
+                });
+                const nein = document.createElement('button');
+                nein.className = 'btn small'; nein.type = 'button'; nein.textContent = VORSCHLAG_TX.ablehnen;
+                nein.addEventListener('click', async () => {
+                    await call('vorschlag_ablehnen', { id: v.id });
+                    refresh();
+                });
+                zeile.append(ja, nein);
+            }
+            box.append(zeile);
+        });
+    }
+    if ($('vorschlagBtn')) {
+        $('vorschlagBtn').addEventListener('click', async () => {
+            const text = $('vorschlagText').value.trim();
+            if (!text) return;
+            const r = await call('vorschlag', { text });
+            if (r.ok) { $('vorschlagText').value = ''; refresh(); }
+            else $('vorschlagStatus').textContent = r.error === 'zu_viele' ? VORSCHLAG_TX.zu_viele : (r.error || '');
+        });
     }
 
     $('stoppBtn').addEventListener('click', async () => {

@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Stadt Land Fluss: Schnittstelle für Status, Start, Antworten, Stopp, Abstimmung und Auswertung.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
@@ -7,6 +7,7 @@ require_once dirname(__DIR__, 2) . '/auth.php';
 require_once __DIR__ . '/slf_lib.php';
 
 header('Content-Type: application/json; charset=utf-8');
+slf_schema(); // Tabelle für Themen-Vorschläge wird bei Bedarf angelegt
 
 function slf_fail(int $status, string $error): void {
     http_response_code($status);
@@ -132,6 +133,26 @@ if ($aktion === 'auswerten') {
     slf_ok();
 }
 
+if ($aktion === 'vorschlag') {
+    // Jeder Spieler schlägt Kategorien vor, höchstens 5 offene pro Raum
+    $text = mb_substr(trim((string)($_POST['text'] ?? '')), 0, 60, 'UTF-8');
+    if ($text === '') slf_fail(400, 'leer');
+    $offen = (int)slf_q("SELECT COUNT(*) FROM kr_slf_vorschlaege WHERE room_id = ? AND discord_id = ? AND status = 'offen'", [$roomId, $me])->fetchColumn();
+    if ($offen >= 5) slf_fail(429, 'zu_viele');
+    $name = (string)($user['name'] ?? ($user['username'] ?? ''));
+    slf_q('INSERT INTO kr_slf_vorschlaege (room_id, discord_id, username, text) VALUES (?, ?, ?, ?)', [$roomId, $me, $name, $text]);
+    slf_ok();
+}
+
+if ($aktion === 'vorschlag_annehmen' || $aktion === 'vorschlag_ablehnen') {
+    if (!$isHost) slf_fail(403, 'host_only');
+    $vid = (int)($_POST['id'] ?? 0);
+    $neu = $aktion === 'vorschlag_annehmen' ? 'angenommen' : 'abgelehnt';
+    $st = slf_q("UPDATE kr_slf_vorschlaege SET status = ? WHERE id = ? AND room_id = ? AND status = 'offen'", [$neu, $vid, $roomId]);
+    if ($st->rowCount() !== 1) slf_fail(404, 'vorschlag');
+    slf_ok();
+}
+
 if ($aktion !== 'state') slf_fail(400, 'action');
 
 // ---------- Status ----------
@@ -179,7 +200,10 @@ $punkte = slf_q('SELECT r.discord_id, r.username, COALESCE(p.punkte, 0) AS punkt
     WHERE r.room_id = ? AND r.last_seen > NOW() - INTERVAL 10 SECOND
     ORDER BY punkte DESC, r.username', [$roomId])->fetchAll();
 
+$vorschlaege = slf_q("SELECT id, username, text FROM kr_slf_vorschlaege WHERE room_id = ? AND status = 'offen' ORDER BY id", [$roomId])->fetchAll();
+
 slf_ok([
+    'vorschlaege' => array_map(fn($v) => ['id' => (int)$v['id'], 'name' => $v['username'], 'text' => $v['text']], $vorschlaege),
     'phase' => $g['phase'],
     'runde' => (int)$g['runde'],
     'buchstabe' => $g['buchstabe'],

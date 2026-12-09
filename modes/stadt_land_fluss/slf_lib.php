@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Stadt Land Fluss: Hilfsfunktionen für Buchstabe, Normalisierung, Auswertung und Punkte.
 
 const SLF_BUCHSTABEN = 'ABCDEFGHIJKLMNOPRSTUVWZ';
@@ -8,6 +8,23 @@ const SLF_MAX_LEN = 80;
 const SLF_NACHLAUF = 10;
 const SLF_PUNKTE_GUELTIG = 10;
 const SLF_PUNKTE_EINZIG = 5;
+
+// Tabelle für Themen-Vorschläge der Spieler, einmal pro Aufruf geprüft
+function slf_schema(): void {
+    static $fertig = false;
+    if ($fertig) return;
+    db()->exec("CREATE TABLE IF NOT EXISTS kr_slf_vorschlaege (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        room_id INT NOT NULL,
+        discord_id VARCHAR(190) NOT NULL,
+        username VARCHAR(100) NOT NULL DEFAULT '',
+        text VARCHAR(60) NOT NULL,
+        status VARCHAR(10) NOT NULL DEFAULT 'offen',
+        erstellt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        KEY idx_room_status (room_id, status)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    $fertig = true;
+}
 
 function slf_q(string $sql, array $p = []): PDOStatement {
     $s = db()->prepare($sql);
