@@ -18,7 +18,7 @@ if (!empty($_SESSION['discord_user']) && !is_guest()) referral_attach((string)$_
 // Gäste (über den Lehrer-Link) haben keine Lobby: direkt zurück in ihren Raum
 if (is_guest()) {
     $back = (string)($_SESSION['guest_room_page'] ?? '');
-    if ($back !== '') { header('Location: ' . $back); exit; }
+    if ($back !== '' && $back !== 'lobby.php') { header('Location: ' . $back); exit; }
     exit('Du bist als Gast angemeldet. Bitte öffne wieder den Link deiner Lehrkraft.');
 }
 
