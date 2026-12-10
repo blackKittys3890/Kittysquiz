@@ -1,5 +1,5 @@
 <?php
-// Version 1.1
+// Version 1.2
 // Stille Post Extrem: JSON-Schnittstelle für Start, Abgabe und Zustand.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
@@ -99,6 +99,7 @@ sp_q('INSERT IGNORE INTO kr_sp_game (room_id) VALUES (?)', [$rid]);
 
 $action = (string)($_POST['action'] ?? $_GET['action'] ?? '');
 if ($action !== 'state' && $_SERVER['REQUEST_METHOD'] !== 'POST') sp_fehler('methode');
+sp_bots_tick($rid);
 
 switch ($action) {
     case 'modus':

@@ -1,5 +1,5 @@
 <?php
-// Version 1.1
+// Version 1.2
 // Stille Post Extrem, Unter-Modus Klassisch: Tabellen, Wortliste und Schrittlogik.
 // Jede Kette beginnt mit einem Wort und wechselt dann zwischen Zeichnen und Beschreiben.
 
@@ -85,8 +85,34 @@ function sp_zeit_ms(): int {
 
 function sp_spieler(int $roomId): array {
     return sp_q("SELECT discord_id, username FROM kr_room_players
-        WHERE room_id = ? AND last_seen > NOW() - INTERVAL 60 SECOND AND discord_id NOT LIKE 'bot\\_%'
+        WHERE room_id = ? AND (discord_id LIKE 'bot\\_%' OR last_seen > NOW() - INTERVAL 60 SECOND)
         ORDER BY username", [$roomId])->fetchAll();
+}
+
+// Bots spielen mit: sie schreiben Wörter und reichen leere Bilder ein, mit einer Wahrscheinlichkeit pro Aufruf
+const SP_BOT_BILD = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+
+function sp_bots_tick(int $roomId): void {
+    $g = sp_q('SELECT * FROM kr_sp_game WHERE room_id = ?', [$roomId])->fetch();
+    if (!$g || $g['phase'] !== 'laufen') return;
+    $runde = (int)$g['runde'];
+    $n = (int)$g['n'];
+    $s = (int)$g['schritt'];
+    $modus = sp_modus_von($roomId);
+    $typ = sp_typ($s, $modus);
+    foreach (sp_q("SELECT pos, discord_id FROM kr_sp_spieler WHERE room_id = ? AND runde = ? AND discord_id LIKE 'bot\\_%'", [$roomId, $runde])->fetchAll() as $b) {
+        if (random_int(1, 2) !== 1) continue;
+        // Kette, an der dieser Bot im aktuellen Schritt arbeitet: Position (c + s) mod n
+        $kette = (((int)$b['pos'] - $s) % $n + $n) % $n;
+        $inhalt = match ($typ) {
+            'wort' => sp_woerter()[random_int(0, count(sp_woerter()) - 1)],
+            'text' => sp_woerter()[random_int(0, count(sp_woerter()) - 1)],
+            default => SP_BOT_BILD,
+        };
+        sp_q('INSERT IGNORE INTO kr_sp_eintraege (room_id, runde, kette, schritt, autor, inhalt) VALUES (?, ?, ?, ?, ?, ?)',
+            [$roomId, $runde, $kette, $s, (string)$b['discord_id'], $inhalt]);
+    }
+    sp_pruefe($roomId);
 }
 
 function sp_neue_runde(int $roomId): bool {

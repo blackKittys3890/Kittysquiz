@@ -15,6 +15,7 @@
 - [~] 5. Stille Post Extrem (`modes/stille_post/`, Canvas mit 4 Sub-Modi) (alle drei Modi gebaut; Daumenkino und Unsichtbare Tinte als Modus-Wahl ergänzt; Browser-Test offen)
 - [x] Werwolf: bereits vorhanden, nicht neu gebaut (siehe DECISIONS.md)
 - [x] Mehrspieler-Test mit 12 Bots über alle Modi (tests/multi_player_test.php; Testspieler statt Bots, da Bots in den neuen Modi ausgeschlossen sind)
+- [~] Bots in den neuen Modi: spielen automatisch mit (Schätz, Meinungs, Emoji, Speed-Kopie, Stille Post, Stadt Land Lüge); Browser- und DB-Test offen
 - [x] README: Spielregeln und Starten ergänzen (Logik-Test tests/modes_pure_test.php und tests/multi_player_test.php; Browser-Test offen)
 
 ## Login- & Einstiegs-Anweisung (begonnen, siehe Markierungen)

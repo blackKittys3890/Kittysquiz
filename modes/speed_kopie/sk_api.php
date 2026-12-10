@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Speed-Kopie: JSON-Schnittstelle für Start, Abgabe der Kopie, Abstimmung und Zustand.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
@@ -94,6 +94,7 @@ sk_q('INSERT IGNORE INTO kr_sk_game (room_id) VALUES (?)', [$rid]);
 
 $action = (string)($_POST['action'] ?? $_GET['action'] ?? '');
 if ($action !== 'state' && $_SERVER['REQUEST_METHOD'] !== 'POST') sk_fehler('methode');
+sk_bots_tick($rid);
 
 switch ($action) {
     case 'start':

@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Emoji-Erklärer mit Saboteur: JSON-Schnittstelle für Start, Emojis, Tipps, Abstimmung und Auswertung.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
@@ -103,6 +103,7 @@ emo_q('INSERT IGNORE INTO kr_emo_game (room_id) VALUES (?)', [$rid]);
 $action = (string)($_POST['action'] ?? $_GET['action'] ?? '');
 if ($action !== 'state' && $_SERVER['REQUEST_METHOD'] !== 'POST') emo_fehler('methode');
 
+emo_bots_tick($rid);
 $g = emo_q('SELECT phase, runde, erklaerer FROM kr_emo_game WHERE room_id = ?', [$rid])->fetch();
 $phase = (string)$g['phase'];
 $runde = (int)$g['runde'];

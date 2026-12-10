@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Schätz-Imposter: JSON-Schnittstelle für Start, Schätzen, Abstimmung und Auswertung.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
@@ -93,6 +93,7 @@ sch_q('INSERT IGNORE INTO kr_sch_game (room_id) VALUES (?)', [$rid]);
 $action = (string)($_POST['action'] ?? $_GET['action'] ?? '');
 if ($action !== 'state' && $_SERVER['REQUEST_METHOD'] !== 'POST') sch_fehler('methode');
 
+sch_bots_tick($rid);
 $phase = (string)sch_q('SELECT phase FROM kr_sch_game WHERE room_id = ?', [$rid])->fetchColumn();
 
 switch ($action) {

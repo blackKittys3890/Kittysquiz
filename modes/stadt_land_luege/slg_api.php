@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Stadt, Land, Lüge: Schnittstelle für Start, Antworten, Fertig, Abstimmung und Status.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
@@ -38,6 +38,7 @@ if ($aktion !== 'state' && $_SERVER['REQUEST_METHOD'] !== 'POST') slg_fail(405, 
 
 slg_q('UPDATE kr_room_players SET last_seen = NOW() WHERE room_id = ? AND discord_id = ?', [$roomId, $me]);
 slg_q('INSERT IGNORE INTO kr_slg_game (room_id) VALUES (?)', [$roomId]);
+slg_bots_tick($roomId);
 slg_pruefe($roomId);
 
 $g = slg_q('SELECT * FROM kr_slg_game WHERE room_id = ?', [$roomId])->fetch();

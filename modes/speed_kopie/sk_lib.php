@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Speed-Kopie: Tabellen und Rundenlogik. Alle kopieren dasselbe Motiv in 30 Sekunden, danach wird abgestimmt.
 
 function sk_q(string $sql, array $p = []): PDOStatement {
@@ -58,8 +58,38 @@ function sk_token(int $rid, int $runde, string $discordId): string {
 
 function sk_spieler(int $roomId): array {
     return sk_q("SELECT discord_id, username FROM kr_room_players
-        WHERE room_id = ? AND last_seen > NOW() - INTERVAL 60 SECOND AND discord_id NOT LIKE 'bot\\_%'
+        WHERE room_id = ? AND (discord_id LIKE 'bot\\_%' OR last_seen > NOW() - INTERVAL 60 SECOND)
         ORDER BY username", [$roomId])->fetchAll();
+}
+
+// Bots spielen mit: sie reichen eine leere Kopie ein und stimmen zufällig ab
+const SK_BOT_BILD = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+
+function sk_bots_tick(int $roomId): void {
+    $g = sk_q('SELECT phase, runde FROM kr_sk_game WHERE room_id = ?', [$roomId])->fetch();
+    if (!$g) return;
+    $runde = (int)$g['runde'];
+    if ($g['phase'] === 'malen') {
+        foreach (sk_q("SELECT discord_id FROM kr_sk_teilnehmer WHERE room_id = ? AND runde = ? AND discord_id LIKE 'bot\\_%'", [$roomId, $runde])->fetchAll() as $b) {
+            if (random_int(1, 2) !== 1) continue;
+            sk_q('INSERT IGNORE INTO kr_sk_kopien (room_id, runde, discord_id, bild) VALUES (?, ?, ?, ?)',
+                [$roomId, $runde, (string)$b['discord_id'], SK_BOT_BILD]);
+        }
+    } elseif ($g['phase'] === 'vote') {
+        $kopien = array_map(fn($k) => (string)$k['discord_id'], sk_q('SELECT discord_id FROM kr_sk_kopien WHERE room_id = ? AND runde = ?', [$roomId, $runde])->fetchAll());
+        $teilnehmer = array_map(fn($t) => (string)$t['discord_id'], sk_q('SELECT discord_id FROM kr_sk_teilnehmer WHERE room_id = ? AND runde = ?', [$roomId, $runde])->fetchAll());
+        $gewaehlt = array_map(fn($s) => (string)$s['waehler'], sk_q('SELECT waehler FROM kr_sk_stimmen WHERE room_id = ? AND runde = ?', [$roomId, $runde])->fetchAll());
+        foreach ($teilnehmer as $id) {
+            if (!str_starts_with($id, 'bot_') || in_array($id, $gewaehlt, true) || random_int(1, 3) !== 1) continue;
+            $andere = array_values(array_diff($kopien, [$id]));
+            if (!$andere) continue;
+            $ziel = $andere[random_int(0, count($andere) - 1)];
+            sk_q('INSERT INTO kr_sk_stimmen (room_id, runde, waehler, ziel) VALUES (?, ?, ?, ?)
+                ON DUPLICATE KEY UPDATE ziel = VALUES(ziel)', [$roomId, $runde, $id, $ziel]);
+        }
+        $gezaehlt = (int)sk_q('SELECT COUNT(*) FROM kr_sk_stimmen WHERE room_id = ? AND runde = ?', [$roomId, $runde])->fetchColumn();
+        if ($gezaehlt >= count($teilnehmer)) sk_auszaehlen($roomId);
+    }
 }
 
 function sk_neue_runde(int $roomId): bool {

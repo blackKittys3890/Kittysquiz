@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Meinungs-Imposter: JSON-Schnittstelle für Start, Bewerten, Abstimmung und Auswertung.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
@@ -93,6 +93,7 @@ mei_q('INSERT IGNORE INTO kr_mei_game (room_id) VALUES (?)', [$rid]);
 $action = (string)($_POST['action'] ?? $_GET['action'] ?? '');
 if ($action !== 'state' && $_SERVER['REQUEST_METHOD'] !== 'POST') mei_fehler('methode');
 
+mei_bots_tick($rid);
 $phase = (string)mei_q('SELECT phase FROM kr_mei_game WHERE room_id = ?', [$rid])->fetchColumn();
 
 switch ($action) {

@@ -1,5 +1,5 @@
 <?php
-// Version 1.2
+// Version 1.3
 // Schätz-Imposter: Tabellen, Fragenpool und Spiellogik.
 
 function sch_q(string $sql, array $p = []): PDOStatement {
@@ -106,8 +106,39 @@ function sch_anzahl(int $n): int {
 
 function sch_spieler(int $roomId): array {
     return sch_q("SELECT discord_id, username FROM kr_room_players
-        WHERE room_id = ? AND last_seen > NOW() - INTERVAL 60 SECOND AND discord_id NOT LIKE 'bot\\_%'
+        WHERE room_id = ? AND (discord_id LIKE 'bot\\_%' OR last_seen > NOW() - INTERVAL 60 SECOND)
         ORDER BY username", [$roomId])->fetchAll();
+}
+
+// Bots spielen mit: sie schätzen und stimmen zufällig, mit einer Wahrscheinlichkeit pro Aufruf
+function sch_bots_tick(int $roomId): void {
+    $g = sch_q('SELECT phase, runde, frage_idx FROM kr_sch_game WHERE room_id = ?', [$roomId])->fetch();
+    if (!$g) return;
+    if ($g['phase'] === 'schaetzen') {
+        $loesung = (float)sch_fragen()[(int)$g['frage_idx']][1];
+        foreach (sch_q("SELECT discord_id, imposter FROM kr_sch_rollen WHERE room_id = ? AND zahl IS NULL AND discord_id LIKE 'bot\\_%'", [$roomId])->fetchAll() as $b) {
+            if (random_int(1, 3) !== 1) continue;
+            $faktor = (int)$b['imposter'] === 1 ? 0.4 + random_int(0, 120) / 100 : 0.9 + random_int(0, 20) / 100;
+            sch_q('UPDATE kr_sch_rollen SET zahl = ? WHERE room_id = ? AND discord_id = ?', [round($loesung * $faktor, 2), $roomId, $b['discord_id']]);
+        }
+        if ((int)sch_q('SELECT COUNT(*) FROM kr_sch_rollen WHERE room_id = ? AND zahl IS NULL', [$roomId])->fetchColumn() === 0) {
+            sch_q("UPDATE kr_sch_game SET phase = 'abstimmung' WHERE room_id = ? AND phase = 'schaetzen'", [$roomId]);
+        }
+    } elseif ($g['phase'] === 'abstimmung') {
+        $runde = (int)$g['runde'];
+        $ids = array_map(fn($r) => (string)$r['discord_id'], sch_q('SELECT discord_id FROM kr_sch_rollen WHERE room_id = ?', [$roomId])->fetchAll());
+        $gewaehlt = array_map(fn($r) => (string)$r['waehler'], sch_q('SELECT waehler FROM kr_sch_stimmen WHERE room_id = ? AND runde = ?', [$roomId, $runde])->fetchAll());
+        foreach ($ids as $id) {
+            if (!str_starts_with($id, 'bot_') || in_array($id, $gewaehlt, true) || random_int(1, 3) !== 1) continue;
+            $andere = array_values(array_diff($ids, [$id]));
+            if (!$andere) continue;
+            $ziel = $andere[random_int(0, count($andere) - 1)];
+            sch_q('INSERT INTO kr_sch_stimmen (room_id, runde, waehler, ziel) VALUES (?, ?, ?, ?)
+                ON DUPLICATE KEY UPDATE ziel = VALUES(ziel)', [$roomId, $runde, $id, $ziel]);
+        }
+        $gezaehlt = (int)sch_q('SELECT COUNT(*) FROM kr_sch_stimmen WHERE room_id = ? AND runde = ?', [$roomId, $runde])->fetchColumn();
+        if ($gezaehlt >= count($ids)) sch_auszaehlen($roomId);
+    }
 }
 
 // Neue Runde: Frage für die Crew, Ablenkungsfrage für die Imposter, Rollen
