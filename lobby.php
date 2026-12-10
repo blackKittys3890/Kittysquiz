@@ -15,15 +15,15 @@ kr_lang();
 // Empfehlung verknüpfen, sobald der Nutzer angemeldet ist
 if (!empty($_SESSION['discord_user']) && !is_guest()) referral_attach((string)$_SESSION['discord_user']['id']);
 
-// Gäste (über den Lehrer-Link) haben keine Lobby: direkt zurück in ihren Raum
-if (is_guest()) {
+// Gäste: stehen sie in einem Raum, geht es direkt dorthin. Sonst sehen sie die Lobby mit Raum-Beitritt.
+$gast = is_guest();
+if ($gast) {
     $back = (string)($_SESSION['guest_room_page'] ?? '');
     if ($back !== '' && $back !== 'lobby.php') { header('Location: ' . $back); exit; }
-    exit('Du bist als Gast angemeldet. Bitte öffne wieder den Link deiner Lehrkraft.');
 }
 
 remember_restore();
-require_email();
+if (!$gast) require_email();
 
 $user = $_SESSION['discord_user'] ?? null;
 if (!$user) {
@@ -46,7 +46,7 @@ if (!empty($me) && !is_guest()) {
 db()->prepare("DELETE FROM kr_room_players WHERE LEFT(discord_id, 6) = 'guest_' AND last_seen < NOW() - INTERVAL 6 HOUR")->execute();
 
 // Raum erstellen
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'create') {
+if (!$gast && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'create') {
     $code = strtoupper(substr(str_shuffle('ABCDEFGHJKLMNPQRSTUVWXYZ23456789'), 0, 6));
     db()->prepare('INSERT INTO kr_rooms (code, host_id) VALUES (?, ?)')->execute([$code, $me]);
     achievement_check_rooms($me);
@@ -182,12 +182,20 @@ $lobbyBg = $kos['hintergrund'] ?? '';
 $nameFarbe = $kos['farbe'] ? ADVENT_NAMENSFARBEN[$kos['farbe']]['color'] : null;
 $hatKrone = in_array('krone', user_designs((string)$user['id']), true);
 ?>
-<body<?= $lobbyBg ? ' class="' . htmlspecialchars($lobbyBg) . '"' : '' ?>>
+<body class="<?= $gast ? 'gast ' : '' ?><?= htmlspecialchars((string)$lobbyBg) ?>">
 <?php if (!empty($_SESSION['begruessung'])): $bg = htmlspecialchars((string)$_SESSION['begruessung'], ENT_QUOTES, 'UTF-8'); unset($_SESSION['begruessung']); ?>
 <div id="begruessung" style="position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:9999;background:#2c1f55;color:#fff;padding:12px 20px;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.35);font-weight:bold;max-width:90%;text-align:center"><?= htmlspecialchars(t('lobby.begruessung', ['name' => $bg])) ?></div>
 <script>setTimeout(() => { const b = document.getElementById('begruessung'); if (b) b.remove(); }, 4000);</script>
 <?php endif; ?>
 <div class="page">
+<?php if ($gast): ?>
+<style>
+    .gast .top-icon, .gast .bell, .gast .advent-big, .gast .packs-lobby,
+    .gast .stack > section.card:first-child, .gast .grid > section.card,
+    .gast .menu-title, .gast .nav-grid { display: none !important; }
+</style>
+<p class="card msg" style="margin-bottom:18px;">Du spielst als Gast. Du kannst einem Raum mit Code beitreten.</p>
+<?php endif; ?>
 
     <header class="topbar">
         <div class="brand"><?php if (file_exists(__DIR__ . '/img/logo.png')): ?><img src="/img/logo.png" alt="" class="logo-img logo-img-small"><?php endif; ?><span><?= APP_NAME ?></span></div>
