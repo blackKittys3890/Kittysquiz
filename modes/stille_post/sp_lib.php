@@ -1,5 +1,5 @@
+<?php
 // Version 1.1
-// Version 1.0
 // Stille Post Extrem, Unter-Modus Klassisch: Tabellen, Wortliste und Schrittlogik.
 // Jede Kette beginnt mit einem Wort und wechselt dann zwischen Zeichnen und Beschreiben.
 

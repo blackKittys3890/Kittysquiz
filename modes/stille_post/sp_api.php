@@ -1,5 +1,5 @@
+<?php
 // Version 1.1
-// Version 1.0
 // Stille Post Extrem: JSON-Schnittstelle für Start, Abgabe und Zustand.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
