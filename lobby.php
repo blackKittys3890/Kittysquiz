@@ -194,7 +194,7 @@ $hatKrone = in_array('krone', user_designs((string)$user['id']), true);
     .gast .stack > section.card:first-child, .gast .grid > section.card,
     .gast .menu-title, .gast .nav-grid { display: none !important; }
 </style>
-<p class="card msg" style="margin-bottom:18px;">Du spielst als Gast. Du kannst einem Raum mit Code beitreten.</p>
+<p class="card msg" style="margin-bottom:18px;">Du spielst als Gast. Du kannst einem Raum mit Code beitreten. <a class="btn btn-small" href="logout.php">Doch anmelden?</a></p>
 <?php endif; ?>
 
     <header class="topbar">
