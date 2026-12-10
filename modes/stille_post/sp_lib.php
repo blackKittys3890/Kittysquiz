@@ -1,0 +1,117 @@
+<?php
+// Version 1.0
+// Stille Post Extrem, Unter-Modus Klassisch: Tabellen, Wortliste und Schrittlogik.
+// Jede Kette beginnt mit einem Wort und wechselt dann zwischen Zeichnen und Beschreiben.
+
+function sp_q(string $sql, array $p = []): PDOStatement {
+    $s = db()->prepare($sql);
+    $s->execute($p);
+    return $s;
+}
+
+const SP_SCHRITT_MS = 60000;
+const SP_MAX_BILD = 400000;
+
+function sp_schema(): void {
+    static $fertig = false;
+    if ($fertig) return;
+    db()->exec("CREATE TABLE IF NOT EXISTS kr_sp_game (
+        room_id INT NOT NULL PRIMARY KEY,
+        phase VARCHAR(12) NOT NULL DEFAULT 'aus',
+        runde INT NOT NULL DEFAULT 0,
+        schritt INT NOT NULL DEFAULT 0,
+        n INT NOT NULL DEFAULT 0,
+        ende_ms BIGINT NOT NULL DEFAULT 0
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    db()->exec("CREATE TABLE IF NOT EXISTS kr_sp_spieler (
+        room_id INT NOT NULL,
+        runde INT NOT NULL,
+        pos INT NOT NULL,
+        discord_id VARCHAR(190) NOT NULL,
+        PRIMARY KEY (room_id, runde, pos)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    db()->exec("CREATE TABLE IF NOT EXISTS kr_sp_eintraege (
+        room_id INT NOT NULL,
+        runde INT NOT NULL,
+        kette INT NOT NULL,
+        schritt INT NOT NULL,
+        autor VARCHAR(190) NOT NULL,
+        inhalt MEDIUMTEXT NOT NULL,
+        PRIMARY KEY (room_id, runde, kette, schritt)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    $fertig = true;
+}
+
+function sp_woerter(): array {
+    return [
+        'Katze', 'Hund', 'Pizza', 'Regenschirm', 'Fußball', 'Schneemann', 'Weihnachtsbaum', 'Geburtstag',
+        'Klassenfahrt', 'Bus', 'Flugzeug', 'Schiff', 'Fahrrad', 'Mond', 'Regenbogen', 'Vulkan', 'Strand',
+        'Eisbär', 'Pinguin', 'Schildkröte', 'Biene', 'Schmetterling', 'Delfin', 'Elefant', 'Giraffe',
+        'Krokodil', 'Kaffee', 'Schokolade', 'Burger', 'Banane', 'Gitarre', 'Kino', 'Zauberer', 'Ritter',
+        'Drache', 'Pirat', 'Astronaut', 'Roboter', 'Leuchtturm', 'Achterbahn', 'Lagerfeuer', 'Taschenlampe',
+        'Campingzelt', 'Wecker', 'Gewitter', 'Schnee', 'Handy', 'Brille', 'Rucksack', 'Schlüssel',
+    ];
+}
+
+// Typ des Schritts: 0 Wort, ungerade Zeichnen, gerade Beschreiben
+function sp_typ(int $schritt): string {
+    if ($schritt === 0) return 'wort';
+    return $schritt % 2 === 1 ? 'bild' : 'text';
+}
+
+function sp_zeit_ms(): int {
+    return (int)round(microtime(true) * 1000);
+}
+
+function sp_spieler(int $roomId): array {
+    return sp_q("SELECT discord_id, username FROM kr_room_players
+        WHERE room_id = ? AND last_seen > NOW() - INTERVAL 60 SECOND AND discord_id NOT LIKE 'bot\\_%'
+        ORDER BY username", [$roomId])->fetchAll();
+}
+
+function sp_neue_runde(int $roomId): bool {
+    $spieler = sp_spieler($roomId);
+    $n = count($spieler);
+    if ($n < 3) return false;
+    $runde = (int)sp_q('SELECT runde FROM kr_sp_game WHERE room_id = ?', [$roomId])->fetchColumn() + 1;
+    $ids = array_map(fn($p) => (string)$p['discord_id'], $spieler);
+    shuffle($ids);
+    foreach ($ids as $pos => $id) {
+        sp_q('INSERT INTO kr_sp_spieler (room_id, runde, pos, discord_id) VALUES (?, ?, ?, ?)', [$roomId, $runde, $pos, $id]);
+    }
+    sp_q("UPDATE kr_sp_game SET phase = 'laufen', runde = ?, schritt = 0, n = ?, ende_ms = ? WHERE room_id = ?",
+        [$runde, $n, sp_zeit_ms() + SP_SCHRITT_MS, $roomId]);
+    return true;
+}
+
+// Schritt abschließen, sobald alle abgegeben haben oder die Zeit um ist
+function sp_pruefe(int $roomId): void {
+    $g = sp_q('SELECT * FROM kr_sp_game WHERE room_id = ?', [$roomId])->fetch();
+    if (!$g || $g['phase'] !== 'laufen') return;
+    $runde = (int)$g['runde'];
+    $n = (int)$g['n'];
+    $s = (int)$g['schritt'];
+    $eingegangen = (int)sp_q('SELECT COUNT(*) FROM kr_sp_eintraege WHERE room_id = ? AND runde = ? AND schritt = ?',
+        [$roomId, $runde, $s])->fetchColumn();
+    if ($eingegangen < $n && sp_zeit_ms() <= (int)$g['ende_ms']) return;
+
+    // Fehlende Beiträge bleiben leer, damit die Kette weitergeht
+    for ($c = 0; $c < $n; $c++) {
+        $autor = sp_autor($roomId, $runde, $c, $s, $n);
+        sp_q('INSERT IGNORE INTO kr_sp_eintraege (room_id, runde, kette, schritt, autor, inhalt) VALUES (?, ?, ?, ?, ?, ?)',
+            [$roomId, $runde, $c, $s, $autor, '']);
+    }
+    $ns = $s + 1;
+    if ($ns >= $n) {
+        sp_q("UPDATE kr_sp_game SET phase = 'ende', schritt = ?, ende_ms = 0 WHERE room_id = ?", [$s, $roomId]);
+    } else {
+        sp_q('UPDATE kr_sp_game SET schritt = ?, ende_ms = ? WHERE room_id = ?', [$ns, sp_zeit_ms() + SP_SCHRITT_MS, $roomId]);
+    }
+}
+
+// Wer arbeitet im Schritt s an Kette c: Position (c + s) mod n
+function sp_autor(int $roomId, int $runde, int $kette, int $schritt, int $n): string {
+    $pos = ($kette + $schritt) % $n;
+    return (string)sp_q('SELECT discord_id FROM kr_sp_spieler WHERE room_id = ? AND runde = ? AND pos = ?',
+        [$roomId, $runde, $pos])->fetchColumn();
+}

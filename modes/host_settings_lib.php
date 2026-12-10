@@ -1,5 +1,5 @@
 <?php
-// Version 1.10
+// Version 1.11
 require_once dirname(__DIR__) . '/i18n.php';
 // Gemeinsame Helfer für das Host-Menü: Einstellungen je Raum speichern und abrufen.
 // Jede Einstellung hat einen aktiven Wert (sval) und optional einen vorgemerkten Wert (pval),
@@ -49,6 +49,7 @@ function hs_mode_urls(): array {
         'schaetz_imposter' => '/modes/schaetz_imposter/sch.php',
         'meinungs_imposter' => '/modes/meinungs_imposter/mei.php',
         'emoji_erklaerer' => '/modes/emoji_erklaerer/emo.php',
+        'stille_post' => '/modes/stille_post/sp.php',
     ];
 }
 
@@ -72,6 +73,7 @@ function hs_mode_labels(): array {
         'schaetz_imposter' => 'Schätz-Imposter',
         'meinungs_imposter' => 'Meinungs-Imposter',
         'emoji_erklaerer' => 'Emoji-Erklärer',
+        'stille_post' => 'Stille Post Extrem',
     ];
 }
 
