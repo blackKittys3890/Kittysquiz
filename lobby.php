@@ -2,7 +2,7 @@
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 
-// Version 3.66
+// Version 3.67
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
@@ -81,7 +81,7 @@ try {
     $st->execute([$me]);
     $pages = ['points' => '/modes/board/board.php', 'hearts' => '/modes/herzen/herzen.php',
               'eingestuhlt' => '/modes/eingestuhlt/eingestuhlt.php', 'dumm_drauf' => '/modes/dumm_drauf/dumm_drauf.php',
-              'aktivitaet' => '/modes/aktivitaet/raum.php', 'higher_lower' => '/modes/higher_lower/raum.php', 'werwolf' => '/modes/werwolf/werwolf.php', 'stadt_land_fluss' => '/modes/stadt_land_fluss/slf.php', 'montagsmaler' => '/modes/montagsmaler/mm.php', 'wuerde_eher' => '/modes/wuerde_eher/wuerde_eher.php', 'zwei_wahrheiten' => '/modes/zwei_wahrheiten/zwl.php', 'kategorien_bombe' => '/modes/kategorien_bombe/kb.php', 'imposter' => '/modes/imposter/imp.php', 'stadt_land_luege' => '/modes/stadt_land_luege/slg.php', 'schaetz_imposter' => '/modes/schaetz_imposter/sch.php', 'meinungs_imposter' => '/modes/meinungs_imposter/mei.php', 'emoji_erklaerer' => '/modes/emoji_erklaerer/emo.php', 'stille_post' => '/modes/stille_post/sp.php'];
+              'aktivitaet' => '/modes/aktivitaet/raum.php', 'higher_lower' => '/modes/higher_lower/raum.php', 'werwolf' => '/modes/werwolf/werwolf.php', 'stadt_land_fluss' => '/modes/stadt_land_fluss/slf.php', 'montagsmaler' => '/modes/montagsmaler/mm.php', 'wuerde_eher' => '/modes/wuerde_eher/wuerde_eher.php', 'zwei_wahrheiten' => '/modes/zwei_wahrheiten/zwl.php', 'kategorien_bombe' => '/modes/kategorien_bombe/kb.php', 'imposter' => '/modes/imposter/imp.php', 'stadt_land_luege' => '/modes/stadt_land_luege/slg.php', 'schaetz_imposter' => '/modes/schaetz_imposter/sch.php', 'meinungs_imposter' => '/modes/meinungs_imposter/mei.php', 'emoji_erklaerer' => '/modes/emoji_erklaerer/emo.php', 'stille_post' => '/modes/stille_post/sp.php', 'speed_kopie' => '/modes/speed_kopie/sk.php'];
     foreach ($st->fetchAll() as $inv) {
         $page = $pages[(string)($inv['mode'] ?? 'points')] ?? '/modes/board/board.php';
         $notes[] = ['text' => ($inv['display_name'] ?: 'Ein Freund') . ' lädt dich in Raum ' . $inv['room_code'] . ' ein',

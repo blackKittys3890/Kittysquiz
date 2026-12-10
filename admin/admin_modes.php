@@ -1,5 +1,5 @@
 <?php
-// Version 1.11
+// Version 1.12
 // Admin-Seite: Spielmodi ein- und ausschalten (z. B. für die Testphase).
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
@@ -29,6 +29,7 @@ $modes = [
     'meinungs_imposter' => 'Meinungs-Imposter',
     'emoji_erklaerer' => 'Emoji-Erklärer',
     'stille_post' => 'Stille Post Extrem',
+    'speed_kopie' => 'Speed-Kopie',
     'schnellmodus' => 'Schnellmodus (Punkte-Board)',
 ];
 

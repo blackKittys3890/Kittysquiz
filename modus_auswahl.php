@@ -1,5 +1,5 @@
 <?php
-// Version 1.17
+// Version 1.18
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 // modus_auswahl.php
@@ -12,7 +12,7 @@ $currentMode = $room['mode'] ?? 'points';
 // Wenn das Formular abgeschickt wurde, direkt weiterleiten
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mode'])) {
     $newMode = $_POST['switch_mode'];
-    if (in_array($newMode, ['points', 'hearts', 'eingestuhlt', 'dumm_drauf', 'schnellmodus', 'aktivitaet', 'higher_lower', 'werwolf', 'stadt_land_fluss', 'montagsmaler', 'wuerde_eher', 'zwei_wahrheiten', 'kategorien_bombe', 'imposter', 'stadt_land_luege', 'schaetz_imposter', 'meinungs_imposter', 'emoji_erklaerer', 'stille_post'], true)) {
+    if (in_array($newMode, ['points', 'hearts', 'eingestuhlt', 'dumm_drauf', 'schnellmodus', 'aktivitaet', 'higher_lower', 'werwolf', 'stadt_land_fluss', 'montagsmaler', 'wuerde_eher', 'zwei_wahrheiten', 'kategorien_bombe', 'imposter', 'stadt_land_luege', 'schaetz_imposter', 'meinungs_imposter', 'emoji_erklaerer', 'stille_post', 'speed_kopie'], true)) {
         $upd = db()->prepare('UPDATE kr_rooms SET mode = ? WHERE code = ?');
         $upd->execute([$newMode, $code]);
         if ($newMode === 'schnellmodus') { db()->prepare('UPDATE kr_rooms SET board_round = 1 WHERE code = ?')->execute([$code]); }
@@ -30,6 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mode'])) {
         elseif ($newMode === 'meinungs_imposter') { header('Location: /modes/meinungs_imposter/mei.php?code=' . $code); exit; }
         elseif ($newMode === 'emoji_erklaerer') { header('Location: /modes/emoji_erklaerer/emo.php?code=' . $code); exit; }
         elseif ($newMode === 'stille_post') { header('Location: /modes/stille_post/sp.php?code=' . $code); exit; }
+        elseif ($newMode === 'speed_kopie') { header('Location: /modes/speed_kopie/sk.php?code=' . $code); exit; }
         elseif ($newMode === 'hearts') { header('Location: /modes/herzen/herzen.php?code=' . $code); exit; }
         elseif ($newMode === 'eingestuhlt') { header('Location: /modes/eingestuhlt/eingestuhlt.php?code=' . $code); exit; }
         elseif ($newMode === 'dumm_drauf') { header('Location: /modes/dumm_drauf/dumm_drauf.php?code=' . $code); exit; }
@@ -89,6 +90,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mode'])) {
         <?php if (mode_selectable('meinungs_imposter')): ?><option value="meinungs_imposter" <?= $currentMode === 'meinungs_imposter' ? 'selected' : '' ?>>Meinungs-Imposter<?= (!mode_enabled('meinungs_imposter') ? t('modus.test') : '') ?></option><?php endif; ?>
         <?php if (mode_selectable('emoji_erklaerer')): ?><option value="emoji_erklaerer" <?= $currentMode === 'emoji_erklaerer' ? 'selected' : '' ?>>Emoji-Erklärer<?= (!mode_enabled('emoji_erklaerer') ? t('modus.test') : '') ?></option><?php endif; ?>
         <?php if (mode_selectable('stille_post')): ?><option value="stille_post" <?= $currentMode === 'stille_post' ? 'selected' : '' ?>>Stille Post Extrem<?= (!mode_enabled('stille_post') ? t('modus.test') : '') ?></option><?php endif; ?>
+        <?php if (mode_selectable('speed_kopie')): ?><option value="speed_kopie" <?= $currentMode === 'speed_kopie' ? 'selected' : '' ?>>Speed-Kopie<?= (!mode_enabled('speed_kopie') ? t('modus.test') : '') ?></option><?php endif; ?>
     </select>
 </form>
 
