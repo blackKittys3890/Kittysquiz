@@ -1,5 +1,5 @@
 <?php
-// Version 1.30
+// Version 1.31
 // Immer über /index.php aufrufen: das Vector-Widget schickt die Adresse der aktuellen Seite zurück
 if (parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) === '/') {
     $q = $_SERVER['QUERY_STRING'] ?? '';
@@ -123,10 +123,20 @@ unset($_SESSION['login_error']);
         </form>
         <a class="register" href="local_register.php"><?= htmlspecialchars(t('index.neues_konto')) ?></a>
         <a class="register" href="/passwort/passwort_vergessen.php"><?= htmlspecialchars(t('index.passwort_vergessen')) ?></a>
+        <a class="register" href="magic_link.php"><?= htmlspecialchars(t('index.magic_link')) ?></a>
+
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:6px;">
+            <form method="post" action="raum_code.php" style="display:flex;gap:8px;">
+                <input name="code" maxlength="10" placeholder="<?= htmlspecialchars(t('index.raum_code_platzhalter')) ?>" style="flex:1;text-transform:uppercase;" required>
+                <button class="btn btn-ghost" type="submit"><?= htmlspecialchars(t('index.raum_beitreten')) ?></button>
+            </form>
+            <a class="btn btn-ghost btn-block" href="gast_login.php"><?= htmlspecialchars(t('index.gast_spielen')) ?></a>
+            <p class="muted" style="font-size:.85rem;margin:0;"><?= htmlspecialchars(t('index.gast_hinweis')) ?></p>
+        </div>
 
         <div class="divider"><?= htmlspecialchars(t('index.oder')) ?></div>
 
-        <div style="display:flex;flex-direction:column;gap:14px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
         <a class="btn btn-google btn-block" href="<?= htmlspecialchars($googleUrl) ?>">
             <svg viewBox="0 0 48 48" aria-hidden="true">
                 <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
@@ -184,6 +194,26 @@ document.querySelectorAll('.btn-google, .btn-discord, .btn-github, .btn-steam, .
         document.cookie = 'kr_remember_pref=' + on + '; path=/; max-age=600; SameSite=Lax; Secure';
     });
 });
+</script>
+<script>
+// Zuletzt genutzter Anbieter: nur eine Anzeige im Browser, kein Serverdatensatz
+(function () {
+    var k = 'kr_letzter_anbieter';
+    var anbieter = { 'btn-google': 1, 'btn-discord': 1, 'btn-github': 1, 'btn-facebook': 1, 'btn-twitch': 1, 'btn-steam': 1 };
+    var letzter = null;
+    try { letzter = localStorage.getItem(k); } catch (e) {}
+    Object.keys(anbieter).forEach(function (cls) {
+        var a = document.querySelector('.' + cls);
+        if (!a) return;
+        a.addEventListener('click', function () { try { localStorage.setItem(k, cls); } catch (e) {} });
+        if (letzter === cls) {
+            var b = document.createElement('span');
+            b.textContent = '<?= htmlspecialchars(t('index.zuletzt_genutzt'), ENT_QUOTES) ?>';
+            b.style.cssText = 'display:block;font-size:.75rem;opacity:.85;margin-top:2px;';
+            a.appendChild(b);
+        }
+    });
+})();
 </script>
 <script src="/js/bigtext.js"></script>
 </body>

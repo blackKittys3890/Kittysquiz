@@ -17,13 +17,13 @@
 - [ ] Mehrspieler-Test mit 12 Bots über alle Modi
 - [x] README: Spielregeln und Starten ergänzen (Logik-Test tests/modes_pure_test.php und tests/multi_player_test.php; Browser-Test offen)
 
-## Login- & Einstiegs-Anweisung (separat, noch nicht begonnen)
-- [ ] Gast-Login ohne Account mit Hinweis „Deine Daten werden nicht gespeichert“, optional später verknüpfbar
-- [ ] Raumcode-Direkteinstieg auf der Login-Seite
-- [ ] QR-Code-Login (Stub-Anteile in DECISIONS.md dokumentieren)
-- [ ] Passkey / WebAuthn
-- [ ] Magic Link per E-Mail (Einmal-Nutzung, Ablaufzeit)
-- [ ] OAuth-Buttons im 2er-Grid, „Zuletzt genutzt“-Badge
+## Login- & Einstiegs-Anweisung (begonnen, siehe Markierungen)
+- [x] Gast-Login ohne Account mit Hinweis „Deine Daten werden nicht gespeichert“, optional später verknüpfbar (Startseite, gast_login.php; Datenschutz-Anpassung offen)
+- [x] Raumcode-Direkteinstieg auf der Login-Seite (raum_code.php)
+- [~] QR-Code-Login (Stub-Anteile in DECISIONS.md dokumentieren) (nur Stub, siehe DECISIONS.md)
+- [~] Passkey / WebAuthn (nicht umgesetzt, Entscheidung offen, siehe DECISIONS.md)
+- [x] Magic Link per E-Mail (Einmal-Nutzung, Ablaufzeit) (magic_link.php, nur lokale Konten, 2FA ausgeschlossen)
+- [x] OAuth-Buttons im 2er-Grid, „Zuletzt genutzt“-Badge (2er-Raster, Badge per localStorage)
 
 ## Datenschutz
 - [x] Datenschutzerklärung überarbeitet (Version 1.20, Stand 9.12.2026 23:21): Widersprüche, Drittländer, Modi, Avatare, Aufsichtsbehörde
