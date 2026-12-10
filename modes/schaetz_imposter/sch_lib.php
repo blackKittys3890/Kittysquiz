@@ -1,5 +1,5 @@
 <?php
-// Version 1.1
+// Version 1.2
 // Schätz-Imposter: Tabellen, Fragenpool und Spiellogik.
 
 function sch_q(string $sql, array $p = []): PDOStatement {
@@ -89,6 +89,13 @@ function sch_fragen(): array {
         ['Höhe des Empire State Building mit Antenne in Metern', 443, 'm'],
         ['Durchmesser der Sonne in Kilometern (gerundet)', 1392700, 'km'],
         ['Länge der Elbe in Kilometern', 1094, 'km'],
+        ['Höhe der Elbphilharmonie in Metern', 110, 'm'],
+        ['Gesamtlänge der Grenzanlagen um West-Berlin in Kilometern', 155, 'km'],
+        ['Fläche Deutschlands in Quadratkilometern (Land und Wasser)', 357683, 'km²'],
+        ['Höhe des Kilimandscharo in Metern', 5895, 'm'],
+        ['Höhe des Fuji in Metern', 3776, 'm'],
+        ['Anzahl der Kantone der Schweiz', 26, ''],
+        ['Anzahl der Staaten in Afrika', 54, ''],
     ];
 }
 
