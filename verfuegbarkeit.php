@@ -1,17 +1,24 @@
 <?php
-// Version 1.1
+// Version 2.0
+// Verfügbarkeit: gemeinsame Terminumfrage für eine Gruppe. Unbekannte Umfragen antworten mit 404,
+// alle Umfrage-Seiten sind von Suchmaschinen ausgenommen, Formulare sind per CSRF-Token geschützt.
 date_default_timezone_set('Europe/Berlin');
 
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/seo_lib.php';
 
 $user = $_SESSION['discord_user'] ?? null;
 if (!$user) {
     header('Location: index.php');
     exit;
 }
-$me = $user['id'];
+$me = (string)$user['id'];
 $myName = $user['name'] ?? $user['username'];
+
+if (empty($_SESSION['av_csrf'])) {
+    $_SESSION['av_csrf'] = bin2hex(random_bytes(16));
+}
 
 function flash(string $text): void
 {
@@ -20,9 +27,25 @@ function flash(string $text): void
 
 function loadPoll(string $code): ?array
 {
+    if ($code === '') {
+        return null;
+    }
     $s = db()->prepare('SELECT * FROM kr_av_polls WHERE code = ?');
     $s->execute([$code]);
     return $s->fetch() ?: null;
+}
+
+// Alle Tage von $start bis $end (jeweils einschließlich) als Y-m-d
+function tageZwischen(string $start, string $end): array
+{
+    $out = [];
+    $x = new DateTime($start);
+    $ende = new DateTime($end);
+    while ($x <= $ende) {
+        $out[] = $x->format('Y-m-d');
+        $x->modify('+1 day');
+    }
+    return $out;
 }
 
 // Eine Auswahl aus Tag und Uhrzeit in ein Datum umwandeln. 24:00 ist der Beginn des Folgetags.
@@ -51,101 +74,6 @@ function dayLabel(string $day): string
     $wd = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][(int)date('w', strtotime($day))];
     return $wd . ' ' . date('d.m.', strtotime($day));
 }
-
-$msg = $_SESSION['av_flash'] ?? '';
-unset($_SESSION['av_flash']);
-
-$code = strtoupper(trim($_GET['p'] ?? $_POST['p'] ?? ''));
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $action = $_POST['action'] ?? '';
-
-    if ($action === 'create_poll') {
-        $title = trim($_POST['title'] ?? '');
-        $sd = DateTime::createFromFormat('Y-m-d', $_POST['start'] ?? '');
-        $ed = DateTime::createFromFormat('Y-m-d', $_POST['end'] ?? '');
-
-        if ($title === '' || mb_strlen($title) > 80) {
-            flash('Titel: 1 bis 80 Zeichen.');
-        } elseif (!$sd || !$ed || $ed < $sd) {
-            flash('Bitte einen gültigen Zeitraum angeben.');
-        } elseif ($sd->diff($ed)->days > 30) {
-            flash('Der Zeitraum darf höchstens 31 Tage lang sein.');
-        } else {
-            $newCode = strtoupper(bin2hex(random_bytes(3)));
-            db()->prepare('INSERT INTO kr_av_polls (code, title, start_date, end_date, owner_id) VALUES (?, ?, ?, ?, ?)')
-                ->execute([$newCode, $title, $sd->format('Y-m-d'), $ed->format('Y-m-d'), $me]);
-            header('Location: verfuegbarkeit.php?p=' . $newCode);
-            exit;
-        }
-    }
-
-    elseif ($action === 'join') {
-        $c = strtoupper(trim($_POST['code'] ?? ''));
-        if (loadPoll($c)) {
-            header('Location: verfuegbarkeit.php?p=' . $c);
-            exit;
-        }
-        flash('Umfrage nicht gefunden.');
-    }
-
-    elseif ($action === 'add_entry') {
-        $poll = loadPoll($code);
-        $times = timeOptions();
-
-        $fromDay = $_POST['from_day'] ?? '';
-        $fromTime = $_POST['from_time'] ?? '';
-        $toDay = $_POST['to_day'] ?? '';
-        $toTime = $_POST['to_time'] ?? '';
-        $status = ($_POST['status'] ?? '') === 'yes' ? 1 : 0;
-
-        // Alle erlaubten Tage der Umfrage
-        $allowedDays = [];
-        if ($poll) {
-            $x = new DateTime($poll['start_date']);
-            $end = new DateTime($poll['end_date']);
-            while ($x <= $end) {
-                $allowedDays[] = $x->format('Y-m-d');
-                $x->modify('+1 day');
-            }
-        }
-
-        $from = slotToDateTime($fromDay, $fromTime);
-        $to = slotToDateTime($toDay, $toTime);
-
-        if (!$poll) {
-            flash('Umfrage nicht gefunden.');
-        } elseif (!in_array($fromDay, $allowedDays, true) || !in_array($toDay, $allowedDays, true)
-            || !in_array($fromTime, $times, true) || !in_array($toTime, $times, true)) {
-            flash('Bitte Tag und Uhrzeit aus der Auswahl wählen.');
-        } elseif (!$from || !$to || $to <= $from) {
-            flash('Das Ende muss nach dem Anfang liegen.');
-        } elseif ($fromTime === '24:00') {
-            flash('Der Anfang kann nicht 24:00 Uhr sein.');
-        } else {
-            db()->prepare('INSERT INTO kr_av_entries (poll_id, user_id, username, from_dt, to_dt, status) VALUES (?, ?, ?, ?, ?, ?)')
-                ->execute([$poll['id'], $me, $myName, $from->format('Y-m-d H:i:s'), $to->format('Y-m-d H:i:s'), $status]);
-        }
-    }
-
-    elseif ($action === 'delete_entry') {
-        $poll = loadPoll($code);
-        if ($poll) {
-            $eid = (int)($_POST['entry_id'] ?? 0);
-            if ($poll['owner_id'] === $me) {
-                db()->prepare('DELETE FROM kr_av_entries WHERE id = ? AND poll_id = ?')->execute([$eid, $poll['id']]);
-            } else {
-                db()->prepare('DELETE FROM kr_av_entries WHERE id = ? AND poll_id = ? AND user_id = ?')
-                    ->execute([$eid, $poll['id'], $me]);
-            }
-        }
-    }
-
-    header('Location: verfuegbarkeit.php' . ($code ? '?p=' . $code : ''));
-    exit;
-}
-
-// ---------- Auswertung ----------
 
 // Status eines Tages für eine Person: yes, yes_part, no, no_part, mixed oder none
 function dayStatus(array $entries, string $day): string
@@ -179,19 +107,102 @@ const SYMBOLS = [
     'yes' => '✓', 'yes_part' => '✓ teils', 'no' => '✗', 'no_part' => '✗ teils', 'mixed' => '~', 'none' => '–',
 ];
 
-$poll = $code ? loadPoll($code) : null;
+// ---------- Aktionen (nur POST) ----------
+
+$code = strtoupper(trim($_GET['p'] ?? $_POST['p'] ?? ''));
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $action = $_POST['action'] ?? '';
+
+    if (!hash_equals($_SESSION['av_csrf'], (string)($_POST['csrf'] ?? ''))) {
+        flash('Die Sitzung ist abgelaufen. Bitte die Seite neu laden und noch einmal versuchen.');
+    } elseif ($action === 'create_poll') {
+        $title = trim($_POST['title'] ?? '');
+        $sd = DateTime::createFromFormat('Y-m-d', $_POST['start'] ?? '');
+        $ed = DateTime::createFromFormat('Y-m-d', $_POST['end'] ?? '');
+
+        if ($title === '' || mb_strlen($title) > 80) {
+            flash('Titel: 1 bis 80 Zeichen.');
+        } elseif (!$sd || !$ed || $ed < $sd) {
+            flash('Bitte einen gültigen Zeitraum angeben.');
+        } elseif ($sd->diff($ed)->days > 30) {
+            flash('Der Zeitraum darf höchstens 31 Tage lang sein.');
+        } else {
+            $newCode = strtoupper(bin2hex(random_bytes(3)));
+            db()->prepare('INSERT INTO kr_av_polls (code, title, start_date, end_date, owner_id) VALUES (?, ?, ?, ?, ?)')
+                ->execute([$newCode, $title, $sd->format('Y-m-d'), $ed->format('Y-m-d'), $me]);
+            header('Location: verfuegbarkeit.php?p=' . $newCode);
+            exit;
+        }
+    } elseif ($action === 'join') {
+        $c = strtoupper(trim($_POST['code'] ?? ''));
+        if (loadPoll($c)) {
+            header('Location: verfuegbarkeit.php?p=' . $c);
+            exit;
+        }
+        flash('Umfrage nicht gefunden. Bitte den Code noch einmal prüfen.');
+    } elseif ($action === 'add_entry') {
+        $poll = loadPoll($code);
+        $times = timeOptions();
+
+        $fromDay = $_POST['from_day'] ?? '';
+        $fromTime = $_POST['from_time'] ?? '';
+        $toDay = $_POST['to_day'] ?? '';
+        $toTime = $_POST['to_time'] ?? '';
+        $status = ($_POST['status'] ?? '') === 'yes' ? 1 : 0;
+
+        $allowedDays = $poll ? tageZwischen($poll['start_date'], $poll['end_date']) : [];
+        $from = slotToDateTime($fromDay, $fromTime);
+        $to = slotToDateTime($toDay, $toTime);
+
+        if (!$poll) {
+            flash('Umfrage nicht gefunden.');
+        } elseif (!in_array($fromDay, $allowedDays, true) || !in_array($toDay, $allowedDays, true)
+            || !in_array($fromTime, $times, true) || !in_array($toTime, $times, true)) {
+            flash('Bitte Tag und Uhrzeit aus der Auswahl wählen.');
+        } elseif ($fromTime === '24:00') {
+            flash('Der Anfang kann nicht 24:00 Uhr sein.');
+        } elseif (!$from || !$to || $to <= $from) {
+            flash('Das Ende muss nach dem Anfang liegen.');
+        } else {
+            db()->prepare('INSERT INTO kr_av_entries (poll_id, user_id, username, from_dt, to_dt, status) VALUES (?, ?, ?, ?, ?, ?)')
+                ->execute([$poll['id'], $me, $myName, $from->format('Y-m-d H:i:s'), $to->format('Y-m-d H:i:s'), $status]);
+        }
+    } elseif ($action === 'delete_entry') {
+        $poll = loadPoll($code);
+        if ($poll) {
+            $eid = (int)($_POST['entry_id'] ?? 0);
+            if ((string)$poll['owner_id'] === $me) {
+                db()->prepare('DELETE FROM kr_av_entries WHERE id = ? AND poll_id = ?')->execute([$eid, $poll['id']]);
+            } else {
+                db()->prepare('DELETE FROM kr_av_entries WHERE id = ? AND poll_id = ? AND user_id = ?')
+                    ->execute([$eid, $poll['id'], $me]);
+            }
+        }
+    }
+
+    header('Location: verfuegbarkeit.php' . ($code !== '' ? '?p=' . urlencode($code) : ''));
+    exit;
+}
+
+// ---------- Anzeige (GET) ----------
+
+$msg = $_SESSION['av_flash'] ?? '';
+unset($_SESSION['av_flash']);
+
+$poll = loadPoll($code);
 $entries = [];
 $days = [];
 if ($poll) {
     $s = db()->prepare('SELECT * FROM kr_av_entries WHERE poll_id = ? ORDER BY username, from_dt');
     $s->execute([$poll['id']]);
     $entries = $s->fetchAll();
-
-    $x = new DateTime($poll['start_date']);
-    $end = new DateTime($poll['end_date']);
-    while ($x <= $end) {
-        $days[] = $x->format('Y-m-d');
-        $x->modify('+1 day');
+    $days = tageZwischen($poll['start_date'], $poll['end_date']);
+} elseif ($code !== '') {
+    // Unbekannter Code: echter 404-Status statt einer Seite mit 200
+    http_response_code(404);
+    if ($msg === '') {
+        $msg = 'Diese Umfrage gibt es nicht (mehr). Bitte den Code prüfen oder eine neue Umfrage anlegen.';
     }
 }
 
@@ -204,14 +215,17 @@ foreach ($entries as $en) {
 }
 
 $times = timeOptions();
+$csrf = htmlspecialchars($_SESSION['av_csrf'], ENT_QUOTES, 'UTF-8');
+$shareUrl = KS_BASE_URL . '/verfuegbarkeit.php?p=' . urlencode((string)($poll['code'] ?? ''));
 ?>
 <!DOCTYPE html>
 <html lang="de">
 <head>
     <meta charset="UTF-8">
+    <meta name="robots" content="noindex, nofollow">
     <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Verfügbarkeit – <?= APP_NAME ?></title>
+    <title>Verfügbarkeit – <?= htmlspecialchars(defined('APP_NAME') ? APP_NAME : 'KittysQuiz') ?></title>
     <style>
         body { font-family: system-ui, sans-serif; background: #1f1438; color: #f5f0ff; margin: 0; padding: 24px; }
         a { color: #7fe7d9; }
@@ -223,9 +237,12 @@ $times = timeOptions();
         label { display: block; margin-top: 12px; font-size: 14px; }
         button { margin-top: 12px; padding: 10px 16px; border: none; border-radius: 8px; background: #3ddbc4; color: #1f1438; font-weight: bold; cursor: pointer; }
         button.danger { background: #ff3b5c; color: #fff; padding: 6px 10px; font-size: 13px; margin: 0; }
+        button.copy { margin-top: 0; }
         .msg { color: #7fe7d9; font-weight: bold; }
+        .msg.fehler { color: #ffb3c0; }
         .muted { opacity: .65; font-size: 14px; }
-        .share { word-break: break-all; background: rgba(0,0,0,.25); padding: 10px; border-radius: 8px; }
+        .share { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .share input { flex: 1; min-width: 200px; font-size: 13px; }
 
         .grid { overflow-x: auto; border-radius: 12px; }
         table { border-collapse: collapse; background: rgba(255,255,255,.04); }
@@ -257,13 +274,14 @@ $times = timeOptions();
     <p><a href="lobby.php">← Lobby</a></p>
     <h1>Verfügbarkeit</h1>
 
-    <?php if ($msg): ?><p class="msg"><?= htmlspecialchars($msg) ?></p><?php endif; ?>
+    <?php if ($msg): ?><p class="msg<?= $code !== '' && !$poll ? ' fehler' : '' ?>"><?= htmlspecialchars($msg) ?></p><?php endif; ?>
 
     <?php if (!$poll): ?>
         <div class="panel">
             <h2>Neue Umfrage</h2>
             <form method="post">
                 <input type="hidden" name="action" value="create_poll">
+                <input type="hidden" name="csrf" value="<?= $csrf ?>">
                 <label>Titel
                     <input type="text" name="title" maxlength="80" placeholder="z. B. Spieleabend im Dezember" required>
                 </label>
@@ -283,6 +301,7 @@ $times = timeOptions();
             <h2>Umfrage beitreten</h2>
             <form method="post">
                 <input type="hidden" name="action" value="join">
+                <input type="hidden" name="csrf" value="<?= $csrf ?>">
                 <label>Code
                     <input type="text" name="code" maxlength="8" placeholder="Code eingeben" required>
                 </label>
@@ -294,7 +313,11 @@ $times = timeOptions();
             <h2><?= htmlspecialchars($poll['title']) ?></h2>
             <p class="muted">Zeitraum: <?= htmlspecialchars(date('d.m.Y', strtotime($poll['start_date']))) ?> bis <?= htmlspecialchars(date('d.m.Y', strtotime($poll['end_date']))) ?></p>
             <p class="muted">Link zum Teilen:</p>
-            <div class="share">verfuegbarkeit.php?p=<?= htmlspecialchars($poll['code']) ?></div>
+            <div class="share">
+                <input type="text" id="shareUrl" readonly value="<?= htmlspecialchars($shareUrl) ?>" onclick="this.select()">
+                <button type="button" class="copy" onclick="avKopieren()">Link kopieren</button>
+                <span class="muted" id="avKopiert"></span>
+            </div>
         </div>
 
         <div class="panel">
@@ -348,6 +371,7 @@ $times = timeOptions();
             <form method="post">
                 <input type="hidden" name="action" value="add_entry">
                 <input type="hidden" name="p" value="<?= htmlspecialchars($poll['code']) ?>">
+                <input type="hidden" name="csrf" value="<?= $csrf ?>">
 
                 <label>Von</label>
                 <div class="slot">
@@ -393,7 +417,7 @@ $times = timeOptions();
                 <p class="muted">Noch keine Einträge.</p>
             <?php endif; ?>
             <?php foreach ($entries as $en):
-                $canDelete = $en['user_id'] === $me || $poll['owner_id'] === $me; ?>
+                $canDelete = (string)$en['user_id'] === $me || (string)$poll['owner_id'] === $me; ?>
                 <div class="entry">
                     <div>
                         <strong><?= htmlspecialchars($en['username']) ?></strong>
@@ -404,6 +428,7 @@ $times = timeOptions();
                         <form method="post" onsubmit="return confirm('Eintrag löschen?')">
                             <input type="hidden" name="action" value="delete_entry">
                             <input type="hidden" name="p" value="<?= htmlspecialchars($poll['code']) ?>">
+                            <input type="hidden" name="csrf" value="<?= $csrf ?>">
                             <input type="hidden" name="entry_id" value="<?= (int)$en['id'] ?>">
                             <button class="danger" type="submit">Löschen</button>
                         </form>
@@ -414,6 +439,20 @@ $times = timeOptions();
 
         <p><a href="verfuegbarkeit.php">← Andere Umfrage öffnen oder neue erstellen</a></p>
     <?php endif; ?>
+
+    <script>
+        function avKopieren() {
+            const feld = document.getElementById('shareUrl');
+            const hinweis = document.getElementById('avKopiert');
+            const ok = () => { hinweis.textContent = 'Kopiert!'; };
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(feld.value).then(ok, () => { feld.select(); document.execCommand('copy'); ok(); });
+            } else {
+                feld.select();
+                document.execCommand('copy');
+                ok();
+            }
+        }
+    </script>
 </body>
 </html>
-<!-- Version 1.1 -->
