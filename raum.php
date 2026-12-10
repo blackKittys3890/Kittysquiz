@@ -1,8 +1,9 @@
 <?php
-// Version 4.1
+// Version 4.2
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/rate_lib.php';
+require_once __DIR__ . "/seo_lib.php";
 
 $user = $_SESSION['discord_user'] ?? null;
 if (!$user) {
@@ -19,7 +20,7 @@ if ($code !== '' && !rate_hit('raum:ip:' . rate_ip(), 300, 600)) {
 $stmt = db()->prepare('SELECT id FROM kr_rooms WHERE code = ?');
 $stmt->execute([$code]);
 if (!$stmt->fetch()) {
-    die('Raum nicht gefunden. <a href="lobby.php">Zurück</a>');
+    ks_not_found('Raum nicht gefunden. <a href="lobby.php">Zurück</a>');
 }
 
 // Direkt aufs Spielfeld, dort wird der Spieler eingetragen

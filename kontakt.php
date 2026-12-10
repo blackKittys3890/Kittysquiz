@@ -1,5 +1,5 @@
 <?php
-// Version 1.1
+// Version 1.2
 // Kontaktformular (zweite Kontaktmöglichkeit neben der E-Mail).
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/invite/mail_helper.php';
@@ -24,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 ?>
 <!DOCTYPE html>
 <html lang="de">
-<head>
+<head><?php require_once __DIR__ . "/seo_lib.php"; ks_seo_head(); ?>
     <meta charset="UTF-8">
     <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">

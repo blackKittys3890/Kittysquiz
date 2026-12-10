@@ -4,6 +4,7 @@
 ini_set('display_errors', '0');
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . "/seo_lib.php";
 
 const RT_COLORS = ['#3b82ff', '#ef4444', '#22c55e', '#f59e0b', '#a855f7', '#14b8a6', '#ec4899', '#84cc16'];
 
@@ -15,7 +16,7 @@ $code = strtoupper(trim((string)($_REQUEST['code'] ?? '')));
 $room = db()->prepare('SELECT id, host_id FROM kr_rooms WHERE code = ?');
 $room->execute([$code]);
 $room = $room->fetch();
-if (!$room) exit('Raum nicht gefunden.');
+if (!$room) ks_not_found('Raum nicht gefunden.');
 if ((string)$room['host_id'] !== $me) { http_response_code(403); exit('Nur die Host-Lehrkraft kann Zufalls-Teams bilden.'); }
 $rid = (int)$room['id'];
 $hostId = (string)$room['host_id'];

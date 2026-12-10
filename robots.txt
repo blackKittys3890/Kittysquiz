@@ -1,4 +1,4 @@
-# Version 1.0
+# Version 1.1
 # KI-Crawler und KI-Trainingsbots: kein Zugriff auf KittysQuiz.
 # Suchmaschinen (Google, Bing usw.) bleiben erlaubt.
 
@@ -35,4 +35,6 @@ Disallow: /modes/
 Disallow: /profile/
 Disallow: /passwort/
 Disallow: /loeschung/
-# Version 1.0
+# Version 1.1
+
+Sitemap: https://kittysquiz.app/sitemap.xml

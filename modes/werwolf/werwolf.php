@@ -25,7 +25,7 @@ $code = strtoupper($_GET['code'] ?? $_POST['code'] ?? '');
 $st = db()->prepare('SELECT id, code, host_id, mode FROM kr_rooms WHERE code = ?');
 $st->execute([$code]);
 $room = $st->fetch();
-if (!$room) die('Raum nicht gefunden. <a href="/lobby.php">Zurück</a>');
+if (!$room) { require_once __DIR__ . '/../../seo_lib.php'; ks_not_found('Raum nicht gefunden. <a href="/lobby.php">Zurück</a>'); }
 $isHost = (string)$room['host_id'] === (string)$user['id'];
 $roomId = (int)$room['id'];
 $currentMode = $room['mode'] ?? 'points';

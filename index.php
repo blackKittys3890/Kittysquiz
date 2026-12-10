@@ -1,5 +1,5 @@
 <?php
-// Version 1.31
+// Version 1.32
 // Immer über /index.php aufrufen: das Vector-Widget schickt die Adresse der aktuellen Seite zurück
 if (parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) === '/') {
     $q = $_SERVER['QUERY_STRING'] ?? '';
@@ -97,7 +97,7 @@ unset($_SESSION['login_error']);
 ?>
 <!DOCTYPE html>
 <html lang="<?= kr_lang() ?>">
-<head>
+<head><?php require_once __DIR__ . "/seo_lib.php"; ks_seo_head(); ?>
     <meta charset="UTF-8">
     <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
