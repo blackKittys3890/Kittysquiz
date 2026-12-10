@@ -1,5 +1,5 @@
 <?php
-// Version 1.3
+// Version 1.4
 // Werwolf: Spielseite. Rollen, Nacht- und Tagphasen, Abstimmung. Die Spielstand-Daten kommen aus ww_state.php.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
@@ -399,6 +399,7 @@ db()->prepare('
     <script>(function(){try{var c=new URLSearchParams(location.search).get('code');if(c)localStorage.setItem('kr_last_room',JSON.stringify({code:c.toUpperCase(),t:Date.now()}));}catch(e){}})();</script>
     <script src="/js/bigtext.js"></script>
     <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
+<?php require_once dirname(__DIR__) . '/mode_redirect.php'; echo mode_redirect_script('werwolf'); ?>
 </body>
 </html>
 <!-- Version 1.0 -->

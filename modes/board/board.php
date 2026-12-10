@@ -1,4 +1,4 @@
-<?php require_once __DIR__ . '/board_setup.php'; require_once __DIR__ . '/../../i18n.php'; // Version 8.50 ?>
+<?php require_once __DIR__ . '/board_setup.php'; require_once __DIR__ . '/../../i18n.php'; // Version 8.51 ?>
 <!DOCTYPE html>
 <html lang="<?= kr_lang() ?>">
 <head>
@@ -166,6 +166,7 @@ const GAST_LINK = <?= json_encode($gastLink) ?>;
     </script>
 <script src="/js/bigtext.js"></script>
 <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
+<?php require_once dirname(__DIR__) . '/mode_redirect.php'; echo mode_redirect_script('points'); ?>
 </body>
 </html>
 <!-- Version 8.47 -->
