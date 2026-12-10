@@ -1,5 +1,5 @@
 <?php
-// Version 1.5
+// Version 1.6
 ?>
 <!DOCTYPE html>
 <html lang="de">
@@ -44,6 +44,12 @@
             Vollständigkeit und Aktualität der Inhalte übernehme ich keine Gewähr.
         </p>
 
+        <h2>Bildnachweis</h2>
+        <p>
+            Die Spielmodus-Bilder und die eigenen Abzeichen wurden mit dem KI-Bildgenerator Google Gemini erstellt und anschließend bearbeitet.
+            Markenlogos von Anbietern wie Discord, Google, Steam oder GitHub sind davon nicht betroffen.
+        </p>
+
         <h2>Haftung für Links</h2>
         <p>
             Diese Seite kann Links zu externen Websites enthalten, auf deren Inhalte ich keinen Einfluss habe.
@@ -52,4 +58,4 @@
     </div>
 </body>
 </html>
-<!-- Version 1.4 -->
+<!-- Version 1.6 -->
