@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Schätz-Imposter: Tabellen, Fragenpool und Spiellogik.
 
 function sch_q(string $sql, array $p = []): PDOStatement {
@@ -83,6 +83,12 @@ function sch_fragen(): array {
         ['Anzahl der Monate mit 31 Tagen', 7, ''],
         ['Anzahl der Vereine in der Fußball-Bundesliga', 18, ''],
         ['Maximale Länge eines Fußballspielfelds in Metern', 105, 'm'],
+        ['Höhe des Berliner Fernsehturms in Metern', 368, 'm'],
+        ['Gesamtlänge der Golden Gate Bridge in Metern (mit Zufahrten)', 2737, 'm'],
+        ['Höhe der Freiheitsstatue ohne Sockel in Metern', 46, 'm'],
+        ['Höhe des Empire State Building mit Antenne in Metern', 443, 'm'],
+        ['Durchmesser der Sonne in Kilometern (gerundet)', 1392700, 'km'],
+        ['Länge der Elbe in Kilometern', 1094, 'km'],
     ];
 }
 

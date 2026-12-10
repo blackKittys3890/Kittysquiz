@@ -58,6 +58,15 @@ function emo_begriffe(): array {
         'Achterbahn', 'Leuchtturm', 'Urlaub', 'Hochzeit', 'Handy', 'Computer', 'Kopfhörer', 'Zahnbürste',
         'Schnee', 'Gewitter', 'Hitze', 'Müdigkeit', 'Verschlafen', 'Lachen', 'Wecker', 'Kochen',
         'Schwimmbad', 'Campingzelt', 'Lagerfeuer', 'Taschenlampe', 'Rucksack', 'Schlüssel', 'Brille',
+        'Ananas', 'Tomate', 'Zitrone', 'Melone', 'Brokkoli', 'Käse', 'Honig', 'Nudeln', 'Suppe', 'Keks',
+        'Muffin', 'Donut', 'Waffel', 'Eule', 'Frosch', 'Affe', 'Löwe', 'Tiger', 'Pferd', 'Kuh', 'Schwein',
+        'Huhn', 'Ente', 'Hase', 'Maus', 'Ameise', 'Spinne', 'Qualle', 'Oktopus', 'Wal', 'Haifisch',
+        'Seestern', 'Kaktus', 'Palme', 'Pilz', 'Rose', 'Tulpe', 'Sonnenblume', 'Insel', 'Eisenbahn',
+        'Hubschrauber', 'Rakete', 'Fallschirm', 'Luftballon', 'Bett', 'Sofa', 'Badewanne', 'Kühlschrank',
+        'Herd', 'Besen', 'Glühbirne', 'Schere', 'Hammer', 'Radiergummi', 'Buch', 'Zeitung', 'Briefkasten',
+        'Telefon', 'Kamera', 'Lupe', 'Kerze', 'Sanduhr', 'Kompass', 'Landkarte', 'Flagge', 'Krone', 'Schatz',
+        'Diamant', 'Münze', 'Geschenk', 'Konfetti', 'Feuerwerk', 'Tasse', 'Teller', 'Gabel', 'Schuh', 'Mütze',
+        'Regenmantel', 'Sonnenbrille', 'Kleid', 'Socke', 'Schnecke', 'Igel',
     ];
 }
 
