@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // 2 Wahrheiten, 1 Lüge: Tabellen und Hilfsfunktionen.
 
 function zwl_q(string $sql, array $p = []): PDOStatement {
@@ -45,14 +45,14 @@ function zwl_schema(): void {
     $fertig = true;
 }
 
-// Spieler, die gerade aktiv sind (Anwesenheit der letzten 60 Sekunden)
+// Spieler, die gerade aktiv sind (Anwesenheit der letzten 60 Sekunden), Bots immer dabei
 function zwl_spieler(int $roomId): array {
     return zwl_q("SELECT discord_id, username FROM kr_room_players
-        WHERE room_id = ? AND last_seen > NOW() - INTERVAL 60 SECOND
+        WHERE room_id = ? AND (discord_id LIKE 'bot\\_%' OR last_seen > NOW() - INTERVAL 60 SECOND)
         ORDER BY username", [$roomId])->fetchAll();
 }
 
-// Bots (Dev-Modus) geben keine Aussagen ab und stimmen nicht ab
+// Bots sind echte Mitspieler: sie geben Aussagen ab, erzählen und stimmen zufällig
 function zwl_ist_bot(string $discordId): bool {
     return str_starts_with($discordId, 'bot_');
 }

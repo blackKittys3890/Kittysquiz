@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Wer würde eher…?: Tabellen, Fragenpool und Hilfsfunktionen.
 
 function we_q(string $sql, array $p = []): PDOStatement {
@@ -86,14 +86,34 @@ function we_fragen(): array {
     ];
 }
 
-// Spieler, die gerade aktiv sind (Anwesenheit der letzten 60 Sekunden)
+// Spieler, die gerade aktiv sind (Anwesenheit der letzten 60 Sekunden), Bots immer dabei
 function we_spieler(int $roomId): array {
     return we_q("SELECT discord_id, username FROM kr_room_players
-        WHERE room_id = ? AND last_seen > NOW() - INTERVAL 60 SECOND
+        WHERE room_id = ? AND (discord_id LIKE 'bot\\_%' OR last_seen > NOW() - INTERVAL 60 SECOND)
         ORDER BY username", [$roomId])->fetchAll();
 }
 
-// Bots (Dev-Modus) zählen nicht als Abstimmende, sie dürfen aber Ziel sein
+// Bots sind echte Mitspieler: sie stimmen zufällig ab
 function we_ist_bot(string $discordId): bool {
     return str_starts_with($discordId, 'bot_');
+}
+
+// Bots stimmen mit einer Wahrscheinlichkeit pro Aufruf ab; alle Stimmen da: automatisch auswerten
+function we_bots_tick(int $roomId, array $aktivIds): void {
+    $g = we_q('SELECT phase, runde FROM kr_we_game WHERE room_id = ?', [$roomId])->fetch();
+    if (!$g || $g['phase'] !== 'abstimmung') return;
+    $runde = (int)$g['runde'];
+    $gewaehlt = array_map(fn($s) => (string)$s['waehler'], we_q('SELECT waehler FROM kr_we_stimmen WHERE room_id = ? AND runde = ?', [$roomId, $runde])->fetchAll());
+    foreach ($aktivIds as $id) {
+        if (!we_ist_bot($id) || in_array($id, $gewaehlt, true) || random_int(1, 3) !== 1) continue;
+        $andere = array_values(array_diff($aktivIds, [$id]));
+        if (!$andere) continue;
+        $ziel = $andere[random_int(0, count($andere) - 1)];
+        we_q('INSERT INTO kr_we_stimmen (room_id, runde, waehler, ziel) VALUES (?, ?, ?, ?)
+              ON DUPLICATE KEY UPDATE ziel = VALUES(ziel)', [$roomId, $runde, $id, $ziel]);
+    }
+    $abgestimmt = count(array_intersect($aktivIds, array_map(fn($s) => (string)$s['waehler'], we_q('SELECT waehler FROM kr_we_stimmen WHERE room_id = ? AND runde = ?', [$roomId, $runde])->fetchAll())));
+    if ($aktivIds && $abgestimmt >= count($aktivIds)) {
+        we_q("UPDATE kr_we_game SET phase = 'auswertung' WHERE room_id = ? AND phase = 'abstimmung'", [$roomId]);
+    }
 }

@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // 2 Wahrheiten, 1 Lüge: Schnittstelle für Eingabe, Vorstellen, Abstimmen und Auswertung.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
@@ -18,6 +18,43 @@ function zwl_fail(int $status, string $error): void {
 function zwl_ok(array $d = []): void {
     echo json_encode(['ok' => true] + $d, JSON_UNESCAPED_UNICODE);
     exit;
+}
+
+// Bot-Aussagen für den Erzähler-Fall, zufällig gemischt
+const ZWL_BOT_AUSSAGEN = [
+    'Ich kann rückwärts pfeifen', 'Ich habe schon mal einen Hai gesehen', 'Ich esse Ananas auf Pizza',
+    'Ich war schon mal in Island', 'Ich kann zwei Lieder gleichzeitig singen', 'Ich habe einen Bruder',
+    'Ich mag Regen lieber als Sonne', 'Ich bin schon mal einen Marathon gelaufen', 'Ich habe noch nie ein Handy verloren',
+];
+
+// Bots spielen mit: Aussagen schreiben, als Erzähler öffnen, abstimmen; mit einer Wahrscheinlichkeit pro Aufruf
+function zwl_bots_tick(int $roomId, array $aktivIds): void {
+    $g = zwl_q('SELECT phase, runde, erzaehler FROM kr_zwl_game WHERE room_id = ?', [$roomId])->fetch();
+    if (!$g) return;
+    $phase = (string)$g['phase'];
+    $erzaehler = (string)$g['erzaehler'];
+    if ($phase === 'eingabe') {
+        $vorhanden = array_map(fn($e) => (string)$e['discord_id'], zwl_q('SELECT discord_id FROM kr_zwl_eingaben WHERE room_id = ?', [$roomId])->fetchAll());
+        foreach ($aktivIds as $id) {
+            if (!zwl_ist_bot($id) || in_array($id, $vorhanden, true) || random_int(1, 3) !== 1) continue;
+            $keys = array_rand(ZWL_BOT_AUSSAGEN, 3);
+            zwl_q('INSERT IGNORE INTO kr_zwl_eingaben (room_id, discord_id, a1, a2, a3, luege, gespielt) VALUES (?, ?, ?, ?, ?, ?, 0)',
+                [$roomId, $id, ZWL_BOT_AUSSAGEN[$keys[0]], ZWL_BOT_AUSSAGEN[$keys[1]], ZWL_BOT_AUSSAGEN[$keys[2]], random_int(1, 3)]);
+        }
+    } elseif ($phase === 'vorstellen' && zwl_ist_bot($erzaehler) && random_int(1, 3) === 1) {
+        zwl_q("UPDATE kr_zwl_game SET phase = 'abstimmung' WHERE room_id = ? AND phase = 'vorstellen'", [$roomId]);
+    } elseif ($phase === 'abstimmung') {
+        $runde = (int)$g['runde'];
+        $abstimmende = array_values(array_filter($aktivIds, fn($id) => $id !== $erzaehler));
+        $gewaehlt = array_map(fn($s) => (string)$s['waehler'], zwl_q('SELECT waehler FROM kr_zwl_stimmen WHERE room_id = ? AND runde = ?', [$roomId, $runde])->fetchAll());
+        foreach ($abstimmende as $id) {
+            if (!zwl_ist_bot($id) || in_array($id, $gewaehlt, true) || random_int(1, 3) !== 1) continue;
+            zwl_q('INSERT INTO kr_zwl_stimmen (room_id, runde, waehler, wahl) VALUES (?, ?, ?, ?)
+                   ON DUPLICATE KEY UPDATE wahl = VALUES(wahl)', [$roomId, $runde, $id, random_int(1, 3)]);
+        }
+        $gewaehlt = array_map(fn($s) => (string)$s['waehler'], zwl_q('SELECT waehler FROM kr_zwl_stimmen WHERE room_id = ? AND runde = ?', [$roomId, $runde])->fetchAll());
+        if ($abstimmende && count(array_intersect($abstimmende, $gewaehlt)) >= count($abstimmende)) zwl_auswerten($roomId);
+    }
 }
 
 // Wechselt von der Abstimmung zur Auswertung und verteilt die Punkte genau einmal
@@ -68,7 +105,9 @@ zwl_q('INSERT IGNORE INTO kr_zwl_game (room_id) VALUES (?)', [$roomId]);
 $g = zwl_q('SELECT * FROM kr_zwl_game WHERE room_id = ?', [$roomId])->fetch();
 $aktive = zwl_spieler($roomId);
 $aktivIds = array_map(fn($p) => (string)$p['discord_id'], $aktive);
-$abstimmende = array_values(array_filter($aktivIds, fn($id) => !zwl_ist_bot($id) && $id !== (string)$g['erzaehler']));
+zwl_bots_tick($roomId, $aktivIds);
+$g = zwl_q('SELECT * FROM kr_zwl_game WHERE room_id = ?', [$roomId])->fetch();
+$abstimmende = array_values(array_filter($aktivIds, fn($id) => $id !== (string)$g['erzaehler']));
 
 if ($aktion === 'submit') {
     if ($g['phase'] !== 'eingabe') zwl_fail(409, 'nicht_eingabe');

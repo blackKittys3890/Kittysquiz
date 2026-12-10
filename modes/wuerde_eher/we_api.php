@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Wer würde eher…?: Schnittstelle für Status, Start, Abstimmen und Auswerten.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
@@ -44,8 +44,9 @@ $g = we_q('SELECT * FROM kr_we_game WHERE room_id = ?', [$roomId])->fetch();
 $aktive = we_spieler($roomId);
 $aktivIds = array_map(fn($p) => (string)$p['discord_id'], $aktive);
 
-// Abstimmende: aktive Spieler ohne Bots
-$abstimmende = array_values(array_filter($aktivIds, fn($id) => !we_ist_bot($id)));
+// Abstimmende: alle aktiven Spieler, Bots eingeschlossen
+$abstimmende = $aktivIds;
+we_bots_tick($roomId, $aktivIds);
 
 if ($aktion === 'start') {
     if (!$isHost) we_fail(403, 'host_only');
