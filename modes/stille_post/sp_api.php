@@ -17,6 +17,7 @@ function sp_zustand(int $rid, string $me, bool $isHost): array {
     $runde = (int)$g['runde'];
     $n = (int)$g['n'];
     $s = (int)$g['schritt'];
+    $modus = sp_modus_von($rid);
 
     $namen = [];
     foreach (sp_q("SELECT ro.discord_id, COALESCE(p.username, ro.discord_id) AS name FROM kr_sp_spieler ro
@@ -38,7 +39,9 @@ function sp_zustand(int $rid, string $me, bool $isHost): array {
         'runde' => $runde,
         'schritt' => $s,
         'schritte' => $n,
-        'typ' => $phase === 'laufen' ? sp_typ($s) : null,
+        'typ' => $phase === 'laufen' ? sp_typ($s, $modus) : null,
+        'modus' => $modus,
+        'frame' => $phase === 'laufen' ? sp_frame($s, $modus) : null,
         'ende_ms' => (int)$g['ende_ms'],
         'now_ms' => sp_zeit_ms(),
         'isHost' => $isHost,
@@ -70,7 +73,7 @@ function sp_zustand(int $rid, string $me, bool $isHost): array {
                 $e = sp_q('SELECT autor, inhalt FROM kr_sp_eintraege WHERE room_id = ? AND runde = ? AND kette = ? AND schritt = ?',
                     [$rid, $runde, $c, $k])->fetch();
                 $schritte[] = [
-                    'typ' => sp_typ($k),
+                    'typ' => sp_typ($k, $modus),
                     'inhalt' => $e ? (string)$e['inhalt'] : '',
                     'autor' => $e ? ($namen[(string)$e['autor']] ?? '–') : '–',
                 ];
@@ -98,6 +101,15 @@ $action = (string)($_POST['action'] ?? $_GET['action'] ?? '');
 if ($action !== 'state' && $_SERVER['REQUEST_METHOD'] !== 'POST') sp_fehler('methode');
 
 switch ($action) {
+    case 'modus':
+        if (!$isHost) sp_fehler('nur_host');
+        $phase = (string)sp_q('SELECT phase FROM kr_sp_game WHERE room_id = ?', [$rid])->fetchColumn();
+        if (!in_array($phase, ['aus', 'ende'], true)) sp_fehler('running');
+        $m = (string)($_POST['modus'] ?? '');
+        if (!in_array($m, SP_MODI, true)) sp_fehler('modus');
+        sp_q('INSERT INTO kr_sp_einstellung (room_id, modus) VALUES (?, ?) ON DUPLICATE KEY UPDATE modus = VALUES(modus)', [$rid, $m]);
+        sp_out(['ok' => true]);
+
     case 'start':
         if (!$isHost) sp_fehler('nur_host');
         $phase = (string)sp_q('SELECT phase FROM kr_sp_game WHERE room_id = ?', [$rid])->fetchColumn();
@@ -116,7 +128,8 @@ switch ($action) {
             [$rid, $runde, $me])->fetchColumn();
         if ($pos === false) sp_fehler('nicht_dabei');
         $kette = (((int)$pos - $s) % $n + $n) % $n;
-        $typ = sp_typ($s);
+        $modus = sp_modus_von($rid);
+        $typ = sp_typ($s, $modus);
         $inhalt = (string)($_POST['inhalt'] ?? '');
         if ($typ === 'bild') {
             if (!str_starts_with($inhalt, 'data:image/png;base64,') || strlen($inhalt) > SP_MAX_BILD) sp_fehler('bild');

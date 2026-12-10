@@ -39,6 +39,10 @@ function sp_schema(): void {
         inhalt MEDIUMTEXT NOT NULL,
         PRIMARY KEY (room_id, runde, kette, schritt)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    db()->exec("CREATE TABLE IF NOT EXISTS kr_sp_einstellung (
+        room_id INT NOT NULL PRIMARY KEY,
+        modus VARCHAR(12) NOT NULL DEFAULT 'klassisch'
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     $fertig = true;
 }
 
@@ -53,10 +57,26 @@ function sp_woerter(): array {
     ];
 }
 
-// Typ des Schritts: 0 Wort, ungerade Zeichnen, gerade Beschreiben
-function sp_typ(int $schritt): string {
+// Modi: klassisch, daumenkino (drei Bilder pro Zeichenschritt), tinte (Bild nur kurz sichtbar)
+const SP_MODI = ['klassisch', 'daumenkino', 'tinte'];
+
+// Typ des Schritts. Klassisch: 0 Wort, ungerade Zeichnen, gerade Beschreiben.
+// Daumenkino: nach dem Wort je drei Bilder, dann eine Beschreibung.
+function sp_typ(int $schritt, string $modus = 'klassisch'): string {
     if ($schritt === 0) return 'wort';
+    if ($modus === 'daumenkino') return ((($schritt - 1) % 4) < 3) ? 'bild' : 'text';
     return $schritt % 2 === 1 ? 'bild' : 'text';
+}
+
+// Bildnummer innerhalb des Zeichenblocks (nur Daumenkino), sonst null
+function sp_frame(int $schritt, string $modus = 'klassisch'): ?int {
+    if ($modus !== 'daumenkino' || $schritt === 0) return null;
+    return sp_typ($schritt, $modus) === 'bild' ? (($schritt - 1) % 4) : null;
+}
+
+function sp_modus_von(int $roomId): string {
+    $m = sp_q('SELECT modus FROM kr_sp_einstellung WHERE room_id = ?', [$roomId])->fetchColumn();
+    return ($m !== false && in_array((string)$m, SP_MODI, true)) ? (string)$m : 'klassisch';
 }
 
 function sp_zeit_ms(): int {

@@ -1,6 +1,7 @@
 <?php
-// Version 1.0
-// Stille Post Extrem: Raum-Seite (Unter-Modus Klassisch). Ohne Code wird ein neuer Raum angelegt.
+// Version 1.1
+// Stille Post Extrem: Raum-Seite mit den Modi Klassisch, Daumenkino und Unsichtbare Tinte.
+// Ohne Code wird ein neuer Raum angelegt.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -65,11 +66,15 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
         .werkzeug { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
         .farbe { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #fff; cursor: pointer; padding: 0; }
         .farbe.aktiv { box-shadow: 0 0 0 3px #ffd166; }
-        #leinwand { width: 100%; background: #fff; border-radius: 10px; touch-action: none; display: block; aspect-ratio: 3 / 2; }
+        .bereich { position: relative; width: 100%; aspect-ratio: 3 / 2; background: #fff; border-radius: 10px; overflow: hidden; }
+        .bereich img, .bereich canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+        .bereich .vorlage { opacity: .35; pointer-events: none; }
+        .bereich canvas { touch-action: none; }
         .vorher { max-width: 100%; border-radius: 10px; background: #fff; display: block; }
+        .verborgen { width: 100%; aspect-ratio: 3 / 2; border-radius: 10px; background: #2c1a52; display: flex; align-items: center; justify-content: center; text-align: center; padding: 12px; box-sizing: border-box; }
         .kette { margin-bottom: 18px; }
         .schritt { padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
-        .schritt img { max-width: 100%; border-radius: 8px; margin-top: 4px; background: #fff; }
+        .schritt img, .trick { max-width: 100%; border-radius: 8px; margin-top: 4px; background: #fff; }
         .status { min-height: 1.2em; margin-top: 8px; }
     </style>
 </head>
@@ -91,7 +96,8 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
 
         <div class="karte" id="aufgabeKarte" style="display:none">
             <div class="hinweis" id="aufgabeHinweis" style="margin-bottom:8px"></div>
-            <img class="vorher" id="vorherBild" alt="" style="display:none">
+            <img class="vorher" id="vorherBild" alt="" style="display:none; margin-bottom:8px">
+            <div class="verborgen" id="verborgen" style="display:none"><?= t('sp.tinte_verborgen') ?></div>
             <div id="vorherText" class="titel" style="display:none; text-align:center"></div>
 
             <div id="textEingabe" style="display:none">
@@ -112,7 +118,10 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
                     <button class="btn" type="button" id="rueckgaengig"><?= t('sp.rueckgaengig') ?></button>
                     <button class="btn" type="button" id="loeschen"><?= t('sp.loeschen') ?></button>
                 </div>
-                <canvas id="leinwand" width="600" height="400"></canvas>
+                <div class="bereich">
+                    <img class="vorlage" id="onion" alt="" style="display:none">
+                    <canvas id="leinwand" width="600" height="400"></canvas>
+                </div>
             </div>
 
             <button class="btn gross" id="abgebenBtn" type="button"><?= t('sp.abgeben') ?></button>
@@ -125,6 +134,13 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
         </div>
 
         <div class="karte" id="hostKarte" style="display:<?= $isHost ? '' : 'none' ?>">
+            <div class="titel"><?= t('sp.modus_titel') ?></div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px">
+                <button class="btn" type="button" data-modus="klassisch"><?= t('sp.modus_klassisch') ?></button>
+                <button class="btn" type="button" data-modus="daumenkino"><?= t('sp.modus_daumenkino') ?></button>
+                <button class="btn" type="button" data-modus="tinte"><?= t('sp.modus_tinte') ?></button>
+            </div>
+            <div class="hinweis" id="modusText" style="margin-bottom:10px"></div>
             <button class="btn" id="startBtn" type="button"></button>
             <div class="status" id="hostStatus"></div>
         </div>
@@ -139,24 +155,27 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
         const $ = (id) => document.getElementById(id);
         const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const MAX_BILD = 400000;
+        const TINTE_SEK = 5;
         let S = null;
         let offset = 0;
         let busy = false;
         let gebautSchritt = -1;
+        let schrittStart = 0;
         let eigeneFarbe = '#111111';
         let stiftGroesse = 8;
         let radierer = false;
         let zeichnet = false;
         let letzterPunkt = null;
         let undoStapel = [];
+        let endeKey = null;
+        let trickTimer = null;
         const leinwand = $('leinwand');
         const ctx = leinwand.getContext('2d');
 
-        function leinwandLeeren() {
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, leinwand.width, leinwand.height);
+        function leeren() {
+            ctx.clearRect(0, 0, leinwand.width, leinwand.height);
+            undoStapel = [];
         }
-        leinwandLeeren();
 
         function punkt(ev) {
             const r = leinwand.getBoundingClientRect();
@@ -173,14 +192,21 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
         leinwand.addEventListener('pointermove', (ev) => {
             if (!zeichnet) return;
             const p = punkt(ev);
+            ctx.save();
             ctx.lineCap = 'round';
             ctx.lineJoin = 'round';
             ctx.lineWidth = stiftGroesse;
-            ctx.strokeStyle = radierer ? '#ffffff' : eigeneFarbe;
+            if (radierer) {
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.strokeStyle = '#000';
+            } else {
+                ctx.strokeStyle = eigeneFarbe;
+            }
             ctx.beginPath();
             ctx.moveTo(letzterPunkt.x, letzterPunkt.y);
             ctx.lineTo(p.x, p.y);
             ctx.stroke();
+            ctx.restore();
             letzterPunkt = p;
         });
         const beenden = () => { zeichnet = false; };
@@ -193,21 +219,25 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
             document.querySelectorAll('[data-farbe]').forEach((x) => x.classList.toggle('aktiv', x === b));
             $('radierer').classList.remove('aktiv');
         }));
-        document.querySelectorAll('[data-stift]').forEach((b) => b.addEventListener('click', () => {
-            stiftGroesse = Number(b.dataset.stift);
-        }));
-        $('radierer').addEventListener('click', () => {
-            radierer = !radierer;
-            $('radierer').classList.toggle('aktiv', radierer);
-        });
-        $('rueckgaengig').addEventListener('click', () => {
-            const bild = undoStapel.pop();
-            if (bild) ctx.putImageData(bild, 0, 0);
-        });
+        document.querySelectorAll('[data-stift]').forEach((b) => b.addEventListener('click', () => { stiftGroesse = Number(b.dataset.stift); }));
+        $('radierer').addEventListener('click', () => { radierer = !radierer; $('radierer').classList.toggle('aktiv', radierer); });
+        $('rueckgaengig').addEventListener('click', () => { const bild = undoStapel.pop(); if (bild) ctx.putImageData(bild, 0, 0); });
         $('loeschen').addEventListener('click', () => {
             undoStapel.push(ctx.getImageData(0, 0, leinwand.width, leinwand.height));
-            leinwandLeeren();
+            leeren();
         });
+
+        // Abgabe: die Zeichnung auf Weiß legen, damit die gespeicherte PNG-Datei eine weiße Fläche hat
+        function abgabeBild() {
+            const aus = document.createElement('canvas');
+            aus.width = leinwand.width;
+            aus.height = leinwand.height;
+            const a = aus.getContext('2d');
+            a.fillStyle = '#ffffff';
+            a.fillRect(0, 0, aus.width, aus.height);
+            a.drawImage(leinwand, 0, 0);
+            return aus.toDataURL('image/png');
+        }
 
         async function call(action, data) {
             const fd = new FormData();
@@ -220,7 +250,7 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
 
         function fehlerText(r) {
             const map = { running: TX.laeuft, zu_wenige: TX.zu_wenige, text: TX.text_fehler, bild: TX.bild_fehler,
-                schon_abgegeben: TX.schon, nicht_laufend: TX.laeuft, nicht_dabei: TX.nicht_dabei };
+                schon_abgegeben: TX.schon, nicht_laufend: TX.laeuft, nicht_dabei: TX.nicht_dabei, modus: TX.modus_fehler };
             return map[r.error] || (TX.fehler + ': ' + (r.error || '?'));
         }
 
@@ -240,6 +270,8 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
             return Math.max(0, (S.ende_ms - (Date.now() + offset)) / 1000);
         }
 
+        const MODUS_TEXT = { klassisch: TX.modus_erklaerung_klassisch, daumenkino: TX.modus_erklaerung_daumenkino, tinte: TX.modus_erklaerung_tinte };
+
         function render() {
             $('infoTitel').textContent = { aus: TX.aus_titel, laufen: TX.schritt_titel.replace('{n}', S.schritt + 1).replace('{m}', S.schritte), ende: TX.ende_titel }[S.phase] || '';
             $('infoText').textContent = {
@@ -257,42 +289,71 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
             if (S.phase === 'ende') renderEnde();
 
             if (ME_HOST) {
-                $('startBtn').disabled = !(S.phase === 'aus' || S.phase === 'ende');
+                const offen = S.phase === 'aus' || S.phase === 'ende';
+                document.querySelectorAll('[data-modus]').forEach((b) => {
+                    b.disabled = !offen;
+                    b.classList.toggle('aktiv', b.dataset.modus === S.modus);
+                });
+                $('modusText').textContent = MODUS_TEXT[S.modus] || '';
+                $('startBtn').disabled = !offen;
                 $('startBtn').textContent = S.phase === 'ende' ? TX.neue_runde : TX.start;
             }
         }
 
         function renderAufgabe() {
             const typ = S.typ;
-            const hinweis = { wort: TX.aufgabe_wort, bild: TX.aufgabe_bild, text: TX.aufgabe_text }[typ];
-            $('aufgabeHinweis').textContent = hinweis;
+            $('aufgabeHinweis').textContent = { wort: TX.aufgabe_wort, bild: TX.aufgabe_bild, text: TX.aufgabe_text }[typ];
 
-            $('vorherBild').style.display = 'none';
-            $('vorherText').style.display = 'none';
+            // Neuer Schritt: Zeichenfläche leeren und Zeit für die Anzeige merken
+            if (gebautSchritt !== S.schritt) {
+                gebautSchritt = S.schritt;
+                schrittStart = Date.now();
+                leeren();
+                $('textFeld').value = '';
+            }
+
+            const vorherBild = $('vorherBild');
+            const vorherText = $('vorherText');
+            vorherBild.style.display = 'none';
+            vorherText.style.display = 'none';
+            $('verborgen').style.display = 'none';
+
             if (typ === 'bild' && S.vorher !== null) {
-                $('vorherText').style.display = '';
-                $('vorherText').textContent = '„' + S.vorher + '“';
+                vorherText.style.display = '';
+                vorherText.textContent = '„' + S.vorher + '“';
             }
             if (typ === 'text' && S.vorher) {
-                $('vorherBild').src = S.vorher;
-                $('vorherBild').style.display = '';
+                if (S.modus === 'tinte' && Date.now() - schrittStart > TINTE_SEK * 1000) {
+                    $('verborgen').style.display = '';
+                } else {
+                    vorherBild.src = S.vorher;
+                    vorherBild.style.display = '';
+                }
+            }
+
+            // Daumenkino: das vorige Bild halb sichtbar als Vorlage
+            const onion = $('onion');
+            if (typ === 'bild' && S.modus === 'daumenkino' && S.frame > 0 && S.vorher) {
+                if (onion.src !== S.vorher) onion.src = S.vorher;
+                onion.style.display = '';
+            } else {
+                onion.style.display = 'none';
             }
 
             $('textEingabe').style.display = typ === 'bild' ? 'none' : '';
             $('zeichnen').style.display = typ === 'bild' ? '' : 'none';
 
-            if (gebautSchritt !== S.schritt) {
-                gebautSchritt = S.schritt;
-                leinwandLeeren();
-                undoStapel = [];
-                $('textFeld').value = '';
-            }
             $('abgebenBtn').disabled = S.abgegeben;
             $('abgebenBtn').textContent = S.abgegeben ? TX.wartet : TX.abgeben;
             $('eigenStatus').textContent = S.abgegeben ? TX.wartet_zahl.replace('{n}', S.abgegebenZahl).replace('{m}', S.schritte) : '';
         }
 
         function renderEnde() {
+            // Nur neu aufbauen, wenn sich die Ketten ändern: sonst stoppt der Trickfilm
+            const key = JSON.stringify(S.ketten || []);
+            if (key === endeKey) return;
+            endeKey = key;
+            if (trickTimer) { clearInterval(trickTimer); trickTimer = null; }
             const box = $('ketten');
             box.innerHTML = '';
             (S.ketten || []).forEach((kette, i) => {
@@ -325,16 +386,54 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
                     }
                     k.appendChild(z);
                 });
+                // Daumenkino: alle Bilder einer Kette nacheinander als Trickfilm abspielen
+                const bilder = kette.filter((s) => s.typ === 'bild' && s.inhalt).map((s) => s.inhalt);
+                if (S.modus === 'daumenkino' && bilder.length > 1) {
+                    const trick = document.createElement('img');
+                    trick.className = 'trick';
+                    trick.alt = '';
+                    trick.src = bilder[0];
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'btn';
+                    btn.style.marginTop = '6px';
+                    btn.textContent = TX.abspielen;
+                    let idx = 0;
+                    let laeuft = false;
+                    btn.addEventListener('click', () => {
+                        if (laeuft) {
+                            clearInterval(trickTimer);
+                            trickTimer = null;
+                            laeuft = false;
+                            btn.textContent = TX.abspielen;
+                            return;
+                        }
+                        laeuft = true;
+                        btn.textContent = TX.stopp;
+                        trickTimer = setInterval(() => {
+                            idx = (idx + 1) % bilder.length;
+                            trick.src = bilder[idx];
+                        }, 300);
+                    });
+                    k.appendChild(trick);
+                    k.appendChild(btn);
+                }
                 box.appendChild(k);
             });
         }
+
+        document.querySelectorAll('[data-modus]').forEach((b) => b.addEventListener('click', async () => {
+            const r = await call('modus', { modus: b.dataset.modus });
+            $('hostStatus').textContent = r.ok ? '' : fehlerText(r);
+            refresh();
+        }));
 
         $('abgebenBtn').addEventListener('click', async () => {
             if (busy || !S || S.abgegeben) return;
             busy = true;
             let r;
             if (S.typ === 'bild') {
-                const daten = leinwand.toDataURL('image/png');
+                const daten = abgabeBild();
                 if (daten.length > MAX_BILD) {
                     $('eigenStatus').textContent = TX.zu_gross;
                     busy = false;
