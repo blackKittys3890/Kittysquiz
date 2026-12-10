@@ -1,5 +1,5 @@
 <?php
-// Version 1.20
+// Version 1.21
 ?>
 <!DOCTYPE html>
 <html lang="de">
@@ -64,7 +64,7 @@
         <p>
             Für ein Konto können Sie sich auf mehreren Wegen anmelden: über Discord, Google, GitHub, Steam, Twitch, Facebook,
             Vector oder mit einem lokalen Konto. Die Anmeldung ist freiwillig. Wer kein Konto anlegen möchte, kann
-            über einen Gast-Link mit einem Namen an einer Runde teilnehmen (Abschnitt 19). Für Konten gilt: Ohne Anmeldung
+            über die Startseite (Gast-Anmeldung) oder einen Gast-Link mit einem Namen an einer Runde teilnehmen (Abschnitt 19). Für Konten gilt: Ohne Anmeldung
             können Sie keine Funktionen nutzen, die an ein Konto gebunden sind, etwa Ihr Spielerprofil, Freunde, Erfolge,
             die Spielhistorie oder die Verwaltung von Räumen.
         </p>
@@ -337,7 +337,13 @@
             herunterladen. Diese Daten dienen der Auswertung im Unterricht.
         </p>
 
-        <h2>20. Passwort zurücksetzen und Erfolge</h2>
+        <h2>20. Passwort zurücksetzen, Anmeldung per Link und Erfolge</h2>
+        <p>
+            Wer sich ohne Passwort anmelden möchte, kann auf der Startseite einen Anmeldelink anfordern. Dafür verarbeiten wir
+            die bei uns hinterlegte E-Mail-Adresse eines lokalen Kontos und speichern nur einen Prüfwert des Links (nicht den Link
+            selbst). Der Link ist 15 Minuten gültig und wird beim Einlösen sofort gelöscht. Konten mit Zwei-Faktor-Anmeldung
+            können auf diesem Weg nicht angemeldet werden. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.
+        </p>
         <p>
             Wer ein lokales Konto hat und das Passwort vergessen hat, kann einen Link zum Zurücksetzen anfordern. Dafür verarbeiten
             wir die bei uns hinterlegte E-Mail-Adresse und einen zeitlich begrenzten, nur gespeicherten Prüfwert des Links (1 Stunde
@@ -399,7 +405,7 @@
             Emoji-Erklärer, Stille Post) sind hier noch nicht beschrieben. Ihre Angaben ergänzen wir, bevor sie live gehen.
         </p>
         <p>
-            <strong>Letztes Update:</strong> 9. Dezember 2026 um 23:21 Uhr</p>
+            <strong>Letztes Update:</strong> 10. December 2026 um 13:18 Uhr</p>
     </div>
 </body>
 </html>

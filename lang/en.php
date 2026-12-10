@@ -611,7 +611,7 @@ return [
     'index.raum_code_platzhalter' => 'Room code',
     'index.raum_beitreten' => 'Join room',
     'index.gast_spielen' => 'Play as guest',
-    'index.gast_hinweis' => 'Your data is not saved.',
+    'index.gast_hinweis' => 'Your name is only used for the current round.',
     'index.zuletzt_genutzt' => 'Last used',
     'index.vector_kommt_noch' => 'Log in with Vector (coming soon)',
     'index.impressum' => 'Legal notice',

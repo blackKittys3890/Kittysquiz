@@ -1,7 +1,7 @@
 <?php
 // Version 1.0
 // Gast-Anmeldung von der Startseite: nur ein Name, kein Konto. Mit Raumcode geht es direkt in den Raum.
-// Die Daten werden nicht gespeichert: Der Gast existiert nur in dieser Sitzung.
+// Der Name gilt nur für die laufende Runde; inaktive Gäste werden nach 6 Stunden aus den Räumen entfernt.
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
@@ -65,7 +65,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <div class="page">
     <section class="card" style="max-width:420px;margin:40px auto;">
         <h2>Als Gast spielen</h2>
-        <p class="muted">Du brauchst kein Konto. <strong>Deine Daten werden nicht gespeichert.</strong> Dein Name gilt nur für diese Sitzung.</p>
+        <p class="muted">Du brauchst kein Konto. Dein Name wird nur für die laufende Runde verwendet und nach 6 Stunden ohne Aktivität entfernt. Gäste landen nicht in der Spielhistorie.</p>
         <?php if ($room): ?><p class="muted">Raum <?= htmlspecialchars((string)$room['code']) ?></p><?php endif; ?>
         <?php if ($fehler !== ''): ?><p class="error"><?= htmlspecialchars($fehler) ?></p><?php endif; ?>
         <form method="post" style="margin-top:12px;">

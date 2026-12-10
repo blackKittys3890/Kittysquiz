@@ -611,7 +611,7 @@ return [
     'index.raum_code_platzhalter' => 'Raumcode',
     'index.raum_beitreten' => 'Raum beitreten',
     'index.gast_spielen' => 'Als Gast spielen',
-    'index.gast_hinweis' => 'Deine Daten werden nicht gespeichert.',
+    'index.gast_hinweis' => 'Dein Name gilt nur für die laufende Runde.',
     'index.zuletzt_genutzt' => 'Zuletzt genutzt',
     'index.vector_kommt_noch' => 'Mit Vector anmelden (kommt noch)',
     'index.impressum' => 'Impressum',
