@@ -19,14 +19,14 @@ function sch_schema(): void {
         frage_idx INT NOT NULL DEFAULT -1,
         gefangen VARCHAR(190) NULL,
         gewinner VARCHAR(12) NULL
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
     db()->exec("CREATE TABLE IF NOT EXISTS kr_sch_rollen (
         room_id INT NOT NULL,
         discord_id VARCHAR(190) NOT NULL,
         imposter TINYINT NOT NULL DEFAULT 0,
         zahl DOUBLE NULL,
         PRIMARY KEY (room_id, discord_id)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
     db()->exec("CREATE TABLE IF NOT EXISTS kr_sch_stimmen (
         id INT AUTO_INCREMENT PRIMARY KEY,
         room_id INT NOT NULL,
@@ -34,7 +34,7 @@ function sch_schema(): void {
         waehler VARCHAR(190) NOT NULL,
         ziel VARCHAR(190) NOT NULL,
         UNIQUE KEY uq_sch_stimme (room_id, runde, waehler)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
     $fertig = true;
 }
 

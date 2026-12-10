@@ -1,5 +1,5 @@
 <?php
-// Version 1.2
+// Version 1.3
 // Schätz-Imposter: JSON-Schnittstelle für Start, Schätzen, Abstimmung und Auswertung.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
@@ -24,7 +24,7 @@ function sch_zustand(int $rid, string $me, bool $isHost): array {
     $runde = (int)$g['runde'];
     $spieler = sch_q("SELECT ro.discord_id, ro.imposter, ro.zahl, COALESCE(p.username, ro.discord_id) AS name
         FROM kr_sch_rollen ro
-        LEFT JOIN kr_room_players p ON p.room_id = ro.room_id AND p.discord_id = ro.discord_id
+        LEFT JOIN kr_room_players p ON p.room_id = ro.room_id AND ro.discord_id COLLATE utf8mb4_unicode_ci = p.discord_id
         WHERE ro.room_id = ? ORDER BY name", [$rid])->fetchAll();
     $ich = null;
     foreach ($spieler as $s) if ((string)$s['discord_id'] === $me) $ich = $s;
