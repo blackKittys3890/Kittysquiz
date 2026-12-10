@@ -1,5 +1,5 @@
 <?php
-// Version 1.1
+// Version 1.2
 // Schätz-Imposter: JSON-Schnittstelle für Start, Schätzen, Abstimmung und Auswertung.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
@@ -7,6 +7,13 @@ require_once dirname(__DIR__, 2) . '/auth.php';
 require_once __DIR__ . '/sch_lib.php';
 
 header('Content-Type: application/json; charset=utf-8');
+
+// Unerwartete Fehler: ins Fehlerprotokoll schreiben und dem Browser eine lesbare JSON-Antwort geben
+set_exception_handler(function (Throwable $e): void {
+    error_log('[schaetz_api] ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine());
+    if (!headers_sent()) { http_response_code(500); header('Content-Type: application/json; charset=utf-8'); }
+    echo json_encode(['ok' => false, 'error' => 'server', 'detail' => $e->getMessage()], JSON_UNESCAPED_UNICODE);
+});
 
 function sch_out(array $a): void { echo json_encode($a, JSON_UNESCAPED_UNICODE); exit; }
 function sch_fehler(string $e): void { sch_out(['ok' => false, 'error' => $e]); }
