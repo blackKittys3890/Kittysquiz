@@ -1,5 +1,5 @@
 <?php
-// Version 1.22
+// Version 1.23
 ?>
 <!DOCTYPE html>
 <html lang="de">
@@ -396,7 +396,16 @@
             Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.
         </p>
 
-        <h2>23. Stand</h2>
+        <h2>23. Verfügbarkeitsumfrage</h2>
+        <p>
+            Auf der Seite „Verfügbarkeit“ können Sie eine Umfrage mit Titel und Zeitraum anlegen, den Link dazu teilen und
+            Ihre Zeiten eintragen. Dafür speichern wir den Titel und den Zeitraum der Umfrage, die interne Kennung der Person,
+            die sie angelegt hat, sowie pro Eintrag den Anzeigenamen, den Zeitraum, den Status und die interne Kennung der
+            eintragenden Person. Die Einträge sind für alle Teilnehmenden der Umfrage sichtbar. Einträge können die eintragende
+            Person und die Person löschen, die die Umfrage angelegt hat. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.
+        </p>
+
+        <h2>24. Stand</h2>
         <p>
             Diese Datenschutzerklärung ist aktuell gültig. Wir passen sie an, sobald sich Funktionen oder Dienste ändern.
         </p>
@@ -405,7 +414,7 @@
             Emoji-Erklärer, Stille Post) sind hier noch nicht beschrieben. Ihre Angaben ergänzen wir, bevor sie live gehen.
         </p>
         <p>
-            <strong>Letztes Update:</strong> 10. December 2026 um 13:18 Uhr</p>
+            <strong>Letztes Update:</strong> 10. Dezember 2026 um 23:09 Uhr</p>
     </div>
 </body>
 </html>
