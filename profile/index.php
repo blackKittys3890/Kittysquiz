@@ -1,5 +1,5 @@
 <?php
-// Version 1.40
+// Version 1.41
 // Profil: Konto-Übersicht, E-Mail ändern (mit Bestätigung), Passwort ändern (nur lokal), Konto löschen.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
@@ -358,6 +358,7 @@ $email = auth_email_for($key);
             .profil-tabs { position: static; flex-direction: row; overflow-x: auto; white-space: nowrap; padding-bottom: 4px; }
         }
     </style>
+<?php echo prefs_script_tag(); ?>
 </head>
 <body>
 <div class="page">

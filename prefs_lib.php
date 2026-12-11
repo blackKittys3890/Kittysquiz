@@ -1,5 +1,5 @@
 <?php
-// Version 1.1
+// Version 1.2
 // Kontoeinstellungen: Farbenblind-Modus und Vorlesen. Die Tabelle legt die Funktion beim ersten Zugriff selbst an,
 // es ist kein SQL-Schritt auf dem Server nötig. "gefragt" merkt, ob die Abfrage nach dem Anmelden schon kam.
 require_once __DIR__ . '/db.php';
@@ -41,4 +41,15 @@ function prefs_set(string $userKey, bool $farbenblind, bool $vorlesen): void {
     db()->prepare('INSERT INTO kr_user_prefs (user_key, farbenblind, vorlesen, gefragt) VALUES (?, ?, ?, 1)
         ON DUPLICATE KEY UPDATE farbenblind = VALUES(farbenblind), vorlesen = VALUES(vorlesen), gefragt = 1')
         ->execute([$userKey, $farbenblind ? 1 : 0, $vorlesen ? 1 : 0]);
+}
+
+// Script-Tag für jede Seite: gibt die Einstellungen des angemeldeten Kontos an js/prefs.js weiter.
+// Gäste und nicht angemeldete Besucher bekommen alles aus.
+function prefs_script_tag(): string {
+    $u = $_SESSION['discord_user'] ?? null;
+    $gast = function_exists('is_guest') ? is_guest() : true;
+    $p = ($u && !$gast) ? prefs_get((string)$u['id']) : ['farbenblind' => false, 'vorlesen' => false, 'gefragt' => false];
+    return '<script>window.KR_PREFS=' . json_encode(['farbenblind' => $p['farbenblind'], 'vorlesen' => $p['vorlesen']]) . ';</script>'
+        . '<link rel="stylesheet" href="/css/prefs.css">'
+        . '<script src="/js/prefs.js"></script>';
 }

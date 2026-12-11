@@ -2,7 +2,7 @@
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 
-// Version 3.68
+// Version 3.69
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
@@ -176,6 +176,7 @@ try {
         .nav-tile { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 16px; background: var(--card); color: inherit; text-decoration: none; font-weight: 600; box-shadow: 0 4px 14px rgba(0, 0, 0, .15); transition: transform .15s ease, box-shadow .15s ease; }
         .nav-tile:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 0, 0, .25); }
         .nav-icon { font-size: 22px; line-height: 1; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; background: rgba(255, 255, 255, .08); flex-shrink: 0; }    </style>
+<?php echo prefs_script_tag(); ?>
 </head>
 <?php
 $kos = kosmetik_aktiv((string)$user['id']);

@@ -1,4 +1,4 @@
-<?php require_once __DIR__ . '/board_setup.php'; require_once __DIR__ . '/../../i18n.php'; // Version 8.51 ?>
+<?php require_once __DIR__ . '/board_setup.php'; require_once __DIR__ . '/../../i18n.php'; require_once __DIR__ . '/../../prefs_lib.php'; // Version 8.52 ?>
 <!DOCTYPE html>
 <html lang="<?= kr_lang() ?>">
 <head>
@@ -8,6 +8,7 @@
     <title><?= htmlspecialchars(t('board.titel', ['code' => $code])) ?> – <?= APP_NAME ?></title>
     <link rel="stylesheet" href="/css/board.css?v=2">
     <link rel="stylesheet" href="/css/theme.css?v=1">
+<?php echo prefs_script_tag(); ?>
 </head>
 <body>
 <?php if ($isHost && dev_mode_on()): ?>

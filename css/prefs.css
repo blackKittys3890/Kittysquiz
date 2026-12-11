@@ -1,0 +1,6 @@
+/* Version 1.0 – Farbenblind-Modus: Blau und Orange statt Rot und Grün (Klasse farbenblind auf dem body) */
+.farbenblind .pstate.on { background: #0072b2 !important; box-shadow: 0 0 6px #0072b2 !important; }
+.farbenblind .ok { color: #56b4e9 !important; }
+.farbenblind .bad { color: #e69f00 !important; }
+.farbenblind .richtig { background: #0072b2 !important; }
+.farbenblind .falsch { background: #e69f00 !important; }

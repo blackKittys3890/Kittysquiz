@@ -1,4 +1,4 @@
-// Version 1.1 – Board-Client (aus modes/board/board.php ausgelagert)
+// Version 1.2 – Board-Client (aus modes/board/board.php ausgelagert)
         // Streamer-Modus: Raumcode ausblenden (Einstellung merkt sich der Browser)
         (function () {
             const txt = document.getElementById('roomCodeTxt');
@@ -607,6 +607,7 @@
             overlay.style.display = 'flex';
             document.getElementById('qCategory').textContent = `${a.category} · ${a.points} Punkte` + (state.aiHost ? ' · 🤖 KI-Moderation' : '');
             document.getElementById('qText').textContent = a.question || '';
+            if (renderQuestion.sprachKey !== key) { renderQuestion.sprachKey = key; if (window.KRPrefs) KRPrefs.sprich(a.question || ''); }
             if (isHost && judgeError) document.getElementById('qText').textContent += '\n\nKI-Fehler: ' + judgeError;
             if (isHost && !hostPlays() && kiAnswer && kiAnswer.key === qKey()) document.getElementById('qText').textContent += '\n\nKI-Antwort: ' + kiAnswer.text;
             kiMaybe();
