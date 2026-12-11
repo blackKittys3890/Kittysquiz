@@ -1,5 +1,5 @@
 <?php
-// Version 1.10
+// Version 1.11
 // Deutsche Texte (Hauptsprache).
 return [
     'sprache.wechseln' => 'Sprache',
@@ -218,6 +218,7 @@ return [
     'sch.schaetz_text' => 'Gib deine Schätzung ab. Die Crew kennt die richtige Antwort, der Imposter nicht.',
     'sch.imp_hinweis' => 'Du bist der Imposter! Du kennst die richtige Antwort nicht. Schätze möglichst unauffällig.',
     'sch.crew_hinweis' => 'Die richtige Antwort ist: {zahl} {einheit}',
+    'sch.crew_bereich' => 'Die richtige Antwort liegt zwischen {von} und {bis} {einheit}',
     'sch.frage_label' => 'Frage',
     'sch.speichern' => 'Schätzung speichern',
     'sch.gespeichert' => 'Gespeichert ✔ (du kannst sie noch ändern)',

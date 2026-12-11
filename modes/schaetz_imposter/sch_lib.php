@@ -1,5 +1,5 @@
 <?php
-// Version 1.3
+// Version 1.4
 // Schätz-Imposter: Tabellen, Fragenpool und Spiellogik.
 
 function sch_q(string $sql, array $p = []): PDOStatement {
@@ -97,6 +97,18 @@ function sch_fragen(): array {
         ['Anzahl der Kantone der Schweiz', 26, ''],
         ['Anzahl der Staaten in Afrika', 54, ''],
     ];
+}
+
+// Ungefährer Bereich für die Crew: enthält die richtige Zahl, liegt aber nicht mittig.
+// Deterministisch pro Raum, Runde und Frage, damit er bei jedem Abruf gleich bleibt.
+function sch_bereich(string $roomId, int $runde, int $frageIdx, float $zahl): array {
+    $seed = crc32($roomId . ':' . $runde . ':' . $frageIdx);
+    $a = ($seed % 1000) / 999;
+    $b = (intdiv($seed, 1000) % 1000) / 999;
+    $breite = max(2.0, abs($zahl) * 0.3);
+    $von = max(0, (int)floor($zahl - $breite * (0.3 + 0.7 * $a)));
+    $bis = (int)ceil($zahl + $breite * (0.3 + 0.7 * $b));
+    return ['von' => $von, 'bis' => $bis];
 }
 
 // Anzahl Imposter: einer bei kleinen Gruppen, zwei ab 10 Spielern

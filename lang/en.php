@@ -1,5 +1,5 @@
 <?php
-// Version 1.10
+// Version 1.11
 // English texts.
 return [
     'sprache.wechseln' => 'Language',
@@ -218,6 +218,7 @@ return [
     'sch.schaetz_text' => 'Enter your guess. The crew knows the right answer, the imposter does not.',
     'sch.imp_hinweis' => 'You are the imposter! You do not know the right answer. Guess as inconspicuously as you can.',
     'sch.crew_hinweis' => 'The right answer is: {zahl} {einheit}',
+    'sch.crew_bereich' => 'The right answer is between {von} and {bis} {einheit}',
     'sch.frage_label' => 'Question',
     'sch.speichern' => 'Save guess',
     'sch.gespeichert' => 'Saved ✔ (you can still change it)',

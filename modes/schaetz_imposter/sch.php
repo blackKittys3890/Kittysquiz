@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Schätz-Imposter: Raum-Seite. Ohne Code wird ein neuer Raum angelegt.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
@@ -189,6 +189,7 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
             let hinweis = '';
             if (S.ich_imposter) hinweis = TX.imp_hinweis;
             else if (S.loesung !== null) hinweis = TX.crew_hinweis.replace('{zahl}', zahlText(S.loesung)).replace('{einheit}', S.frage.einheit).trim();
+            else if (S.bereich) hinweis = TX.crew_bereich.replace('{von}', zahlText(S.bereich.von)).replace('{bis}', zahlText(S.bereich.bis)).replace('{einheit}', S.frage.einheit).trim();
             $('rollenHinweis').textContent = hinweis;
             const feld = $('zahlFeld');
             if (document.activeElement !== feld && feld.value === '' && S.meineZahl !== null) feld.value = zahlText(S.meineZahl);

@@ -1,5 +1,5 @@
 <?php
-// Version 1.3
+// Version 1.4
 // Schätz-Imposter: JSON-Schnittstelle für Start, Schätzen, Abstimmung und Auswertung.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
@@ -31,12 +31,17 @@ function sch_zustand(int $rid, string $me, bool $isHost): array {
 
     $frage = null;
     $loesung = null;
+    $bereich = null;
     if ((int)$g['frage_idx'] >= 0 && $phase !== 'aus') {
         [$text, $zahl, $einheit] = sch_fragen()[(int)$g['frage_idx']];
         $frage = ['text' => $text, 'einheit' => $einheit];
-        // Imposter kennen die Lösung erst nach der Runde nicht
+        // Die Crew kennt nur einen Bereich, die exakte Lösung gibt es erst nach der Runde
         $ichImp = $ich !== null && (int)$ich['imposter'] === 1;
-        if (!$ichImp || $phase === 'ende') $loesung = $zahl;
+        if ($phase === 'ende') {
+            $loesung = $zahl;
+        } elseif (!$ichImp) {
+            $bereich = sch_bereich($rid, $runde, (int)$g['frage_idx'], (float)$zahl);
+        }
     }
 
     $stimmen = [];
@@ -69,6 +74,7 @@ function sch_zustand(int $rid, string $me, bool $isHost): array {
         'runde' => $runde,
         'frage' => $frage,
         'loesung' => $loesung,
+        'bereich' => $bereich,
         'ich_imposter' => $ich !== null && (int)$ich['imposter'] === 1,
         'meineZahl' => $ich !== null && $ich['zahl'] !== null ? (float)$ich['zahl'] : null,
         'spieler' => array_map(fn($s) => ['id' => (string)$s['discord_id'], 'name' => (string)$s['name'],
