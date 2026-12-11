@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Kontoeinstellungen: Farbenblind-Modus und Vorlesen. Die Tabelle legt die Funktion beim ersten Zugriff selbst an,
 // es ist kein SQL-Schritt auf dem Server nötig. "gefragt" merkt, ob die Abfrage nach dem Anmelden schon kam.
 require_once __DIR__ . '/db.php';
@@ -27,6 +27,12 @@ function prefs_get(string $userKey): array {
         'vorlesen' => (bool)($r['vorlesen'] ?? false),
         'gefragt' => (bool)($r['gefragt'] ?? false),
     ];
+}
+
+// CSRF-Token für die Einstellungsformulare (Sitzung)
+function prefs_csrf(): string {
+    if (empty($_SESSION['prefs_csrf'])) $_SESSION['prefs_csrf'] = bin2hex(random_bytes(16));
+    return $_SESSION['prefs_csrf'];
 }
 
 // Speichert beide Schalter und markiert die Abfrage als beantwortet.

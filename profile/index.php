@@ -1,9 +1,10 @@
 <?php
-// Version 1.39
+// Version 1.40
 // Profil: Konto-Übersicht, E-Mail ändern (mit Bestätigung), Passwort ändern (nur lokal), Konto löschen.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
 require_once dirname(__DIR__) . '/auth.php';
+require_once dirname(__DIR__) . '/prefs_lib.php';
 require_once dirname(__DIR__) . '/invite/mail_helper.php';
 require_once dirname(__DIR__) . '/referral_lib.php';
 require_once dirname(__DIR__) . '/achievements_lib.php';
@@ -375,6 +376,7 @@ $email = auth_email_for($key);
             <a href="#konto" data-tab-btn="konto" class="profil-tab"><?= htmlspecialchars(t('prof.tab_konto')) ?></a>
             <a href="#aussehen" data-tab-btn="aussehen" class="profil-tab"><?= htmlspecialchars(t('prof.tab_aussehen')) ?></a>
             <a href="#creator" data-tab-btn="creator" class="profil-tab"><?= htmlspecialchars(t('prof.tab_creator')) ?></a>
+            <a href="#einstellungen" data-tab-btn="einstellungen" class="profil-tab"><?= htmlspecialchars(t('prof.tab_einstellungen')) ?></a>
             <a href="#sicherheit" data-tab-btn="sicherheit" class="profil-tab"><?= htmlspecialchars(t('prof.tab_sicherheit')) ?></a>
         </nav>
     <div class="stack">
@@ -652,6 +654,18 @@ $email = auth_email_for($key);
                 <input type="hidden" name="action" value="delete_account">
                 <input type="text" name="confirm" required placeholder="<?= htmlspecialchars(t('prof.loeschen_platzhalter'), ENT_QUOTES) ?>">
                 <button type="submit" class="btn btn-pink btn-block"><?= htmlspecialchars(t('prof.loeschen_knopf')) ?></button>
+            </form>
+        </section>
+
+        <?php $prefsP = prefs_get($key); ?>
+        <section class="card" data-tab="einstellungen" id="einstellungen">
+            <h2><?= htmlspecialchars(t('prefs.h_einstellungen')) ?></h2>
+            <form method="post" action="/prefs_save.php" class="invite-form">
+                <input type="hidden" name="csrf" value="<?= htmlspecialchars(prefs_csrf()) ?>">
+                <input type="hidden" name="zurueck" value="/profile/index.php#einstellungen">
+                <label><input type="checkbox" name="farbenblind" <?= $prefsP['farbenblind'] ? 'checked' : '' ?>> <?= htmlspecialchars(t('prefs.farbenblind')) ?></label>
+                <label><input type="checkbox" name="vorlesen" <?= $prefsP['vorlesen'] ? 'checked' : '' ?>> <?= htmlspecialchars(t('prefs.vorlesen')) ?></label>
+                <button type="submit" class="btn btn-block"><?= htmlspecialchars(t('prefs.speichern')) ?></button>
             </form>
         </section>
 

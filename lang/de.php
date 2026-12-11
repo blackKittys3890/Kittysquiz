@@ -1,5 +1,5 @@
 <?php
-// Version 1.11
+// Version 1.12
 // Deutsche Texte (Hauptsprache).
 return [
     'sprache.wechseln' => 'Sprache',
@@ -703,6 +703,14 @@ return [
     'prof.tab_konto' => 'Konto',
     'prof.tab_aussehen' => 'Aussehen',
     'prof.tab_creator' => 'Creator & Freunde',
+    'prof.tab_einstellungen' => 'Einstellungen',
+    'prefs.h_einstellungen' => 'Anzeige und Hören',
+    'prefs.frage_titel' => 'Kurze Frage vorab',
+    'prefs.frage_text' => 'Möchtest du den Farbenblind-Modus? Und sollen Fragen vorgelesen werden? Du kannst das später jederzeit im Profil unter Einstellungen ändern.',
+    'prefs.farbenblind' => 'Farbenblind-Modus (besser unterscheidbare Farben)',
+    'prefs.vorlesen' => 'Fragen vorlesen',
+    'prefs.speichern' => 'Speichern',
+    'prefs.spaeter' => 'Später',
     'prof.tab_sicherheit' => 'Sicherheit & Löschen',
     'prof.tab_vorschau' => 'Vorschau',
     'prof.vorschau_knopf' => 'Profil-Vorschau',

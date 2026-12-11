@@ -1,5 +1,5 @@
 <?php
-// Version 1.11
+// Version 1.12
 // English texts.
 return [
     'sprache.wechseln' => 'Language',
@@ -703,6 +703,14 @@ return [
     'prof.tab_konto' => 'Account',
     'prof.tab_aussehen' => 'Appearance',
     'prof.tab_creator' => 'Creator & friends',
+    'prof.tab_einstellungen' => 'Settings',
+    'prefs.h_einstellungen' => 'Display and listening',
+    'prefs.frage_titel' => 'A quick question first',
+    'prefs.frage_text' => 'Would you like the colour-blind mode? And should questions be read aloud? You can change this any time in your profile under Settings.',
+    'prefs.farbenblind' => 'Colour-blind mode (easier to tell colours apart)',
+    'prefs.vorlesen' => 'Read questions aloud',
+    'prefs.speichern' => 'Save',
+    'prefs.spaeter' => 'Later',
     'prof.tab_sicherheit' => 'Security & deletion',
     'prof.tab_vorschau' => 'Preview',
     'prof.vorschau_knopf' => 'Profile preview',

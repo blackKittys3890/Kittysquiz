@@ -2,10 +2,11 @@
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 
-// Version 3.67
+// Version 3.68
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/prefs_lib.php';
 require_once __DIR__ . '/referral_lib.php';
 require_once __DIR__ . '/achievements_lib.php';
 require_once __DIR__ . '/i18n.php';
@@ -195,6 +196,28 @@ $hatKrone = in_array('krone', user_designs((string)$user['id']), true);
     .gast .menu-title, .gast .nav-grid { display: none !important; }
 </style>
 <p class="card msg" style="margin-bottom:18px;">Du spielst als Gast. Du kannst einem Raum mit Code beitreten. <a class="btn btn-small" href="logout.php">Doch anmelden?</a></p>
+<?php endif; ?>
+<?php
+// Einmalige Abfrage nach dem Anmelden: Farbenblind-Modus und Vorlesen
+$prefs = $gast ? null : prefs_get((string)$user['id']);
+if ($prefs && !$prefs['gefragt']): ?>
+<section class="card" id="prefsFrage" style="margin-bottom:18px;">
+    <h2><?= htmlspecialchars(t('prefs.frage_titel')) ?></h2>
+    <p class="muted"><?= htmlspecialchars(t('prefs.frage_text')) ?></p>
+    <form method="post" action="/prefs_save.php" class="invite-form">
+        <input type="hidden" name="csrf" value="<?= htmlspecialchars(prefs_csrf()) ?>">
+        <input type="hidden" name="zurueck" value="/lobby.php">
+        <label><input type="checkbox" name="farbenblind"> <?= htmlspecialchars(t('prefs.farbenblind')) ?></label>
+        <label><input type="checkbox" name="vorlesen"> <?= htmlspecialchars(t('prefs.vorlesen')) ?></label>
+        <button type="submit" class="btn btn-block"><?= htmlspecialchars(t('prefs.speichern')) ?></button>
+        <button type="button" class="btn grey btn-block" id="prefsSpaeter"><?= htmlspecialchars(t('prefs.spaeter')) ?></button>
+    </form>
+</section>
+<script>
+    document.getElementById('prefsSpaeter')?.addEventListener('click', () => {
+        document.getElementById('prefsFrage').remove();
+    });
+</script>
 <?php endif; ?>
 
     <header class="topbar">
