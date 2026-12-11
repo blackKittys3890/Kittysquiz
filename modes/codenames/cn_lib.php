@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Codenames: Tabellen, Wortliste, Spielfeld-Aufbau und Regeln. Ohne Host, jeder wählt sein Team selbst.
 // Teams: 'rot' und 'blau'. Der Startteam bekommt 9 Karten, das andere 8. Dazu 7 neutrale und 1 Attentäter.
 
@@ -18,6 +18,9 @@ function cn_schema(): void {
         phase VARCHAR(12) NOT NULL DEFAULT 'teams',
         runde INT NOT NULL DEFAULT 0,
         start_team VARCHAR(5) NOT NULL DEFAULT 'rot',
+        am_zug VARCHAR(5) NOT NULL DEFAULT 'rot',
+        zug_phase VARCHAR(8) NOT NULL DEFAULT 'hinweis',
+        rest_versuche INT NOT NULL DEFAULT 0,
         hinweis_wort VARCHAR(40) NULL,
         hinweis_zahl INT NULL,
         gewinner VARCHAR(5) NULL
