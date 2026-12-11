@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Zeigt TODO.md für Admins an. Für alle anderen gibt es eine 404-Seite, die Seite taucht in keiner Navigation auf.
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
@@ -10,7 +10,9 @@ if (!auth_is_admin()) {
     exit('Nicht gefunden.');
 }
 
-$zeilen = explode("\n", (string)file_get_contents(__DIR__ . '/TODO.md'));
+$datei = __DIR__ . '/TODO.md';
+$inhalt = is_file($datei) ? (string)file_get_contents($datei) : '';
+$zeilen = explode("\n", $inhalt);
 
 // Kleiner Umwandler für die Markdown-Listen in TODO.md
 function todo_zeile(string $z): string {
@@ -31,7 +33,7 @@ function todo_zeile(string $z): string {
     return "<p>$e</p>";
 }
 
-$html = '';
+$html = $inhalt === '' ? '<p>TODO.md wurde auf dem Server nicht gefunden. Bitte die Datei mit dem Deploy hochladen.</p>' : '';
 $offen = false;
 foreach ($zeilen as $z) {
     $istListe = (bool)preg_match('/^\s*- /u', $z);
