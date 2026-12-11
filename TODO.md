@@ -28,3 +28,6 @@
 
 ## Datenschutz
 - [x] Datenschutzerklärung überarbeitet (Version 1.20, Stand 9.12.2026 23:21): Widersprüche, Drittländer, Modi, Avatare, Aufsichtsbehörde
+
+## Ideen (Stand 2026-12-11)
+- [ ] Discord-Ping, wenn Freunde einen offenen Raum erstellen (Webhook in config.php, kein Zugriff auf den uno-Bot; Ziel: Nachricht in einen Kanal, nicht per Direktnachricht)
