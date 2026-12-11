@@ -37,3 +37,6 @@
 - [ ] Spielfeld 5x5 mit Wörtern, je ein Spionage-Meister pro Team gibt Hinweis und Zahl.
 - [ ] Wörter im Kategorien- und Fragen-Editor für neue Modi einbaubar (inkl. Bildauswahl wie bei den Kacheln).
 - [x] Kachelbild liegt unter assets/modes/codenames.jpg (aus Gemini)
+
+## Bot und Webseite (Idee)
+- [ ] Kommunikation zwischen Discord-Bot und Webseite: Optionen: (a) Webseite schreibt Ereignisse in eine Tabelle, der Bot fragt sie regelmäßig ab; (b) Webseite schickt signierte Anfragen an einen kleinen Endpunkt im Bot; (c) nur Webhook in einen Kanal (Vorschlag für den Discord-Ping)
