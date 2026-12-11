@@ -1,5 +1,5 @@
 <?php
-// Version 1.8
+// Version 1.9
 // Adventskalender: jeden Tag im Dezember ein Türchen. Belohnungen: Premium-Tage oder ein Sonder-Badge.
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
@@ -51,8 +51,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['titel_speichern'])) {
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $advent_aktiv) {
     $tag = (int)($_POST['tag'] ?? 0);
-    if ($tag < 1 || $tag > 24 || $tag > $tagHeute) {
-        $msg = 'Dieses Türchen ist noch zu.';
+    if ($tag < 1 || $tag > 24 || $tag !== $tagHeute) {
+        $msg = 'Dieses Türchen kannst du nur am jeweiligen Tag öffnen.';
     } else {
         $st = db()->prepare('INSERT IGNORE INTO kr_advent_claims (user_key, jahr, tag) VALUES (?, ?, ?)');
         $st->execute([$me, $jahr, $tag]);
@@ -220,7 +220,8 @@ $aktTitel = user_titel($me) ?? '';
 
     <div class="advent-grid">
         <?php for ($t = 1; $t <= 24; $t++):
-            $erlaubt = $advent_aktiv && $t <= $tagHeute;
+            // Nur das Türchen von heute ist offen, verpasste Türchen lassen sich nicht nachholen
+            $erlaubt = $advent_aktiv && $t === $tagHeute;
             $gezogen = in_array($t, $offen, true);
             $heuteTuer = $advent_aktiv && $t === $tagHeute;
             $verpasst = $advent_aktiv && $t < $tagHeute && !$gezogen;
