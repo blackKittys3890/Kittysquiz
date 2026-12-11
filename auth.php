@@ -1,5 +1,5 @@
 <?php
-// Version 1.21
+// Version 1.22
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 // Gemeinsame Anmelde-Hilfen: „Angemeldet bleiben“ und E-Mail-Pflicht.
@@ -229,6 +229,7 @@ const KR_BADGE_LABELS = [
     'punktejaeger' => 'Punktejäger',
     'testpilot' => 'Testpilot',
     'hilfsbereit' => 'Hilfsbereit',
+    'designer' => 'Designer',
     'github' => 'GitHub',
     'steam' => 'Steam',
     'twitch' => 'Twitch',
@@ -237,7 +238,7 @@ const KR_BADGE_LABELS = [
     'ki_sammler' => 'KI-Sammler',
 ];
 // Vom Admin vergeben. VIP und Bug Hunter gibt es nur auf diesem Weg.
-const KR_BADGE_MANUAL = ['developer', 'supporter', 'bug_hunter', 'gruender', 'vip', 'premium', 'testpilot', 'hilfsbereit'];
+const KR_BADGE_MANUAL = ['developer', 'supporter', 'bug_hunter', 'gruender', 'vip', 'premium', 'testpilot', 'hilfsbereit', 'designer'];
 // Vom System vergeben (Berechnung aus den Daten): admin, stammspieler, raetsel_meister.
 const KR_BADGE_AUTO = ['admin', 'stammspieler', 'raetsel_meister', 'raetsel_serie', 'scharfschuetze', 'punktejaeger', 'ki_pionier', 'ki_sammler'];
 const KR_STAMMSPIELER_RUNDEN = 20;
