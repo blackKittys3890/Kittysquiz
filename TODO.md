@@ -40,3 +40,7 @@
 
 ## Bot und Webseite (Idee)
 - [ ] Kommunikation zwischen Discord-Bot und Webseite: Optionen: (a) Webseite schreibt Ereignisse in eine Tabelle, der Bot fragt sie regelmäßig ab; (b) Webseite schickt signierte Anfragen an einen kleinen Endpunkt im Bot; (c) nur Webhook in einen Kanal (Vorschlag für den Discord-Ping)
+- [x] Codenames: Spiellogik, Schnittstelle (cn_api.php) und Spielseite (codenames.php) gebaut, noch nicht im Browser getestet
+- [ ] Codenames: Verdrahtung in Modus-Auswahl, Lobby, Admin und Weiterleitungen
+- [ ] Codenames: Wörter im Fragen-Editor, Wortliste auf rund 400 erweitern
+- [ ] Codenames: Spieler, die den Raum verlassen, aus der Teamliste entfernen
