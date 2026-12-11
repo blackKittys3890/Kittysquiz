@@ -31,3 +31,9 @@
 
 ## Ideen (Stand 2026-12-11)
 - [ ] Discord-Ping, wenn Freunde einen offenen Raum erstellen (Webhook in config.php, kein Zugriff auf den uno-Bot; Ziel: Nachricht in einen Kanal, nicht per Direktnachricht)
+
+## Codenames (neuer Modus, noch nicht gebaut)
+- [ ] Kein echter Host, alle spielen mit. Jeder wählt selbst sein Team (rot oder blau).
+- [ ] Spielfeld 5x5 mit Wörtern, je ein Spionage-Meister pro Team gibt Hinweis und Zahl.
+- [ ] Wörter im Kategorien- und Fragen-Editor für neue Modi einbaubar (inkl. Bildauswahl wie bei den Kacheln).
+- [x] Kachelbild liegt unter assets/modes/codenames.jpg (aus Gemini)
