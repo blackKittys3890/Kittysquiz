@@ -1,6 +1,6 @@
 <?php
 
-$teamroles = ["Admin", "Developer", "Designer", ""]
+$teamroles = ["admin", "developer", "designer"];
 function current_user() {
     if (!isset($_SESSION['user'])) {
         header('Location: ../login.php');
@@ -10,7 +10,7 @@ function current_user() {
 }
 
 function user_is_team() {
-    if (auth_is_admin()) {
+    if (GET_$()) {
         return true;
     }
 }
