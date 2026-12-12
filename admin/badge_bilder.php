@@ -85,7 +85,7 @@ unset($_SESSION['bb_flash']);
             $vorschau = $eigen;
             if ($vorschau === null) {
                 $ext = is_file(dirname(__DIR__) . '/img/badges/' . $key . '-badge.svg') ? 'svg' : 'png';
-                $vorschau = '/img/badges/' . $key . '-badge.' . $ext;
+                $vorschau = asset_url('/img/badges/' . $key . '-badge.' . $ext);
             }
         ?>
             <tr>

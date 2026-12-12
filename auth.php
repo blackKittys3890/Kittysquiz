@@ -438,12 +438,21 @@ function login_anbieter(string $loginKey): string
 require_once __DIR__ . '/creator/creator_lib.php';
 
 // Vom Admin hochgeladenes Bild eines Abzeichens, falls vorhanden (sonst null)
+// Pfad mit Versionsnummer aus dem Dateiinhalt: "/css/x.css" wird zu "/css/x.css?v=3fa9c1d2".
+// Ändert sich die Datei, ändert sich der Hash und der Browser lädt sie neu.
+function asset_url(string $pfad): string
+{
+    $datei = __DIR__ . $pfad;
+    $version = is_file($datei) ? substr(md5_file($datei), 0, 8) : '0';
+    return $pfad . '?v=' . $version;
+}
+
 function badge_override_url(string $key): ?string
 {
     if (!preg_match('/^[a-z0-9_]+$/', $key)) return null;
     foreach (['png', 'webp', 'jpg'] as $ext) {
         if (is_file(__DIR__ . '/uploads/badges/' . $key . '.' . $ext)) {
-            return '/uploads/badges/' . $key . '.' . $ext;
+            return asset_url('/uploads/badges/' . $key . '.' . $ext);
         }
     }
     return null;
@@ -465,7 +474,7 @@ function badge_imgs(array $badges): string
         if ($src === null) {
             // Neue Abzeichen gibt es als SVG, die älteren als PNG
             $ext = is_file(__DIR__ . '/img/badges/' . $b . '-badge.svg') ? 'svg' : 'png';
-            $src = '/img/badges/' . $b . '-badge.' . $ext;
+            $src = asset_url('/img/badges/' . $b . '-badge.' . $ext);
         }
         $html .= '<img class="badge-icon" src="' . htmlspecialchars($src) . '" alt="' . htmlspecialchars($label) . '" title="' . htmlspecialchars($label) . '">';
     }
