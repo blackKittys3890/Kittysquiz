@@ -1,4 +1,4 @@
-# Version 1.2
+# Version 1.3
 name: Deploy
 
 on:
@@ -9,56 +9,86 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Code holen
+      - name: Code holen (mit Historie, damit der Vergleich funktioniert)
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Dateien für den Upload vorbereiten
-        run: |
-          mkdir -p deploy
-          rsync -av \
-            --exclude='.git' \
-            --exclude='.github' \
-            --exclude='deploy' \
-            --exclude='.gitignore' \
-            --exclude='*.md' \
-            --exclude='*.sql' \
-            --exclude='*.xlsx' \
-            --exclude='*.csv' \
-            --exclude='*.zip' \
-            --exclude='config.php' \
-            --exclude='db.php' \
-            --exclude='config.local.php' \
-            --exclude='uploads' \
-            ./ deploy/
-
-      - name: Ordner anlegen und Dateien hochladen
+      - name: Nur geänderte Dateien hochladen
         env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
           SSH_USER: ${{ secrets.SSH_USER }}
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_PORT: ${{ secrets.SSH_PORT }}
           SSH_KEY: ${{ secrets.SSH_KEY }}
         run: |
-          # Schlüssel nur für diesen Lauf ablegen
+          set -euo pipefail
+
+          # Gleiche Ausschlüsse wie bisher im rsync
+          excluded() {
+            local base
+            base=$(basename "$1")
+            case "$1" in
+              .git/*|.github/*|deploy/*|uploads/*|*/uploads/*) return 0 ;;
+              *.md|*.sql|*.xlsx|*.csv|*.zip|.gitignore) return 0 ;;
+            esac
+            case "$base" in
+              config.php|db.php|config.local.php) return 0 ;;
+            esac
+            return 1
+          }
+
+          # Liste der Dateien bestimmen
+          if [ -z "${BEFORE//0/}" ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            echo "Kein vergleichbarer Stand: alle Dateien werden hochgeladen."
+            git ls-files > changed.txt
+            : > deleted.txt
+          else
+            git diff --name-only --diff-filter=ACMR "$BEFORE" "$AFTER" > changed.txt
+            git diff --name-only --diff-filter=D "$BEFORE" "$AFTER" > deleted.txt
+          fi
+
+          # Ausgeschlossene Dateien herausfiltern
+          while IFS= read -r f; do
+            if [ -n "$f" ] && ! excluded "$f"; then echo "$f"; fi
+          done < changed.txt > upload.txt
+          while IFS= read -r f; do
+            if [ -n "$f" ] && ! excluded "$f"; then echo "$f"; fi
+          done < deleted.txt > remove.txt
+
+          echo "Zum Hochladen: $(wc -l < upload.txt) Datei(en)"
+          echo "Zum Löschen:   $(wc -l < remove.txt) Datei(en)"
+          cat upload.txt
+
+          # Batch-Datei: zuerst Ordner, dann Uploads, dann Löschungen
+          : > batch.txt
+          while IFS= read -r f; do
+            d=$(dirname "$f")
+            while [ "$d" != "." ]; do
+              echo "$d"
+              d=$(dirname "$d")
+            done
+          done < upload.txt | sort -u | sed 's|^|-mkdir public_html/|' >> batch.txt || true
+          sed 's|.*|put "&" "public_html/&"|' upload.txt >> batch.txt
+          sed 's|.*|-rm "public_html/&"|' remove.txt >> batch.txt
+
+          if [ ! -s batch.txt ]; then
+            echo "Nichts zu tun."
+            exit 0
+          fi
+
+          # Schlüssel nur für diesen Lauf ablegen und danach wieder löschen
           mkdir -p ~/.ssh
+          trap 'rm -f ~/.ssh/deploy_key' EXIT
           printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
 
-          # Batch-Datei: zuerst alle Ordner (fehlende werden angelegt, vorhandene ignoriert), dann alle Dateien
-          cd deploy
-          {
-            find . -mindepth 1 -type d | sed 's|^\./|-mkdir public_html/|'
-            find . -type f | sed 's|^\./||' | while IFS= read -r f; do
-              printf 'put "%s" "public_html/%s"\n' "$f" "$f"
-            done
-          } > ../batch.txt
-
-          echo "Anzahl Befehle: $(wc -l < ../batch.txt)"
-
-          # sftp-Verbindung über denselben Schlüssel (kein Shell-Zugriff nötig)
-          sftp -b ../batch.txt \
+          sftp -b batch.txt \
             -i ~/.ssh/deploy_key \
             -P "$SSH_PORT" \
             -o StrictHostKeyChecking=no \
             -o BatchMode=yes \
             "$SSH_USER@$SSH_HOST"
-# Version 1.2
+
+# Version 1.3
