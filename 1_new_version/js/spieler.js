@@ -6,7 +6,7 @@ async function ladeSpieler() {
 
     spieler.forEach((s) => {
         const eintrag = document.createElement("li");
-        eintrag.textContent = s.name + ": " + s.punkte + " Punkte";
+        eintrag.textContent = s.name + ": " + s.punkte + " Punkte ";
         liste.appendChild(eintrag);
     });
 }
