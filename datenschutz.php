@@ -1,5 +1,5 @@
 <?php
-// Version 1.24
+// Version 1.25
 require_once __DIR__ . "/i18n.php";
 $lang = kr_lang();
 ?>
@@ -419,7 +419,8 @@ $lang = kr_lang();
             Emoji-Erklärer, Stille Post) sind hier noch nicht beschrieben. Ihre Angaben ergänzen wir, bevor sie live gehen.
         </p>
         <p>
-            <strong>Letztes Update:</strong> 10. Dezember 2026 um 23:09 Uhr</p>
+            <strong>Letztes Update:</strong> 13. Dezember 2026 um 23:37 Uhr</p>
     </div>
 </body>
 </html>
+<!-- Version 1.25 -->
