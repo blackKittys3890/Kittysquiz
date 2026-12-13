@@ -1,5 +1,5 @@
 <?php
-// Version 1.9
+// Version 1.10
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 // modus_auswahl.php
@@ -54,6 +54,7 @@ $modi = [
     'emoji_erklaerer' => 'Emoji-Erklärer',
     'stille_post' => 'Stille Post Extrem',
     'speed_kopie' => 'Speed-Kopie',
+    'codenames' => 'Codenames',
 ];
 
 // Bild pro Modus: liegt unter assets/modes/<schlüssel>.(png|jpg|jpeg|webp), sonst eine Farbkachel
@@ -245,4 +246,4 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 </script>
-<!-- Version 1.8 -->
+<!-- Version 1.10 -->

@@ -30,6 +30,7 @@ $modes = [
     'emoji_erklaerer' => 'Emoji-Erklärer',
     'stille_post' => 'Stille Post Extrem',
     'speed_kopie' => 'Speed-Kopie',
+    'codenames' => 'Codenames',
     'schnellmodus' => 'Schnellmodus (Punkte-Board)',
 ];
 
