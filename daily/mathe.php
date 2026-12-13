@@ -1,10 +1,11 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Tägliche Mathe-Aufgaben: fünf Aufgaben pro Tag, für alle gleich. Nur ein Versuch pro Tag.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
 require_once dirname(__DIR__) . '/auth.php';
 require_once __DIR__ . '/daily_lib.php';
+require_once dirname(__DIR__) . '/achievements_lib.php';
 
 $user = $_SESSION['discord_user'] ?? null;
 if (!$user) { header('Location: /index.php'); exit; }
@@ -51,6 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$fertig) {
     }
     // Jede richtige Aufgabe bringt 2 Punkte, insgesamt 10
     daily_speichern($me, 'mathe', json_encode(['antworten' => $antworten], JSON_UNESCAPED_UNICODE), $richtig * 2, true);
+    achievement_check_daily($me);
     header('Location: /daily/mathe.php'); exit;
 }
 ?>

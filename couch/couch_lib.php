@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Gemeinsame Hilfen für die Couch-Spiele: Namen aus der Adresse lesen und den Seitenrahmen ausgeben.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/auth.php';
@@ -35,7 +35,8 @@ function couch_kopf(string $titel, string $zusatzCss = ''): void
         . $zusatzCss
         . '</style></head><body><div class="card">'
         . '<p><a href="/couch/index.php">← Couch-Spiele</a></p>'
-        . '<h1>' . htmlspecialchars($titel) . '</h1>';
+        . '<h1>' . htmlspecialchars($titel) . '</h1>'
+        . '<script src="/couch/erfolg.js"></script>';
 }
 
 function couch_fuss(): void

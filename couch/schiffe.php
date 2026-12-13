@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Schiffe versenken (2 Personen am selben Gerät). Jede Person hat eine zufällige Flotte. Zwischen den Zügen wird das Gerät weitergegeben.
 require_once __DIR__ . '/couch_lib.php';
 couch_login();
@@ -88,6 +88,7 @@ couch_kopf('Schiffe versenken', '
             zustand = 'ende';
             zeigeBrett();
             hinweis(namen[am] + ' hat alle Schiffe versenkt und gewinnt!');
+            couchErfolg('schiffe_sieg');
             return;
         }
         zeigeBrett();

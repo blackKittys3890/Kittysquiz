@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Feuer-Ball (3 bis 4 Personen am selben Gerät): Der Ball brennt, die Zeit ist unbekannt. Wer ihn hat, gibt ihn weiter, bevor er explodiert. Wer explodiert, verliert ein Leben. Der letzte Übrige gewinnt.
 require_once __DIR__ . '/couch_lib.php';
 couch_login();
@@ -70,6 +70,7 @@ couch_kopf('Feuer-Ball', '
             aktiv = false;
             bereich.innerHTML = '<p>Boom!</p>';
             info.textContent = 'Gewinner: ' + namen[lebend[0]] + '!';
+            couchErfolg('feuer_sieg');
             bereich.insertAdjacentHTML('beforeend', '<p><button type="button" id="neu2">Neues Spiel</button></p>');
             document.getElementById('neu2').addEventListener('click', neu);
             return;

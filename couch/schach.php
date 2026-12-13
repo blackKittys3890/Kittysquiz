@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Schach (2 Personen am selben Gerät). Regeln: alle Züge inkl. Schach-Prüfung, Matt und Patt.
 // Nicht enthalten: Rochade, en passant. Bauern werden automatisch zur Dame.
 require_once __DIR__ . '/couch_lib.php';
@@ -166,6 +166,7 @@ couch_kopf('Schach', '
             if (inSchach(b, am)) {
                 var sieger = am === 'w' ? namen[1] : namen[0];
                 hinweis('Schachmatt! ' + sieger + ' gewinnt.');
+                couchErfolg('schach_matt');
             } else {
                 hinweis('Patt – Unentschieden.');
             }

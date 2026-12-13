@@ -35,6 +35,7 @@ if (!$user) { header('Location: /index.php'); exit; }
         <div id="feld">Klicke zum Starten</div>
         <div id="info">5 Runden. Wenn das Feld grün wird, sofort klicken.</div>
     </div>
+    <script src="/couch/erfolg.js"></script>
     <script>
         (function () {
             var feld = document.getElementById('feld'), info = document.getElementById('info');
@@ -72,6 +73,7 @@ if (!$user) { header('Location: /index.php'); exit; }
                         feld.className = '';
                         feld.textContent = 'Fertig! Klicke für ein neues Spiel.';
                         info.innerHTML = 'Deine Zeiten: ' + zeiten.join(' ms, ') + ' ms<br><strong>Durchschnitt: ' + avg + ' ms</strong>';
+                        couchErfolg('reaktion_flink', avg);
                     } else {
                         zustand = 'warte';
                         feld.className = 'warte';

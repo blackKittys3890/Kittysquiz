@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Vier gewinnt (2 Personen am selben Gerät): 7 Spalten, 6 Reihen. Wer zuerst vier in einer Reihe hat, gewinnt.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/auth.php';
@@ -65,7 +65,7 @@ while (count($namen) < 2) $namen[] = 'Spieler ' . (count($namen) + 1);
                     if (feld[r][s] === 0) { feld[r][s] = am; break; }
                     if (r === R - 1) return;
                 }
-                if (gewinn(am)) { ende = true; zeichne(); hinweis(namen[am - 1] + ' gewinnt!'); return; }
+                if (gewinn(am)) { ende = true; zeichne(); hinweis(namen[am - 1] + ' gewinnt!'); couchErfolg('vier_sieg'); return; }
                 if (feld.every(function (z) { return z.every(function (x) { return x !== 0; }); })) { ende = true; zeichne(); hinweis('Unentschieden!'); return; }
                 am = am === 1 ? 2 : 1;
                 zeichne(); hinweis();

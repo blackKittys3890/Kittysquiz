@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Galgenmännchen (2 bis 4 Personen am selben Gerät): Eine Person tippt ein Wort ein (verdeckt), die anderen raten gemeinsam. 6 Fehler sind erlaubt.
 require_once __DIR__ . '/couch_lib.php';
 couch_login();
@@ -66,7 +66,7 @@ input[type=password]{font-size:20px;padding:10px;border-radius:12px;border:2px s
             + '<div class="buchstaben">' + knoepfe + '</div>'
             + (verloren || gewonnen ? '<p><button type="button" id="neu">Neues Spiel</button></p>' : '');
         if (verloren) info.textContent = 'Verloren! Das Wort war ' + wort + '.';
-        else if (gewonnen) info.textContent = 'Gewonnen! ' + namen.join(', ') + ' haben es zusammen geschafft.';
+        else if (gewonnen) { info.textContent = 'Gewonnen! ' + namen.join(', ') + ' haben es zusammen geschafft.'; couchErfolg('galgen_sieg'); }
         else info.textContent = 'Alle zusammen raten.';
         bereich.querySelectorAll('.buchstaben button').forEach(function (b) {
             b.addEventListener('click', function () { tippe(b.dataset.ch); });

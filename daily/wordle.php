@@ -1,10 +1,11 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Tägliches Wort-Rätsel: ein Wort pro Tag für alle, 6 Versuche. Jeder Tag gilt nur einmal.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
 require_once dirname(__DIR__) . '/auth.php';
 require_once __DIR__ . '/daily_lib.php';
+require_once dirname(__DIR__) . '/achievements_lib.php';
 
 $user = $_SESSION['discord_user'] ?? null;
 if (!$user) { header('Location: /index.php'); exit; }
@@ -56,6 +57,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$fertig && isset($_POST['tipp'])) 
         $vorbei = $geloest || count($daten['tipps']) >= 6;
         $punkte = $geloest ? 7 - count($daten['tipps']) : 0;
         daily_speichern($me, 'wordle', json_encode($daten, JSON_UNESCAPED_UNICODE), $punkte, $vorbei);
+        achievement_check_daily($me);
         header('Location: /daily/wordle.php'); exit;
     }
 }

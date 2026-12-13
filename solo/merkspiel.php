@@ -35,6 +35,7 @@ if (!$user) { header('Location: /index.php'); exit; }
         <div id="raster"></div>
         <div id="info"><button class="start" id="start" type="button">Starten</button></div>
     </div>
+    <script src="/couch/erfolg.js"></script>
     <script>
         (function () {
             var raster = document.getElementById('raster'), info = document.getElementById('info');
@@ -78,6 +79,7 @@ if (!$user) { header('Location: /index.php'); exit; }
                 if (eingabe[k] !== folge[k]) {
                     sperre = true;
                     info.innerHTML = 'Falsch! Du hast <strong>' + (folge.length - 1) + '</strong> Felder geschafft.<br>';
+                    if (folge.length - 1 >= 8) couchErfolg('merk_meister', folge.length - 1);
                     info.appendChild(neuerStartKnopf());
                     return;
                 }

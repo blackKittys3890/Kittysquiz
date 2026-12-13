@@ -1,10 +1,11 @@
 <?php
-// Version 1.1
+// Version 1.2
 // Wörterkette (Solo): Jedes Wort muss mit dem letzten Buchstaben des vorherigen beginnen. 12 Sekunden pro Wort.
 // Keine Wortliste: jedes Wort mit mindestens 3 Buchstaben zählt. Wiederholungen sind nicht erlaubt.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
 require_once dirname(__DIR__) . '/auth.php';
+require_once dirname(__DIR__) . '/achievements_lib.php';
 
 $user = $_SESSION['discord_user'] ?? null;
 if (!$user) { header('Location: /index.php'); exit; }
@@ -62,6 +63,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$spiel['vorbei'] && !isset($_POST[
         $spiel['start'] = time();
     }
     if ($fehler === '') { header('Location: /kette/kette.php'); exit; }
+}
+
+if ($spiel['vorbei'] && $spiel['punkte'] >= 10) {
+    achievement_grant((string)$user['id'], 'kette_zehn');
 }
 
 $rest = max(0, KETTE_ZEIT - (time() - $spiel['start']));

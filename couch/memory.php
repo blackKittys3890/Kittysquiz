@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Memory (1 bis 4 Personen am selben Gerät): 4x4 Karten, Paare finden. Wer das Paar findet, ist nochmal dran.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/auth.php';
@@ -86,6 +86,7 @@ if (!$namen) $namen = ['Spieler 1'];
                         var besten = Math.max.apply(null, punkte);
                         var sieger = namen.filter(function (n, i) { return punkte[i] === besten; });
                         info.textContent = 'Ende! Gewinner: ' + sieger.join(', ') + ' (' + besten + ' Paare)';
+                        couchErfolg('memory_paare', besten);
                     }
                 }, 900);
             }

@@ -14,6 +14,25 @@ const ACHIEVEMENTS = [
     'comeback'     => ['name' => 'Comeback', 'desc' => 'Nach Rückstand gewonnen', 'icon' => '🔥'],
     'nachteule'    => ['name' => 'Nachteule', 'desc' => 'Eine richtige Antwort zwischen 0 und 4 Uhr nachts', 'icon' => '🦉'],
     'frueh'        => ['name' => 'Frühaufsteher', 'desc' => 'Eine richtige Antwort zwischen 5 und 7 Uhr morgens', 'icon' => '🌅'],
+    // Adventskalender
+    'tuerchen24'   => ['name' => 'Alle 24 Türchen', 'desc' => 'Alle Türchen im Adventskalender geöffnet', 'icon' => '🎄'],
+    // Tägliche Spiele und Solo
+    'wordle_sieg'    => ['name' => 'Wortmeister', 'desc' => 'Das tägliche Wordle gelöst', 'icon' => '🔤'],
+    'wordle_schnell' => ['name' => 'Volltreffer', 'desc' => 'Wordle in nur zwei Versuchen gelöst', 'icon' => '🏹'],
+    'mathe_perfekt'  => ['name' => 'Rechenkönig', 'desc' => 'Alle fünf täglichen Mathe-Aufgaben richtig', 'icon' => '🧮'],
+    'doppelt_gut'    => ['name' => 'Doppelt gut', 'desc' => 'Am selben Tag Wordle gelöst und Mathe mit 10 Punkten', 'icon' => '🌟'],
+    'kette_zehn'     => ['name' => 'Kettenreaktion', 'desc' => 'Zehn Wörter in der Wörterkette geschafft', 'icon' => '🔗'],
+    'zahl_drei'      => ['name' => 'Gedankenleser', 'desc' => 'Beim Zahlenraten in höchstens drei Versuchen erraten', 'icon' => '🔮'],
+    'reaktion_flink' => ['name' => 'Blitzreflex', 'desc' => 'Reaktionstest mit einem Durchschnitt unter 250 ms', 'icon' => '💨'],
+    'merk_meister'   => ['name' => 'Gedächtniskünstler', 'desc' => 'Im Merkspiel acht Felder in Folge gemerkt', 'icon' => '🧠'],
+    // Mit mehreren am Gerät
+    'vier_sieg'    => ['name' => 'Vierer-Reihe', 'desc' => 'Vier gewinnt am Gerät gewonnen', 'icon' => '🔴'],
+    'schach_matt'  => ['name' => 'Schachmatt', 'desc' => 'Eine Partie Schach am Gerät gewonnen', 'icon' => '♞'],
+    'schiffe_sieg' => ['name' => 'Admiral', 'desc' => 'Alle gegnerischen Schiffe versenkt', 'icon' => '⚓'],
+    'galgen_sieg'  => ['name' => 'Wortretter', 'desc' => 'Beim Galgenmännchen das Wort gerettet', 'icon' => '🔠'],
+    'feuer_sieg'   => ['name' => 'Brandsicher', 'desc' => 'Beim Feuer-Ball als Letzte oder Letzter übrig geblieben', 'icon' => '🧯'],
+    'memory_paare' => ['name' => 'Paarkönig', 'desc' => 'Beim Memory acht Paare am Gerät gefunden', 'icon' => '🃏'],
+    'wer_errat'    => ['name' => 'Tierkenner', 'desc' => 'Bei Wer ist es? das Tier der anderen erraten', 'icon' => '🐾'],
 ];
 
 // Sonder-Badges aus dem Adventskalender (eigene Badges)
@@ -73,6 +92,28 @@ function achievement_check_modes(string $userKey): void
     $st = db()->prepare('SELECT COUNT(DISTINCT r.mode) FROM kr_quiz_answers a JOIN kr_rooms r ON r.id = a.room_id WHERE a.discord_id = ?');
     $st->execute([$userKey]);
     if ((int)$st->fetchColumn() >= 5) achievement_grant($userKey, 'vielseitig');
+}
+
+// Tägliche Spiele: Wordle, Mathe und die Kombination beider am selben Tag (Berliner Datum)
+function achievement_check_daily(string $userKey): void
+{
+    try {
+        $datum = (new DateTime('now', new DateTimeZone('Europe/Berlin')))->format('Y-m-d');
+        $st = db()->prepare('SELECT spiel, punkte, fertig FROM kr_daily_spiele WHERE discord_id = ? AND datum = ?');
+        $st->execute([$userKey, $datum]);
+        $zeilen = [];
+        foreach ($st->fetchAll() as $r) $zeilen[$r['spiel']] = $r;
+    } catch (Throwable $e) {
+        return;
+    }
+    $wordle = $zeilen['wordle'] ?? null;
+    $mathe = $zeilen['mathe'] ?? null;
+    $wordleGeloest = $wordle && (int)$wordle['fertig'] === 1 && (int)$wordle['punkte'] > 0;
+    $matheVoll = $mathe && (int)$mathe['fertig'] === 1 && (int)$mathe['punkte'] === 10;
+    if ($wordleGeloest) achievement_grant($userKey, 'wordle_sieg');
+    if ($wordleGeloest && (int)$wordle['punkte'] === 5) achievement_grant($userKey, 'wordle_schnell');
+    if ($matheVoll) achievement_grant($userKey, 'mathe_perfekt');
+    if ($wordleGeloest && $matheVoll) achievement_grant($userKey, 'doppelt_gut');
 }
 
 // SQL (einmalig ausführen):
@@ -234,4 +275,4 @@ function kosmetik_aktiv(string $userKey): array
     }
     return $out;
 }
-// Version 1.7
+// Version 1.8

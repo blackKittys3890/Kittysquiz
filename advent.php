@@ -88,6 +88,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $advent_aktiv) {
             if ((int)$alle->fetchColumn() === 24) {
                 db()->prepare('INSERT IGNORE INTO kr_profil_design (user_key, design) VALUES (?, ?)')->execute([$me, 'krone']);
                 $msg .= ' Du hast alle 24 Türchen geöffnet: die Krone 👑!';
+                achievement_grant($me, 'tuerchen24');
             }
         } else {
             $msg = 'Dieses Türchen hast du schon geöffnet.';

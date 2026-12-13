@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Wer ist es? (2 Personen am selben Gerät): Jede Person wählt ein geheimes Tier. Reihum stellt man eine Ja/Nein-Frage oder rät das Tier der anderen Person. Wer es zuerst errät, gewinnt. Streichen geht per Klick auf die Karte.
 require_once __DIR__ . '/couch_lib.php';
 couch_login();
@@ -130,6 +130,7 @@ couch_kopf('Wer ist es?', '
             bereich.innerHTML = '<p>Richtig! <strong>' + namen[am] + '</strong> hat das Tier erraten und gewinnt!</p>'
                 + '<button type="button" id="neu2">Neues Spiel</button>';
             info.textContent = 'Gewinner: ' + namen[am];
+            couchErfolg('wer_errat');
             document.getElementById('neu2').addEventListener('click', neu);
             return;
         }

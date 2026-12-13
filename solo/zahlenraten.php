@@ -1,9 +1,10 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Zahlenraten (Solo): Eine Zahl von 1 bis 100, 7 Versuche. Hinweise: zu hoch/zu niedrig und wie nah man dran ist.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
 require_once dirname(__DIR__) . '/auth.php';
+require_once dirname(__DIR__) . '/achievements_lib.php';
 
 $user = $_SESSION['discord_user'] ?? null;
 if (!$user) { header('Location: /index.php'); exit; }
@@ -35,6 +36,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$spiel['fertig']) {
 $versuche = $spiel['versuche'];
 $letzter = $versuche ? end($versuche) : null;
 $gewonnen = $spiel['fertig'] && $letzter === $spiel['ziel'];
+if ($gewonnen && count($versuche) <= 3) {
+    achievement_grant((string)$user['id'], 'zahl_drei');
+}
 if ($letzter !== null && !$gewonnen) {
     $abstand = abs($letzter - $spiel['ziel']);
     $richtung = $letzter < $spiel['ziel'] ? 'höher' : 'niedriger';
