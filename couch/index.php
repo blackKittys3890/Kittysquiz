@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Couch-Spiele: alles, was man an einem Gerät spielt. Allein oder zu mehreren (bis zu 4 Personen).
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
@@ -21,9 +21,19 @@ $solo = [
     ['Merkspiel', '/solo/merkspiel.php', 'Die Reihenfolge der Felder merken und nachklicken.', null],
 ];
 $gruppe = [
-    ['Vier gewinnt', '/couch/vier.php', 'Vier Steine in einer Reihe. Für 2 Personen.', 2, 2],
-    ['Memory', '/couch/memory.php', 'Paare finden, reihum. Für 1 bis 4 Personen.', 1, 4],
-    ['Wer zuerst?', '/couch/wer_zuerst.php', 'Wer zuerst drückt, bekommt den Punkt. Für 2 bis 4 Personen.', 2, 4],
+    ['Vier gewinnt', '/couch/vier.php', 'Vier Steine in einer Reihe.', 2, 2],
+    ['Schach', '/couch/schach.php', 'Klassisches Schach mit Schach-Prüfung, Matt und Patt. Ohne Rochade.', 2, 2],
+    ['Schiffe versenken', '/couch/schiffe.php', 'Zufällige Flotten, reihum schießen, Gerät wird weitergegeben.', 2, 2],
+    ['Memory', '/couch/memory.php', 'Paare finden, reihum.', 1, 4],
+    ['Wer zuerst?', '/couch/wer_zuerst.php', 'Wer zuerst drückt, bekommt den Punkt.', 2, 4],
+    ['Stille Post', '/couch/stille_post.php', 'Jeder schreibt den Satz neu, und am Ende sieht man, was daraus wurde.', 2, 4],
+    ['Zielwurf', '/couch/zielwurf.php', 'Drei Würfe pro Person, bis zu 10 Punkte pro Wurf.', 1, 4],
+    ['Schätz-Wettlauf', '/couch/schaetz.php', 'Schätzfragen, wer am nächsten dran ist, bekommt den Punkt.', 1, 4],
+    ['Galgenmännchen', '/couch/galgen.php', 'Eine Person denkt sich ein Wort aus, die anderen raten.', 2, 4],
+    ['Feuer-Ball', '/couch/feuerball.php', 'Der Ball brennt, wer explodiert, verliert ein Leben.', 3, 4],
+    ['Plus-Minus-Duell', '/couch/plus_minus.php', 'Zehn Rechenaufgaben, reihum, mit 8 Sekunden Zeit.', 2, 2],
+    ['Wort-Entwirrer', '/couch/wort_entwirrer.php', 'Buchstaben sortieren, wer das Wort zuerst hat, bekommt den Punkt.', 1, 4],
+    ['Wer ist es?', '/couch/wer_ist_es.php', 'Ja/Nein-Fragen stellen, das Tier der anderen Person erraten.', 2, 2],
 ];
 ?>
 <!DOCTYPE html>
