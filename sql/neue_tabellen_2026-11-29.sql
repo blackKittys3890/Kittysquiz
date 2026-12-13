@@ -86,8 +86,11 @@ CREATE TABLE IF NOT EXISTS kr_aktivitaet_state (
   begriff VARCHAR(300) NOT NULL,
   tabu VARCHAR(300) NULL,
   runde INT NOT NULL DEFAULT 1,
-  beendet TINYINT(1) NOT NULL DEFAULT 0
+  beendet TINYINT(1) NOT NULL DEFAULT 0,
+  gestartet DATETIME NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+-- Falls die Tabelle schon existiert (ohne gestartet), einmalig ausführen:
+-- ALTER TABLE kr_aktivitaet_state ADD COLUMN gestartet DATETIME NULL;
 
 CREATE TABLE IF NOT EXISTS kr_aktivitaet_punkte (
   room_id INT NOT NULL,
