@@ -18,10 +18,17 @@
     async function laden() {
         try {
             const res = await fetch(API + '?code=' + encodeURIComponent(RD_CODE) + '&action=state', { cache: 'no-store', credentials: 'same-origin' });
-            const j = await res.json();
+            const text = await res.text();
+            let j;
+            try { j = JSON.parse(text); } catch (e) {
+                console.error('Raum-API keine JSON-Antwort (HTTP ' + res.status + '):', text.slice(0, 500));
+                $('rdInfo').textContent = 'Serverfehler beim Laden (HTTP ' + res.status + ').';
+                return;
+            }
             if (!j.ok) { $('rdInfo').textContent = fehlertexte[j.error] || 'Fehler beim Laden.'; return; }
             zeichne(j);
         } catch (e) {
+            console.error('Raum-API Verbindung:', e);
             $('rdInfo').textContent = 'Verbindung verloren, es wird erneut versucht.';
         }
     }
