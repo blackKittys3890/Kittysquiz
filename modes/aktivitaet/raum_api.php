@@ -1,5 +1,5 @@
 <?php
-// Version 1.4
+// Version 1.5
 // Schnittstelle für den Activity-Raum: Status, neue Runde, Treffer vergeben, Runde beenden.
 // Nur Mitglieder des Raums dürfen lesen. Nur der Host startet Runden und vergibt Treffer.
 require_once dirname(__DIR__, 2) . '/config.php';
@@ -67,14 +67,19 @@ if ($aktion === 'new') {
         ORDER BY RAND() LIMIT 1");
     $st->execute([$me]);
     $begriff = $st->fetch();
-    if (!$begriff) rd_fail(400, 'no_terms');
+    if (!$begriff) {
+        // Standard-Begriffe, wenn der Host noch keine eigenen Activity-Begriffe hat
+        $standard = ['Katze', 'Regenschirm', 'Pizza', 'Fahrrad', 'Schneemann', 'Leuchtturm', 'Gitarre', 'Pinguin',
+            'Sonnenblume', 'Rakete', 'Schlüssel', 'Eisbecher', 'Taucherbrille', 'Zauberer', 'Hamster', 'Regenbogen'];
+        $begriff = ['id' => null, 'answer' => $standard[array_rand($standard)], 'tabu' => null];
+    }
 
     $runde = (int)db()->query('SELECT COALESCE(MAX(runde), 0) FROM kr_aktivitaet_state WHERE room_id = ' . $roomId)->fetchColumn() + 1;
     db()->prepare('INSERT INTO kr_aktivitaet_state (room_id, zeichner, zeichner_name, begriff_id, begriff, tabu, runde, beendet, gestartet)
         VALUES (?, ?, ?, ?, ?, ?, ?, 0, NOW())
         ON DUPLICATE KEY UPDATE zeichner = VALUES(zeichner), zeichner_name = VALUES(zeichner_name), begriff_id = VALUES(begriff_id),
         begriff = VALUES(begriff), tabu = VALUES(tabu), runde = VALUES(runde), beendet = 0, gestartet = NOW()')
-        ->execute([$roomId, (string)$zeichner['discord_id'], (string)$zeichner['username'], (int)$begriff['id'],
+        ->execute([$roomId, (string)$zeichner['discord_id'], (string)$zeichner['username'], $begriff['id'] === null ? null : (int)$begriff['id'],
             (string)$begriff['answer'], $begriff['tabu'] ?: null, $runde]);
     foreach ($spieler as $p) {
         db()->prepare('INSERT IGNORE INTO kr_aktivitaet_punkte (room_id, discord_id, punkte) VALUES (?, ?, 0)')
