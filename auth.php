@@ -234,6 +234,8 @@ const KR_BADGE_LABELS = [
     'steam' => 'Steam',
     'twitch' => 'Twitch',
     'facebook' => 'Facebook',
+    'tiktok' => 'TikTok',
+    'spotify' => 'Spotify',
     'ki_pionier' => 'KI-Pionier',
     'ki_sammler' => 'KI-Sammler',
 ];
@@ -253,7 +255,7 @@ function user_badges(string $key): array
     $st->execute([$key]);
     $row = $st->fetch() ?: [];
     $b = (string)($row['badge'] ?? '');
-    $list = array_values(array_intersect(array_filter(explode(',', $b)), ['discord', 'google', 'vector', 'github', 'steam', 'twitch', 'facebook']));
+    $list = array_values(array_intersect(array_filter(explode(',', $b)), ['discord', 'google', 'vector', 'github', 'steam', 'twitch', 'facebook', 'tiktok', 'spotify']));
     // Lehrer-Badge: nur vom Admin vergeben, nicht selbst wählbar
     if (!empty($row['is_teacher'])) array_unshift($list, 'teacher');
     // Rollen und automatische Abzeichen. Fehlen die Tabellen, bleibt die Liste unverändert.
@@ -426,6 +428,8 @@ const KR_ANBIETER_NAMEN = [
     'steam'   => 'Steam',
     'twitch'  => 'Twitch',
     'facebook' => 'Facebook',
+    'tiktok' => 'TikTok',
+    'spotify' => 'Spotify',
 ];
 function login_anbieter(string $loginKey): string
 {
