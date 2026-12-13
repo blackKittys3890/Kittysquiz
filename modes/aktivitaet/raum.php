@@ -1,5 +1,5 @@
 <?php
-// Version 1.4
+// Version 1.5
 // Activity-Modus für mehrere Spieler: Ein Spieler zeichnet, pantomimt oder beschreibt, die anderen raten.
 // Ohne Code wird ein neuer Raum angelegt. Der Host startet die Runden und vergibt die Treffer.
 require_once dirname(__DIR__, 2) . '/config.php';
@@ -46,6 +46,7 @@ $isHost = (string)$room['host_id'] === $me;
     <?php require dirname(__DIR__) . '/lobby_button.php'; ?>
     <?php require dirname(__DIR__) . '/host_menu.php'; ?>
     <?php require_once dirname(__DIR__) . '/mode_redirect.php'; echo mode_redirect_script('aktivitaet'); ?>
+    <?php require dirname(__DIR__, 2) . '/modus_auswahl.php'; ?>
     <h1>Activity-Raum <span class="code"><?= htmlspecialchars($code) ?></span></h1>
     <div id="rdRunde" class="akt-kategorie"></div>
     <div class="akt-buehne">
