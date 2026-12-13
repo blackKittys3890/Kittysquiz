@@ -161,3 +161,6 @@ CREATE TABLE IF NOT EXISTS kr_ei_schild (
     data MEDIUMTEXT NOT NULL,
     PRIMARY KEY (room_id, discord_id)
 );
+
+-- Activity: Spielart pro Runde (Zeichnen, Pantomime, Tabu). Einmalig ausführen:
+-- ALTER TABLE kr_aktivitaet_state ADD COLUMN spielart VARCHAR(20) NULL;

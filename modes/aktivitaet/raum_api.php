@@ -1,5 +1,5 @@
 <?php
-// Version 1.6
+// Version 1.7
 // Schnittstelle für den Activity-Raum: Status, neue Runde, Treffer vergeben, Runde beenden.
 // Nur Mitglieder des Raums dürfen lesen. Nur der Host startet Runden und vergibt Treffer.
 require_once dirname(__DIR__, 2) . '/config.php';
@@ -77,13 +77,25 @@ if ($aktion === 'new') {
         $begriff = ['id' => null, 'answer' => $standard[array_rand($standard)], 'tabu' => null];
     }
 
+    // Zufällige Spielart: Zeichnen, Pantomime oder Tabu
+    $arten = ['zeichnen', 'pantomime', 'tabu'];
+    $spielart = $arten[array_rand($arten)];
+    $tabuWoerter = $begriff['tabu'] ? (string)$begriff['tabu'] : null;
+    if ($spielart === 'tabu' && !$tabuWoerter) {
+        // Keine Verbotswörter beim Begriff hinterlegt: drei zufällige aus einer festen Liste
+        $pool = array_values(array_diff(['Haus', 'Auto', 'Hund', 'Baum', 'Wasser', 'Sonne', 'Essen', 'Kind', 'Spiel', 'Farbe', 'Stadt', 'Blume', 'Buch', 'Schule'], [(string)$begriff['answer']]));
+        shuffle($pool);
+        $tabuWoerter = implode(',', array_slice($pool, 0, 3));
+    }
+    if ($spielart !== 'tabu') $tabuWoerter = null;
+
     $runde = (int)db()->query('SELECT COALESCE(MAX(runde), 0) FROM kr_aktivitaet_state WHERE room_id = ' . $roomId)->fetchColumn() + 1;
-    db()->prepare('INSERT INTO kr_aktivitaet_state (room_id, zeichner, zeichner_name, begriff_id, begriff, tabu, runde, beendet, gestartet)
-        VALUES (?, ?, ?, ?, ?, ?, ?, 0, NOW())
+    db()->prepare('INSERT INTO kr_aktivitaet_state (room_id, zeichner, zeichner_name, begriff_id, begriff, tabu, spielart, runde, beendet, gestartet)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, NOW())
         ON DUPLICATE KEY UPDATE zeichner = VALUES(zeichner), zeichner_name = VALUES(zeichner_name), begriff_id = VALUES(begriff_id),
-        begriff = VALUES(begriff), tabu = VALUES(tabu), runde = VALUES(runde), beendet = 0, gestartet = NOW()')
+        begriff = VALUES(begriff), tabu = VALUES(tabu), spielart = VALUES(spielart), runde = VALUES(runde), beendet = 0, gestartet = NOW()')
         ->execute([$roomId, (string)$zeichner['discord_id'], (string)$zeichner['username'], $begriff['id'] === null ? null : (int)$begriff['id'],
-            (string)$begriff['answer'], $begriff['tabu'] ?: null, $runde]);
+            (string)$begriff['answer'], $tabuWoerter, $spielart, $runde]);
     foreach ($spieler as $p) {
         db()->prepare('INSERT IGNORE INTO kr_aktivitaet_punkte (room_id, discord_id, punkte) VALUES (?, ?, 0)')
             ->execute([$roomId, (string)$p['discord_id']]);
@@ -131,6 +143,7 @@ if ($runde) {
     $vorbei = (int)$runde['beendet'] === 1;
     $ausgabe['runde'] = [
         'nr' => (int)$runde['runde'],
+        'spielart' => (string)($runde['spielart'] ?? 'zeichnen'),
         'zeichner_id' => (string)$runde['zeichner'],
         'zeichner_name' => (string)$runde['zeichner_name'],
         'beendet' => $vorbei,
