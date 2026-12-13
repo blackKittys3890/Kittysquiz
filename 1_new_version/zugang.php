@@ -7,7 +7,7 @@ user_is_team($user['id']);
 
 function current_user() {
     if (!isset($_SESSION['user'])) {
-        header('Location: ../login.php');
+        header('Location: login.php');
         exit;
     }
     return $_SESSION['user'];
