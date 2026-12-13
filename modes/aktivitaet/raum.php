@@ -18,7 +18,7 @@ if ($code === '') {
     exit;
 }
 
-$st = db()->prepare('SELECT id, host_id FROM kr_rooms WHERE code = ?');
+$st = db()->prepare('SELECT id, host_id, mode FROM kr_rooms WHERE code = ?');
 $st->execute([$code]);
 $room = $st->fetch();
 if (!$room) {

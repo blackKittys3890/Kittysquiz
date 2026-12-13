@@ -16,7 +16,7 @@ if ($code === '') {
     header('Location: /modes/higher_lower/raum.php?code=' . $code);
     exit;
 }
-$st = db()->prepare('SELECT id, host_id FROM kr_rooms WHERE code = ?');
+$st = db()->prepare('SELECT id, host_id, mode FROM kr_rooms WHERE code = ?');
 $st->execute([$code]);
 $room = $st->fetch();
 if (!$room) { http_response_code(404); echo 'Raum nicht gefunden.'; exit; }
