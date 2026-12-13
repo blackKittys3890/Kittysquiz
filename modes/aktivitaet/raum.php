@@ -1,5 +1,5 @@
 <?php
-// Version 1.5
+// Version 1.6
 // Activity-Modus für mehrere Spieler: Ein Spieler zeichnet, pantomimt oder beschreibt, die anderen raten.
 // Ohne Code wird ein neuer Raum angelegt. Der Host startet die Runden und vergibt die Treffer.
 require_once dirname(__DIR__, 2) . '/config.php';
@@ -39,7 +39,7 @@ $isHost = (string)$room['host_id'] === $me;
     <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Activity-Raum <?= htmlspecialchars($code) ?> – KittysQuiz</title>
-    <link rel="stylesheet" href="/css/aktivitaet.css?v=1">
+    <link rel="stylesheet" href="/css/aktivitaet.css?v=2">
     <link rel="stylesheet" href="/css/theme.css?v=1">
 </head>
 <body>
@@ -72,7 +72,7 @@ $isHost = (string)$room['host_id'] === $me;
         const RD_HOST = <?= json_encode($isHost) ?>;
         const RD_ME = <?= json_encode($me) ?>;
     </script>
-    <script src="/js/aktivitaet_raum.js?v=1"></script>
+    <script src="/js/aktivitaet_raum.js?v=2"></script>
 </body>
 </html>
 <!-- Version 1.4 -->
