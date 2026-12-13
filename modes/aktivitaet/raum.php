@@ -39,7 +39,7 @@ $isHost = (string)$room['host_id'] === $me;
     <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Activity-Raum <?= htmlspecialchars($code) ?> – KittysQuiz</title>
-    <link rel="stylesheet" href="/css/aktivitaet.css?v=2">
+    <link rel="stylesheet" href="/css/aktivitaet.css?v=3">
     <link rel="stylesheet" href="/css/theme.css?v=1">
 </head>
 <body>
@@ -76,7 +76,7 @@ $isHost = (string)$room['host_id'] === $me;
         const RD_ME = <?= json_encode($me) ?>;
     </script>
     <script src="/js/kr-cams.js?v=1"></script>
-    <script src="/js/aktivitaet_raum.js?v=3"></script>
+    <script src="/js/aktivitaet_raum.js?v=4"></script>
 </body>
 </html>
 <!-- Version 1.4 -->
