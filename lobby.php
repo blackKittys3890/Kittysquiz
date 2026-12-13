@@ -2,7 +2,7 @@
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 
-// Version 3.73
+// Version 3.74
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
@@ -261,8 +261,7 @@ if ($prefs && !$prefs['gefragt']): ?>
     </div>
 
     <a class="advent-big" href="/advent.php">🎄 Adventskalender · Türchen öffnen</a>
-    <a class="advent-big" href="/daily/index.php">🧩 Tägliche Spiele · Wordle &amp; Mathe</a>
-    <a class="advent-big" href="/kette/kette.php">🔗 Wörterkette · Solo, 12 Sekunden pro Wort</a>
+<p style="text-align:center;margin:8px 0;"><a class="btn btn-ghost btn-small" href="/solo/index.php">🎮 Solo-Spiele</a></p>
 
     <?php $lobbyPacks = pack_liste(); $modiNamen = hs_mode_labels(); ?>
     <?php if ($lobbyPacks): ?>
