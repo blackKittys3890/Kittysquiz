@@ -55,9 +55,11 @@ $isHost = (string)$room['host_id'] === $me;
             <div id="rdZeit" class="akt-zeit"></div>
             <div id="rdArt" class="akt-art"></div>
             <div id="rdDran" class="akt-dran"></div>
+            <div id="rdCam" class="akt-cam"></div>
             <div id="rdBegriff" class="akt-begriff"></div>
             <div id="rdTabu" class="akt-tabu"></div>
             <div id="rdInfo" class="akt-info"></div>
+            <div id="krBar" class="akt-knoepfe"></div>
             <?php if ($isHost): ?>
                 <div class="akt-knoepfe">
                     <button type="button" id="rdNeu">▶ Neue Runde</button>
@@ -73,7 +75,8 @@ $isHost = (string)$room['host_id'] === $me;
         const RD_HOST = <?= json_encode($isHost) ?>;
         const RD_ME = <?= json_encode($me) ?>;
     </script>
-    <script src="/js/aktivitaet_raum.js?v=2"></script>
+    <script src="/js/kr-cams.js?v=1"></script>
+    <script src="/js/aktivitaet_raum.js?v=3"></script>
 </body>
 </html>
 <!-- Version 1.4 -->
