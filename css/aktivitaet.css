@@ -12,3 +12,20 @@ a { color:#9ff0ff; }
 .akt-knoepfe button, .akt-btn { padding:12px 18px; border:none; border-radius:12px; background:#3ddbc4; color:#1f1438; font-weight:bold; font-size:16px; cursor:pointer; text-decoration:none; }
 .akt-knoepfe .grau, .akt-btn.grau { background:#555; color:#fff; }
 .akt-info { min-height:24px; font-weight:bold; }
+
+/* Version 1.1 – Bühne: Person in der Mitte, Spieler als Karten drum herum */
+.akt-buehne { display:flex; gap:16px; align-items:flex-start; justify-content:center; max-width:960px; margin:0 auto; }
+.akt-spalte { flex:1 1 200px; display:flex; flex-direction:column; gap:12px; max-width:260px; }
+.akt-mitte { flex:2 1 380px; background:rgba(255,255,255,.08); border-radius:16px; padding:24px; text-align:center; min-height:320px; }
+.akt-dran { font-size:22px; font-weight:bold; color:#ffd166; margin-top:6px; }
+.akt-karte-spieler { background:rgba(255,255,255,.12); border-radius:14px; padding:12px; text-align:center; }
+.akt-karte-spieler.offline { opacity:.5; }
+.akt-spielername { font-weight:bold; font-size:17px; }
+.akt-spielerpunkte { font-size:13px; opacity:.8; margin:4px 0 8px; }
+.akt-erraten { padding:8px 12px; border:none; border-radius:10px; background:#3ddbc4; color:#1f1438; font-weight:bold; cursor:pointer; }
+.akt-hidden { display:none; }
+@media (max-width: 760px) {
+    .akt-buehne { flex-direction:column; }
+    .akt-spalte { max-width:none; flex-direction:row; flex-wrap:wrap; justify-content:center; }
+    .akt-karte-spieler { flex:1 1 140px; }
+}

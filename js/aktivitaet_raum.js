@@ -67,23 +67,35 @@
             }
         }
 
-        const liste = $('rdSpieler');
-        liste.textContent = '';
-        j.spieler.forEach((p) => {
-            const zeile = document.createElement('div');
-            zeile.className = 'akt-zeile';
-            const name = document.createElement('span');
-            name.textContent = p.name + ' · ' + p.punkte + ' Punkte' + (p.online ? '' : ' (offline)');
-            if (r && r.zeichner_id === p.id) name.textContent += ' ✏️';
-            zeile.appendChild(name);
+        // Die Person, die gerade dran ist, steht in der Mitte
+        const dranName = r && !r.beendet ? r.zeichner_name : '';
+        $('rdDran').textContent = dranName ? '✏️ ' + dranName : '';
+
+        // Alle anderen Spieler als Karten links und rechts verteilen
+        const links = $('rdLinks'), rechts = $('rdRechts');
+        links.textContent = '';
+        rechts.textContent = '';
+        const andere = j.spieler.filter((p) => !(r && !r.beendet && r.zeichner_id === p.id));
+        andere.forEach((p, i) => {
+            const karte = document.createElement('div');
+            karte.className = 'akt-karte-spieler' + (p.online ? '' : ' offline');
+            const name = document.createElement('div');
+            name.className = 'akt-spielername';
+            name.textContent = p.name;
+            const punkte = document.createElement('div');
+            punkte.className = 'akt-spielerpunkte';
+            punkte.textContent = p.punkte + ' Punkte' + (p.online ? '' : ' · offline');
+            karte.appendChild(name);
+            karte.appendChild(punkte);
             if (RD_HOST && r && !r.beendet && r.zeichner_id !== p.id) {
                 const b = document.createElement('button');
                 b.type = 'button';
+                b.className = 'akt-erraten';
                 b.textContent = '✅ hat erraten';
                 b.addEventListener('click', () => aktion('guess', { discord_id: p.id }));
-                zeile.appendChild(b);
+                karte.appendChild(b);
             }
-            liste.appendChild(zeile);
+            (i % 2 === 0 ? links : rechts).appendChild(karte);
         });
     }
 

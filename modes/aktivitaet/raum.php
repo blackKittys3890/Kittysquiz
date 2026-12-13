@@ -1,5 +1,5 @@
 <?php
-// Version 1.3
+// Version 1.4
 // Activity-Modus für mehrere Spieler: Ein Spieler zeichnet, pantomimt oder beschreibt, die anderen raten.
 // Ohne Code wird ein neuer Raum angelegt. Der Host startet die Runden und vergibt die Treffer.
 require_once dirname(__DIR__, 2) . '/config.php';
@@ -47,24 +47,25 @@ $isHost = (string)$room['host_id'] === $me;
     <?php require dirname(__DIR__) . '/host_menu.php'; ?>
     <?php require_once dirname(__DIR__) . '/mode_redirect.php'; echo mode_redirect_script('aktivitaet'); ?>
     <h1>Activity-Raum <span class="code"><?= htmlspecialchars($code) ?></span></h1>
-    <p class="akt-info">Lade Freunde mit diesem Code ein. Ein Spieler zeichnet, pantomimt oder beschreibt, die anderen raten.</p>
-    <div class="akt-karte">
-        <div id="rdRunde" class="akt-kategorie"></div>
-        <div id="rdBegriff" class="akt-begriff"></div>
-        <div id="rdTabu" class="akt-tabu"></div>
-        <div id="rdZeit" class="akt-zeit"></div>
-        <div id="rdInfo" class="akt-info"></div>
-        <?php if ($isHost): ?>
-            <div class="akt-knoepfe">
-                <button type="button" id="rdNeu">▶ Neue Runde</button>
-                <button type="button" class="grau" id="rdEnde">Runde beenden</button>
-            </div>
-        <?php endif; ?>
+    <div id="rdRunde" class="akt-kategorie"></div>
+    <div class="akt-buehne">
+        <div class="akt-spalte" id="rdLinks"></div>
+        <div class="akt-mitte">
+            <div id="rdZeit" class="akt-zeit"></div>
+            <div id="rdDran" class="akt-dran"></div>
+            <div id="rdBegriff" class="akt-begriff"></div>
+            <div id="rdTabu" class="akt-tabu"></div>
+            <div id="rdInfo" class="akt-info"></div>
+            <?php if ($isHost): ?>
+                <div class="akt-knoepfe">
+                    <button type="button" id="rdNeu">▶ Neue Runde</button>
+                    <button type="button" class="grau" id="rdEnde">Runde beenden</button>
+                </div>
+            <?php endif; ?>
+        </div>
+        <div class="akt-spalte" id="rdRechts"></div>
     </div>
-    <div class="akt-karte">
-        <h2>Spieler und Punkte</h2>
-        <div id="rdSpieler"></div>
-    </div>
+    <div id="rdSpieler" class="akt-hidden"></div>
     <script>
         const RD_CODE = <?= json_encode($code) ?>;
         const RD_HOST = <?= json_encode($isHost) ?>;
@@ -73,4 +74,4 @@ $isHost = (string)$room['host_id'] === $me;
     <script src="/js/aktivitaet_raum.js?v=1"></script>
 </body>
 </html>
-<!-- Version 1.2 -->
+<!-- Version 1.4 -->
