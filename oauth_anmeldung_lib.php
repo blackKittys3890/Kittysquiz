@@ -12,6 +12,8 @@ function oauth_anbieter_aktiv(string $anbieter): bool
         case 'steam':     return defined('STEAM_RETURN_URI');
         case 'facebook':  return defined('FACEBOOK_APP_ID') && defined('FACEBOOK_APP_SECRET') && defined('FACEBOOK_REDIRECT_URI');
         case 'twitch':    return defined('TWITCH_CLIENT_ID') && defined('TWITCH_CLIENT_SECRET') && defined('TWITCH_REDIRECT_URI');
+        case 'tiktok':    return defined('TIKTOK_CLIENT_KEY') && defined('TIKTOK_CLIENT_SECRET') && defined('TIKTOK_REDIRECT_URI');
+        case 'spotify':   return defined('SPOTIFY_CLIENT_ID') && defined('SPOTIFY_CLIENT_SECRET') && defined('SPOTIFY_REDIRECT_URI');
     }
     return false;
 }

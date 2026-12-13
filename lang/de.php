@@ -673,6 +673,8 @@ return [
     'index.github' => 'Mit GitHub anmelden',
     'index.steam' => 'Mit Steam anmelden',
     'prof.github_verbinden' => 'GitHub verbinden',
+    'prof.tiktok_verbinden' => 'TikTok verbinden',
+    'prof.spotify_verbinden' => 'Spotify verbinden',
     'prof.steam_verbinden' => 'Steam verbinden',
     'index.twitch' => 'Mit Twitch anmelden',
     'prof.twitch_verbinden' => 'Twitch verbinden',

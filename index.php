@@ -86,6 +86,25 @@ if (oauth_anbieter_aktiv('facebook')) {
     ]);
 }
 
+$tiktokUrl = '';
+if (oauth_anbieter_aktiv('tiktok')) {
+    $s = bin2hex(random_bytes(16));
+    $_SESSION['tiktok_state'] = $s;
+    $tiktokUrl = 'https://www.tiktok.com/v2/auth/authorize/?' . http_build_query([
+        'client_key' => TIKTOK_CLIENT_KEY, 'redirect_uri' => TIKTOK_REDIRECT_URI,
+        'response_type' => 'code', 'scope' => 'user.info.basic', 'state' => $s,
+    ]);
+}
+$spotifyUrl = '';
+if (oauth_anbieter_aktiv('spotify')) {
+    $s = bin2hex(random_bytes(16));
+    $_SESSION['spotify_state'] = $s;
+    $spotifyUrl = 'https://accounts.spotify.com/authorize?' . http_build_query([
+        'client_id' => SPOTIFY_CLIENT_ID, 'redirect_uri' => SPOTIFY_REDIRECT_URI,
+        'response_type' => 'code', 'scope' => 'user-read-private user-read-email', 'state' => $s,
+    ]);
+}
+
 // Vector-Login: Client-ID und Widget-Adresse aus config.php.
 // Solange nichts eingetragen ist, wird der Block nicht angezeigt.
 $vectorClientId = defined('VECTOR_CLIENT_ID') ? (string)VECTOR_CLIENT_ID : '';
@@ -173,6 +192,12 @@ unset($_SESSION['login_error']);
             <img src="/img/badges/steam-badge.png" alt="" style="width:20px;height:20px;vertical-align:middle;margin-right:8px;border-radius:4px;"><?= htmlspecialchars(t('index.steam')) ?>
         </a>
         <?php endif; ?>
+        <?php if ($tiktokUrl !== ''): ?>
+        <a class="btn btn-block btn-tiktok" href="<?= htmlspecialchars($tiktokUrl) ?>" style="background:#010101;color:#fff;">TikTok</a>
+        <?php endif; ?>
+        <?php if ($spotifyUrl !== ''): ?>
+        <a class="btn btn-block btn-spotify" href="<?= htmlspecialchars($spotifyUrl) ?>" style="background:#1db954;color:#000;">Spotify</a>
+        <?php endif; ?>
         </div>
 
         <div class="divider"><?= htmlspecialchars(t('index.oder_handy')) ?></div>
@@ -187,7 +212,7 @@ unset($_SESSION['login_error']);
 <script src="/js/cookie-hinweis.js"></script>
 <script>
 // Merk-Wunsch vor dem Anbieter-Login merken (wird im Callback gelesen)
-document.querySelectorAll('.btn-google, .btn-discord, .btn-github, .btn-steam, .btn-twitch, .btn-facebook').forEach(function (a) {
+document.querySelectorAll('.btn-google, .btn-discord, .btn-github, .btn-steam, .btn-twitch, .btn-facebook, .btn-tiktok, .btn-spotify').forEach(function (a) {
     a.addEventListener('click', function () {
         var box = document.querySelector('input[name="remember"]');
         var on = box && box.checked ? '1' : '0';

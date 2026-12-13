@@ -1,5 +1,5 @@
 <?php
-// Version 1.1
+// Version 1.2
 // Startet die Verknüpfung eines weiteren Kontos (Discord oder Google) aus dem Profil heraus.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
@@ -48,6 +48,32 @@ if ($provider === 'github' && oauth_anbieter_aktiv('github')) {
     ]));
     exit;
 }
+if ($provider === 'tiktok' && oauth_anbieter_aktiv('tiktok')) {
+    $state = bin2hex(random_bytes(16));
+    $_SESSION['tiktok_state'] = $state;
+    $_SESSION['link_mode'] = 'tiktok';
+    header('Location: https://www.tiktok.com/v2/auth/authorize/?' . http_build_query([
+        'client_key' => TIKTOK_CLIENT_KEY,
+        'redirect_uri' => TIKTOK_REDIRECT_URI,
+        'response_type' => 'code',
+        'scope' => 'user.info.basic',
+        'state' => $state,
+    ]));
+    exit;
+}
+if ($provider === 'spotify' && oauth_anbieter_aktiv('spotify')) {
+    $state = bin2hex(random_bytes(16));
+    $_SESSION['spotify_state'] = $state;
+    $_SESSION['link_mode'] = 'spotify';
+    header('Location: https://accounts.spotify.com/authorize?' . http_build_query([
+        'client_id' => SPOTIFY_CLIENT_ID,
+        'redirect_uri' => SPOTIFY_REDIRECT_URI,
+        'response_type' => 'code',
+        'scope' => 'user-read-private user-read-email',
+        'state' => $state,
+    ]));
+    exit;
+}
 if ($provider === 'facebook' && oauth_anbieter_aktiv('facebook')) {
     $state = bin2hex(random_bytes(16));
     $_SESSION['facebook_state'] = $state;
@@ -87,4 +113,4 @@ if ($provider === 'vector') {
 }
 header('Location: /profile/index.php');
 exit;
-// Version 1.1
+// Version 1.2
