@@ -1,5 +1,5 @@
 <?php
-// Version 1.5
+// Version 1.6
 // Schnittstelle für den Activity-Raum: Status, neue Runde, Treffer vergeben, Runde beenden.
 // Nur Mitglieder des Raums dürfen lesen. Nur der Host startet Runden und vergibt Treffer.
 require_once dirname(__DIR__, 2) . '/config.php';
@@ -40,6 +40,9 @@ $mitglied->execute([$roomId, $me]);
 if (!$isHost && !$mitglied->fetchColumn()) rd_fail(403, 'not_member');
 
 $aktion = (string)($_REQUEST['action'] ?? 'state');
+
+// Bei jeder Abfrage merken wir uns, dass der Spieler gerade im Raum ist
+db()->prepare('UPDATE kr_room_players SET last_seen = NOW() WHERE room_id = ? AND discord_id = ?')->execute([$roomId, $me]);
 
 if ($aktion === 'new' || $aktion === 'guess' || $aktion === 'end') {
     if (!$isHost) rd_fail(403, 'host_only');
@@ -114,7 +117,7 @@ $st = db()->prepare('SELECT rp.discord_id, rp.username, COALESCE(p.punkte, 0) AS
         rp.last_seen > NOW() - INTERVAL 30 MINUTE AS online
     FROM kr_room_players rp
     LEFT JOIN kr_aktivitaet_punkte p ON p.room_id = rp.room_id AND p.discord_id = rp.discord_id
-    WHERE rp.room_id = ?
+    WHERE rp.room_id = ? AND rp.last_seen > NOW() - INTERVAL 2 MINUTE
     ORDER BY punkte DESC, rp.username');
 $st->execute([$roomId]);
 $spieler = [];
