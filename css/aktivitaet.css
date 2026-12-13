@@ -29,3 +29,6 @@ a { color:#9ff0ff; }
     .akt-spalte { max-width:none; flex-direction:row; flex-wrap:wrap; justify-content:center; }
     .akt-karte-spieler { flex:1 1 140px; }
 }
+
+/* Version 1.2 – Spielart in der Mitte */
+.akt-art { font-size:18px; font-weight:bold; margin-bottom:6px; color:#3ddbc4; }

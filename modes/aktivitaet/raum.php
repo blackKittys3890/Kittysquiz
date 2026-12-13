@@ -53,6 +53,7 @@ $isHost = (string)$room['host_id'] === $me;
         <div class="akt-spalte" id="rdLinks"></div>
         <div class="akt-mitte">
             <div id="rdZeit" class="akt-zeit"></div>
+            <div id="rdArt" class="akt-art"></div>
             <div id="rdDran" class="akt-dran"></div>
             <div id="rdBegriff" class="akt-begriff"></div>
             <div id="rdTabu" class="akt-tabu"></div>

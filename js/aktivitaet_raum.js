@@ -1,4 +1,4 @@
-// Version 1.0 – Activity-Raum (Client). Fragt den Status alle 2 Sekunden ab.
+// Version 1.2 – Activity-Raum (Client). Fragt den Status alle 2 Sekunden ab.
 (function () {
     const API = '/modes/aktivitaet/raum_api.php';
     const $ = (id) => document.getElementById(id);
@@ -68,6 +68,10 @@
         }
 
         // Die Person, die gerade dran ist, steht in der Mitte
+        // Spielart der Runde anzeigen
+        const artNamen = { zeichnen: '🎨 Zeichnen', pantomime: '🤸 Pantomime', tabu: '🚫 Tabu' };
+        $('rdArt').textContent = r && artNamen[r.spielart] ? artNamen[r.spielart] : '';
+
         const dranName = r && !r.beendet ? r.zeichner_name : '';
         $('rdDran').textContent = dranName ? '✏️ ' + dranName : '';
 
