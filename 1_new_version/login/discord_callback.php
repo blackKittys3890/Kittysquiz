@@ -12,7 +12,7 @@ $daten = [
     'code' => $_GET['code'],
     'client_id' => DISCORD_CLIENT_ID,
     'client_secret' => DISCORD_CLIENT_SECRET,
-    'redirect_uri' => DISCORD_REDIRECT_URI,
+    'redirect_uri' => DISCORD_REDIRECT_URI_NEU,
     'grant_type' => 'authorization_code'
 ];
 
