@@ -88,6 +88,8 @@
                 track.detach().forEach((a) => a.remove());
                 neuZeichnen();
             });
+            room.on(E.DataReceived, (payload, teilnehmer) => boardEmpfang(payload, teilnehmer));
+            room.on(E.ParticipantConnected, () => boardVollSenden());
             room.on(E.Disconnected, () => { room = null; setTimeout(verbinden, 6000); });
 
             await room.connect(data.url, data.token);
@@ -134,6 +136,136 @@
         kamAktualisieren();
     }
 
+    // ---------- Zeichenboard (Striche über den LiveKit-Datenkanal) ----------
+    const BOARD_W = 800, BOARD_H = 500, STRICHDICKE = 4;
+    let aktuellerZeichner = null;   // Teilnehmer-ID des Zeichnenden in dieser Runde
+    let aktuelleRunde = null;
+    let zeichnet = false;           // bin ich gerade dran?
+    let farbe = '#ffffff';
+    let meineStriche = [];          // eigene Striche, damit neue Mitspieler sie bekommen
+    const letzterPunkt = new Map(); // Teilnehmer-ID -> letzter Punkt des laufenden Strichs
+
+    function boardCtx() {
+        const c = $('rdBoard');
+        return c ? c.getContext('2d') : null;
+    }
+
+    function boardLeeren() {
+        const ctx = boardCtx();
+        if (ctx) ctx.clearRect(0, 0, BOARD_W, BOARD_H);
+        letzterPunkt.clear();
+    }
+
+    function strichZeichnen(von, nach, c, w) {
+        const ctx = boardCtx();
+        if (!ctx || !von || !nach) return;
+        ctx.strokeStyle = c;
+        ctx.lineWidth = w;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(von.x * BOARD_W, von.y * BOARD_H);
+        ctx.lineTo(nach.x * BOARD_W, nach.y * BOARD_H);
+        ctx.stroke();
+    }
+
+    function sende(obj) {
+        if (!room) return;
+        room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify(obj)), { reliable: true }).catch(() => {});
+    }
+
+    // Neue Mitspieler bekommen alle bisherigen Striche des Zeichnenden
+    function boardVollSenden() {
+        if (zeichnet) sende({ t: 'full', s: meineStriche });
+    }
+
+    // Empfang: nur Striche des aktuellen Zeichnenden werden gezeigt
+    function boardEmpfang(payload, teilnehmer) {
+        if (!teilnehmer || teilnehmer.identity !== aktuellerZeichner) return;
+        let m;
+        try { m = JSON.parse(new TextDecoder().decode(payload)); } catch (e) { return; }
+        if (m.t === 'clear') { boardLeeren(); return; }
+        if (m.t === 'full') {
+            boardLeeren();
+            (m.s || []).forEach((s) => {
+                for (let i = 1; i < s.p.length; i++) strichZeichnen(s.p[i - 1], s.p[i], s.c, s.w);
+            });
+            return;
+        }
+        if (m.t === 'd') {
+            const punkt = { x: m.x, y: m.y };
+            const alt = letzterPunkt.get(teilnehmer.identity);
+            if (alt && !m.neu) strichZeichnen(alt, punkt, m.c, m.w);
+            letzterPunkt.set(teilnehmer.identity, punkt);
+        }
+        if (m.t === 'ende') letzterPunkt.delete(teilnehmer.identity);
+    }
+
+    let eingabeBereit = false;
+    function baueBoardEingabe() {
+        if (eingabeBereit) return;
+        const c = $('rdBoard');
+        if (!c) return;
+        eingabeBereit = true;
+        c.width = BOARD_W;
+        c.height = BOARD_H;
+        const punktVon = (e) => {
+            const r = c.getBoundingClientRect();
+            return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+        };
+        let strich = null;
+        c.addEventListener('pointerdown', (e) => {
+            if (!zeichnet) return;
+            c.setPointerCapture(e.pointerId);
+            const p = punktVon(e);
+            strich = { c: farbe, w: STRICHDICKE, p: [p] };
+            meineStriche.push(strich);
+            sende({ t: 'd', x: p.x, y: p.y, c: farbe, w: STRICHDICKE, neu: true });
+            strichZeichnen(p, p, farbe, STRICHDICKE);
+        });
+        c.addEventListener('pointermove', (e) => {
+            if (!zeichnet || !strich) return;
+            const p = punktVon(e);
+            const alt = strich.p[strich.p.length - 1];
+            strich.p.push(p);
+            strichZeichnen(alt, p, farbe, STRICHDICKE);
+            sende({ t: 'd', x: p.x, y: p.y, c: farbe, w: STRICHDICKE });
+        });
+        const ende = () => {
+            if (strich) sende({ t: 'ende' });
+            strich = null;
+        };
+        c.addEventListener('pointerup', ende);
+        c.addEventListener('pointercancel', ende);
+
+        document.querySelectorAll('#rdWerkzeug [data-farbe]').forEach((b) => {
+            b.addEventListener('click', () => { farbe = b.dataset.farbe; });
+        });
+        const loeschen = $('rdLoeschen');
+        if (loeschen) loeschen.addEventListener('click', () => {
+            if (!zeichnet) return;
+            meineStriche = [];
+            boardLeeren();
+            sende({ t: 'clear' });
+        });
+    }
+
+    // Board ein- oder ausblenden und bei neuer Runde leeren
+    function boardStatus(r) {
+        const board = $('rdBoard'), werkzeug = $('rdWerkzeug');
+        const zeichenRunde = !!(r && !r.beendet && r.spielart === 'zeichnen');
+        aktuellerZeichner = r ? r.zeichner_id : null;
+        zeichnet = !!(r && !r.beendet && r.ich_zeichne);
+        if (board) board.style.display = zeichenRunde ? '' : 'none';
+        if (werkzeug) werkzeug.style.display = zeichnet && zeichenRunde ? '' : 'none';
+        const neueRunde = r && r.nr !== aktuelleRunde;
+        if (neueRunde || !r) {
+            aktuelleRunde = r ? r.nr : null;
+            meineStriche = [];
+            boardLeeren();
+        }
+        baueBoardEingabe();
+    }
+
     // ---------- Spielstand ----------
 
     async function laden() {
@@ -170,6 +302,7 @@
 
     function zeichne(j) {
         const r = j.runde;
+        boardStatus(r);
         if (!r) {
             $('rdRunde').textContent = 'Noch keine Runde';
             $('rdBegriff').textContent = '';
@@ -270,4 +403,4 @@
     laden();
     setInterval(laden, 2000);
 })();
-// Version 1.4
+// Version 1.5

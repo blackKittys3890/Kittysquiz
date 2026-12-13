@@ -1,5 +1,5 @@
 <?php
-// Version 1.7
+// Version 1.8
 // Activity-Modus für mehrere Spieler: Ein Spieler zeichnet, pantomimt oder beschreibt, die anderen raten.
 // Ohne Code wird ein neuer Raum angelegt. Der Host startet die Runden und vergibt die Treffer.
 require_once dirname(__DIR__, 2) . '/config.php';
@@ -39,7 +39,7 @@ $isHost = (string)$room['host_id'] === $me;
     <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Activity-Raum <?= htmlspecialchars($code) ?> – KittysQuiz</title>
-    <link rel="stylesheet" href="/css/aktivitaet.css?v=3">
+    <link rel="stylesheet" href="/css/aktivitaet.css?v=4">
     <link rel="stylesheet" href="/css/theme.css?v=1">
 </head>
 <body>
@@ -56,6 +56,15 @@ $isHost = (string)$room['host_id'] === $me;
             <div id="rdArt" class="akt-art"></div>
             <div id="rdDran" class="akt-dran"></div>
             <div id="rdCam" class="akt-cam"></div>
+            <canvas id="rdBoard" class="akt-board" style="display:none"></canvas>
+            <div id="rdWerkzeug" class="akt-werkzeug" style="display:none">
+                <button type="button" data-farbe="#ffffff" style="background:#fff">&nbsp;</button>
+                <button type="button" data-farbe="#ffd166" style="background:#ffd166">&nbsp;</button>
+                <button type="button" data-farbe="#ef476f" style="background:#ef476f">&nbsp;</button>
+                <button type="button" data-farbe="#06d6a0" style="background:#06d6a0">&nbsp;</button>
+                <button type="button" data-farbe="#118ab2" style="background:#118ab2">&nbsp;</button>
+                <button type="button" id="rdLoeschen" class="grau">Löschen</button>
+            </div>
             <div id="rdBegriff" class="akt-begriff"></div>
             <div id="rdTabu" class="akt-tabu"></div>
             <div id="rdInfo" class="akt-info"></div>
@@ -76,7 +85,7 @@ $isHost = (string)$room['host_id'] === $me;
         const RD_ME = <?= json_encode($me) ?>;
     </script>
     <script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.js"></script>
-    <script src="/js/aktivitaet_raum.js?v=5"></script>
+    <script src="/js/aktivitaet_raum.js?v=6"></script>
 </body>
 </html>
 <!-- Version 1.4 -->
