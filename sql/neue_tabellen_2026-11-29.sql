@@ -88,16 +88,19 @@ CREATE TABLE IF NOT EXISTS kr_aktivitaet_state (
   runde INT NOT NULL DEFAULT 1,
   beendet TINYINT(1) NOT NULL DEFAULT 0,
   gestartet DATETIME NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 -- Falls die Tabelle schon existiert (ohne gestartet), einmalig ausführen:
 -- ALTER TABLE kr_aktivitaet_state ADD COLUMN gestartet DATETIME NULL;
+-- Bei abweichender Sortierung einmalig ausführen:
+-- ALTER TABLE kr_aktivitaet_state CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+-- ALTER TABLE kr_aktivitaet_punkte CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS kr_aktivitaet_punkte (
   room_id INT NOT NULL,
   discord_id VARCHAR(190) NOT NULL,
   punkte INT NOT NULL DEFAULT 0,
   PRIMARY KEY (room_id, discord_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Eigene Abzeichen (Admin legt sie an und vergibt sie)
 CREATE TABLE IF NOT EXISTS kr_badge_defs (
