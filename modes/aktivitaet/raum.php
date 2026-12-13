@@ -1,5 +1,5 @@
 <?php
-// Version 1.6
+// Version 1.7
 // Activity-Modus für mehrere Spieler: Ein Spieler zeichnet, pantomimt oder beschreibt, die anderen raten.
 // Ohne Code wird ein neuer Raum angelegt. Der Host startet die Runden und vergibt die Treffer.
 require_once dirname(__DIR__, 2) . '/config.php';
@@ -75,8 +75,8 @@ $isHost = (string)$room['host_id'] === $me;
         const RD_HOST = <?= json_encode($isHost) ?>;
         const RD_ME = <?= json_encode($me) ?>;
     </script>
-    <script src="/js/kr-cams.js?v=1"></script>
-    <script src="/js/aktivitaet_raum.js?v=4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.js"></script>
+    <script src="/js/aktivitaet_raum.js?v=5"></script>
 </body>
 </html>
 <!-- Version 1.4 -->
