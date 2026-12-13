@@ -1,5 +1,5 @@
 <?php
-// Version 1.3
+// Version 1.4
 // Schnittstelle für den Activity-Raum: Status, neue Runde, Treffer vergeben, Runde beenden.
 // Nur Mitglieder des Raums dürfen lesen. Nur der Host startet Runden und vergibt Treffer.
 require_once dirname(__DIR__, 2) . '/config.php';
@@ -13,7 +13,8 @@ header('Content-Type: application/json; charset=utf-8');
 set_exception_handler(function (Throwable $e) {
     error_log('Aktivitaet raum_api: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['ok' => false, 'error' => 'server']);
+    // DEBUG: Fehlertext vorübergehend ausgeben, danach wieder entfernen
+    echo json_encode(['ok' => false, 'error' => 'server', 'detail' => $e->getMessage()]);
 });
 $user = $_SESSION['discord_user'] ?? null;
 if (!$user) { http_response_code(403); echo json_encode(['ok' => false, 'error' => 'login']); exit; }
