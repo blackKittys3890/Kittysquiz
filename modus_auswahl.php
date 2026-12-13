@@ -4,6 +4,7 @@ ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 // modus_auswahl.php
 require_once __DIR__ . '/i18n.php';
+require_once __DIR__ . '/modes/host_settings_lib.php';
 if (!isset($room) || !isset($isHost) || !$isHost) return;
 
 $code = $room['code'] ?? strtoupper($_GET['code'] ?? '');
@@ -12,30 +13,13 @@ $currentMode = $room['mode'] ?? 'points';
 // Wenn das Formular abgeschickt wurde, direkt weiterleiten
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mode'])) {
     $newMode = $_POST['switch_mode'];
-    if (in_array($newMode, ['points', 'hearts', 'eingestuhlt', 'dumm_drauf', 'schnellmodus', 'aktivitaet', 'higher_lower', 'werwolf', 'stadt_land_fluss', 'montagsmaler', 'wuerde_eher', 'zwei_wahrheiten', 'kategorien_bombe', 'imposter', 'stadt_land_luege', 'schaetz_imposter', 'meinungs_imposter', 'emoji_erklaerer', 'stille_post', 'speed_kopie'], true)) {
+    if (in_array($newMode, array_keys(hs_mode_urls()), true)) {
         $upd = db()->prepare('UPDATE kr_rooms SET mode = ? WHERE code = ?');
         $upd->execute([$newMode, $code]);
         if ($newMode === 'schnellmodus') { db()->prepare('UPDATE kr_rooms SET board_round = 1 WHERE code = ?')->execute([$code]); }
 
-        if ($newMode === 'points' || $newMode === 'schnellmodus') { header('Location: /modes/board/board.php?code=' . $code); exit; }
-        elseif ($newMode === 'werwolf') { header('Location: /modes/werwolf/werwolf.php?code=' . $code); exit; }
-        elseif ($newMode === 'stadt_land_fluss') { header('Location: /modes/stadt_land_fluss/slf.php?code=' . $code); exit; }
-        elseif ($newMode === 'montagsmaler') { header('Location: /modes/montagsmaler/mm.php?code=' . $code); exit; }
-        elseif ($newMode === 'wuerde_eher') { header('Location: /modes/wuerde_eher/wuerde_eher.php?code=' . $code); exit; }
-        elseif ($newMode === 'zwei_wahrheiten') { header('Location: /modes/zwei_wahrheiten/zwl.php?code=' . $code); exit; }
-        elseif ($newMode === 'kategorien_bombe') { header('Location: /modes/kategorien_bombe/kb.php?code=' . $code); exit; }
-        elseif ($newMode === 'imposter') { header('Location: /modes/imposter/imp.php?code=' . $code); exit; }
-        elseif ($newMode === 'stadt_land_luege') { header('Location: /modes/stadt_land_luege/slg.php?code=' . $code); exit; }
-        elseif ($newMode === 'schaetz_imposter') { header('Location: /modes/schaetz_imposter/sch.php?code=' . $code); exit; }
-        elseif ($newMode === 'meinungs_imposter') { header('Location: /modes/meinungs_imposter/mei.php?code=' . $code); exit; }
-        elseif ($newMode === 'emoji_erklaerer') { header('Location: /modes/emoji_erklaerer/emo.php?code=' . $code); exit; }
-        elseif ($newMode === 'stille_post') { header('Location: /modes/stille_post/sp.php?code=' . $code); exit; }
-        elseif ($newMode === 'speed_kopie') { header('Location: /modes/speed_kopie/sk.php?code=' . $code); exit; }
-        elseif ($newMode === 'hearts') { header('Location: /modes/herzen/herzen.php?code=' . $code); exit; }
-        elseif ($newMode === 'eingestuhlt') { header('Location: /modes/eingestuhlt/eingestuhlt.php?code=' . $code); exit; }
-        elseif ($newMode === 'dumm_drauf') { header('Location: /modes/dumm_drauf/dumm_drauf.php?code=' . $code); exit; }
-        elseif ($newMode === 'aktivitaet') { header('Location: /modes/aktivitaet/raum.php?code=' . $code); exit; }
-        elseif ($newMode === 'higher_lower') { header('Location: /modes/higher_lower/raum.php?code=' . $code); exit; }
+        header('Location: ' . hs_mode_urls()[$newMode] . '?code=' . $code);
+        exit;
     }
 }
 

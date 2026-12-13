@@ -54,7 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$isHost) fail(403, 'host');
         $mode = $_POST['mode'] ?? 'points';
         // Hier sind jetzt alle 4 Modi erlaubt:
-        if (!in_array($mode, ['points', 'hearts', 'eingestuhlt', 'dumm_drauf', 'schnellmodus', 'werwolf', 'stadt_land_fluss', 'montagsmaler', 'wuerde_eher', 'zwei_wahrheiten', 'kategorien_bombe', 'imposter', 'stadt_land_luege', 'schaetz_imposter', 'meinungs_imposter', 'emoji_erklaerer', 'stille_post', 'speed_kopie'], true)) {
+        if (!in_array($mode, array_keys(hs_mode_urls()), true)) {
             fail(400, 'input');
         }
         q('UPDATE kr_rooms SET mode = ? WHERE id = ?', [$mode, $rid]);
