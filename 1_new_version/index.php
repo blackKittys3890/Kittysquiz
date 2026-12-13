@@ -8,7 +8,7 @@ require_once __DIR__ . '/zugang.php';
 <html lang="de">
 <head>
     <meta charset="UTF-8">
-    <title>KitytsQuiz</title>
+    <title>KittysQuiz</title>
 </head>
 <body>
     <a href="logout.php">Abmelden</a>
