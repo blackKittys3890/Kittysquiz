@@ -1,13 +1,15 @@
 <?php
-// Version 1.6
+// Version 1.7
+require_once __DIR__ . "/i18n.php";
+$lang = kr_lang();
 ?>
 <!DOCTYPE html>
-<html lang="de">
+<html lang="<?= $lang ?>">
 <head><?php require_once __DIR__ . "/seo_lib.php"; ks_seo_head(); ?>
     <meta charset="UTF-8">
     <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Impressum – KittysQuiz</title>
+    <title><?= $lang === "en" ? "Imprint" : "Impressum" ?> – KittysQuiz</title>
     <style>
         body { margin: 0; padding: 22px; min-height: 100vh; font-family: system-ui, sans-serif; color: #fff;
             background: linear-gradient(160deg, #1d1b3a, #2c1046 60%, #14233b); }
@@ -20,8 +22,41 @@
 </head>
 <body>
     <div class="card">
-        <p><a href="/index.php">← Zurück zur Startseite</a> · <a href="/datenschutz.php">Datenschutzerklärung</a> · <a href="/kontakt.php">Kontaktformular</a></p>
+        <p><a href="/index.php"><?= $lang === "en" ? "← Back to the start page" : "← Zurück zur Startseite" ?></a> · <a href="/datenschutz.php"><?= $lang === "en" ? "Privacy Policy" : "Datenschutzerklärung" ?></a> · <a href="/kontakt.php"><?= $lang === "en" ? "Contact form" : "Kontaktformular" ?></a> · <?= kr_sprach_umschalter() ?></p>
 
+<?php if ($lang === "en"): ?>
+        <h1>Imprint</h1>
+
+        <h2>Information according to § 5 DDG (German Digital Services Act)</h2>
+        <p>
+            Eliah Weichert<br>
+            c/o Impressumservice Dein-Impressum<br>
+            Stettiner Str. 41<br>
+            35410 Hungen<br>
+            Germany
+        </p>
+
+        <h2>Contact</h2>
+        <p>E-mail: <a href="mailto:contact@kittysquiz.app">contact@kittysquiz.app</a></p>
+
+        <h2>Liability for content</h2>
+        <p>
+            The content of this site was created with the greatest care. I do not guarantee that the content is
+            correct, complete or up to date.
+        </p>
+
+        <h2>Image credits</h2>
+        <p>
+            The game mode images and our own badges were created with the AI image generator Google Gemini and then edited.
+            Brand logos of providers such as Discord, Google, Steam or GitHub are not affected.
+        </p>
+
+        <h2>Liability for links</h2>
+        <p>
+            This site may contain links to external websites over whose content I have no influence.
+            The operators of the linked pages are solely responsible for their content.
+        </p>
+<?php else: ?>
         <h1>Impressum</h1>
 
         <h2>Angaben gemäß § 5 DDG</h2>
@@ -34,9 +69,7 @@
         </p>
 
         <h2>Kontakt</h2>
-        <p>
-            E-Mail: <a href="mailto:contact@kittysquiz.app">contact@kittysquiz.app</a>
-        </p>
+        <p>E-Mail: <a href="mailto:contact@kittysquiz.app">contact@kittysquiz.app</a></p>
 
         <h2>Haftung für Inhalte</h2>
         <p>
@@ -55,7 +88,8 @@
             Diese Seite kann Links zu externen Websites enthalten, auf deren Inhalte ich keinen Einfluss habe.
             Für die Inhalte der verlinkten Seiten sind ausschließlich deren Betreiber verantwortlich.
         </p>
+<?php endif; ?>
     </div>
 </body>
 </html>
-<!-- Version 1.6 -->
+<!-- Version 1.7 -->

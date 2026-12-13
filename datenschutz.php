@@ -1,8 +1,10 @@
 <?php
-// Version 1.23
+// Version 1.24
+require_once __DIR__ . "/i18n.php";
+$lang = kr_lang();
 ?>
 <!DOCTYPE html>
-<html lang="de">
+<html lang="<?= $lang ?>">
 <head><?php require_once __DIR__ . "/seo_lib.php"; ks_seo_head(); ?>
     <meta charset="UTF-8">
     <link rel="icon" href="/icon.ico" type="image/x-icon">
@@ -23,7 +25,10 @@
 </head>
 <body>
     <div class="card">
-        <p><a href="/index.php">← Zurück zur Startseite</a> · <a href="/impressum.php">Impressum</a></p>
+        <p><a href="/index.php"><?= $lang === "en" ? "← Back to the start page" : "← Zurück zur Startseite" ?></a> · <a href="/impressum.php"><?= $lang === "en" ? "Imprint" : "Impressum" ?></a> · <?= kr_sprach_umschalter() ?></p>
+<?php if ($lang === "en"): ?>
+        <p><strong>Privacy Policy:</strong> The full privacy policy is currently available in German only. Please use the German version for the legally binding wording. Questions: <a href="mailto:contact@kittysquiz.app">contact@kittysquiz.app</a>.</p>
+<?php endif; ?>
 
         <h1>Datenschutzerklärung</h1>
 
