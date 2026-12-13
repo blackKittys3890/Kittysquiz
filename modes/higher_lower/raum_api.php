@@ -1,10 +1,13 @@
 <?php
 // Version 1.0
 // Schnittstelle für Höher oder tiefer im Raum: Status, neue Runde, Tipp abgeben, aufdecken.
+// Version 1.1
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
 
+// Warnungen nicht in die Antwort schreiben, sonst ist das JSON kaputt
+ini_set('display_errors', '0');
 header('Content-Type: application/json; charset=utf-8');
 $user = $_SESSION['discord_user'] ?? null;
 if (!$user) { http_response_code(403); echo json_encode(['ok' => false, 'error' => 'login']); exit; }

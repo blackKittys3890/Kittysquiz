@@ -1,5 +1,5 @@
 <?php
-// Version 1.8
+// Version 1.9
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 // modus_auswahl.php
@@ -18,7 +18,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mode'])) {
         $upd->execute([$newMode, $code]);
         if ($newMode === 'schnellmodus') { db()->prepare('UPDATE kr_rooms SET board_round = 1 WHERE code = ?')->execute([$code]); }
 
-        header('Location: ' . hs_mode_urls()[$newMode] . '?code=' . $code);
+        $ziel = hs_mode_urls()[$newMode] . '?code=' . urlencode($code);
+        if (!headers_sent()) {
+            header('Location: ' . $ziel);
+            exit;
+        }
+        // Seite hat schon HTML ausgegeben: Header würde ignoriert, daher per JavaScript weiterleiten
+        echo '<script>window.location.href = ' . json_encode($ziel) . ';</script>';
         exit;
     }
 }
