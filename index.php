@@ -1,5 +1,5 @@
 <?php
-// Version 1.33
+// Version 1.34
 // Immer über /index.php aufrufen: das Vector-Widget schickt die Adresse der aktuellen Seite zurück
 if (parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) === '/') {
     $q = $_SERVER['QUERY_STRING'] ?? '';
@@ -142,7 +142,7 @@ unset($_SESSION['login_error']);
         </form>
         <a class="register" href="local_register.php"><?= htmlspecialchars(t('index.neues_konto')) ?></a>
         <a class="register" href="/passwort/passwort_vergessen.php"><?= htmlspecialchars(t('index.passwort_vergessen')) ?></a>
-        <a class="register" href="magic_link.php"><?= htmlspecialchars(t('index.magic_link')) ?></a>
+        <a class="btn btn-ghost btn-block" href="magic_link.php" style="margin:10px 0;">✉️ <?= htmlspecialchars(t('index.magic_link')) ?></a>
 
         <div style="display:flex;flex-direction:column;gap:10px;margin-top:6px;">
             <form method="post" action="raum_code.php" style="display:flex;gap:8px;">
