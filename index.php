@@ -1,5 +1,5 @@
 <?php
-// Version 1.35
+// Version 1.36
 // Immer über /index.php aufrufen: das Vector-Widget schickt die Adresse der aktuellen Seite zurück
 if (parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) === '/') {
     $q = $_SERVER['QUERY_STRING'] ?? '';
@@ -185,10 +185,12 @@ unset($_SESSION['login_error']);
         </a>
         <?php endif; ?>
         <?php if ($tiktokUrl !== ''): ?>
-        <a class="btn btn-block btn-tiktok" href="<?= htmlspecialchars($tiktokUrl) ?>" style="background:#010101;color:#fff;">TikTok</a>
+        <a class="btn btn-block btn-tiktok" href="<?= htmlspecialchars($tiktokUrl) ?>" style="background:#010101;color:#fff;">
+            <img src="/img/badges/tiktok-badge.png" alt="" style="width:20px;height:20px;vertical-align:middle;margin-right:8px;border-radius:4px;">TikTok</a>
         <?php endif; ?>
         <?php if ($spotifyUrl !== ''): ?>
-        <a class="btn btn-block btn-spotify" href="<?= htmlspecialchars($spotifyUrl) ?>" style="background:#1db954;color:#000;">Spotify</a>
+        <a class="btn btn-block btn-spotify" href="<?= htmlspecialchars($spotifyUrl) ?>" style="background:#191414;color:#fff;">
+            <img src="/img/badges/spotify-badge.png" alt="" style="width:20px;height:20px;vertical-align:middle;margin-right:8px;border-radius:4px;">Spotify</a>
         <?php endif; ?>
         </div>
         <div id="email-bereich" style="display:<?= $error ? 'block' : 'none' ?>;margin-top:12px;">
