@@ -2,7 +2,7 @@
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 
-// Version 3.75
+// Version 3.76
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
@@ -105,7 +105,7 @@ try {
 
 <!DOCTYPE html>
 <html lang="<?= kr_lang() ?>">
-<head>
+<head><?php require_once __DIR__ . "/seo_lib.php"; ks_pwa_head(); ?>
     <meta charset="UTF-8">
     <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">

@@ -1,8 +1,9 @@
 <?php
-// Version 1.1
+// Version 1.3
 // Gemeinsame Hilfen für die Couch-Spiele: Namen aus der Adresse lesen und den Seitenrahmen ausgeben.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/auth.php';
+require_once dirname(__DIR__) . '/seo_lib.php';
 
 function couch_login(): void
 {
@@ -21,9 +22,12 @@ function couch_namen(int $min, int $max): array
 
 function couch_kopf(string $titel, string $zusatzCss = ''): void
 {
+    ob_start();
+    ks_pwa_head();
+    $pwa = ob_get_clean();
     echo '<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8">'
         . '<meta name="viewport" content="width=device-width, initial-scale=1">'
-        . '<link rel="icon" href="/icon.ico" type="image/x-icon">'
+        . '<link rel="icon" href="/icon.ico" type="image/x-icon">' . $pwa
         . '<title>' . htmlspecialchars($titel) . ' – KittysQuiz</title><style>'
         . 'body{margin:0;padding:22px;min-height:100vh;font-family:system-ui,sans-serif;color:#fff;'
         . 'background:linear-gradient(160deg,#1d1b3a,#2c1046 60%,#14233b);text-align:center}'

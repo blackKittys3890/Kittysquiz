@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.2
 // SEO-Hilfen: kanonischer Link pro öffentlicher Seite und ein echtes 404 für nicht vorhandene Räume.
 const KS_BASE_URL = 'https://kittysquiz.app';
 
@@ -15,6 +15,15 @@ function ks_canonical_url(): string {
 // Gibt den Canonical-Link aus. Im <head> aufrufen.
 function ks_seo_head(): void {
     echo '<link rel="canonical" href="' . htmlspecialchars(ks_canonical_url(), ENT_QUOTES, 'UTF-8') . '">' . "\n";
+    ks_pwa_head();
+}
+
+// Installierbare Web-App: Manifest, Symbole und Service Worker (Registrierung nur, wenn der Browser ihn kennt)
+function ks_pwa_head(): void {
+    echo '<link rel="manifest" href="/manifest.json">' . "\n"
+        . '<link rel="apple-touch-icon" href="/img/pwa/apple-touch-icon.png">' . "\n"
+        . '<meta name="theme-color" content="#2c1046">' . "\n"
+        . '<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js");}</script>' . "\n";
 }
 
 // Antwortet mit echtem 404-Statuscode. $html ist fest vorgegebenes HTML (keine Nutzereingaben).
