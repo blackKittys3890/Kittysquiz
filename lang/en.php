@@ -609,6 +609,7 @@ return [
     'index.discord' => 'Log in with Discord',
     'index.oder_handy' => 'or with your phone',
     'index.magic_link' => 'Sign in with a link (no password)',
+    'index.mit_email' => 'Sign in with e-mail',
     'index.raum_code_platzhalter' => 'Room code',
     'index.raum_beitreten' => 'Join room',
     'index.gast_spielen' => 'Play as guest',

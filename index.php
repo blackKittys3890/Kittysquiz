@@ -1,5 +1,5 @@
 <?php
-// Version 1.34
+// Version 1.35
 // Immer über /index.php aufrufen: das Vector-Widget schickt die Adresse der aktuellen Seite zurück
 if (parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) === '/') {
     $q = $_SERVER['QUERY_STRING'] ?? '';
@@ -134,15 +134,6 @@ unset($_SESSION['login_error']);
 
         <?php if ($error): ?><p class="error"><?= htmlspecialchars($error) ?></p><?php endif; ?>
 
-        <form method="post" action="local_login.php" class="login-form">
-            <input name="login" placeholder="<?= htmlspecialchars(t('index.login_platzhalter')) ?>" required>
-            <input name="password" type="password" placeholder="<?= htmlspecialchars(t('index.passwort')) ?>" required>
-            <label class="remember"><input type="checkbox" name="remember" value="1" checked> <?= htmlspecialchars(t('index.angemeldet_bleiben')) ?></label>
-            <button class="btn btn-pink btn-block" type="submit"><?= htmlspecialchars(t('index.anmelden')) ?></button>
-        </form>
-        <a class="register" href="local_register.php"><?= htmlspecialchars(t('index.neues_konto')) ?></a>
-        <a class="register" href="/passwort/passwort_vergessen.php"><?= htmlspecialchars(t('index.passwort_vergessen')) ?></a>
-        <a class="btn btn-ghost btn-block" href="magic_link.php" style="margin:10px 0;">✉️ <?= htmlspecialchars(t('index.magic_link')) ?></a>
 
         <div style="display:flex;flex-direction:column;gap:10px;margin-top:6px;">
             <form method="post" action="raum_code.php" style="display:flex;gap:8px;">
@@ -156,6 +147,7 @@ unset($_SESSION['login_error']);
         <div class="divider"><?= htmlspecialchars(t('index.oder')) ?></div>
 
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <button type="button" id="email-knopf" class="btn btn-ghost btn-block" style="grid-column:1 / -1;">✉️ <?= htmlspecialchars(t('index.mit_email')) ?></button>
         <a class="btn btn-google btn-block" href="<?= htmlspecialchars($googleUrl) ?>">
             <svg viewBox="0 0 48 48" aria-hidden="true">
                 <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
@@ -199,6 +191,17 @@ unset($_SESSION['login_error']);
         <a class="btn btn-block btn-spotify" href="<?= htmlspecialchars($spotifyUrl) ?>" style="background:#1db954;color:#000;">Spotify</a>
         <?php endif; ?>
         </div>
+        <div id="email-bereich" style="display:<?= $error ? 'block' : 'none' ?>;margin-top:12px;">
+        <form method="post" action="local_login.php" class="login-form">
+            <input name="login" placeholder="<?= htmlspecialchars(t('index.login_platzhalter')) ?>" required>
+            <input name="password" type="password" placeholder="<?= htmlspecialchars(t('index.passwort')) ?>" required>
+            <label class="remember"><input type="checkbox" name="remember" value="1" checked> <?= htmlspecialchars(t('index.angemeldet_bleiben')) ?></label>
+            <button class="btn btn-pink btn-block" type="submit"><?= htmlspecialchars(t('index.anmelden')) ?></button>
+        </form>
+        <a class="register" href="local_register.php"><?= htmlspecialchars(t('index.neues_konto')) ?></a>
+        <a class="register" href="/passwort/passwort_vergessen.php"><?= htmlspecialchars(t('index.passwort_vergessen')) ?></a>
+        <a class="btn btn-ghost btn-block" href="magic_link.php" style="margin:10px 0;">✉️ <?= htmlspecialchars(t('index.magic_link')) ?></a>
+        </div>
 
         <div class="divider"><?= htmlspecialchars(t('index.oder_handy')) ?></div>
         <?php if ($showVector): ?>
@@ -210,6 +213,17 @@ unset($_SESSION['login_error']);
     </div>
 <footer class="site-footer"><a href="/impressum.php"><?= htmlspecialchars(t('index.impressum')) ?></a> · <a href="/datenschutz.php"><?= htmlspecialchars(t('index.datenschutz')) ?></a> · <a href="https://whydonate.com/fundraising/kittysquiz" target="_blank" rel="noopener">❤️ <?= htmlspecialchars(t('index.unterstuetzen')) ?></a></footer>
 <script src="/js/cookie-hinweis.js"></script>
+<script>
+(function () {
+    var knopf = document.getElementById('email-knopf'), bereich = document.getElementById('email-bereich');
+    if (!knopf || !bereich) return;
+    knopf.addEventListener('click', function () {
+        var offen = bereich.style.display !== 'none';
+        bereich.style.display = offen ? 'none' : 'block';
+        if (!offen) { var feld = bereich.querySelector('input[name=login]'); if (feld) feld.focus(); }
+    });
+})();
+</script>
 <script>
 // Merk-Wunsch vor dem Anbieter-Login merken (wird im Callback gelesen)
 document.querySelectorAll('.btn-google, .btn-discord, .btn-github, .btn-steam, .btn-twitch, .btn-facebook, .btn-tiktok, .btn-spotify').forEach(function (a) {
