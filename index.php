@@ -122,7 +122,7 @@ unset($_SESSION['login_error']);
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= APP_NAME ?></title>
     <link rel="stylesheet" href="/css/base.css?v=1.4">
-    <link rel="stylesheet" href="/css/index.css?v=1.2">
+    <link rel="stylesheet" href="/css/index.css?v=1.3">
 </head>
 <body>
     <div class="card login-card">
