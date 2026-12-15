@@ -2,7 +2,7 @@
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 
-// Version 3.76
+// Version 3.77
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
@@ -262,6 +262,8 @@ if ($prefs && !$prefs['gefragt']): ?>
 
     <a class="advent-big" href="/advent.php">🎄 Adventskalender · Türchen öffnen</a>
 <p style="text-align:center;margin:8px 0;"><a class="btn btn-ghost btn-small" href="/couch/index.php">🛋️ Couch-Spiele</a></p>
+<p style="text-align:center;margin:4px 0;"><button id="app-installieren" class="btn btn-ghost btn-small" type="button" style="display:none;">📲 App installieren</button><span id="app-hinweis-ios" style="display:none;font-size:13px;">Auf dem iPhone: Teilen-Symbol antippen und „Zum Home-Bildschirm“ wählen.</span></p>
+<script src="/js/app_installieren.js?v=1"></script>
 
     <?php $lobbyPacks = pack_liste(); $modiNamen = hs_mode_labels(); ?>
     <?php if ($lobbyPacks): ?>
