@@ -1,5 +1,5 @@
 <?php
-// Version 1.37
+// Version 1.38
 // Immer über /index.php aufrufen: das Vector-Widget schickt die Adresse der aktuellen Seite zurück
 if (parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) === '/') {
     $q = $_SERVER['QUERY_STRING'] ?? '';
@@ -122,7 +122,7 @@ unset($_SESSION['login_error']);
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= APP_NAME ?></title>
     <link rel="stylesheet" href="/css/base.css?v=1.4">
-    <link rel="stylesheet" href="/css/index.css?v=1.4">
+    <link rel="stylesheet" href="/css/index.css?v=1.6">
 </head>
 <body>
     <div class="card login-card">
@@ -247,12 +247,7 @@ document.querySelectorAll('.btn-google, .btn-discord, .btn-github, .btn-steam, .
         var a = document.querySelector('.' + cls);
         if (!a) return;
         a.addEventListener('click', function () { try { localStorage.setItem(k, cls); } catch (e) {} });
-        if (letzter === cls) {
-            var b = document.createElement('span');
-            b.textContent = '<?= htmlspecialchars(t('index.zuletzt_genutzt'), ENT_QUOTES) ?>';
-            b.style.cssText = 'display:inline-block;font-size:.7rem;font-weight:700;line-height:1.2;color:#2a1b00;background:#ffd23f;border:2px solid #ffd23f;border-radius:999px;padding:2px 8px;margin-top:4px;box-shadow:0 0 0 1px rgba(255,210,63,.35);';
-            a.appendChild(b);
-        }
+        if (letzter === cls) a.classList.add('letzter');
     });
 })();
 </script>
