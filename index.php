@@ -1,5 +1,5 @@
 <?php
-// Version 1.38
+// Version 1.39
 // Immer über /index.php aufrufen: das Vector-Widget schickt die Adresse der aktuellen Seite zurück
 if (parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) === '/') {
     $q = $_SERVER['QUERY_STRING'] ?? '';
@@ -192,6 +192,12 @@ unset($_SESSION['login_error']);
         <a class="btn btn-block btn-spotify" href="<?= htmlspecialchars($spotifyUrl) ?>" style="background:#191414;color:#fff;">
             <img src="/img/badges/spotify-badge.png" alt="" style="width:20px;height:20px;vertical-align:middle;margin-right:8px;border-radius:4px;">Spotify</a>
         <?php endif; ?>
+        <?php if ($showVector): ?>
+        <div data-vector-login data-client-id="<?= htmlspecialchars($vectorClientId) ?>" style="display:flex;justify-content:center;grid-column:1 / -1;"></div>
+        <script src="<?= htmlspecialchars($vectorWidgetUrl) ?>"></script>
+        <?php else: ?>
+        <button class="btn btn-block" type="button" disabled style="opacity:.6;cursor:not-allowed;"><?= htmlspecialchars(t('index.vector_kommt_noch')) ?></button>
+        <?php endif; ?>
         </div>
         <div id="email-bereich" style="display:<?= $error ? 'block' : 'none' ?>;margin-top:12px;">
         <form method="post" action="local_login.php" class="login-form">
@@ -205,13 +211,6 @@ unset($_SESSION['login_error']);
         <a class="btn btn-ghost btn-block" href="magic_link.php" style="margin:10px 0;">✉️ <?= htmlspecialchars(t('index.magic_link')) ?></a>
         </div>
 
-        <div class="divider"><?= htmlspecialchars(t('index.oder_handy')) ?></div>
-        <?php if ($showVector): ?>
-        <div data-vector-login data-client-id="<?= htmlspecialchars($vectorClientId) ?>" style="display:flex;justify-content:center;"></div>
-        <script src="<?= htmlspecialchars($vectorWidgetUrl) ?>"></script>
-        <?php else: ?>
-        <button class="btn btn-block" type="button" disabled style="opacity:.6;cursor:not-allowed;"><?= htmlspecialchars(t('index.vector_kommt_noch')) ?></button>
-        <?php endif; ?>
     </div>
 <footer class="site-footer"><a href="/impressum.php"><?= htmlspecialchars(t('index.impressum')) ?></a> · <a href="/datenschutz.php"><?= htmlspecialchars(t('index.datenschutz')) ?></a> · <a href="https://whydonate.com/fundraising/kittysquiz" target="_blank" rel="noopener">❤️ <?= htmlspecialchars(t('index.unterstuetzen')) ?></a></footer>
 <script src="/js/cookie-hinweis.js"></script>
