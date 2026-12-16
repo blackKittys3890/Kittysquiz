@@ -69,26 +69,3 @@ body {
 /* Version 1.2 - Anmeldung */
 
 /* Version 1.3 - Anmeldung */
-
-/* Anmelde-Knöpfe als goldene Kacheln ohne Text, nur das Logo */
-.anbieter-raster { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-.login-card a.anbieter, .login-card button.anbieter {
-    display: flex; align-items: center; justify-content: center;
-    aspect-ratio: 1; padding: 0; margin: 0; min-width: 0;
-    background: #ffd23f !important; color: #2a1b00 !important;
-    border: 2px solid #ffd23f; border-radius: 18px;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, .25);
-}
-.login-card .anbieter .knopf-text {
-    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
-}
-.login-card .anbieter .knopf-logo {
-    width: 46px; height: 46px; padding: 9px; box-sizing: border-box; border-radius: 50%;
-    background: #1a1530; color: #fff; object-fit: contain; display: flex; align-items: center; justify-content: center;
-}
-.login-card .anbieter svg.knopf-logo { fill: currentColor; }
-.login-card .btn-google svg.knopf-logo { background: #fff; }
-.login-card .knopf-symbol { font-size: 22px; line-height: 1; }
-@media (max-width: 380px) { .anbieter-raster { grid-template-columns: repeat(3, 1fr); } }
-
-/* Version 1.4 - Anmeldung */
