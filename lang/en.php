@@ -615,7 +615,6 @@ return [
     'index.gast_spielen' => 'Play as guest',
     'index.gast_hinweis' => 'Your name is only used for the current round.',
     'index.zuletzt_genutzt' => 'Last used',
-    'index.vector_kommt_noch' => 'QR/Code login coming soon',
     'index.impressum' => 'Legal notice',
     'index.datenschutz' => 'Privacy',
     'index.unterstuetzen' => 'Support',

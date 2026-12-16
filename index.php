@@ -195,8 +195,6 @@ unset($_SESSION['login_error']);
         <?php if ($showVector): ?>
         <div data-vector-login data-client-id="<?= htmlspecialchars($vectorClientId) ?>" style="display:flex;justify-content:center;grid-column:1 / -1;"></div>
         <script src="<?= htmlspecialchars($vectorWidgetUrl) ?>"></script>
-        <?php else: ?>
-        <button class="btn btn-block" type="button" disabled style="opacity:.6;cursor:not-allowed;"><?= htmlspecialchars(t('index.vector_kommt_noch')) ?></button>
         <?php endif; ?>
         </div>
         <div id="email-bereich" style="display:<?= $error ? 'block' : 'none' ?>;margin-top:12px;">
