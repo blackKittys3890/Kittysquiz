@@ -1,5 +1,5 @@
 <?php
-// Version 1.14
+// Version 1.15
 // Öffentliche Profilseite eines Spielers (nur für angemeldete Nutzer): Name, @-Name, Profilbild, Badges.
 // Erfolge folgen später.
 require_once dirname(__DIR__) . '/config.php';
@@ -135,7 +135,7 @@ if ($p) {
                                 <?php if ($istCreator): ?>
                                     <div style="width:72px;height:72px;display:flex;align-items:center;justify-content:center;margin:0 auto;transform:scale(2.5);"><?= creator_badge_html($cid, str_starts_with($b, 'creator_og:')) ?></div>
                                 <?php else: ?>
-                                    <img src="/img/badges/<?= htmlspecialchars($b) ?>-badge.<?= $ext ?>?v=<?= (int)@filemtime(dirname(__DIR__) . '/img/badges/' . $b . '-badge.' . $ext) ?>" alt="<?= htmlspecialchars($label) ?>" style="width:72px;height:72px;object-fit:contain;">
+                                    <img src="<?= htmlspecialchars(badge_override_url($b) ?? ('/img/badges/' . $b . '-badge.' . $ext . '?v=' . (int)@filemtime(dirname(__DIR__) . '/img/badges/' . $b . '-badge.' . $ext))) ?>" alt="<?= htmlspecialchars($label) ?>" style="width:72px;height:72px;object-fit:contain;">
                                 <?php endif; ?>
                                 <div class="muted" style="margin-top:6px;"><?= htmlspecialchars($label) ?></div>
                             </div>

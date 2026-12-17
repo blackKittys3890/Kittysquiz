@@ -509,8 +509,10 @@ function badge_override_url(string $key): ?string
 {
     if (!preg_match('/^[a-z0-9_]+$/', $key)) return null;
     foreach (['png', 'webp', 'jpg'] as $ext) {
-        if (is_file(__DIR__ . '/uploads/badges/' . $key . '.' . $ext)) {
-            return asset_url('/uploads/badges/' . $key . '.' . $ext);
+        $datei = __DIR__ . '/uploads/badges/' . $key . '.' . $ext;
+        if (is_file($datei)) {
+            // ?v= mit Änderungszeit: ein neu hochgeladenes Bild wird nicht aus dem Cache gezeigt
+            return asset_url('/uploads/badges/' . $key . '.' . $ext) . '?v=' . filemtime($datei);
         }
     }
     return null;
