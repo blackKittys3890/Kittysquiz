@@ -537,7 +537,9 @@ function badge_imgs(array $badges): string
             }
             // Neue Abzeichen gibt es als SVG, die älteren als PNG
             $ext = is_file(__DIR__ . '/img/badges/' . $b . '-badge.svg') ? 'svg' : 'png';
-            $src = asset_url('/img/badges/' . $b . '-badge.' . $ext);
+            $datei = __DIR__ . '/img/badges/' . $b . '-badge.' . $ext;
+            // ?v= mit Änderungszeit: nach einem neuen Bild lädt der Browser es sofort neu
+            $src = asset_url('/img/badges/' . $b . '-badge.' . $ext) . (is_file($datei) ? '?v=' . filemtime($datei) : '');
         }
         $html .= '<img class="badge-icon" src="' . htmlspecialchars($src) . '" alt="' . htmlspecialchars($label) . '" title="' . htmlspecialchars($label) . '">';
     }
