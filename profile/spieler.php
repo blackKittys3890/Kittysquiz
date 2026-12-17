@@ -1,5 +1,5 @@
 <?php
-// Version 1.12
+// Version 1.13
 // Öffentliche Profilseite eines Spielers (nur für angemeldete Nutzer): Name, @-Name, Profilbild, Badges.
 // Erfolge folgen später.
 require_once dirname(__DIR__) . '/config.php';
@@ -95,7 +95,7 @@ if ($p) {
                 <p class="muted">Dieses Profil gibt es nicht oder der Benutzername ist falsch.</p>
             </section>
         <?php else: ?>
-            <section class="card" style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:linear-gradient(135deg,<?= htmlspecialchars($farbe1) ?>,<?= htmlspecialchars($farbe2) ?>);border-color:transparent;">
+            <section class="card" style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);box-shadow:0 10px 30px rgba(0,0,0,.25);">
                 <?php if (!empty($p['avatar'])): ?>
                     <img src="<?= htmlspecialchars($p['avatar']) ?>" alt="" style="width:96px;height:96px;border-radius:50%;object-fit:cover;">
                 <?php else: ?>

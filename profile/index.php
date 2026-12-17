@@ -1,5 +1,5 @@
 <?php
-// Version 1.42
+// Version 1.43
 // Profil: Konto-Übersicht, E-Mail ändern (mit Bestätigung), Passwort ändern (nur lokal), Konto löschen.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
@@ -371,12 +371,6 @@ $email = auth_email_for($key);
     <?php if ($msg): ?><div class="card msg" style="margin-bottom:18px;"><?= htmlspecialchars($msg) ?></div><?php endif; ?>
     <?php if ($err): ?><div class="card error" style="margin-bottom:18px;"><?= htmlspecialchars($err) ?></div><?php endif; ?>
 
-    <?php
-    // Profilfarbe als Banner oben: Farbe 1 für alle, Farbe 2 nur mit Recht (wie im Farbfeld).
-    $bannerF1 = preg_match('/^#[0-9a-f]{6}$/', (string)($profile['profil_farbe'] ?? '')) ? $profile['profil_farbe'] : '#7c3aed';
-    $bannerF2 = (farben_perk($key) && preg_match('/^#[0-9a-f]{6}$/', (string)($profile['profil_farbe2'] ?? ''))) ? $profile['profil_farbe2'] : $bannerF1;
-    ?>
-    <div class="profil-banner" style="height:72px;border-radius:14px;margin-bottom:18px;background:linear-gradient(90deg,<?= htmlspecialchars($bannerF1) ?>,<?= htmlspecialchars($bannerF2) ?>);"></div>
     <div class="profil-layout">
         <nav class="profil-tabs">
             <a href="#vorschau" data-tab-btn="vorschau" class="profil-tab profil-vorschau-knopf"><?= htmlspecialchars(t('prof.vorschau_knopf')) ?></a>
