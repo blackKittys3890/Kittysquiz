@@ -1,5 +1,5 @@
 <?php
-// Version 1.43
+// Version 1.44
 // Profil: Konto-Übersicht, E-Mail ändern (mit Bestätigung), Passwort ändern (nur lokal), Konto löschen.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
@@ -212,6 +212,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $fehler = creator_code_einloesen($key, (string)($_POST['code'] ?? ''));
         if ($fehler === null) { $msg = t('creator.code_ok'); }
         else { $err = t('creator.' . $fehler); }
+    }
+
+    elseif ($action === 'set_sichtbar') {
+        // Erfolgs-Abzeichen ein-/ausblenden: alle an, alle aus, oder einzeln mit Standard für neue Abzeichen
+        badge_tabellen_bereit();
+        $st = db()->prepare('SELECT badge_code FROM kr_user_badges WHERE user_key = ?');
+        $st->execute([$key]);
+        $verdient = array_values(array_filter($st->fetchAll(PDO::FETCH_COLUMN), fn($c) => preg_match('/^[a-z0-9_]+$/', (string)$c)));
+        $alle = (string)($_POST['alle'] ?? '');
+        $setzeAuto = fn(int $wert) => db()->prepare('INSERT INTO kr_badge_einstellung (user_key, auto_an) VALUES (?, ?) ON DUPLICATE KEY UPDATE auto_an = VALUES(auto_an)')->execute([$key, $wert]);
+        if ($alle === 'an' || $alle === 'aus') {
+            db()->prepare('DELETE FROM kr_badge_wahl WHERE user_key = ?')->execute([$key]);
+            $setzeAuto($alle === 'an' ? 1 : 0);
+        } else {
+            $setzeAuto(isset($_POST['auto_an']) ? 1 : 0);
+            $gewaehlt = array_map('strval', (array)($_POST['sichtbar'] ?? []));
+            db()->prepare('DELETE FROM kr_badge_wahl WHERE user_key = ?')->execute([$key]);
+            $ins = db()->prepare('INSERT INTO kr_badge_wahl (user_key, badge_code, aktiv) VALUES (?, ?, ?)');
+            foreach ($verdient as $c) $ins->execute([$key, $c, in_array($c, $gewaehlt, true) ? 1 : 0]);
+        }
+        $msg = t('prof.abz_sicht_ok');
     }
 
     elseif ($action === 'set_badge') {
@@ -495,6 +516,51 @@ $email = auth_email_for($key);
                 <?php endforeach; ?>
                 <button type="submit" class="btn btn-block"><?= htmlspecialchars(t('prof.badge_speichern')) ?></button>
             </form>
+
+            <h3 style="margin-top:22px;"><?= htmlspecialchars(t('prof.h_abz_sicht')) ?></h3>
+            <p class="muted"><?= htmlspecialchars(t('prof.abz_sicht_text')) ?></p>
+            <?php
+            badge_tabellen_bereit();
+            $eigeneAbz = [];
+            try {
+                $eg = db()->prepare('SELECT badge_code FROM kr_user_badges WHERE user_key = ?');
+                $eg->execute([$key]);
+                $eigeneAbz = array_values(array_filter($eg->fetchAll(PDO::FETCH_COLUMN), fn($c) => preg_match('/^[a-z0-9_]+$/', (string)$c)));
+            } catch (Throwable $e) {
+            }
+            $sichtbarJetzt = badge_sichtbar_liste($key);
+            $autoAnJetzt = true;
+            try {
+                $ag = db()->prepare('SELECT auto_an FROM kr_badge_einstellung WHERE user_key = ?');
+                $ag->execute([$key]);
+                $av = $ag->fetchColumn();
+                if ($av !== false) $autoAnJetzt = (bool)$av;
+            } catch (Throwable $e) {
+            }
+            ?>
+            <?php if (!$eigeneAbz): ?>
+                <p class="muted"><?= htmlspecialchars(t('prof.abz_keine')) ?></p>
+            <?php else: ?>
+                <form method="post" class="invite-form">
+                    <input type="hidden" name="action" value="set_sichtbar">
+                    <label class="remember">
+                        <input type="checkbox" name="auto_an" <?= $autoAnJetzt ? 'checked' : '' ?>>
+                        <?= htmlspecialchars(t('prof.abz_auto')) ?>
+                    </label>
+                    <?php foreach ($eigeneAbz as $c): ?>
+                        <label class="remember">
+                            <input type="checkbox" name="sichtbar[]" value="<?= htmlspecialchars($c) ?>" <?= in_array($c, $sichtbarJetzt, true) ? 'checked' : '' ?>>
+                            <?= htmlspecialchars(badge_name($c)) ?>
+                        </label>
+                    <?php endforeach; ?>
+                    <button type="submit" class="btn btn-block"><?= htmlspecialchars(t('prof.abz_speichern')) ?></button>
+                </form>
+                <form method="post" style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;">
+                    <input type="hidden" name="action" value="set_sichtbar">
+                    <button type="submit" name="alle" value="an" class="btn btn-ghost btn-small"><?= htmlspecialchars(t('prof.abz_alle_an')) ?></button>
+                    <button type="submit" name="alle" value="aus" class="btn btn-ghost btn-small"><?= htmlspecialchars(t('prof.abz_alle_aus')) ?></button>
+                </form>
+            <?php endif; ?>
         </section>
 
         <section class="card" data-tab="creator">

@@ -270,7 +270,61 @@ function user_badges(string $key): array
     foreach (badge_auto_list($key) as $auto) {
         if (!in_array($auto, $list, true)) array_unshift($list, $auto);
     }
+    // Erfolgs- und Event-Abzeichen (Adventskalender, Wochen-Herausforderungen usw.), die der Nutzer sichtbar hat
+    foreach (badge_sichtbar_liste($key) as $code) {
+        if (!in_array($code, $list, true)) $list[] = $code;
+    }
     return $list;
+}
+
+// Anzeigename eines Abzeichens: erst feste Namen, dann Erfolgs-/Event-Abzeichen
+function badge_name(string $code): string
+{
+    if (isset(KR_BADGE_LABELS[$code])) return KR_BADGE_LABELS[$code];
+    if (defined('ADVENT_BADGES') && isset(ADVENT_BADGES[$code]['name'])) return ADVENT_BADGES[$code]['name'];
+    return ucfirst($code);
+}
+
+// Legt die Tabellen für die Abzeichen-Anzeige an, falls sie fehlen.
+// kr_badge_einstellung: auto_an = neue Abzeichen automatisch anzeigen (Standard 1)
+// kr_badge_wahl: einzelne Entscheidungen (aktiv 1 = an, 0 = aus)
+function badge_tabellen_bereit(): void
+{
+    static $fertig = false;
+    if ($fertig) return;
+    $fertig = true;
+    try {
+        db()->exec("CREATE TABLE IF NOT EXISTS kr_badge_einstellung (user_key VARCHAR(64) NOT NULL PRIMARY KEY, auto_an TINYINT(1) NOT NULL DEFAULT 1) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+        db()->exec("CREATE TABLE IF NOT EXISTS kr_badge_wahl (user_key VARCHAR(64) NOT NULL, badge_code VARCHAR(64) NOT NULL, aktiv TINYINT(1) NOT NULL, PRIMARY KEY (user_key, badge_code)) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    } catch (Throwable $e) {
+    }
+}
+
+// Erfolgs- und Event-Abzeichen, die auf dem Profil stehen: alle verdienten, außer die der Nutzer ausgeblendet hat
+function badge_sichtbar_liste(string $key): array
+{
+    badge_tabellen_bereit();
+    $out = [];
+    try {
+        $st = db()->prepare('SELECT badge_code FROM kr_user_badges WHERE user_key = ?');
+        $st->execute([$key]);
+        $verdient = $st->fetchAll(PDO::FETCH_COLUMN);
+        if (!$verdient) return [];
+        $a = db()->prepare('SELECT auto_an FROM kr_badge_einstellung WHERE user_key = ?');
+        $a->execute([$key]);
+        $autoFeld = $a->fetchColumn();
+        $autoAn = ($autoFeld === false) ? true : (bool)$autoFeld;
+        $w = db()->prepare('SELECT badge_code, aktiv FROM kr_badge_wahl WHERE user_key = ?');
+        $w->execute([$key]);
+        $wahl = [];
+        foreach ($w->fetchAll() as $r) $wahl[$r['badge_code']] = (bool)$r['aktiv'];
+        foreach ($verdient as $code) {
+            $sichtbar = array_key_exists($code, $wahl) ? $wahl[$code] : $autoAn;
+            if ($sichtbar) $out[] = $code;
+        }
+    } catch (Throwable $e) {
+    }
+    return $out;
 }
 
 // Automatisch berechnete Abzeichen eines Nutzers
@@ -472,10 +526,15 @@ function badge_imgs(array $badges): string
             $html .= creator_badge_html((int)substr($b, strpos($b, ':') + 1), str_starts_with($b, 'creator_og:'));
             continue;
         }
-        $label = KR_BADGE_LABELS[$b] ?? ucfirst($b);
+        $label = badge_name($b);
         // Vom Admin hochgeladenes Bild hat Vorrang vor dem Standardbild
         $src = badge_override_url($b);
         if ($src === null) {
+            // Ohne Bilddatei zeigen Erfolgs-/Event-Abzeichen ihr Symbol
+            if (!is_file(__DIR__ . '/img/badges/' . $b . '-badge.svg') && !is_file(__DIR__ . '/img/badges/' . $b . '-badge.png') && defined('ADVENT_BADGES') && isset(ADVENT_BADGES[$b]['icon'])) {
+                $html .= '<span class="badge-icon badge-emoji" title="' . htmlspecialchars($label) . '">' . htmlspecialchars(ADVENT_BADGES[$b]['icon']) . '</span>';
+                continue;
+            }
             // Neue Abzeichen gibt es als SVG, die älteren als PNG
             $ext = is_file(__DIR__ . '/img/badges/' . $b . '-badge.svg') ? 'svg' : 'png';
             $src = asset_url('/img/badges/' . $b . '-badge.' . $ext);
