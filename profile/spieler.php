@@ -1,5 +1,5 @@
 <?php
-// Version 1.11
+// Version 1.12
 // Öffentliche Profilseite eines Spielers (nur für angemeldete Nutzer): Name, @-Name, Profilbild, Badges.
 // Erfolge folgen später.
 require_once dirname(__DIR__) . '/config.php';
@@ -79,6 +79,7 @@ if ($p) {
     <link rel="stylesheet" href="/css/lobby.css?v=1.1">
 </head>
 <body>
+<style>body{background:linear-gradient(160deg,<?= htmlspecialchars($farbe1) ?>,<?= htmlspecialchars($farbe2) ?>) fixed !important;min-height:100vh;}</style>
 <div class="page">
     <?php if (empty($_GET['embed'])): ?>
     <header class="topbar">
