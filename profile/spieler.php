@@ -1,5 +1,5 @@
 <?php
-// Version 1.7
+// Version 1.8
 // Öffentliche Profilseite eines Spielers (nur für angemeldete Nutzer): Name, @-Name, Profilbild, Badges.
 // Erfolge folgen später.
 require_once dirname(__DIR__) . '/config.php';
@@ -19,7 +19,7 @@ if (!$me) { header('Location: /index.php'); exit; }
 $handle = strtolower(trim((string)($_GET['handle'] ?? '')));
 $p = null;
 if ($handle !== '') {
-    $st = db()->prepare('SELECT user_key, display_name, handle, avatar FROM kr_profiles WHERE handle = ?');
+    $st = db()->prepare('SELECT user_key, display_name, handle, avatar, profil_farbe, profil_farbe2 FROM kr_profiles WHERE handle = ?');
     $st->execute([$handle]);
     $p = $st->fetch() ?: null;
 }
@@ -27,6 +27,9 @@ if ($handle !== '') {
 $isMe   = $p && (string)$p['user_key'] === (string)$me['id'];
 $badges = $p ? user_badges((string)$p['user_key']) : [];
 $name   = $p ? ($p['display_name'] ?: 'Spieler') : '';
+// Profilfarbe für alle sichtbar. Farbe 2 gilt nur mit Recht des Profilinhabers (wie im Farbfeld).
+$farbe1 = ($p && preg_match('/^#[0-9a-f]{6}$/', (string)($p['profil_farbe'] ?? ''))) ? $p['profil_farbe'] : '#7c3aed';
+$farbe2 = ($p && farben_perk((string)$p['user_key']) && preg_match('/^#[0-9a-f]{6}$/', (string)($p['profil_farbe2'] ?? ''))) ? $p['profil_farbe2'] : $farbe1;
 
 // Erfolge aus der Spielhistorie: Runden, Siege und Gesamtpunkte
 $achievements = [];
@@ -91,6 +94,7 @@ if ($p) {
                 <p class="muted">Dieses Profil gibt es nicht oder der Benutzername ist falsch.</p>
             </section>
         <?php else: ?>
+            <div style="height:72px;border-radius:14px;margin-bottom:12px;background:linear-gradient(90deg,<?= htmlspecialchars($farbe1) ?>,<?= htmlspecialchars($farbe2) ?>);"></div>
             <section class="card" style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;">
                 <?php if (!empty($p['avatar'])): ?>
                     <img src="<?= htmlspecialchars($p['avatar']) ?>" alt="" style="width:96px;height:96px;border-radius:50%;object-fit:cover;">
