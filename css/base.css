@@ -182,4 +182,4 @@ label:has(input[type="radio"]:checked) img {
 }
 
 /* Badges neben dem Namen */
-.badge-icon { width: 18px; height: 18px; vertical-align: middle; margin-left: 6px; }
+.badge-icon { width: 18px; height: 18px; vertical-align: middle; margin-left: 6px; border-radius: 50%; object-fit: cover; }
