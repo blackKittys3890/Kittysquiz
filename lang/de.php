@@ -583,7 +583,7 @@ return [
     'prof.mail_neu' => 'Neue E-Mail-Adresse',
     'prof.link_schicken' => 'Bestätigungslink schicken',
     'prof.mail_ungueltig' => 'Bitte eine gültige E-Mail-Adresse eingeben.',
-    'prof.mail_vergeben' => 'Diese E-Mail-Adresse wird schon verwendet.',
+    'prof.mail_vergeben' => 'Diese E-Mail-Adresse kann nicht verwendet werden. Bitte eine andere eingeben.',
     'prof.mail_betreff' => 'Bitte neue E-Mail bestätigen',
     'prof.mail_ok' => 'Wir haben einen Bestätigungslink an die neue Adresse geschickt. Die Adresse wird erst nach dem Klick geändert.',
     'prof.mail_fehler' => 'Die Bestätigungsmail konnte nicht verschickt werden. Bitte später erneut versuchen.',

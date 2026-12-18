@@ -17,7 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $st = db()->prepare('SELECT 1 FROM kr_emails WHERE email = ?');
         $st->execute([$email]);
         if ($st->fetchColumn()) {
-            $error = 'Diese E-Mail-Adresse wird schon verwendet.';
+            $error = 'Diese E-Mail-Adresse kann nicht verwendet werden. Bitte eine andere eingeben.';
         } else {
             db()->prepare('INSERT INTO kr_emails (user_key, email) VALUES (?, ?)')
                 ->execute([(string)$user['id'], $email]);

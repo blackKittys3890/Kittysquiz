@@ -53,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt = db()->prepare('SELECT 1 FROM kr_emails WHERE email = ?');
         $stmt->execute([$email]);
         if ($stmt->fetchColumn()) {
-            $error = 'Diese E-Mail-Adresse wird schon verwendet.';
+            $error = 'Diese E-Mail-Adresse kann nicht verwendet werden. Bitte eine andere eingeben.';
         }
     }
 
