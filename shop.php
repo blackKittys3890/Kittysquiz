@@ -1,5 +1,5 @@
 <?php
-// Version 1.1
+// Version 1.2
 // Shop und Battle Pass: Coins ausgeben. Nur Kosmetik und Pass, nichts gegen Geld.
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
@@ -61,6 +61,7 @@ $stand = coins_stand($key);
 $stufe = pass_stufe($key);
 $passBesitz = pass_besitzt($key);
 $ausr = ausruestung($key);
+$saisonStartet = time() < strtotime(PASS_START);
 ?>
 <!DOCTYPE html>
 <html lang="de">
@@ -91,7 +92,11 @@ $ausr = ausruestung($key);
     <?php if ($meldung): ?><div class="meldung"><?= $h($meldung) ?></div><?php endif; ?>
 
     <h2>Battle Pass</h2>
-    <p>Stufe <?= (int)$stufe ?> von 10 in dieser Saison. Pro 100 in der Saison verdienten Coins steigt die Stufe.</p>
+    <?php if ($saisonStartet): ?>
+        <p>Season 1 startet am 1. Januar 2027. Der Pass kann schon jetzt gekauft werden. Stufen und Belohnungen zählen erst ab dem Start. Coins, die du vorher verdienst, bringen dir in der Season nichts.</p>
+    <?php else: ?>
+        <p>Stufe <?= (int)$stufe ?> von 10 in dieser Saison. Pro 100 in der Saison verdienten Coins steigt die Stufe.</p>
+    <?php endif; ?>
     <div class="leiste"><span style="width:<?= (int)($stufe * 10) ?>%"></span></div>
     <?php if ($passBesitz): ?>
         <p>✔ Du hast den Pass. Er bringt dir zusätzlich Coins und Stufen-Belohnungen.</p>
