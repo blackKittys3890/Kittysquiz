@@ -32,6 +32,7 @@ $gruppe = [
     ['Galgenmännchen', '/couch/galgen.php', 'Eine Person denkt sich ein Wort aus, die anderen raten.', 2, 4],
     ['Feuer-Ball', '/couch/feuerball.php', 'Der Ball brennt, wer explodiert, verliert ein Leben.', 3, 4],
     ['Plus-Minus-Duell', '/couch/plus_minus.php', 'Zehn Rechenaufgaben, reihum, mit 8 Sekunden Zeit.', 2, 2],
+    ['DJ Monopoly', '/couch/monopoly.php', 'Straßen kaufen, Miete kassieren, bis einer übrig ist.', 2, 4],
     ['Wort-Entwirrer', '/couch/wort_entwirrer.php', 'Buchstaben sortieren, wer das Wort zuerst hat, bekommt den Punkt.', 1, 4],
     ['Wer ist es?', '/couch/wer_ist_es.php', 'Ja/Nein-Fragen stellen, das Tier der anderen Person erraten.', 2, 2],
 ];
