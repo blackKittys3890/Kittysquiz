@@ -1,7 +1,8 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Tägliche Spiele: gemeinsamer Speicher und Hilfen für Wordle und Mathe. Eine Zeile pro Nutzer, Spiel und Tag.
 require_once dirname(__DIR__) . '/db.php';
+require_once dirname(__DIR__) . '/coins_lib.php';
 
 function daily_heute(): string
 {
@@ -36,4 +37,11 @@ function daily_speichern(string $me, string $spiel, string $daten, int $punkte, 
     db()->prepare('INSERT INTO kr_daily_spiele (discord_id, spiel, datum, daten, punkte, fertig) VALUES (?, ?, ?, ?, ?, ?)
         ON DUPLICATE KEY UPDATE daten = VALUES(daten), punkte = VALUES(punkte), fertig = VALUES(fertig)')
         ->execute([$me, $spiel, daily_heute(), $daten, $punkte, $fertig ? 1 : 0]);
+
+    // Coins nur für serverseitig geprüfte Gewinne: Wordle gelöst, Mathe mindestens 5 richtig.
+    // Der Schlüssel enthält Spiel und Tag, deshalb gibt es pro Spiel und Tag höchstens einmal Coins.
+    $gewonnen = $fertig && ($spiel === 'wordle' ? $punkte > 0 : $punkte >= 10);
+    if ($gewonnen) {
+        coins_buchen($me, 10, 'spiel', 'daily:' . $spiel . ':' . daily_heute() . ':' . $me);
+    }
 }
