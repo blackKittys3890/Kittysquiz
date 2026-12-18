@@ -574,6 +574,13 @@ function loeschung_sperre_pruefen(): void
     }
 }
 loeschung_sperre_pruefen();
+altersgate_pruefen();
+
+// Clickjacking-Schutz: Seiten dürfen nur von der eigenen Seite eingebettet werden (Profil-Vorschau)
+if (!headers_sent()) {
+    header('X-Frame-Options: SAMEORIGIN');
+    header("Content-Security-Policy: frame-ancestors 'self'");
+}
 
 // Altersstufe: Konten brauchen eine Antwort (16 oder älter). Unter 16 nur mit Zustimmung eines Elternteils.
 // Status in kr_altersstatus: 'ok', 'eltern_offen', 'gesperrt'. Kein Eintrag = noch nicht beantwortet.
