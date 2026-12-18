@@ -24,6 +24,7 @@ function ks_pwa_head(): void {
         . '<link rel="apple-touch-icon" href="/img/pwa/apple-touch-icon.png">' . "\n"
         . '<meta name="theme-color" content="#2c1046">' . "\n"
         . '<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js");}</script>' . "\n";
+    echo '<script src="/js/zurueck_oben.js?v=1" defer></script>' . "\n";
 }
 
 // Antwortet mit echtem 404-Statuscode. $html ist fest vorgegebenes HTML (keine Nutzereingaben).

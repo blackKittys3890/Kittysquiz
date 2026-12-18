@@ -1,4 +1,4 @@
-/* Version 1.6 - gemeinsamer Stil für alle Seiten */
+/* Version 1.7 - gemeinsamer Stil für alle Seiten */
 
 :root {
     --bg-1: #2b1d4a;
@@ -183,3 +183,21 @@ label:has(input[type="radio"]:checked) img {
 
 /* Badges neben dem Namen */
 .badge-icon { width: 18px; height: 18px; vertical-align: middle; margin-left: 6px; border-radius: 50%; object-fit: cover; }
+/* Rückmeldung beim Drüberfahren und Tastatur-Fokus */
+.btn:hover:not(:disabled), button:hover:not(:disabled), a.btn:hover { filter: brightness(1.12); }
+a:hover { text-decoration: underline; }
+:focus-visible { outline: 3px solid #ffd23f; outline-offset: 2px; }
+
+/* Zurück-nach-oben-Knopf (wird von js/zurueck_oben.js eingeblendet) */
+.zurueck-oben { position: fixed; right: 18px; bottom: 18px; width: 46px; height: 46px; border: 0; border-radius: 50%;
+    background: #ffd23f; color: #2a1b00; font-size: 22px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.35);
+    opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 50; }
+.zurueck-oben.sichtbar { opacity: 1; pointer-events: auto; }
+
+/* Sanftes Scrollen nur, wenn der Nutzer keine reduzierten Bewegungen eingestellt hat */
+@media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
