@@ -1,5 +1,5 @@
-require_once __DIR__ . '/coins_lib.php';
 <?php
+require_once __DIR__ . '/coins_lib.php';
 // Version 1.1
 // Achievements: einmal verdient, für immer sichtbar im Profil.
 // Tabelle kr_achievements (user_key, code, earned_at), siehe SQL unten.
