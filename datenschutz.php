@@ -1,5 +1,5 @@
 <?php
-// Version 1.26
+// Version 1.27
 require_once __DIR__ . "/i18n.php";
 $lang = kr_lang();
 ?>
@@ -418,8 +418,8 @@ $lang = kr_lang();
             Wir speichern Zeitpunkte einheitlich in Berlin-Zeit. Damit Sie Uhrzeiten in Ihrer eigenen Zeitzone sehen,
             liest KittysQuiz die Zeitzone aus Ihrem Browser und speichert sie im Cookie <code>kr_tz</code> (siehe Abschnitt 5).
             Wir fragen dafür weder Ihren Standort ab noch speichern wir Koordinaten. Die Zeitzone wird nicht mit Ihrem Konto
-            verknüpft. Tägliche Spiele, der Adventskalender und Belohnungen richten sich weiterhin nach der Berliner Tageszeit,
-            damit alle Spielenden dieselben Zeitfenster haben. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO.
+            verknüpft. Der Adventskalender richtet sich nach dem Tag in Ihrer Zeitzone. Tägliche Spiele und Belohnungen richten sich
+            weiterhin nach der Berliner Tageszeit, damit alle Spielenden dieselben Zeitfenster haben. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO.
         </p>
 
         <h2>25. Stand</h2>
@@ -431,8 +431,8 @@ $lang = kr_lang();
             Emoji-Erklärer, Stille Post) sind hier noch nicht beschrieben. Ihre Angaben ergänzen wir, bevor sie live gehen.
         </p>
         <p>
-            <strong>Letztes Update:</strong> 18. Dezember 2026 um 12:10 Uhr</p>
+            <strong>Letztes Update:</strong> 18. Dezember 2026 um 12:12 Uhr</p>
     </div>
 </body>
 </html>
-<!-- Version 1.26 -->
+<!-- Version 1.27 -->
