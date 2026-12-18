@@ -1,5 +1,5 @@
 <?php
-// Version 1.44
+// Version 1.45
 // Profil: Konto-Übersicht, E-Mail ändern (mit Bestätigung), Passwort ändern (nur lokal), Konto löschen.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
@@ -713,6 +713,12 @@ $email = auth_email_for($key);
             </form>
         </section>
         <?php endif; ?>
+
+        <section class="card" style="margin-bottom:18px;">
+                    <h2>Meine Daten</h2>
+                    <p class="muted">Du kannst eine Kopie deiner gespeicherten Daten anfordern. Wir schicken dir den Download-Link per E-Mail.</p>
+                    <p><a class="btn btn-small" href="/profile/datenexport.php">Daten anfordern</a></p>
+                </section>
 
         <section class="card" data-tab="sicherheit">
             <h2><?= htmlspecialchars(t('prof.h_loeschen')) ?></h2>
