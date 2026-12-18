@@ -33,6 +33,9 @@ const ACHIEVEMENTS = [
     'feuer_sieg'   => ['name' => 'Brandsicher', 'desc' => 'Beim Feuer-Ball als Letzte oder Letzter übrig geblieben', 'icon' => '🧯'],
     'memory_paare' => ['name' => 'Paarkönig', 'desc' => 'Beim Memory acht Paare am Gerät gefunden', 'icon' => '🃏'],
     'wer_errat'    => ['name' => 'Tierkenner', 'desc' => 'Bei Wer ist es? das Tier der anderen erraten', 'icon' => '🐾'],
+    'serie_3'      => ['name' => 'Dranbleiber', 'desc' => 'Drei Tage in Folge eingeloggt', 'icon' => '📅'],
+    'serie_7'      => ['name' => 'Wochenkitty', 'desc' => 'Sieben Tage in Folge eingeloggt', 'icon' => '🔥'],
+    'serie_30'     => ['name' => 'Monatskitty', 'desc' => '30 Tage in Folge eingeloggt', 'icon' => '🏆'],
 ];
 
 // Sonder-Badges aus dem Adventskalender (eigene Badges)
@@ -275,4 +278,32 @@ function kosmetik_aktiv(string $userKey): array
     }
     return $out;
 }
-// Version 1.8
+// Version 1.9
+
+// Tagesbonus: zählt die Tage in Folge (Berliner Kalendertag), ein Eintrag pro Tag.
+// Bei 3, 7 und 30 Tagen gibt es ein Abzeichen. Mehrere Aufrufe am selben Tag ändern nichts.
+function tagesbonus_einloesen(string $userKey): void
+{
+    if ($userKey === '') return;
+    try {
+        db()->exec("CREATE TABLE IF NOT EXISTS kr_tagesbonus (user_key VARCHAR(64) NOT NULL PRIMARY KEY, letzter_tag DATE NOT NULL, serie INT NOT NULL DEFAULT 1) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+        $heute = new DateTime('today', new DateTimeZone('Europe/Berlin'));
+        $heuteStr = $heute->format('Y-m-d');
+        $st = db()->prepare('SELECT letzter_tag, serie FROM kr_tagesbonus WHERE user_key = ?');
+        $st->execute([$userKey]);
+        $zeile = $st->fetch();
+        if ($zeile && $zeile['letzter_tag'] === $heuteStr) return;
+        $serie = 1;
+        if ($zeile) {
+            $gestern = (clone $heute)->modify('-1 day')->format('Y-m-d');
+            $serie = ($zeile['letzter_tag'] === $gestern) ? ((int)$zeile['serie'] + 1) : 1;
+        }
+        db()->prepare('INSERT INTO kr_tagesbonus (user_key, letzter_tag, serie) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE letzter_tag = VALUES(letzter_tag), serie = VALUES(serie)')
+            ->execute([$userKey, $heuteStr, $serie]);
+        if ($serie >= 3) achievement_grant($userKey, 'serie_3');
+        if ($serie >= 7) achievement_grant($userKey, 'serie_7');
+        if ($serie >= 30) achievement_grant($userKey, 'serie_30');
+    } catch (Throwable $e) {
+        // Tagesbonus ist optional: Fehler dürfen die Seite nicht stoppen
+    }
+}

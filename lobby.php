@@ -2,7 +2,7 @@
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 
-// Version 3.77
+// Version 3.78
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
@@ -27,6 +27,7 @@ remember_restore();
 if (!$gast) require_email();
 
 $user = $_SESSION['discord_user'] ?? null;
+if ($user && !$gast) tagesbonus_einloesen((string)$user['id']);
 if (!$user) {
     header('Location: index.php');
     exit;
