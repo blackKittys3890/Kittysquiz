@@ -1,3 +1,4 @@
+require_once __DIR__ . '/coins_lib.php';
 <?php
 // Version 1.1
 // Achievements: einmal verdient, für immer sichtbar im Profil.
@@ -53,6 +54,10 @@ function achievement_grant(string $userKey, string $code): bool
     if (!isset(ACHIEVEMENTS[$code]) || $userKey === '') return false;
     $st = db()->prepare('INSERT IGNORE INTO kr_achievements (user_key, code) VALUES (?, ?)');
     $st->execute([$userKey, $code]);
+    if ($st->rowCount() === 1) {
+        // Einmalige Coin-Belohnung für jedes neue Erfolgs-Abzeichen
+        coins_buchen($userKey, 25, 'erfolg', 'erfolg:' . $code . ':' . $userKey);
+    }
     return $st->rowCount() === 1;
 }
 
@@ -278,7 +283,7 @@ function kosmetik_aktiv(string $userKey): array
     }
     return $out;
 }
-// Version 1.9
+// Version 1.10
 
 // Tagesbonus: zählt die Tage in Folge (Berliner Kalendertag), ein Eintrag pro Tag.
 // Bei 3, 7 und 30 Tagen gibt es ein Abzeichen. Mehrere Aufrufe am selben Tag ändern nichts.
@@ -300,6 +305,7 @@ function tagesbonus_einloesen(string $userKey): void
         }
         db()->prepare('INSERT INTO kr_tagesbonus (user_key, letzter_tag, serie) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE letzter_tag = VALUES(letzter_tag), serie = VALUES(serie)')
             ->execute([$userKey, $heuteStr, $serie]);
+        coins_buchen($userKey, $serie >= 7 ? 30 : 10, 'tagesbonus', 'tag:' . $heuteStr . ':' . $userKey);
         if ($serie >= 3) achievement_grant($userKey, 'serie_3');
         if ($serie >= 7) achievement_grant($userKey, 'serie_7');
         if ($serie >= 30) achievement_grant($userKey, 'serie_30');
