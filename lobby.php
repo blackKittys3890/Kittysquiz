@@ -2,7 +2,7 @@
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 
-// Version 3.79
+// Version 3.80
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
@@ -176,7 +176,25 @@ try {
         .nav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
         .nav-tile { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 16px; background: var(--card); color: inherit; text-decoration: none; font-weight: 600; box-shadow: 0 4px 14px rgba(0, 0, 0, .15); transition: transform .15s ease, box-shadow .15s ease; }
         .nav-tile:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 0, 0, .25); }
-        .nav-icon { font-size: 22px; line-height: 1; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; background: rgba(255, 255, 255, .08); flex-shrink: 0; }    </style>
+        .nav-icon { font-size: 22px; line-height: 1; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; background: rgba(255, 255, 255, .08); flex-shrink: 0; }
+        .menu-btn { width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--card); color: inherit; font-size: 20px; cursor: pointer; }
+        .kr-drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(300px, 85vw); overflow-y: auto; transform: translateX(105%); transition: transform .25s ease; z-index: 300; background: #241a48; color: #fff; padding: 16px; box-shadow: -8px 0 24px rgba(0, 0, 0, .35); box-sizing: border-box; }
+        .kr-drawer.open { transform: none; }
+        .kr-drawer-back { position: fixed; inset: 0; background: rgba(0, 0, 0, .45); z-index: 250; }
+        .drawer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .drawer-close { background: none; border: 0; color: inherit; font-size: 28px; line-height: 1; cursor: pointer; }
+        .drawer-title { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; opacity: .65; margin: 14px 0 6px; }
+        .drawer-group { display: flex; flex-direction: column; gap: 6px; }
+        .drawer-link { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, .07); color: inherit; text-decoration: none; }
+        .drawer-link:hover { background: rgba(255, 255, 255, .14); }
+        .drawer-link span:first-child { width: 24px; text-align: center; }
+        body { padding-bottom: 110px; }
+        @media (min-width: 900px) {
+            .menu-btn, .drawer-close, .kr-drawer-back { display: none !important; }
+            .kr-drawer { transform: none; width: 230px; box-shadow: none; }
+            body { padding-left: 250px; }
+        }
+    </style>
 <?php echo prefs_script_tag(); ?>
 </head>
 <?php
@@ -195,7 +213,7 @@ $hatKrone = in_array('krone', user_designs((string)$user['id']), true);
 <style>
     .gast .top-icon, .gast .bell, .gast .advent-big, .gast .packs-lobby,
     .gast .stack > section.card:first-child, .gast .grid > section.card,
-    .gast .menu-title, .gast .nav-grid { display: none !important; }
+    .gast .menu-title, .gast .nav-grid, .gast .drawer-nav, .gast .drawer-shop { display: none !important; }
 </style>
 <p class="card msg" style="margin-bottom:18px;">Du spielst als Gast. Du kannst einem Raum mit Code beitreten. <a class="btn btn-small" href="logout.php">Doch anmelden?</a></p>
 <?php endif; ?>
@@ -225,15 +243,6 @@ if ($prefs && !$prefs['gefragt']): ?>
     <header class="topbar">
         <div class="brand"><?php if (file_exists(__DIR__ . '/img/logo.png')): ?><img src="/img/logo.png" alt="" class="logo-img logo-img-small"><?php endif; ?><span><?= APP_NAME ?></span></div>
         <div class="who">
-            <a class="top-icon" href="/ideen.php" data-label="<?= htmlspecialchars(t('lobby.nav.ideen')) ?>" aria-label="<?= htmlspecialchars(t('lobby.nav.ideen')) ?>"><span>💡</span></a>
-            <a class="top-icon" href="/scoreboard.php" data-label="<?= htmlspecialchars(t('lobby.nav.scoreboard')) ?>" aria-label="<?= htmlspecialchars(t('lobby.nav.scoreboard')) ?>"><span>🏆</span></a>
-            <a class="top-icon" href="/profile/freunde.php" data-label="<?= htmlspecialchars(t('lobby.nav.freunde')) ?>" aria-label="<?= htmlspecialchars(t('lobby.nav.freunde')) ?>"><span>👥</span></a>
-            <a class="top-icon" href="/updates/updates.php" data-label="<?= htmlspecialchars(t('lobby.nav.blog')) ?>" aria-label="<?= htmlspecialchars(t('lobby.nav.blog')) ?>"><span>📖</span></a>
-            <a class="top-icon" href="/shared/fragen/fragen.php" data-label="<?= htmlspecialchars(t('lobby.nav.kategorien')) ?>" aria-label="<?= htmlspecialchars(t('lobby.nav.kategorien')) ?>"><span>📚</span></a>
-            <a class="top-icon" href="/turnier.php" data-label="<?= htmlspecialchars(t('lobby.nav.turnier')) ?>" aria-label="<?= htmlspecialchars(t('lobby.nav.turnier')) ?>"><span>🏆</span></a>
-            <a class="top-icon" href="/hilfe.php" data-label="<?= htmlspecialchars(t('lobby.nav.hilfe')) ?>" aria-label="<?= htmlspecialchars(t('lobby.nav.hilfe')) ?>"><span>❓</span></a>
-            <a class="top-icon" href="/raetsel_des_tages.php" data-label="<?= htmlspecialchars(t('lobby.nav.raetsel')) ?>" aria-label="<?= htmlspecialchars(t('lobby.nav.raetsel')) ?>"><span>🧩</span></a>
-            <a class="top-icon" href="verfuegbarkeit.php" data-label="<?= htmlspecialchars(t('lobby.nav.verfuegbarkeit')) ?>" aria-label="<?= htmlspecialchars(t('lobby.nav.verfuegbarkeit')) ?>"><span>📅</span></a>
             <details class="bell">
                 <summary class="bell-btn" aria-label="<?= htmlspecialchars(t('lobby.benachrichtigungen')) ?>">
                     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
@@ -247,11 +256,56 @@ if ($prefs && !$prefs['gefragt']): ?>
                 </div>
             </details>
             <span class="name"<?= $nameFarbe ? ' style="color:' . $nameFarbe . '"' : '' ?>><?= htmlspecialchars($user['name'] ?? $user['username'] ?? '') ?><?= $hatKrone ? ' 👑' : '' ?><?php $advTitel = advent_titel((string)$user['id']); if ($advTitel): ?><small class="advent-titel"><?= htmlspecialchars($advTitel) ?></small><?php endif; ?></span>
-            <a class="btn btn-ghost btn-small" href="https://discord.gg/ZSEZfxKwb8" target="_blank" rel="noopener" style="white-space:nowrap;">Discord</a>
-            <span class="kr-socials" style="display:inline-flex;gap:6px;margin-left:4px;white-space:nowrap;"><a class="btn btn-ghost btn-small" href="https://www.tiktok.com/@kittysquiz" target="_blank" rel="noopener" style="white-space:nowrap;">TikTok</a><a class="btn btn-ghost btn-small" href="https://www.youtube.com/channel/UCYkBMhKrA0NFGfazzs5jy_w" target="_blank" rel="noopener" style="white-space:nowrap;">YouTube</a><a class="btn btn-ghost btn-small" href="https://www.instagram.com/kittysquiz/" target="_blank" rel="noopener" style="white-space:nowrap;">Instagram</a></span>
-            <a class="btn btn-ghost btn-small" href="logout.php"><?= htmlspecialchars(t('lobby.abmelden')) ?></a>
+            <button type="button" class="menu-btn" id="krMenuBtn" aria-controls="krDrawer" aria-expanded="false" aria-label="Menü">☰</button>
         </div>
     </header>
+    <div class="kr-drawer-back" id="krDrawerBack" hidden></div>
+    <aside class="kr-drawer" id="krDrawer" aria-label="Menü">
+        <div class="drawer-head"><strong><?= APP_NAME ?></strong><button type="button" class="drawer-close" id="krDrawerClose" aria-label="Schließen">×</button></div>
+        <div class="drawer-group drawer-nav">
+            <?php foreach ([
+                ['/ideen.php', '💡', 'lobby.nav.ideen'],
+                ['/scoreboard.php', '🏆', 'lobby.nav.scoreboard'],
+                ['/profile/freunde.php', '👥', 'lobby.nav.freunde'],
+                ['/updates/updates.php', '📖', 'lobby.nav.blog'],
+                ['/shared/fragen/fragen.php', '📚', 'lobby.nav.kategorien'],
+                ['/turnier.php', '🏆', 'lobby.nav.turnier'],
+                ['/hilfe.php', '❓', 'lobby.nav.hilfe'],
+                ['/raetsel_des_tages.php', '🧩', 'lobby.nav.raetsel'],
+                ['verfuegbarkeit.php', '📅', 'lobby.nav.verfuegbarkeit'],
+            ] as [$href, $icon, $key]): ?>
+                <a class="drawer-link" href="<?= $href ?>"><span><?= $icon ?></span><?= htmlspecialchars(t($key)) ?></a>
+            <?php endforeach; ?>
+        </div>
+        <div class="drawer-title">Spiele</div>
+        <div class="drawer-group">
+            <a class="drawer-link" href="/couch/index.php"><span>🛋️</span>Couch-Spiele</a>
+            <a class="drawer-link drawer-shop" href="/shop.php"><span>🪙</span>Shop<?= ($user && !$gast) ? ' · ' . (int)coins_stand((string)$user['id']) . ' Coins' : '' ?></a>
+        </div>
+        <div class="drawer-title">Community</div>
+        <div class="drawer-group">
+            <a class="drawer-link" href="https://discord.gg/ZSEZfxKwb8" target="_blank" rel="noopener"><span>💬</span>Discord</a>
+            <a class="drawer-link" href="https://www.tiktok.com/@kittysquiz" target="_blank" rel="noopener"><span>🎵</span>TikTok</a>
+            <a class="drawer-link" href="https://www.youtube.com/channel/UCYkBMhKrA0NFGfazzs5jy_w" target="_blank" rel="noopener"><span>▶️</span>YouTube</a>
+            <a class="drawer-link" href="https://www.instagram.com/kittysquiz/" target="_blank" rel="noopener"><span>📷</span>Instagram</a>
+        </div>
+        <div class="drawer-title">Konto</div>
+        <div class="drawer-group">
+            <a class="drawer-link" href="logout.php"><span>🚪</span><?= htmlspecialchars(t('lobby.abmelden')) ?></a>
+        </div>
+    </aside>
+<script>
+(function () {
+    const b = document.getElementById('krMenuBtn'), d = document.getElementById('krDrawer');
+    const bg = document.getElementById('krDrawerBack'), x = document.getElementById('krDrawerClose');
+    if (!b || !d) return;
+    const setz = (v) => { d.classList.toggle('open', v); bg.hidden = !v; b.setAttribute('aria-expanded', v ? 'true' : 'false'); };
+    b.addEventListener('click', () => setz(!d.classList.contains('open')));
+    bg.addEventListener('click', () => setz(false));
+    x.addEventListener('click', () => setz(false));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setz(false); });
+})();
+</script>
 
     <?php if (!empty($_GET['msg'])): ?><div class="card msg" style="margin-bottom:18px;"><?= htmlspecialchars($_GET['msg']) ?></div><?php endif; ?>
 
