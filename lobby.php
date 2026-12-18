@@ -2,7 +2,7 @@
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 
-// Version 3.80
+// Version 3.81
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
@@ -185,6 +185,8 @@ try {
         .drawer-close { background: none; border: 0; color: inherit; font-size: 28px; line-height: 1; cursor: pointer; }
         .drawer-title { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; opacity: .65; margin: 14px 0 6px; }
         .drawer-group { display: flex; flex-direction: column; gap: 6px; }
+        .raum-karte h2 { font-size: 18px; margin: 0 0 8px; }
+        .raum-trenner { border: 0; border-top: 1px solid rgba(255, 255, 255, .15); margin: 14px 0; }
         .drawer-link { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, .07); color: inherit; text-decoration: none; }
         .drawer-link:hover { background: rgba(255, 255, 255, .14); }
         .drawer-link span:first-child { width: 24px; text-align: center; }
@@ -315,7 +317,9 @@ if ($prefs && !$prefs['gefragt']): ?>
         <button id="rejoinX" class="btn btn-ghost btn-small" type="button" title="<?= htmlspecialchars(t('lobby.ausblenden')) ?>">×</button>
     </div>
 
+    <?php if ((int)(new DateTime('now', new DateTimeZone('Europe/Berlin')))->format('n') === 12): ?>
     <a class="advent-big" href="/advent.php">🎄 Adventskalender · Türchen öffnen</a>
+    <?php endif; ?>
 <p style="text-align:center;margin:8px 0;"><a class="btn btn-ghost btn-small" href="/couch/index.php">🛋️ Couch-Spiele</a></p>
 <p style="text-align:center;margin:4px 0;"><button id="app-installieren" class="btn btn-ghost btn-small" type="button" style="display:none;">📲 App installieren</button><span id="app-hinweis-ios" style="display:none;font-size:13px;">Auf dem iPhone: Teilen-Symbol antippen und „Zum Home-Bildschirm“ wählen.</span></p>
 <script src="/js/app_installieren.js?v=1"></script>
@@ -356,24 +360,19 @@ if ($prefs && !$prefs['gefragt']): ?>
 
     <div class="grid">
 
-        <div class="stack">
-            <section class="card">
-                <h2><?= htmlspecialchars(t('lobby.neuer_raum')) ?></h2>
-                <p class="muted"><?= htmlspecialchars(t('lobby.neuer_raum_text')) ?></p>
-                <form method="post">
-                    <input type="hidden" name="action" value="create">
-                    <button type="submit" class="btn btn-block"><?= htmlspecialchars(t('lobby.raum_gruenden')) ?></button>
-                </form>
-            </section>
-
-            <section class="card">
-                <h2><?= htmlspecialchars(t('lobby.beitreten_titel')) ?></h2>
-                <form method="get" action="/modes/board/board.php" class="join-row">
-                    <input type="text" name="code" placeholder="<?= htmlspecialchars(t('lobby.code_platzhalter')) ?>" maxlength="8" required>
-                    <button type="submit" class="btn btn-pink"><?= htmlspecialchars(t('lobby.beitreten')) ?></button>
-                </form>
-            </section>
-        </div>
+        <section class="card raum-karte">
+            <h2><?= htmlspecialchars(t('lobby.neuer_raum')) ?></h2>
+            <form method="post">
+                <input type="hidden" name="action" value="create">
+                <button type="submit" class="btn btn-block"><?= htmlspecialchars(t('lobby.raum_gruenden')) ?></button>
+            </form>
+            <hr class="raum-trenner">
+            <h2><?= htmlspecialchars(t('lobby.beitreten_titel')) ?></h2>
+            <form method="get" action="/modes/board/board.php" class="join-row">
+                <input type="text" name="code" placeholder="<?= htmlspecialchars(t('lobby.code_platzhalter')) ?>" maxlength="8" required>
+                <button type="submit" class="btn btn-pink"><?= htmlspecialchars(t('lobby.beitreten')) ?></button>
+            </form>
+        </section>
 
         <section class="card">
             <h2><?= htmlspecialchars(t('lobby.meine_raeume')) ?></h2>
