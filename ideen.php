@@ -1,5 +1,6 @@
 <?php
-// Version 1.0
+require_once __DIR__ . '/tz_lib.php';
+// Version 1.2
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
@@ -34,6 +35,7 @@ $status_colors = [
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<?= kr_tz_script() ?>
     <meta charset="UTF-8">
     <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -88,7 +90,7 @@ $status_colors = [
             <div class="card idea-card <?= $card_class ?>">
                 <div class="meta">
                     <span>👤 <?= htmlspecialchars($idea['author'] ?: 'Anonym') ?> (<?= $idea['source'] ?>)</span>
-                    <span>📅 <?= date('d.m.Y H:i', strtotime($idea['created_at'])) ?></span>
+                    <span>📅 <?= kr_zeit($idea['created_at']) ?></span>
                 </div>
                 <div class="idea-text"><?= nl2br(htmlspecialchars($idea['text'])) ?></div>
                 <div style="text-align: right;">

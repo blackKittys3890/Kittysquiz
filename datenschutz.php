@@ -1,5 +1,5 @@
 <?php
-// Version 1.25
+// Version 1.26
 require_once __DIR__ . "/i18n.php";
 $lang = kr_lang();
 ?>
@@ -148,6 +148,9 @@ $lang = kr_lang();
             kleine Einstellungen (z. B. den zuletzt besuchten Raum und die Ton-Einstellung). Diese liegen nur auf Ihrem
             Gerät im sogenannten Local Storage und werden nicht an uns übertragen. Rechtsgrundlage ist § 25 Abs. 2 TDDDG
             sowie Art. 6 Abs. 1 lit. f DSGVO.
+            Zusätzlich setzen wir das Cookie <code>kr_tz</code> mit Ihrer Zeitzone (z. B. „Europe/Berlin“), damit Uhrzeiten
+            bei Ihnen richtig angezeigt werden. Es enthält keine Kennung und keine Standortdaten, gilt ein Jahr und wird nicht
+            für Werbung oder Auswertungen genutzt.
         </p>
 
         <h2>6. Spielräume und Spieldaten</h2>
@@ -410,7 +413,16 @@ $lang = kr_lang();
             Person und die Person löschen, die die Umfrage angelegt hat. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.
         </p>
 
-        <h2>24. Stand</h2>
+        <h2>24. Zeitzone und Uhrzeiten</h2>
+        <p>
+            Wir speichern Zeitpunkte einheitlich in Berlin-Zeit. Damit Sie Uhrzeiten in Ihrer eigenen Zeitzone sehen,
+            liest KittysQuiz die Zeitzone aus Ihrem Browser und speichert sie im Cookie <code>kr_tz</code> (siehe Abschnitt 5).
+            Wir fragen dafür weder Ihren Standort ab noch speichern wir Koordinaten. Die Zeitzone wird nicht mit Ihrem Konto
+            verknüpft. Tägliche Spiele, der Adventskalender und Belohnungen richten sich weiterhin nach der Berliner Tageszeit,
+            damit alle Spielenden dieselben Zeitfenster haben. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO.
+        </p>
+
+        <h2>25. Stand</h2>
         <p>
             Diese Datenschutzerklärung ist aktuell gültig. Wir passen sie an, sobald sich Funktionen oder Dienste ändern.
         </p>
@@ -419,8 +431,8 @@ $lang = kr_lang();
             Emoji-Erklärer, Stille Post) sind hier noch nicht beschrieben. Ihre Angaben ergänzen wir, bevor sie live gehen.
         </p>
         <p>
-            <strong>Letztes Update:</strong> 13. Dezember 2026 um 23:37 Uhr</p>
+            <strong>Letztes Update:</strong> 18. Dezember 2026 um 12:10 Uhr</p>
     </div>
 </body>
 </html>
-<!-- Version 1.25 -->
+<!-- Version 1.26 -->

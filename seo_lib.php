@@ -1,5 +1,5 @@
 <?php
-// Version 1.2
+// Version 1.3
 // SEO-Hilfen: kanonischer Link pro öffentlicher Seite und ein echtes 404 für nicht vorhandene Räume.
 const KS_BASE_URL = 'https://kittysquiz.app';
 
@@ -20,6 +20,8 @@ function ks_seo_head(): void {
 
 // Installierbare Web-App: Manifest, Symbole und Service Worker (Registrierung nur, wenn der Browser ihn kennt)
 function ks_pwa_head(): void {
+    require_once __DIR__ . '/tz_lib.php';
+    echo kr_tz_script();
     echo '<link rel="manifest" href="/manifest.json">' . "\n"
         . '<link rel="apple-touch-icon" href="/img/pwa/apple-touch-icon.png">' . "\n"
         . '<meta name="theme-color" content="#2c1046">' . "\n"

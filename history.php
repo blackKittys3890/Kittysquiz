@@ -1,5 +1,6 @@
 <?php
-// Version 1.0
+require_once __DIR__ . '/tz_lib.php';
+// Version 1.2
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 
@@ -24,6 +25,7 @@ $rows = $stmt->fetchAll();
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<?= kr_tz_script() ?>
     <meta charset="UTF-8">
     <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -55,7 +57,7 @@ $rows = $stmt->fetchAll();
         <div class="game">
             <div class="gh">
                 <span>Raum <?= htmlspecialchars($h['code']) ?> · Board <?= (int)$h['round_played'] ?></span>
-                <span class="muted"><?= $when ? htmlspecialchars(date('d.m.Y H:i', strtotime($when))) : 'Spiel #' . (int)$h['id'] ?></span>
+                <span class="muted"><?= $when ? htmlspecialchars(kr_zeit($when)) : 'Spiel #' . (int)$h['id'] ?></span>
             </div>
             <table>
                 <?php foreach ($results as $i => $t): ?>

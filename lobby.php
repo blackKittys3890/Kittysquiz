@@ -1,8 +1,9 @@
 <?php
+require_once __DIR__ . '/tz_lib.php';
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 
-// Version 3.82
+// Version 3.83
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
@@ -384,7 +385,7 @@ if ($prefs && !$prefs['gefragt']): ?>
                         <div class="room">
                             <div>
                                 <div class="code"><?= htmlspecialchars($r['code']) ?></div>
-                                <div class="date"><?= htmlspecialchars(t('lobby.erstellt_am', ['datum' => date('d.m.Y H:i', strtotime($r['created_at']))])) ?></div>
+                                <div class="date"><?= htmlspecialchars(t('lobby.erstellt_am', ['datum' => kr_zeit($r['created_at'])])) ?></div>
                             </div>
                             <a href="/modes/board/board.php?code=<?= htmlspecialchars($r['code']) ?>" class="btn btn-small"><?= htmlspecialchars(t('lobby.oeffnen')) ?></a>
                             <form method="post" action="/raum_loeschen.php" class="inline" onsubmit="return confirm('<?= htmlspecialchars(t('lobby.loeschen_frage'), ENT_QUOTES) ?>');">

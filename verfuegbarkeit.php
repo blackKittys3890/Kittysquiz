@@ -1,5 +1,6 @@
 <?php
-// Version 2.0
+require_once __DIR__ . '/tz_lib.php';
+// Version 2.2
 // Verfügbarkeit: gemeinsame Terminumfrage für eine Gruppe. Unbekannte Umfragen antworten mit 404,
 // alle Umfrage-Seiten sind von Suchmaschinen ausgenommen, Formulare sind per CSRF-Token geschützt.
 date_default_timezone_set('Europe/Berlin');
@@ -221,6 +222,7 @@ $shareUrl = KS_BASE_URL . '/verfuegbarkeit.php?p=' . urlencode((string)($poll['c
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<?= kr_tz_script() ?>
     <meta charset="UTF-8">
     <meta name="robots" content="noindex, nofollow">
     <link rel="icon" href="/icon.ico" type="image/x-icon">
@@ -422,7 +424,7 @@ $shareUrl = KS_BASE_URL . '/verfuegbarkeit.php?p=' . urlencode((string)($poll['c
                     <div>
                         <strong><?= htmlspecialchars($en['username']) ?></strong>
                         <span class="tag <?= $en['status'] ? 'yes' : 'no' ?>"><?= $en['status'] ? 'kann' : 'kann nicht' ?></span>
-                        <span class="muted"><?= htmlspecialchars(date('d.m. H:i', strtotime($en['from_dt']))) ?> – <?= htmlspecialchars(date('d.m. H:i', strtotime($en['to_dt']))) ?> Uhr</span>
+                        <span class="muted"><?= htmlspecialchars(kr_zeit($en['from_dt'], 'd.m. H:i')) ?> – <?= htmlspecialchars(kr_zeit($en['to_dt'], 'd.m. H:i')) ?> Uhr</span>
                     </div>
                     <?php if ($canDelete): ?>
                         <form method="post" onsubmit="return confirm('Eintrag löschen?')">

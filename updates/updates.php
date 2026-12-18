@@ -1,5 +1,6 @@
 <?php
-// Version 1.2
+require_once __DIR__ . '/tz_lib.php';
+// Version 1.4
 // Öffentliche Updates-Seite (Blog). Beiträge schreibt der Admin in updates_admin.php.
 // Reaktions-Buttons: nur für eingeloggte Nutzer, ein Klick pro Emoji, nochmal klicken nimmt die Reaktion zurück.
 require_once dirname(__DIR__) . '/config.php';
@@ -57,6 +58,7 @@ try {
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<?= kr_tz_script() ?>
     <meta charset="UTF-8">
     <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -93,7 +95,7 @@ try {
         <?php foreach ($rows as $r): $uid = (int)$r['id']; ?>
             <article class="post" id="u<?= $uid ?>">
                 <h2><?= up_h($r['title']) ?></h2>
-                <div class="date"><?= up_h(date('d.m.Y, H:i', strtotime((string)$r['created_at']))) ?> Uhr</div>
+                <div class="date"><?= up_h(kr_zeit((string)$r['created_at'], 'd.m.Y, H:i')) ?> Uhr</div>
                 <div class="body"><?= nl2br(up_h($r['body'])) ?></div>
 
                 <?php if ($reactOk): ?>
