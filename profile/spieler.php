@@ -1,5 +1,5 @@
 <?php
-// Version 1.15
+// Version 1.16
 // Öffentliche Profilseite eines Spielers (nur für angemeldete Nutzer): Name, @-Name, Profilbild, Badges.
 // Erfolge folgen später.
 require_once dirname(__DIR__) . '/config.php';
@@ -27,6 +27,7 @@ if ($handle !== '') {
 $isMe   = $p && (string)$p['user_key'] === (string)$me['id'];
 $badges = $p ? user_badges((string)$p['user_key']) : [];
 $name   = $p ? ($p['display_name'] ?: 'Spieler') : '';
+$ausr = $p ? ausruestung((string)$p['user_key']) : [];
 // Profilfarbe für alle sichtbar. Farbe 2 gilt nur mit Recht des Profilinhabers (wie im Farbfeld).
 $farbe1 = ($p && preg_match('/^#[0-9a-f]{6}$/', (string)($p['profil_farbe'] ?? ''))) ? $p['profil_farbe'] : '#7c3aed';
 $farbe2 = ($p && farben_perk((string)$p['user_key']) && preg_match('/^#[0-9a-f]{6}$/', (string)($p['profil_farbe2'] ?? ''))) ? $p['profil_farbe2'] : $farbe1;
@@ -97,13 +98,14 @@ if ($p) {
         <?php else: ?>
             <section class="card" style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);box-shadow:0 10px 30px rgba(0,0,0,.25);">
                 <?php if (!empty($p['avatar'])): ?>
-                    <img src="<?= htmlspecialchars($p['avatar']) ?>" alt="" style="width:96px;height:96px;border-radius:50%;object-fit:cover;">
+                    <img src="<?= htmlspecialchars($p['avatar']) ?>" alt="" style="width:96px;height:96px;border-radius:50%;object-fit:cover;<?= isset($ausr['rahmen']) ? 'box-shadow:0 0 0 4px #ffd23f;' : '' ?>">
                 <?php else: ?>
                     <span style="display:inline-block;width:96px;height:96px;border-radius:50%;background:var(--card-strong);text-align:center;line-height:96px;font-size:36px;font-weight:700;"><?= htmlspecialchars(mb_strtoupper(mb_substr($name, 0, 1))) ?></span>
                 <?php endif; ?>
                 <div>
                     <h2 style="margin:0;"><?= htmlspecialchars($name) ?></h2>
                     <div class="muted">@<?= htmlspecialchars((string)$p['handle']) ?></div>
+                    <?php if (isset($ausr['titel']) && isset(TITEL_TEXT[$ausr['titel']])): ?><div style="color:#ffd23f;font-weight:700;"><?= htmlspecialchars(TITEL_TEXT[$ausr['titel']]) ?></div><?php endif; ?>
                     <?php if ($isMe && empty($_GET['embed'])): ?>
                         <p style="margin:10px 0 0;"><a class="btn btn-ghost btn-small" href="/profile/index.php">Mein Profil bearbeiten</a></p>
                     <?php elseif (!$isMe && empty($_GET['embed'])): ?>
