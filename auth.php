@@ -2,6 +2,7 @@
 // Version 1.22
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/coins_lib.php';
 // Gemeinsame Anmelde-Hilfen: „Angemeldet bleiben“ und E-Mail-Pflicht.
 
 const REMEMBER_DAYS = 30;
@@ -462,6 +463,7 @@ function farben_perk(string $key): bool
 {
     try {
         if (badge_is_admin($key)) return true;
+        if (function_exists('coins_hat_artikel') && coins_hat_artikel($key, 'farbe2')) return true;
         $st = db()->prepare("SELECT 1 FROM kr_roles WHERE user_key = ? AND role IN ('developer', 'vip', 'premium')");
         $st->execute([$key]);
         if ($st->fetchColumn()) return true;

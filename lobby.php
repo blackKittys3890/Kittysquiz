@@ -2,7 +2,7 @@
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 
-// Version 3.78
+// Version 3.79
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
@@ -389,6 +389,7 @@ if ($prefs && !$prefs['gefragt']): ?>
     </nav>
 </div>
 
+<?php if ($user && !$gast): ?><p style="text-align:center;"><a href="/shop.php">Shop · <?= (int)coins_stand((string)$user['id']) ?> Coins</a></p><?php endif; ?>
 <footer class="site-footer"><a href="/impressum.php">Impressum</a> · <a href="/datenschutz.php"><?= htmlspecialchars(t('lobby.datenschutz')) ?></a> · <a href="https://whydonate.com/fundraising/kittysquiz" target="_blank" rel="noopener">❤️ <?= htmlspecialchars(t('lobby.unterstuetzen')) ?></a></footer>
 
 <script>
