@@ -574,4 +574,42 @@ function loeschung_sperre_pruefen(): void
     }
 }
 loeschung_sperre_pruefen();
-// Version 1.23
+
+// Altersstufe: Konten brauchen eine Antwort (16 oder älter). Unter 16 nur mit Zustimmung eines Elternteils.
+// Status in kr_altersstatus: 'ok', 'eltern_offen', 'gesperrt'. Kein Eintrag = noch nicht beantwortet.
+function altersstatus_tabelle(): void
+{
+    static $fertig = false;
+    if ($fertig) return;
+    $fertig = true;
+    try {
+        db()->exec("CREATE TABLE IF NOT EXISTS kr_altersstatus (user_key VARCHAR(64) NOT NULL PRIMARY KEY, status VARCHAR(20) NOT NULL, eltern_email VARCHAR(190) NULL, zustimm_hash CHAR(64) NULL, zustimm_ablauf DATETIME NULL, widerruf_hash CHAR(64) NULL, zugestimmt_am DATETIME NULL) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    } catch (Throwable $e) {
+    }
+}
+
+function altersstatus_von(string $key): ?string
+{
+    altersstatus_tabelle();
+    try {
+        $st = db()->prepare('SELECT status FROM kr_altersstatus WHERE user_key = ?');
+        $st->execute([$key]);
+        $v = $st->fetchColumn();
+        return $v === false ? null : (string)$v;
+    } catch (Throwable $e) {
+        return 'ok'; // Tabelle nicht erreichbar: Anmeldung bleibt möglich
+    }
+}
+
+function altersgate_pruefen(): void
+{
+    $u = $_SESSION['discord_user'] ?? null;
+    if (!$u || !empty($u['test']) || is_guest()) return;
+    $script = basename((string)($_SERVER['SCRIPT_NAME'] ?? ''));
+    if (in_array($script, ['alter.php', 'alter_bestaetigen.php', 'logout.php', 'abmelden.php', 'impressum.php', 'datenschutz.php', 'terms.php', 'gesperrt.php'], true)) return;
+    if (altersstatus_von((string)$u['id']) !== 'ok') {
+        header('Location: /alter.php');
+        exit;
+    }
+}
+// Version 1.24
