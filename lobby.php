@@ -2,7 +2,7 @@
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 
-// Version 3.81
+// Version 3.82
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
@@ -317,7 +317,7 @@ if ($prefs && !$prefs['gefragt']): ?>
         <button id="rejoinX" class="btn btn-ghost btn-small" type="button" title="<?= htmlspecialchars(t('lobby.ausblenden')) ?>">×</button>
     </div>
 
-    <?php if ((int)(new DateTime('now', new DateTimeZone('Europe/Berlin')))->format('n') === 12): ?>
+    <?php $jetztBerlin = new DateTime('now', new DateTimeZone('Europe/Berlin')); if ((int)$jetztBerlin->format('n') === 12 && (int)$jetztBerlin->format('j') <= 28): ?>
     <a class="advent-big" href="/advent.php">🎄 Adventskalender · Türchen öffnen</a>
     <?php endif; ?>
 <p style="text-align:center;margin:8px 0;"><a class="btn btn-ghost btn-small" href="/couch/index.php">🛋️ Couch-Spiele</a></p>
