@@ -1,5 +1,6 @@
 <?php
-// Version 1.9
+require_once __DIR__ . '/tz_lib.php';
+// Version 1.10
 // Adventskalender: jeden Tag im Dezember ein Türchen. Belohnungen: Premium-Tage oder ein Sonder-Badge.
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
@@ -24,8 +25,9 @@ function advent_reward(int $tag): array
     return ['typ' => 'nichts'];
 }
 
-$jahr = (int)(new DateTime('now', new DateTimeZone('Europe/Berlin')))->format('Y');
-$heute = new DateTime('now', new DateTimeZone('Europe/Berlin'));
+// Türchen richten sich nach dem Tag in der Zeitzone des Nutzers
+$heute = new DateTime('now', kr_tz_user());
+$jahr = (int)$heute->format('Y');
 $monat = (int)$heute->format('n');
 $tagHeute = (int)$heute->format('j');
 $advent_aktiv = $monat === 12;
@@ -114,6 +116,7 @@ $aktTitel = user_titel($me) ?? '';
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<?= kr_tz_script() ?>
     <meta charset="UTF-8">
     <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
