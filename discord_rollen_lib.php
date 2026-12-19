@@ -1,8 +1,10 @@
 <?php
-// Version 1.2
+// Version 1.3
 // Discord-Rollen: Verifiziert und Discord bei Discord-Verknüpfung, Google, Vector, Lehrer, VIP und Premium nach Badge.
 // Fällt ein Badge weg oder wird die Verknüpfung getrennt, werden die Rollen wieder entfernt.
 // Badges kommen aus user_badges() in auth.php; Premium läuft automatisch ab, deshalb gibt es einen täglichen Abgleich.
+// Die Webseite ruft Discord nicht mehr selbst auf. Sie legt Aufträge in kr_rollen_auftraege ab, und der Discord-Bot holt sie
+// über api/bot.php (aktion=offen) ab und meldet sie zurück (aktion=erledigt / fehler).
 
 const KR_DISCORD_ROLLEN = [
     'verifiziert' => '1579526773433962577',
@@ -18,6 +20,52 @@ function discord_rollen_bereit(): bool
 {
     return defined('DISCORD_GUILD_ID') && defined('DISCORD_BOT_TOKEN')
         && DISCORD_GUILD_ID !== '' && DISCORD_BOT_TOKEN !== '';
+}
+
+// Tabellen für Rollenaufträge und den zuletzt gemeldeten Stand (damit nur echte Änderungen in die Warteschlange kommen)
+function rollen_tabelle(): void
+{
+    static $fertig = false;
+    if ($fertig) return;
+    $fertig = true;
+    db()->exec("CREATE TABLE IF NOT EXISTS kr_rollen_auftraege (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        discord_id VARCHAR(32) NOT NULL,
+        rolle_id VARCHAR(32) NOT NULL,
+        rolle VARCHAR(20) NOT NULL,
+        aktion VARCHAR(10) NOT NULL,
+        status VARCHAR(10) NOT NULL DEFAULT 'offen',
+        versuche INT NOT NULL DEFAULT 0,
+        letzter_fehler VARCHAR(255) NULL,
+        geaendert DATETIME NOT NULL,
+        UNIQUE KEY uq_rolle (discord_id, rolle_id),
+        KEY idx_status (status)
+    ) DEFAULT CHARSET=utf8mb4");
+    db()->exec("CREATE TABLE IF NOT EXISTS kr_rollen_stand (
+        discord_id VARCHAR(32) NOT NULL,
+        rolle_id VARCHAR(32) NOT NULL,
+        vergeben TINYINT(1) NOT NULL,
+        PRIMARY KEY (discord_id, rolle_id)
+    ) DEFAULT CHARSET=utf8mb4");
+}
+
+// Einen Rollenauftrag in die Warteschlange legen, aber nur wenn sich der Soll-Zustand gegenüber dem letzten Stand ändert.
+function rollen_auftrag(string $discordId, string $rolleName, string $roleId, bool $vergeben): void
+{
+    rollen_tabelle();
+    $st = db()->prepare('SELECT vergeben FROM kr_rollen_stand WHERE discord_id = ? AND rolle_id = ?');
+    $st->execute([$discordId, $roleId]);
+    $alt = $st->fetchColumn();
+    if ($alt !== false && (int)$alt === (int)$vergeben) return;
+
+    db()->prepare('INSERT INTO kr_rollen_stand (discord_id, rolle_id, vergeben) VALUES (?, ?, ?)
+                   ON DUPLICATE KEY UPDATE vergeben = VALUES(vergeben)')
+        ->execute([$discordId, $roleId, $vergeben ? 1 : 0]);
+    db()->prepare("INSERT INTO kr_rollen_auftraege (discord_id, rolle_id, rolle, aktion, status, versuche, geaendert)
+                   VALUES (?, ?, ?, ?, 'offen', 0, NOW())
+                   ON DUPLICATE KEY UPDATE aktion = VALUES(aktion), status = 'offen', versuche = 0,
+                                           letzter_fehler = NULL, geaendert = NOW()")
+        ->execute([$discordId, $roleId, $rolleName, $vergeben ? 'vergeben' : 'entfernen']);
 }
 
 // Eine Rolle für einen Discord-Nutzer setzen oder entfernen. Fehler (z. B. Nutzer nicht auf dem Server) werden ignoriert.
@@ -52,18 +100,14 @@ function discord_id_fuer(string $profilKey): ?string
 // Alle verwalteten Rollen eines Discord-Nutzers entfernen (z. B. beim Trennen der Discord-Verknüpfung)
 function discord_rollen_entfernen(string $discordId): void
 {
-    foreach (KR_DISCORD_ROLLEN as $roleId) {
-        discord_rolle_aendern($discordId, $roleId, false);
+    foreach (KR_DISCORD_ROLLEN as $name => $roleId) {
+        rollen_auftrag($discordId, $name, $roleId, false);
     }
 }
 
 // Rollen nach Verknüpfung und Badges eines Profils abgleichen
 function discord_rollen_sync(string $profilKey): void
 {
-    if (!discord_rollen_bereit()) {
-        error_log('KittysQuiz Discord-Rollen: DISCORD_GUILD_ID oder DISCORD_BOT_TOKEN fehlen in config.php');
-        return;
-    }
     $discordId = discord_id_fuer($profilKey);
     if ($discordId === null) return; // ohne Discord-Verknüpfung keine Rollen
 
@@ -85,6 +129,6 @@ function discord_rollen_sync(string $profilKey): void
         'premium'     => in_array('premium', $badges, true),
     ];
     foreach (KR_DISCORD_ROLLEN as $name => $roleId) {
-        discord_rolle_aendern($discordId, $roleId, $soll[$name]);
+        rollen_auftrag($discordId, $name, $roleId, (bool)$soll[$name]);
     }
 }
