@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Gemeinsame Anmeldung für GitHub, Steam, Twitch und Facebook.
 // Setzt die Session wie bei Discord und Google und leitet weiter.
 require_once __DIR__ . '/auth.php';
@@ -14,6 +14,7 @@ function oauth_anbieter_aktiv(string $anbieter): bool
         case 'twitch':    return defined('TWITCH_CLIENT_ID') && defined('TWITCH_CLIENT_SECRET') && defined('TWITCH_REDIRECT_URI');
         case 'tiktok':    return defined('TIKTOK_CLIENT_KEY') && defined('TIKTOK_CLIENT_SECRET') && defined('TIKTOK_REDIRECT_URI');
         case 'spotify':   return defined('SPOTIFY_CLIENT_ID') && defined('SPOTIFY_CLIENT_SECRET') && defined('SPOTIFY_REDIRECT_URI');
+        case 'epic':      return defined('EPIC_CLIENT_ID') && defined('EPIC_CLIENT_SECRET') && defined('EPIC_REDIRECT_URI');
     }
     return false;
 }

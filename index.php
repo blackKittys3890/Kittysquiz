@@ -1,5 +1,5 @@
 <?php
-// Version 1.39
+// Version 1.40
 // Immer über /index.php aufrufen: das Vector-Widget schickt die Adresse der aktuellen Seite zurück
 if (parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) === '/') {
     $q = $_SERVER['QUERY_STRING'] ?? '';
@@ -95,6 +95,15 @@ if (oauth_anbieter_aktiv('tiktok')) {
         'response_type' => 'code', 'scope' => 'user.info.basic', 'state' => $s,
     ]);
 }
+$epicUrl = '';
+if (oauth_anbieter_aktiv('epic')) {
+    $s = bin2hex(random_bytes(16));
+    $_SESSION['epic_state'] = $s;
+    $epicUrl = 'https://www.epicgames.com/id/authorize?' . http_build_query([
+        'client_id' => EPIC_CLIENT_ID, 'redirect_uri' => EPIC_REDIRECT_URI,
+        'response_type' => 'code', 'scope' => 'basic_profile', 'state' => $s,
+    ]);
+}
 $spotifyUrl = '';
 if (oauth_anbieter_aktiv('spotify')) {
     $s = bin2hex(random_bytes(16));
@@ -188,6 +197,9 @@ unset($_SESSION['login_error']);
         <a class="btn btn-block btn-tiktok" href="<?= htmlspecialchars($tiktokUrl) ?>" style="background:#010101;color:#fff;">
             <img src="/img/badges/tiktok-badge.png" alt="" style="width:20px;height:20px;vertical-align:middle;margin-right:8px;border-radius:4px;">TikTok</a>
         <?php endif; ?>
+        <?php if ($epicUrl !== ''): ?>
+        <a class="btn btn-block btn-epic" href="<?= htmlspecialchars($epicUrl) ?>" style="background:#2d2d2d;color:#fff;">Epic Games</a>
+        <?php endif; ?>
         <?php if ($spotifyUrl !== ''): ?>
         <a class="btn btn-block btn-spotify" href="<?= htmlspecialchars($spotifyUrl) ?>" style="background:#191414;color:#fff;">
             <img src="/img/badges/spotify-badge.png" alt="" style="width:20px;height:20px;vertical-align:middle;margin-right:8px;border-radius:4px;">Spotify</a>
@@ -225,7 +237,7 @@ unset($_SESSION['login_error']);
 </script>
 <script>
 // Merk-Wunsch vor dem Anbieter-Login merken (wird im Callback gelesen)
-document.querySelectorAll('.btn-google, .btn-discord, .btn-github, .btn-steam, .btn-twitch, .btn-facebook, .btn-tiktok, .btn-spotify').forEach(function (a) {
+document.querySelectorAll('.btn-google, .btn-discord, .btn-github, .btn-steam, .btn-twitch, .btn-facebook, .btn-tiktok, .btn-spotify, .btn-epic').forEach(function (a) {
     a.addEventListener('click', function () {
         var box = document.querySelector('input[name="remember"]');
         var on = box && box.checked ? '1' : '0';
