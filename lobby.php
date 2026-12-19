@@ -485,7 +485,7 @@ if ($prefs && !$prefs['gefragt']): ?>
     };
 })();
 </script>
-<script src="/js/cookie-hinweis.js"></script>
+<script src="/js/cookie-hinweis.js?v=2"></script>
 <script src="/js/bigtext.js"></script>
 <?php require_once __DIR__ . '/profile_bubble.php'; ?>
 <script>

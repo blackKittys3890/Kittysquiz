@@ -211,7 +211,7 @@ unset($_SESSION['login_error']);
 
     </div>
 <footer class="site-footer"><a href="/impressum.php"><?= htmlspecialchars(t('index.impressum')) ?></a> · <a href="/datenschutz.php"><?= htmlspecialchars(t('index.datenschutz')) ?></a> · <a href="https://whydonate.com/fundraising/kittysquiz" target="_blank" rel="noopener">❤️ <?= htmlspecialchars(t('index.unterstuetzen')) ?></a></footer>
-<script src="/js/cookie-hinweis.js"></script>
+<script src="/js/cookie-hinweis.js?v=2"></script>
 <script>
 (function () {
     var knopf = document.getElementById('email-knopf'), bereich = document.getElementById('email-bereich');
