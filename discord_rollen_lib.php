@@ -1,5 +1,5 @@
 <?php
-// Version 1.3
+// Version 1.4
 // Discord-Rollen: Verifiziert und Discord bei Discord-Verknüpfung, Google, Vector, Lehrer, VIP und Premium nach Badge.
 // Fällt ein Badge weg oder wird die Verknüpfung getrennt, werden die Rollen wieder entfernt.
 // Badges kommen aus user_badges() in auth.php; Premium läuft automatisch ab, deshalb gibt es einen täglichen Abgleich.
@@ -56,7 +56,8 @@ function rollen_auftrag(string $discordId, string $rolleName, string $roleId, bo
     $st = db()->prepare('SELECT vergeben FROM kr_rollen_stand WHERE discord_id = ? AND rolle_id = ?');
     $st->execute([$discordId, $roleId]);
     $alt = $st->fetchColumn();
-    if ($alt !== false && (int)$alt === (int)$vergeben) return;
+    // Unbekannter Stand und "entfernen": nichts zu tun, sonst würde für jedes Konto jede Rolle eingereiht
+    if ($alt === false ? !$vergeben : ((int)$alt === (int)$vergeben)) return;
 
     db()->prepare('INSERT INTO kr_rollen_stand (discord_id, rolle_id, vergeben) VALUES (?, ?, ?)
                    ON DUPLICATE KEY UPDATE vergeben = VALUES(vergeben)')
