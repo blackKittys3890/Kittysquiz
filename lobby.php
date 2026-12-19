@@ -3,7 +3,7 @@ require_once __DIR__ . '/tz_lib.php';
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 
-// Version 3.84
+// Version 3.85
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
@@ -259,12 +259,12 @@ if ($prefs && !$prefs['gefragt']): ?>
                 </div>
             </details>
             <span class="name"<?= $nameFarbe ? ' style="color:' . $nameFarbe . '"' : '' ?>><?= htmlspecialchars($user['name'] ?? $user['username'] ?? '') ?><?= $hatKrone ? ' 👑' : '' ?><?php $advTitel = advent_titel((string)$user['id']); if ($advTitel): ?><small class="advent-titel"><?= htmlspecialchars($advTitel) ?></small><?php endif; ?></span>
-            <button type="button" class="menu-btn" id="krMenuBtn" aria-controls="krDrawer" aria-expanded="false" aria-label="Menü">☰</button>
+            <button type="button" class="menu-btn" id="krMenuBtn" aria-controls="krDrawer" aria-expanded="false" aria-label="<?= kr_lang() === 'en' ? 'Menu' : 'Menü' ?>">☰</button>
         </div>
     </header>
     <div class="kr-drawer-back" id="krDrawerBack" hidden></div>
     <aside class="kr-drawer" id="krDrawer" aria-label="Menü">
-        <div class="drawer-head"><strong><?= APP_NAME ?></strong><button type="button" class="drawer-close" id="krDrawerClose" aria-label="Schließen">×</button></div>
+        <div class="drawer-head"><strong><?= APP_NAME ?></strong><button type="button" class="drawer-close" id="krDrawerClose" aria-label="<?= kr_lang() === 'en' ? 'Close' : 'Schließen' ?>">×</button></div>
         <div class="drawer-group drawer-nav">
             <?php foreach ([
                 ['/ideen.php', '💡', 'lobby.nav.ideen'],
@@ -280,9 +280,9 @@ if ($prefs && !$prefs['gefragt']): ?>
                 <a class="drawer-link" href="<?= $href ?>"><span><?= $icon ?></span><?= htmlspecialchars(t($key)) ?></a>
             <?php endforeach; ?>
         </div>
-        <div class="drawer-title">Spiele</div>
+        <div class="drawer-title"><?= kr_lang() === 'en' ? 'Games' : 'Spiele' ?></div>
         <div class="drawer-group">
-            <a class="drawer-link" href="/couch/index.php"><span>🛋️</span>Couch-Spiele</a>
+            <a class="drawer-link" href="/couch/index.php"><span>🛋️</span><?= kr_lang() === 'en' ? 'Couch games' : 'Couch-Spiele' ?></a>
             <a class="drawer-link drawer-shop" href="/shop.php"><span>🪙</span>Shop<?= ($user && !$gast) ? ' · ' . (int)coins_stand((string)$user['id']) . ' Coins' : '' ?></a>
         </div>
         <div class="drawer-title">Community</div>
@@ -292,7 +292,7 @@ if ($prefs && !$prefs['gefragt']): ?>
             <a class="drawer-link" href="https://www.youtube.com/channel/UCYkBMhKrA0NFGfazzs5jy_w" target="_blank" rel="noopener"><span>▶️</span>YouTube</a>
             <a class="drawer-link" href="https://www.instagram.com/kittysquiz/" target="_blank" rel="noopener"><span>📷</span>Instagram</a>
         </div>
-        <div class="drawer-title">Konto</div>
+        <div class="drawer-title"><?= kr_lang() === 'en' ? 'Account' : 'Konto' ?></div>
         <div class="drawer-group">
             <a class="drawer-link" href="logout.php"><span>🚪</span><?= htmlspecialchars(t('lobby.abmelden')) ?></a>
         </div>
@@ -319,9 +319,9 @@ if ($prefs && !$prefs['gefragt']): ?>
     </div>
 
     <?php $jetztBerlin = new DateTime('now', kr_tz_user()); if ((int)$jetztBerlin->format('n') === 12 && (int)$jetztBerlin->format('j') <= 28): ?>
-    <a class="advent-big" href="/advent.php">🎄 Adventskalender · Türchen öffnen</a>
+    <a class="advent-big" href="/advent.php"><?= kr_lang() === 'en' ? '🎄 Advent calendar · Open a door' : '🎄 Adventskalender · Türchen öffnen' ?></a>
     <?php endif; ?>
-<p style="text-align:center;margin:8px 0;"><a class="btn btn-ghost btn-small" href="/couch/index.php">🛋️ Couch-Spiele</a></p>
+<p style="text-align:center;margin:8px 0;"><a class="btn btn-ghost btn-small" href="/couch/index.php">🛋️ <?= kr_lang() === 'en' ? 'Couch games' : 'Couch-Spiele' ?></a></p>
 <p style="text-align:center;margin:4px 0;"><button id="app-installieren" class="btn btn-ghost btn-small" type="button" style="display:none;">📲 App installieren</button><span id="app-hinweis-ios" style="display:none;font-size:13px;">Auf dem iPhone: Teilen-Symbol antippen und „Zum Home-Bildschirm“ wählen.</span></p>
 <script src="/js/app_installieren.js?v=1"></script>
 
