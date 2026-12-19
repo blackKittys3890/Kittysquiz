@@ -1,5 +1,5 @@
 <?php
-// Version 1.28
+// Version 1.29
 require_once __DIR__ . "/i18n.php";
 $lang = kr_lang();
 ?>
@@ -26,9 +26,7 @@ $lang = kr_lang();
 <body>
     <div class="card">
         <p><a href="/index.php"><?= $lang === "en" ? "← Back to the start page" : "← Zurück zur Startseite" ?></a> · <a href="/impressum.php"><?= $lang === "en" ? "Imprint" : "Impressum" ?></a> · <?= kr_sprach_umschalter() ?></p>
-<?php if ($lang === "en"): ?>
-        <p><strong>Privacy Policy:</strong> The full privacy policy is currently available in German only. Please use the German version for the legally binding wording. Questions: <a href="mailto:contact@kittysquiz.app">contact@kittysquiz.app</a>.</p>
-<?php endif; ?>
+<?php if ($lang === "en"): require __DIR__ . '/datenschutz_en.inc.php'; else: ?>
 
         <h1>Datenschutzerklärung</h1>
 
@@ -439,8 +437,9 @@ $lang = kr_lang();
             Emoji-Erklärer, Stille Post) sind hier noch nicht beschrieben. Ihre Angaben ergänzen wir, bevor sie live gehen.
         </p>
         <p>
-            <strong>Letztes Update:</strong> 18. Dezember 2026 um 12:20 Uhr</p>
+            <strong>Letztes Update:</strong> 20. Dezember 2026 um 00:05 Uhr</p>
+<?php endif; ?>
     </div>
 </body>
 </html>
-<!-- Version 1.28 -->
+<!-- Version 1.29 -->
