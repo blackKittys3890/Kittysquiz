@@ -1,5 +1,5 @@
 <?php
-// Version 1.1
+// Version 1.2
 // Schnittstelle für den Discord-Bot. Antwortet nur mit gültigem Bearer-Token (BOT_API_TOKEN).
 // Gibt nur Angaben zurück, die der Bot für seine Befehle braucht. Keine E-Mail-Adressen, keine Geheimnisse.
 require_once dirname(__DIR__) . '/config.php';
@@ -58,9 +58,10 @@ if ($aktion === 'offen') {
 }
 
 if ($aktion === 'erledigt' || $aktion === 'fehler') {
-    // Rückmeldung zu einem Auftrag. Gilt nur, wenn die Aktion noch dieselbe ist wie beim Abholen.
+    // Rückmeldung zu einem Auftrag. Feld alte_aktion = die Aktion, die beim Abholen gemeldet wurde (vergeben/entfernen).
+    // Gilt nur, wenn sie noch dieselbe ist.
     $id = (int)($_REQUEST['id'] ?? 0);
-    $akt = (string)($_REQUEST['aktion'] ?? '');
+    $akt = (string)($_REQUEST['alte_aktion'] ?? '');
     if ($id <= 0 || !in_array($akt, ['vergeben', 'entfernen'], true)) bot_antwort(400, ['fehler' => 'ungueltige_angabe']);
     rollen_tabelle();
     if ($aktion === 'erledigt') {
