@@ -1,5 +1,5 @@
 <?php
-// Version 1.29
+// Version 1.30
 require_once __DIR__ . "/i18n.php";
 $lang = kr_lang();
 ?>
@@ -66,7 +66,7 @@ $lang = kr_lang();
         <h2>4. Anmeldung</h2>
         <p>
             Für ein Konto können Sie sich auf mehreren Wegen anmelden: über Discord, Google, GitHub, Steam, Twitch, Facebook,
-            Vector oder mit einem lokalen Konto. Die Anmeldung ist freiwillig. Wer kein Konto anlegen möchte, kann
+            TikTok, Vector oder mit einem lokalen Konto. Die Anmeldung ist freiwillig. Wer kein Konto anlegen möchte, kann
             über die Startseite (Gast-Anmeldung) oder einen Gast-Link mit einem Namen an einer Runde teilnehmen (Abschnitt 19). Für Konten gilt: Ohne Anmeldung
             können Sie keine Funktionen nutzen, die an ein Konto gebunden sind, etwa Ihr Spielerprofil, Freunde, Erfolge,
             die Spielhistorie oder die Verwaltung von Räumen.
@@ -87,13 +87,14 @@ $lang = kr_lang();
             sofern sie bestätigt ist und bei uns noch nicht verwendet wird (siehe Abschnitt 4d).
         </p>
 
-        <h3>b2) Anmeldung mit GitHub, Steam, Twitch oder Facebook</h3>
+        <h3>b2) Anmeldung mit GitHub, Steam, Twitch, Facebook oder TikTok</h3>
         <p>
             Bei der Anmeldung über GitHub (GitHub Inc., USA),
-            Steam (Valve Corporation, USA), Twitch (Twitch Interactive, Inc., USA) oder Facebook (Meta Platforms, Inc., USA) übermittelt der jeweilige Anbieter Ihren Anzeigenamen
+            Steam (Valve Corporation, USA), Twitch (Twitch Interactive, Inc., USA) oder Facebook (Meta Platforms, Inc., USA) oder TikTok (TikTok Inc., USA) übermittelt der jeweilige Anbieter Ihren Anzeigenamen
             und, soweit verfügbar, Ihr Profilbild an uns. Bei GitHub erhalten wir Ihre E-Mail-Adresse nur,
-            wenn sie dort bestätigt ist und bei uns noch nicht verwendet wird (siehe Abschnitt 4d). Steam, Twitch und Facebook
+            wenn sie dort bestätigt ist und bei uns noch nicht verwendet wird (siehe Abschnitt 4d). Steam, Twitch, Facebook und TikTok
             liefern keine als bestätigt geltende Adresse, deshalb fragen wir sie direkt ab (siehe Abschnitt 4d). Die Angaben dienen allein dem Spielerprofil.
+            Bei TikTok erhalten wir nur Ihre Kennung (open_id), Ihren Anzeigenamen und die Adresse des Profilbilds.
             Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.
         </p>
 
@@ -114,7 +115,7 @@ $lang = kr_lang();
         <h3>d) E-Mail-Adresse</h3>
         <p>
             Jedes Konto braucht eine E-Mail-Adresse. Wer sich mit Discord, Google oder GitHub anmeldet, dessen
-            bestätigte Adresse des Anbieters übernehmen wir, sofern sie frei ist. Bei Steam, Twitch, Facebook, Vector und lokalen Konten
+            bestätigte Adresse des Anbieters übernehmen wir, sofern sie frei ist. Bei Steam, Twitch, Facebook, TikTok, Vector und lokalen Konten
             bzw. wenn keine Adresse übernommen werden kann, fragen wir sie direkt ab. Angemeldete Konten ohne
             hinterlegte E-Mail-Adresse werden auf die Eingabeseite geleitet, bevor sie die übrigen Seiten nutzen können.
             Gäste ohne Konto brauchen keine E-Mail-Adresse.
@@ -209,7 +210,7 @@ $lang = kr_lang();
             erfolgen über die Hetzner Online GmbH in Deutschland. Eine Weitergabe zu Werbezwecken findet nicht statt.
         </p>
         <p>
-            Die Anbieter der Anmeldung (Discord, Google, GitHub, Steam, Twitch, Facebook, Vector) handeln bei der Anmeldung als eigenständig
+            Die Anbieter der Anmeldung (Discord, Google, GitHub, Steam, Twitch, Facebook, TikTok, Vector) handeln bei der Anmeldung als eigenständig
             Verantwortliche. Für deren Verarbeitung gelten deren eigene Datenschutzhinweise. LiveKit und Hetzner verarbeiten Daten in unserem Auftrag.
         </p>
         <p>
@@ -265,7 +266,7 @@ $lang = kr_lang();
         <p>
             Du kannst ein Profilbild wählen: ein eigenes Bild, ein Standardbild oder das Bild eines verknüpften Kontos.
             Eigene Bilder speichern wir auf unserem Server. Die Bild-Adressen der verknüpften Konten von Discord, Google, GitHub,
-            Steam, Twitch, Facebook und Vector speichern wir, soweit der Anbieter ein Bild übermittelt. Diese Bilder werden
+            Steam, Twitch, Facebook, TikTok und Vector speichern wir, soweit der Anbieter ein Bild übermittelt. Diese Bilder werden
             von den Servern des jeweiligen Anbieters geladen, dabei wird deine IP-Adresse an ihn übermittelt.
             Wir speichern außerdem einen Verlauf deiner bisher genutzten Bilder, damit du sie wiederverwenden kannst.
             Du kannst Bilder jederzeit ersetzen und einzelne verknüpfte Konten trennen.
@@ -437,9 +438,9 @@ $lang = kr_lang();
             Emoji-Erklärer, Stille Post) sind hier noch nicht beschrieben. Ihre Angaben ergänzen wir, bevor sie live gehen.
         </p>
         <p>
-            <strong>Letztes Update:</strong> 20. Dezember 2026 um 00:05 Uhr</p>
+            <strong>Letztes Update:</strong> 20. Dezember 2026 um 00:10 Uhr</p>
 <?php endif; ?>
     </div>
 </body>
 </html>
-<!-- Version 1.29 -->
+<!-- Version 1.30 -->

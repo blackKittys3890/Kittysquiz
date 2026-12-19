@@ -1,4 +1,4 @@
-<!-- Version 1.0 (English privacy policy, included by datenschutz.php when lang=en; the German text is authoritative) -->
+<!-- Version 1.1 (English privacy policy, included by datenschutz.php when lang=en; the German text is authoritative) -->
         <p>
             <strong>Note:</strong> This English version is provided for convenience. The German version is the legally binding text.
         </p>
@@ -39,7 +39,7 @@
 
         <h2>4. Sign-in</h2>
         <p>
-            For an account you can sign in in several ways: via Discord, Google, GitHub, Steam, Twitch, Facebook, Vector, or with a local account.
+            For an account you can sign in in several ways: via Discord, Google, GitHub, Steam, Twitch, Facebook, TikTok, Vector, or with a local account.
             Signing in is voluntary. If you do not want to create an account, you can take part in a round as a guest by entering a name on the start page (guest sign-in) or via a guest link (section 19).
             For accounts: without signing in you cannot use features tied to an account, such as your player profile, friends, achievements,
             game history, or managing rooms.
@@ -58,11 +58,12 @@
             In addition, Google transmits the email address of your Google account, provided it is confirmed and not yet used with us (see section 4d).
         </p>
 
-        <h3>b2) Sign-in with GitHub, Steam, Twitch or Facebook</h3>
+        <h3>b2) Sign-in with GitHub, Steam, Twitch, Facebook or TikTok</h3>
         <p>
-            When you sign in via GitHub (GitHub Inc., USA), Steam (Valve Corporation, USA), Twitch (Twitch Interactive, Inc., USA) or Facebook (Meta Platforms, Inc., USA), the respective provider transmits your display name
-            and, where available, your profile picture to us. With GitHub we only receive your email address if it is confirmed there and not yet used with us (see section 4d). Steam, Twitch and Facebook
+            When you sign in via GitHub (GitHub Inc., USA), Steam (Valve Corporation, USA), Twitch (Twitch Interactive, Inc., USA) Facebook (Meta Platforms, Inc., USA) or TikTok (TikTok Inc., USA), the respective provider transmits your display name
+            and, where available, your profile picture to us. With GitHub we only receive your email address if it is confirmed there and not yet used with us (see section 4d). Steam, Twitch, Facebook and TikTok
             do not provide an address that counts as confirmed, so we ask for it directly (see section 4d). The information is used solely for your player profile.
+            For TikTok we receive only your identifier (open_id), your display name and the address of your profile picture.
             The legal basis is Art. 6 para. 1 lit. b GDPR.
         </p>
 
@@ -80,7 +81,7 @@
         <h3>d) Email address</h3>
         <p>
             Every account needs an email address. If you sign in with Discord, Google or GitHub, we take over the provider's confirmed address, provided it is free.
-            For Steam, Twitch, Facebook, Vector and local accounts, or if no address can be taken over, we ask for it directly. Signed-in accounts without a stored email address are redirected to the input page before they can use the other pages.
+            For Steam, Twitch, Facebook, TikTok, Vector and local accounts, or if no address can be taken over, we ask for it directly. Signed-in accounts without a stored email address are redirected to the input page before they can use the other pages.
             Guests without an account do not need an email address.
             We use the address only to reset your access and to send important account notices, as well as for the optional notifications described in sections 11 and 17. We do not pass it on to third parties.
             The legal basis is Art. 6 para. 1 lit. b GDPR.
@@ -155,7 +156,7 @@
             are provided by Hetzner Online GmbH in Germany. Data is not passed on for advertising purposes.
         </p>
         <p>
-            The sign-in providers (Discord, Google, GitHub, Steam, Twitch, Facebook, Vector) act as independent controllers during sign-in. Their own privacy notices apply to their processing. LiveKit and Hetzner process data on our behalf.
+            The sign-in providers (Discord, Google, GitHub, Steam, Twitch, Facebook, TikTok, Vector) act as independent controllers during sign-in. Their own privacy notices apply to their processing. LiveKit and Hetzner process data on our behalf.
         </p>
         <p>
             Some of these providers are based in the USA. Data may be transferred there. Where the recipients are certified under the EU-US Data Privacy Framework, the transfer relies on the EU Commission's adequacy decision
@@ -203,7 +204,7 @@
         <h2>14. Profile pictures and linked accounts</h2>
         <p>
             You can choose a profile picture: your own image, a default image, or the image of a linked account.
-            We store your own images on our server. For linked accounts of Discord, Google, GitHub, Steam, Twitch, Facebook and Vector we store the image addresses, insofar as the provider transmits an image.
+            We store your own images on our server. For linked accounts of Discord, Google, GitHub, Steam, Twitch, Facebook, TikTok and Vector we store the image addresses, insofar as the provider transmits an image.
             These images are loaded from the provider's servers, and your IP address is transmitted to that provider in the process.
             We also store a history of the images you have used so far, so that you can reuse them.
             You can replace images at any time and disconnect individual linked accounts.
@@ -338,4 +339,4 @@
             Emoji-Erklärer, Stille Post) are not yet described here. We will add their details before they go live.
         </p>
         <p>
-            <strong>Last update:</strong> 20 December 2026, 00:05 (Berlin time)</p>
+            <strong>Last update:</strong> 20 December 2026, 00:10 (Berlin time)</p>
