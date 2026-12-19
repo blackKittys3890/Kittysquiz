@@ -1,6 +1,8 @@
 <?php
-// Version 1.0
+// Version 1.1
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/tz_lib.php';
+require_once __DIR__ . '/i18n.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
 
@@ -12,12 +14,12 @@ $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = strtolower(trim($_POST['email'] ?? ''));
     if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 190) {
-        $error = 'Bitte eine gültige E-Mail-Adresse eingeben.';
+        $error = kr_lang() === 'en' ? 'Please enter a valid email address.' : 'Bitte eine gültige E-Mail-Adresse eingeben.';
     } else {
         $st = db()->prepare('SELECT 1 FROM kr_emails WHERE email = ?');
         $st->execute([$email]);
         if ($st->fetchColumn()) {
-            $error = 'Diese E-Mail-Adresse kann nicht verwendet werden. Bitte eine andere eingeben.';
+            $error = kr_lang() === 'en' ? 'This email address cannot be used. Please enter another one.' : 'Diese E-Mail-Adresse kann nicht verwendet werden. Bitte eine andere eingeben.';
         } else {
             db()->prepare('INSERT INTO kr_emails (user_key, email) VALUES (?, ?)')
                 ->execute([(string)$user['id'], $email]);
@@ -28,12 +30,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 ?>
 <!DOCTYPE html>
-<html lang="de">
+<html lang="<?= kr_lang() ?>">
 <head>
     <meta charset="UTF-8">
     <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>E-Mail angeben – KittysQuiz</title>
+    <title><?= kr_lang() === 'en' ? 'Enter email – KittysQuiz' : 'E-Mail angeben – KittysQuiz' ?></title>
     <style>
         body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
             font-family: system-ui, sans-serif; color: #fff; padding: 20px; box-sizing: border-box;
@@ -49,16 +51,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body>
     <div class="card">
-        <h1>Wie erreichen wir dich?</h1>
-        <p class="muted">Bitte gib deine E-Mail-Adresse an. Damit kannst du dein Passwort zurücksetzen und wichtige Hinweise bekommen. Die Angabe ist Pflicht.</p>
+        <?php $en = kr_lang() === 'en'; ?>
+        <h1><?= $en ? 'How can we reach you?' : 'Wie erreichen wir dich?' ?></h1>
+        <p class="muted"><?= $en ? 'Please enter your email address. It lets you reset your password and receive important notices. This field is required.' : 'Bitte gib deine E-Mail-Adresse an. Damit kannst du dein Passwort zurücksetzen und wichtige Hinweise bekommen. Die Angabe ist Pflicht.' ?></p>
         <?php if ($error): ?><p class="error"><?= htmlspecialchars($error) ?></p><?php endif; ?>
         <form method="post">
-            <label>E-Mail-Adresse
+            <label><?= $en ? 'Email address' : 'E-Mail-Adresse' ?>
                 <input type="email" name="email" required maxlength="190" autocomplete="email">
             </label>
-            <button type="submit">Speichern</button>
+            <button type="submit"><?= $en ? 'Save' : 'Speichern' ?></button>
         </form>
-        <p class="muted"><a href="/datenschutz.php">Datenschutzerklärung</a></p>
+        <p class="muted"><a href="/datenschutz.php<?= $en ? '?lang=en' : '' ?>"><?= $en ? 'Privacy Policy' : 'Datenschutzerklärung' ?></a></p>
     </div>
 </body>
 </html>
