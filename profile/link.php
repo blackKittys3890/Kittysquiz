@@ -1,5 +1,5 @@
 <?php
-// Version 1.2
+// Version 1.3
 // Startet die Verknüpfung eines weiteren Kontos (Discord oder Google) aus dem Profil heraus.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
@@ -70,6 +70,19 @@ if ($provider === 'spotify' && oauth_anbieter_aktiv('spotify')) {
         'redirect_uri' => SPOTIFY_REDIRECT_URI,
         'response_type' => 'code',
         'scope' => 'user-read-private user-read-email',
+        'state' => $state,
+    ]));
+    exit;
+}
+if ($provider === 'epic' && oauth_anbieter_aktiv('epic')) {
+    $state = bin2hex(random_bytes(16));
+    $_SESSION['epic_state'] = $state;
+    $_SESSION['link_mode'] = 'epic';
+    header('Location: https://www.epicgames.com/id/authorize?' . http_build_query([
+        'client_id' => EPIC_CLIENT_ID,
+        'redirect_uri' => EPIC_REDIRECT_URI,
+        'response_type' => 'code',
+        'scope' => 'basic_profile',
         'state' => $state,
     ]));
     exit;

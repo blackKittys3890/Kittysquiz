@@ -1,5 +1,5 @@
 <?php
-// Version 1.30
+// Version 1.31
 require_once __DIR__ . "/i18n.php";
 $lang = kr_lang();
 ?>
@@ -66,7 +66,7 @@ $lang = kr_lang();
         <h2>4. Anmeldung</h2>
         <p>
             Für ein Konto können Sie sich auf mehreren Wegen anmelden: über Discord, Google, GitHub, Steam, Twitch, Facebook,
-            TikTok, Vector oder mit einem lokalen Konto. Die Anmeldung ist freiwillig. Wer kein Konto anlegen möchte, kann
+            TikTok, Epic Games, Vector oder mit einem lokalen Konto. Die Anmeldung ist freiwillig. Wer kein Konto anlegen möchte, kann
             über die Startseite (Gast-Anmeldung) oder einen Gast-Link mit einem Namen an einer Runde teilnehmen (Abschnitt 19). Für Konten gilt: Ohne Anmeldung
             können Sie keine Funktionen nutzen, die an ein Konto gebunden sind, etwa Ihr Spielerprofil, Freunde, Erfolge,
             die Spielhistorie oder die Verwaltung von Räumen.
@@ -87,7 +87,7 @@ $lang = kr_lang();
             sofern sie bestätigt ist und bei uns noch nicht verwendet wird (siehe Abschnitt 4d).
         </p>
 
-        <h3>b2) Anmeldung mit GitHub, Steam, Twitch, Facebook oder TikTok</h3>
+        <h3>b2) Anmeldung mit GitHub, Steam, Twitch, Facebook, TikTok oder Epic Games</h3>
         <p>
             Bei der Anmeldung über GitHub (GitHub Inc., USA),
             Steam (Valve Corporation, USA), Twitch (Twitch Interactive, Inc., USA) oder Facebook (Meta Platforms, Inc., USA) oder TikTok (TikTok Inc., USA) übermittelt der jeweilige Anbieter Ihren Anzeigenamen
@@ -95,6 +95,7 @@ $lang = kr_lang();
             wenn sie dort bestätigt ist und bei uns noch nicht verwendet wird (siehe Abschnitt 4d). Steam, Twitch, Facebook und TikTok
             liefern keine als bestätigt geltende Adresse, deshalb fragen wir sie direkt ab (siehe Abschnitt 4d). Die Angaben dienen allein dem Spielerprofil.
             Bei TikTok erhalten wir nur Ihre Kennung (open_id), Ihren Anzeigenamen und die Adresse des Profilbilds.
+            Bei Epic Games (Epic Games, Inc., USA) erhalten wir nur Ihre Konto-ID und Ihren Anzeigenamen. Eine E-Mail-Adresse liefert Epic nicht, deshalb fragen wir sie direkt ab.
             Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.
         </p>
 
@@ -115,7 +116,7 @@ $lang = kr_lang();
         <h3>d) E-Mail-Adresse</h3>
         <p>
             Jedes Konto braucht eine E-Mail-Adresse. Wer sich mit Discord, Google oder GitHub anmeldet, dessen
-            bestätigte Adresse des Anbieters übernehmen wir, sofern sie frei ist. Bei Steam, Twitch, Facebook, TikTok, Vector und lokalen Konten
+            bestätigte Adresse des Anbieters übernehmen wir, sofern sie frei ist. Bei Steam, Twitch, Facebook, TikTok, Epic Games, Vector und lokalen Konten
             bzw. wenn keine Adresse übernommen werden kann, fragen wir sie direkt ab. Angemeldete Konten ohne
             hinterlegte E-Mail-Adresse werden auf die Eingabeseite geleitet, bevor sie die übrigen Seiten nutzen können.
             Gäste ohne Konto brauchen keine E-Mail-Adresse.
@@ -210,7 +211,7 @@ $lang = kr_lang();
             erfolgen über die Hetzner Online GmbH in Deutschland. Eine Weitergabe zu Werbezwecken findet nicht statt.
         </p>
         <p>
-            Die Anbieter der Anmeldung (Discord, Google, GitHub, Steam, Twitch, Facebook, TikTok, Vector) handeln bei der Anmeldung als eigenständig
+            Die Anbieter der Anmeldung (Discord, Google, GitHub, Steam, Twitch, Facebook, TikTok, Epic Games, Vector) handeln bei der Anmeldung als eigenständig
             Verantwortliche. Für deren Verarbeitung gelten deren eigene Datenschutzhinweise. LiveKit und Hetzner verarbeiten Daten in unserem Auftrag.
         </p>
         <p>
@@ -438,9 +439,9 @@ $lang = kr_lang();
             Emoji-Erklärer, Stille Post) sind hier noch nicht beschrieben. Ihre Angaben ergänzen wir, bevor sie live gehen.
         </p>
         <p>
-            <strong>Letztes Update:</strong> 20. Dezember 2026 um 00:10 Uhr</p>
+            <strong>Letztes Update:</strong> 20. Dezember 2026 um 00:47 Uhr</p>
 <?php endif; ?>
     </div>
 </body>
 </html>
-<!-- Version 1.30 -->
+<!-- Version 1.31 -->

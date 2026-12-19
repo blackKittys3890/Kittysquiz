@@ -682,6 +682,7 @@ return [
     'index.steam' => 'Steam',
     'prof.github_verbinden' => 'Connect GitHub',
     'prof.tiktok_verbinden' => 'Connect TikTok',
+    'prof.epic_verbinden' => 'Connect Epic Games',
     'prof.spotify_verbinden' => 'Connect Spotify',
     'prof.steam_verbinden' => 'Connect Steam',
     'index.twitch' => 'Twitch',

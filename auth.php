@@ -1,5 +1,5 @@
 <?php
-// Version 1.22
+// Version 1.23
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/coins_lib.php';
@@ -486,10 +486,11 @@ const KR_ANBIETER_NAMEN = [
     'facebook' => 'Facebook',
     'tiktok' => 'TikTok',
     'spotify' => 'Spotify',
+    'epic' => 'Epic Games',
 ];
 function login_anbieter(string $loginKey): string
 {
-    foreach (['local', 'google', 'vector', 'github', 'steam', 'twitch', 'facebook', 'tiktok', 'spotify'] as $a) {
+    foreach (['local', 'google', 'vector', 'github', 'steam', 'twitch', 'facebook', 'tiktok', 'spotify', 'epic'] as $a) {
         if (str_starts_with($loginKey, $a . '_')) return $a;
     }
     return 'discord';

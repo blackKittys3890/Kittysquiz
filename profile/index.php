@@ -1,5 +1,5 @@
 <?php
-// Version 1.45
+// Version 1.46
 // Profil: Konto-Übersicht, E-Mail ändern (mit Bestätigung), Passwort ändern (nur lokal), Konto löschen.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
@@ -606,10 +606,10 @@ $email = auth_email_for($key);
                 // Verbinden-Schaltflächen: nur für Anbieter, die noch nicht verbunden sind
                 $vorhanden = [];
                 foreach ($links as $lk) $vorhanden[login_anbieter($lk)] = true;
-                $verbindbar = ['discord', 'google', 'vector', 'github', 'steam', 'twitch', 'facebook', 'tiktok', 'spotify'];
+                $verbindbar = ['discord', 'google', 'vector', 'github', 'steam', 'twitch', 'facebook', 'tiktok', 'spotify', 'epic'];
                 foreach ($verbindbar as $a) {
                     if (isset($vorhanden[$a])) continue;
-                    if (in_array($a, ['github', 'steam', 'twitch', 'facebook', 'tiktok', 'spotify'], true) && !oauth_anbieter_aktiv($a)) continue;
+                    if (in_array($a, ['github', 'steam', 'twitch', 'facebook', 'tiktok', 'spotify', 'epic'], true) && !oauth_anbieter_aktiv($a)) continue;
                     echo '<a class="btn btn-small" href="/profile/link.php?provider=' . $a . '">' . htmlspecialchars(t('prof.' . $a . '_verbinden')) . '</a>';
                 }
                 ?>
