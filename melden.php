@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Melden: eine Chat-Nachricht (Montagsmaler) oder eine Person in einem Sprach-/Videoraum.
 // Bei Sprache und Video wird nur die Meldung gespeichert, nie Ton oder Bild.
 // Bei Chat-Meldungen wird ein kurzer Ausschnitt der Unterhaltung im Raum mitgespeichert.
@@ -7,6 +7,7 @@ require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/meldungen_lib.php';
+require_once __DIR__ . '/spieler_id_lib.php';
 
 function md_h($s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 
@@ -62,13 +63,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (!$st->fetchColumn()) throw new RuntimeException('Den Raum gibt es nicht (mehr).');
             }
             $name = trim((string)($_POST['name'] ?? ''));
-            if ($name === '' || mb_strlen($name) > 100) throw new RuntimeException('Bitte den Namen der Person angeben (höchstens 100 Zeichen).');
-            $gemeldetKey = trim((string)($_POST['person'] ?? ''));
-            if (mb_strlen($gemeldetKey) > 64) $gemeldetKey = '';
+            if (mb_strlen($name) > 100) throw new RuntimeException('Der Name ist zu lang (höchstens 100 Zeichen).');
+            $spielerId = trim((string)($_POST['spieler_id'] ?? ''));
+            $gemeldetKey = null;
+            if ($spielerId !== '') {
+                $gemeldetKey = spieler_key_fuer_id($spielerId);
+                if ($gemeldetKey === null) throw new RuntimeException('Diese Spieler-ID gibt es nicht.');
+                $st = db()->prepare('SELECT display_name FROM kr_profiles WHERE user_key = ?');
+                $st->execute([$gemeldetKey]);
+                $anzeige = $st->fetchColumn();
+                if ($name === '' && $anzeige) $name = (string)$anzeige;
+            }
+            if ($name === '') throw new RuntimeException('Bitte die Spieler-ID oder den Namen der Person angeben.');
             if ($gemeldetKey === $meinKey) throw new RuntimeException('Du kannst dich nicht selbst melden.');
             meldung_speichern([
                 'melder_key' => $meinKey,
-                'gemeldet_key' => $gemeldetKey !== '' ? $gemeldetKey : null,
+                'gemeldet_key' => $gemeldetKey,
                 'gemeldet_name' => $name,
                 'kontext' => 'sprache',
                 'raum_code' => $raum !== '' ? $raum : null,
@@ -126,13 +136,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <p class="muted">Raum: <?= md_h($raumGet) ?> · Nachricht: <?= (int)$msgGet ?></p>
         <?php else: ?>
             <p>Du meldest eine Person aus einem Sprach- oder Videoraum.</p>
-            <label>Name der Person
-                <input type="text" name="name" maxlength="100" required value="<?= md_h($personGet) ?>">
+            <label>Spieler-ID der Person (8 Ziffern, steht auf dem Profil)
+                <input type="text" name="spieler_id" maxlength="8" pattern="\d{8}" value="">
+            </label>
+            <label>Oder Name der Person (falls keine ID bekannt ist)
+                <input type="text" name="name" maxlength="100" value="<?= md_h($personGet) ?>">
             </label>
             <label>Raumcode (optional)
                 <input type="text" name="raum" maxlength="20" value="<?= md_h($raumGet) ?>">
             </label>
-            <input type="hidden" name="person" value="">
         <?php endif; ?>
 
         <label>Grund

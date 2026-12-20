@@ -1,4 +1,4 @@
-<!-- Version 1.3 (English privacy policy, included by datenschutz.php when lang=en; the German text is authoritative) -->
+<!-- Version 1.4 (English privacy policy, included by datenschutz.php when lang=en; the German text is authoritative) -->
         <p>
             <strong>Note:</strong> This English version is provided for convenience. The German version is the legally binding text.
         </p>
@@ -332,6 +332,10 @@
             We do not record or store audio or video from voice and video rooms. Reported content is visible only to admins and moderators. Reports are automatically deleted 30 days after they were received. The processing is based on our legitimate interest in preventing abuse and ensuring fair play (Art. 6(1)(f) GDPR). Reporting is voluntary.
         </p>
 
+        <p>
+            Every account has a public player ID made of 8 random digits. It is shown on your own profile and on your public profile, so that people can be identified clearly, for example on Discord. The ID is not a name and is not derived from your other data. You can have a new ID generated at any time on your profile. The old ID stops working afterwards.
+        </p>
+
         <h2>24. Time zone and times</h2>
         <p>
             We store points in time uniformly in Berlin time. So that you see times in your own time zone, KittysQuiz reads the time zone from your browser and stores it in the cookie <code>kr_tz</code> (see section 5).
@@ -348,4 +352,4 @@
             Emoji-Erklärer, Stille Post) are not yet described here. We will add their details before they go live.
         </p>
         <p>
-            <strong>Last update:</strong> 20 December 2026, 11:55 (Berlin time)</p>
+            <strong>Last update:</strong> 20 December 2026, 22:30 (Berlin time)</p>

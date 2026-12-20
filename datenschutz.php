@@ -1,5 +1,5 @@
 <?php
-// Version 1.32
+// Version 1.33
 require_once __DIR__ . "/i18n.php";
 $lang = kr_lang();
 ?>
@@ -429,6 +429,10 @@ $lang = kr_lang();
             Bild und Ton von Sprach- und Videoräumen zeichnen wir nicht auf und speichern sie nicht. Gemeldete Inhalte sehen nur Admins und Moderatorinnen bzw. Moderatoren. Meldungen werden 30 Tage nach Eingang automatisch gelöscht. Die Verarbeitung beruht auf unserem berechtigten Interesse, Missbrauch zu verhindern und einen fairen Spielbetrieb sicherzustellen (Art. 6 Abs. 1 lit. f DSGVO). Eine Meldung ist freiwillig.
         </p>
 
+        <p>
+            Jedes Konto hat eine öffentliche Spieler-ID aus 8 zufälligen Ziffern. Sie steht auf Ihrem eigenen Profil und auf Ihrem öffentlichen Profil, damit Sie Personen z. B. im Discord eindeutig benennen können. Die ID ist kein Name und wird nicht aus Ihren sonstigen Daten gebildet. Sie können jederzeit auf Ihrem Profil eine neue ID erzeugen lassen. Die alte ID funktioniert danach nicht mehr.
+        </p>
+
         <h2>24. Zeitzone und Uhrzeiten</h2>
         <p>
             Wir speichern Zeitpunkte einheitlich in Berlin-Zeit. Damit Sie Uhrzeiten in Ihrer eigenen Zeitzone sehen,
@@ -447,7 +451,7 @@ $lang = kr_lang();
             Emoji-Erklärer, Stille Post) sind hier noch nicht beschrieben. Ihre Angaben ergänzen wir, bevor sie live gehen.
         </p>
         <p>
-            <strong>Letztes Update:</strong> 20. Dezember 2026 um 11:55 Uhr</p>
+            <strong>Letztes Update:</strong> 20. Dezember 2026 um 22:30 Uhr</p>
 <?php endif; ?>
     </div>
 </body>

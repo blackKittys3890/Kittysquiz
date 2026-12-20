@@ -105,6 +105,8 @@ if ($p) {
                 <div>
                     <h2 style="margin:0;"><?= htmlspecialchars($name) ?></h2>
                     <div class="muted">@<?= htmlspecialchars((string)$p['handle']) ?></div>
+                    <?php require_once dirname(__DIR__) . '/spieler_id_lib.php'; ?>
+                    <div class="muted">Spieler-ID: <?= htmlspecialchars(spieler_id_fuer((string)$p['user_key'])) ?></div>
                     <?php if (isset($ausr['titel']) && isset(TITEL_TEXT[$ausr['titel']])): ?><div style="color:#ffd23f;font-weight:700;"><?= htmlspecialchars(TITEL_TEXT[$ausr['titel']]) ?></div><?php endif; ?>
                     <?php if ($isMe && empty($_GET['embed'])): ?>
                         <p style="margin:10px 0 0;"><a class="btn btn-ghost btn-small" href="/profile/index.php">Mein Profil bearbeiten</a></p>

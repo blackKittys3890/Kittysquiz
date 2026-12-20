@@ -1,5 +1,5 @@
 <?php
-// Version 1.48
+// Version 1.49
 // Profil: Konto-Übersicht, E-Mail ändern (mit Bestätigung), Passwort ändern (nur lokal), Konto löschen.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
@@ -744,6 +744,16 @@ $email = auth_email_for($key);
 
         <section class="card" data-tab="vorschau">
             <h2><?= htmlspecialchars(t('prof.vorschau_titel')) ?></h2>
+            <?php
+            require_once dirname(__DIR__) . '/spieler_id_lib.php';
+            if (empty($_SESSION['sid_csrf'])) $_SESSION['sid_csrf'] = bin2hex(random_bytes(16));
+            $meineSpielerId = spieler_id_fuer($key);
+            ?>
+            <p class="muted">Deine Spieler-ID: <strong style="font-size:18px;letter-spacing:1px;color:#fff;"><?= htmlspecialchars($meineSpielerId) ?></strong></p>
+            <form method="post" action="/profile/spieler_id_neu.php" style="margin-bottom:12px;" onsubmit="return confirm('Neue Spieler-ID erzeugen? Die alte ID funktioniert danach nicht mehr.');">
+                <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['sid_csrf']) ?>">
+                <button type="submit" class="btn btn-ghost btn-small">Neue Spieler-ID erzeugen</button>
+            </form>
             <iframe src="/profile/spieler.php?embed=1&handle=<?= urlencode((string)$profile['handle']) ?>" style="width:100%;height:900px;border:0;border-radius:12px;background:transparent;"></iframe>
         </section>
     </div>
