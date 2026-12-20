@@ -3,7 +3,7 @@ require_once __DIR__ . '/tz_lib.php';
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 
-// Version 3.85
+// Version 3.86
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
@@ -436,6 +436,18 @@ if ($prefs && !$prefs['gefragt']): ?>
             <h3 class="menu-sub"><?= htmlspecialchars(t('lobby.lehrer_werkzeuge')) ?></h3>
             <a class="nav-tile" href="/gast_link.php"><span class="nav-icon">🔗</span><?= htmlspecialchars(t('lobby.gast_link')) ?></a>
             <a class="nav-tile" href="/modes/rueckblick/rueckblick.php"><span class="nav-icon">📊</span><?= htmlspecialchars(t('lobby.lehrer_rueckblick')) ?></a>
+        <?php endif; ?>
+        <?php
+        // Entwickler (Rolle developer) sehen den Entwickler-Bereich, Admins sehen zusätzlich die Team-Funktionen
+        $istDev = false;
+        if ($user && !$gast) {
+            $rs = db()->prepare("SELECT 1 FROM kr_roles WHERE user_key = ? AND role = 'developer'");
+            $rs->execute([(string)$user['id']]);
+            $istDev = (bool)$rs->fetchColumn();
+        }
+        ?>
+        <?php if ($istDev || auth_is_admin()): ?>
+            <a class="nav-tile" href="/dev.php"><span class="nav-icon">🧪</span><?= htmlspecialchars(t('lobby.dev')) ?></a>
         <?php endif; ?>
         <?php if (auth_is_admin()): ?>
             <a class="nav-tile" href="/admin/index.php"><span class="nav-icon">🛠️</span><?= htmlspecialchars(t('lobby.admin')) ?></a>
