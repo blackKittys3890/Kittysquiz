@@ -1,5 +1,5 @@
 <?php
-// Version 1.42
+// Version 1.43
 // Immer über /index.php aufrufen: das Vector-Widget schickt die Adresse der aktuellen Seite zurück
 if (parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) === '/') {
     $q = $_SERVER['QUERY_STRING'] ?? '';
@@ -198,8 +198,8 @@ unset($_SESSION['login_error']);
             <img src="/img/badges/tiktok-badge.png" alt="" style="width:20px;height:20px;vertical-align:middle;margin-right:8px;border-radius:4px;">TikTok</a>
         <?php endif; ?>
         <?php if ($epicUrl !== ''): ?>
-        <a class="btn btn-block btn-epic" href="<?= htmlspecialchars($epicUrl) ?>" style="background:#2d2d2d;color:#fff;white-space:nowrap;font-size:14px;padding-left:10px;padding-right:10px;">
-            <img src="/img/epic-logo-light.png" alt="" style="width:20px;height:20px;vertical-align:middle;margin-right:8px;object-fit:contain;">Epic Games</a>
+        <a class="btn btn-block btn-epic" href="<?= htmlspecialchars($epicUrl) ?>" style="background:#fff;color:#2d2d2d;white-space:nowrap;font-size:14px;padding-left:10px;padding-right:10px;">
+            <img src="/img/epic-logo.png" alt="" style="width:20px;height:20px;vertical-align:middle;margin-right:8px;object-fit:contain;">Epic Games</a>
         <?php endif; ?>
         <?php if ($spotifyUrl !== ''): ?>
         <a class="btn btn-block btn-spotify" href="<?= htmlspecialchars($spotifyUrl) ?>" style="background:#191414;color:#fff;">
