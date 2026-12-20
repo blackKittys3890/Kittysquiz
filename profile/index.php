@@ -1,5 +1,5 @@
 <?php
-// Version 1.46
+// Version 1.47
 // Profil: Konto-Übersicht, E-Mail ändern (mit Bestätigung), Passwort ändern (nur lokal), Konto löschen.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
@@ -10,6 +10,7 @@ require_once dirname(__DIR__) . '/referral_lib.php';
 require_once dirname(__DIR__) . '/achievements_lib.php';
 require_once dirname(__DIR__) . '/i18n.php';
 require_once dirname(__DIR__) . '/discord_rollen_lib.php';
+require_once dirname(__DIR__) . '/dev_testkonto_lib.php';
 require_once dirname(__DIR__) . '/oauth_anmeldung_lib.php';
 kr_lang();
 
@@ -711,6 +712,14 @@ $email = auth_email_for($key);
                 <input type="password" name="new2" required minlength="8" placeholder="<?= htmlspecialchars(t('prof.pw_wiederholen'), ENT_QUOTES) ?>" autocomplete="new-password">
                 <button type="submit" class="btn btn-block"><?= htmlspecialchars(t('prof.pw_aendern')) ?></button>
             </form>
+        </section>
+        <?php endif; ?>
+
+        <?php if (testkonto_erlaubt((string)($_SESSION['test_origin']['id'] ?? $key))): ?>
+        <section class="card" style="margin-bottom:18px;">
+            <h2>Entwickler-Testkonten</h2>
+            <p class="muted">Lege bis zu <?= TESTKONTO_MAX ?> Testkonten an und wechsle zwischen ihnen. Sie erscheinen nicht in Ranglisten.</p>
+            <p><a class="btn btn-small" href="/profile/testkonten.php">Testkonten verwalten</a></p>
         </section>
         <?php endif; ?>
 

@@ -1,9 +1,10 @@
 <?php
-// Version 1.2
+// Version 1.3
 // Allgemeines Scoreboard: Punkte aller gespielten Boards, zusammengefasst nach Teamname.
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/dev_testkonto_lib.php';
 
 $user = $_SESSION['discord_user'] ?? null;
 if (!$user) { header('Location: /index.php'); exit; }
@@ -19,6 +20,8 @@ foreach ($rows as $r) {
         // Wertung je Spieler (Mitglieder des Teams beim Speichern)
         foreach (($t['members'] ?? []) as $m) {
             $uk = (string)$m['id'];
+            // Testkonten der Entwickler tauchen nicht in der Rangliste auf
+            if (testkonto_ist($uk)) continue;
             if (!isset($users[$uk])) {
                 $users[$uk] = ['name' => $m['name'], 'points' => 0, 'games' => 0, 'wins' => 0, 'best' => 0];
             }
