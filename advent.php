@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/tz_lib.php';
-// Version 1.11
+// Version 1.12
 // Adventskalender: jeden Tag im Dezember ein Türchen. Belohnungen: Premium-Tage oder ein Sonder-Badge.
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
@@ -32,6 +32,14 @@ $monat = (int)$heute->format('n');
 $tagHeute = (int)$heute->format('j');
 $advent_aktiv = $monat === 12;
 
+// Nachholen dürfen Premium-Nutzer sowie VIP, Developer und Admins
+function advent_nachholen_erlaubt(string $userKey): bool
+{
+    if (premium_active($userKey) || auth_is_admin()) return true;
+    $badges = user_badges($userKey);
+    return in_array('vip', $badges, true) || in_array('developer', $badges, true);
+}
+
 $msg = '';
 // Eigener Titel speichern (nur mit Design „eigener_titel“)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['titel_speichern'])) {
@@ -53,8 +61,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['titel_speichern'])) {
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $advent_aktiv) {
     $tag = (int)($_POST['tag'] ?? 0);
-    // Verpasste Türchen dürfen nur Premium-Nutzer nachholen, zukünftige nie
-    $nachholen = $advent_aktiv && premium_active($me);
+    // Verpasste Türchen dürfen Premium, VIP, Developer und Admins nachholen, zukünftige nie
+    $nachholen = $advent_aktiv && advent_nachholen_erlaubt($me);
     if ($tag < 1 || $tag > 24 || $tag > $tagHeute || ($tag < $tagHeute && !$nachholen)) {
         $msg = 'Dieses Türchen kannst du nur am jeweiligen Tag öffnen.';
     } else {
@@ -87,7 +95,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $advent_aktiv) {
                 $msg = "Türchen $tag: das Badge {$b['icon']} {$b['name']}! 🎉";
             }
             if ($tag < $tagHeute) {
-                $msg = 'Nachgeholt (Premium): ' . $msg;
+                $msg = 'Nachgeholt: ' . $msg;
             }
             // Alle 24 geöffnet: Krone
             $alle = db()->prepare('SELECT COUNT(*) FROM kr_advent_claims WHERE user_key = ? AND jahr = ?');
@@ -227,9 +235,9 @@ $aktTitel = user_titel($me) ?? '';
         <span class="lg lg-verpasst">Verpasst</span>
     </div>
 
-    <?php $nachholen = $advent_aktiv && premium_active($me); ?>
+    <?php $nachholen = $advent_aktiv && advent_nachholen_erlaubt($me); ?>
     <?php if ($nachholen): ?>
-        <p class="muted">Mit Premium kannst du verpasste Türchen dieses Dezembers nachholen.</p>
+        <p class="muted">Verpasste Türchen dieses Dezembers kannst du nachholen.</p>
     <?php endif; ?>
     <div class="advent-grid">
         <?php for ($t = 1; $t <= 24; $t++):
