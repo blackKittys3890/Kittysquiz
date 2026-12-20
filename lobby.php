@@ -3,7 +3,7 @@ require_once __DIR__ . '/tz_lib.php';
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 
-// Version 3.86
+// Version 3.87
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
@@ -441,9 +441,14 @@ if ($prefs && !$prefs['gefragt']): ?>
         // Entwickler (Rolle developer) sehen den Entwickler-Bereich, Admins sehen zusätzlich die Team-Funktionen
         $istDev = false;
         if ($user && !$gast) {
-            $rs = db()->prepare("SELECT 1 FROM kr_roles WHERE user_key = ? AND role = 'developer'");
-            $rs->execute([(string)$user['id']]);
-            $istDev = (bool)$rs->fetchColumn();
+            try {
+                $rs = db()->prepare("SELECT 1 FROM kr_roles WHERE user_key = ? AND role = 'developer'");
+                $rs->execute([(string)$user['id']]);
+                $istDev = (bool)$rs->fetchColumn();
+            } catch (Throwable $e) {
+                // Lobby darf wegen der Rollen-Prüfung nie ausfallen
+                $istDev = false;
+            }
         }
         ?>
         <?php if ($istDev || auth_is_admin()): ?>

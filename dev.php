@@ -1,5 +1,5 @@
 <?php
-// Version 1.4
+// Version 1.5
 // Entwickler-Bereich: Testkonten (Fake-User) anlegen, eigene API-Keys an Testkonten hinterlegen,
 // zwischen Testkonto und eigenem Konto wechseln, Fehlerberichte lesen. Rollen vergibt nur der Admin.
 require_once __DIR__ . '/config.php';
@@ -8,6 +8,54 @@ require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/api_keys_lib.php';
 
 function dv_h($s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
+
+// Tabellen des Entwickler-Bereichs anlegen, falls sie auf dem Server fehlen (fehlende Spalten werden nachgetragen)
+function dev_tabellen(): void
+{
+    static $fertig = false;
+    if ($fertig) return;
+    $fertig = true;
+    try {
+        db()->exec("CREATE TABLE IF NOT EXISTS kr_test_users (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            owner_key VARCHAR(64) NOT NULL,
+            user_key VARCHAR(64) NOT NULL UNIQUE,
+            display_name VARCHAR(100) NOT NULL,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            use_owner_key TINYINT(1) NOT NULL DEFAULT 0,
+            pw_hash VARCHAR(255) NULL,
+            KEY idx_owner (owner_key)
+        ) DEFAULT CHARSET=utf8mb4");
+    } catch (Throwable $e) {
+    }
+    foreach ([
+        "ALTER TABLE kr_test_users ADD COLUMN use_owner_key TINYINT(1) NOT NULL DEFAULT 0",
+        "ALTER TABLE kr_test_users ADD COLUMN pw_hash VARCHAR(255) NULL",
+        "ALTER TABLE kr_test_users ADD COLUMN created_at DATETIME DEFAULT CURRENT_TIMESTAMP",
+    ] as $sql) {
+        try { db()->exec($sql); } catch (Throwable $e) {}
+    }
+    try {
+        db()->exec("CREATE TABLE IF NOT EXISTS kr_api_keys (
+            user_key VARCHAR(64) NOT NULL,
+            provider VARCHAR(20) NOT NULL,
+            key_enc TEXT NOT NULL,
+            key_hint VARCHAR(8) NULL,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (user_key, provider)
+        ) DEFAULT CHARSET=utf8mb4");
+    } catch (Throwable $e) {
+    }
+    try {
+        db()->exec("CREATE TABLE IF NOT EXISTS kr_roles (
+            user_key VARCHAR(64) NOT NULL,
+            role VARCHAR(32) NOT NULL,
+            PRIMARY KEY (user_key, role)
+        ) DEFAULT CHARSET=utf8mb4");
+    } catch (Throwable $e) {
+    }
+}
+dev_tabellen();
 
 $user = $_SESSION['discord_user'] ?? null;
 if (!$user) { header('Location: /index.php'); exit; }
