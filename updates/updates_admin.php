@@ -1,9 +1,10 @@
 <?php
-// Version 1.1
+// Version 1.2
 // Admin: Updates schreiben, bearbeiten, löschen und optional in den Discord-Kanal senden.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
 require_once dirname(__DIR__) . '/auth.php';
+require_once dirname(__DIR__) . '/bot_nachrichten_lib.php';
 
 function ua_h($s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 
@@ -16,38 +17,8 @@ if (empty($_SESSION['ua_csrf'])) $_SESSION['ua_csrf'] = bin2hex(random_bytes(16)
 // Nachricht an den Discord-Kanal (Webhook). Discord-Markdown bleibt erhalten, Erwähnungen werden nicht ausgelöst.
 function updates_discord_send(int $id, string $title, string $body): void
 {
-    if (!defined('DISCORD_UPDATES_WEBHOOK') || DISCORD_UPDATES_WEBHOOK === '') {
-        throw new RuntimeException('DISCORD_UPDATES_WEBHOOK fehlt in config.php.');
-    }
-    $url = 'https://kittysquiz.app/updates/updates.php#u' . $id;
-    $desc = $body;
-    if (mb_strlen($desc) > 3800) $desc = mb_substr($desc, 0, 3800) . '…';
-    $desc .= "\n\n[Weiterlesen]($url)";
-    $payload = [
-        'username' => 'KittysQuiz Updates',
-        'allowed_mentions' => ['parse' => []],
-        'embeds' => [[
-            'title' => mb_substr($title, 0, 250),
-            'description' => $desc,
-            'url' => $url,
-            'color' => 0xFF6FB5,
-            'timestamp' => gmdate('c'),
-        ]],
-    ];
-    $ch = curl_init(DISCORD_UPDATES_WEBHOOK);
-    curl_setopt_array($ch, [
-        CURLOPT_POST => true,
-        CURLOPT_POSTFIELDS => json_encode($payload, JSON_UNESCAPED_UNICODE),
-        CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT => 20,
-    ]);
-    $raw = curl_exec($ch);
-    $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    $err = curl_error($ch);
-    curl_close($ch);
-    if ($raw === false) throw new RuntimeException('Discord nicht erreichbar: ' . $err);
-    if ($code >= 300) throw new RuntimeException('Discord hat abgelehnt (HTTP ' . $code . '): ' . mb_substr((string)$raw, 0, 200));
+    // Versand über den Discord-Bot (Warteschlange). Der Bot übersetzt und postet.
+    bot_nachricht_einreihen('blog:' . $id, 'blog', $title, $body, null);
     db()->prepare('UPDATE kr_updates SET discord_sent_at = NOW() WHERE id = ?')->execute([$id]);
 }
 
@@ -109,7 +80,7 @@ if (!empty($_GET['edit'])) {
     $edit = $st->fetch() ?: null;
 }
 $list = db()->query('SELECT id, title, created_at, discord_sent_at FROM kr_updates ORDER BY created_at DESC, id DESC')->fetchAll();
-$webhookOk = defined('DISCORD_UPDATES_WEBHOOK') && DISCORD_UPDATES_WEBHOOK !== '';
+$webhookOk = true; // Versand läuft über den Bot
 ?>
 <!DOCTYPE html>
 <html lang="de">
