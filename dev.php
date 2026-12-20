@@ -174,7 +174,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!$isAdmin) throw new RuntimeException('Rollen vergibt nur der Admin.');
             $rk = trim((string)($_POST['user_key'] ?? ''));
             $role = (string)($_POST['role'] ?? '');
-            if ($rk === '' || !in_array($role, ['developer', 'supporter'], true)) throw new RuntimeException('Bitte Nutzer-ID und Rolle angeben.');
+            if ($rk === '' || !in_array($role, ['developer', 'supporter', 'moderator'], true)) throw new RuntimeException('Bitte Nutzer-ID und Rolle angeben.');
             if (!empty($_POST['remove'])) {
                 db()->prepare('DELETE FROM kr_roles WHERE user_key = ? AND role = ?')->execute([$rk, $role]);
                 $_SESSION['dv_flash'] = 'Rolle entfernt.';

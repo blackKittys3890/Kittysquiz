@@ -446,6 +446,8 @@ return [
     'lobby.zwei_fa' => 'Set up 2FA',
     'lobby.dev' => 'Developer area',
     'lobby.admin' => 'Team features',
+    'lobby.melden' => 'Report',
+    'lobby.meldungen' => 'Review reports',
     'lobby.datenschutz' => 'Privacy',
     'lobby.unterstuetzen' => 'Support',
 

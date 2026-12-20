@@ -1,5 +1,5 @@
 <?php
-// Version 1.31
+// Version 1.32
 require_once __DIR__ . "/i18n.php";
 $lang = kr_lang();
 ?>
@@ -177,8 +177,8 @@ $lang = kr_lang();
         <h2>7. Kamera und Mikrofon</h2>
         <p>
             Im Spiel können Sie Ihre Kamera und Ihr Mikrofon aktivieren. Das geschieht nur auf Ihren Klick hin und Sie
-            können es jederzeit wieder ausschalten. Ihr Bild und Ton werden direkt zwischen den Teilnehmenden des Raums
-            übertragen (Peer-to-Peer-Verbindung über WebRTC). Wir speichern keine Bild- oder Tonaufnahmen.
+            können es jederzeit wieder ausschalten. Ihr Bild und Ton werden über einen LiveKit-Server zwischen den Teilnehmenden des Raums
+            übertragen (WebRTC). Wir speichern keine Bild- oder Tonaufnahmen.
         </p>
         <p>
             Für den Verbindungsaufbau nutzt der Browser einen öffentlichen STUN-Server von Google (stun.l.google.com).
@@ -421,6 +421,14 @@ $lang = kr_lang();
             nennen wir nur deren Anzahl. Rechtsgrundlage ist Art. 15 und 20 DSGVO.
         </p>
 
+        <h2>23b. Meldungen</h2>
+        <p>
+            Sie können eine Nachricht im Chat des Montagsmalers oder eine Person in einem Sprach- oder Videoraum melden. Dafür speichern wir Ihre Kennung als meldende Person, die Kennung und den Namen der gemeldeten Person, den gewählten Grund, Ihren optionalen Text, den Raumcode und den Zeitpunkt. Bei einer Chat-Meldung speichern wir zusätzlich einen Ausschnitt von bis zu fünf Nachrichten davor und danach aus demselben Raum und derselben Runde.
+        </p>
+        <p>
+            Bild und Ton von Sprach- und Videoräumen zeichnen wir nicht auf und speichern sie nicht. Gemeldete Inhalte sehen nur Admins und Moderatorinnen bzw. Moderatoren. Meldungen werden 30 Tage nach Eingang automatisch gelöscht. Die Verarbeitung beruht auf unserem berechtigten Interesse, Missbrauch zu verhindern und einen fairen Spielbetrieb sicherzustellen (Art. 6 Abs. 1 lit. f DSGVO). Eine Meldung ist freiwillig.
+        </p>
+
         <h2>24. Zeitzone und Uhrzeiten</h2>
         <p>
             Wir speichern Zeitpunkte einheitlich in Berlin-Zeit. Damit Sie Uhrzeiten in Ihrer eigenen Zeitzone sehen,
@@ -439,7 +447,7 @@ $lang = kr_lang();
             Emoji-Erklärer, Stille Post) sind hier noch nicht beschrieben. Ihre Angaben ergänzen wir, bevor sie live gehen.
         </p>
         <p>
-            <strong>Letztes Update:</strong> 20. Dezember 2026 um 00:47 Uhr</p>
+            <strong>Letztes Update:</strong> 20. Dezember 2026 um 11:55 Uhr</p>
 <?php endif; ?>
     </div>
 </body>

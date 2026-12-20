@@ -1,5 +1,5 @@
 <?php
-// Version 1.8
+// Version 1.9
 // Montagsmaler: Raum-Seite. Ohne Code wird ein neuer Raum angelegt.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
@@ -80,6 +80,8 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
         .chat { height: 260px; overflow-y: auto; background: rgba(0,0,0,0.25); border-radius: 8px; padding: 8px; font-size: 15px; }
         .chat .zeile { margin: 4px 0; }
         .chat .treffer { color: #7dff9b; font-weight: bold; }
+        .chat .meld { opacity: .45; text-decoration: none; margin-left: 6px; }
+        .chat .meld:hover { opacity: 1; }
         .eingabe { display: flex; gap: 8px; margin-top: 8px; }
         .eingabe input, .host input, .host select { flex: 1; padding: 10px; border-radius: 8px; border: none; font-size: 15px; background: #fff; color: #1a0f2e; }
         .teamliste { margin-top: 6px; }
@@ -252,7 +254,8 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
             div.className = 'zeile' + (c.treffer ? ' treffer' : '');
             div.innerHTML = c.treffer
                 ? '✔ ' + esc(c.name) + ' ' + esc(TX.hat_erraten)
-                : '<strong>' + esc(c.name) + ':</strong> ' + esc(c.text);
+                : '<strong>' + esc(c.name) + ':</strong> ' + esc(c.text)
+                  + ' <a class="meld" href="/melden.php?typ=chat&amp;raum=' + encodeURIComponent(<?= json_encode($code) ?>) + '&amp;msg=' + parseInt(c.id, 10) + '" target="_blank" rel="noopener" title="Melden">⚑</a>';
             box.appendChild(div);
         }
         if (eintraege.length) box.scrollTop = box.scrollHeight;

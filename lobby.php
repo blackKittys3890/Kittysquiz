@@ -454,6 +454,13 @@ if ($prefs && !$prefs['gefragt']): ?>
         <?php if ($istDev || auth_is_admin()): ?>
             <a class="nav-tile" href="/dev.php"><span class="nav-icon">🧪</span><?= htmlspecialchars(t('lobby.dev')) ?></a>
         <?php endif; ?>
+        <?php if ($user && !$gast): ?>
+            <a class="nav-tile" href="/melden.php"><span class="nav-icon">🚩</span><?= htmlspecialchars(t('lobby.melden')) ?></a>
+        <?php endif; ?>
+        <?php require_once __DIR__ . '/meldungen_lib.php'; ?>
+        <?php if (meldung_darf_pruefen()): ?>
+            <a class="nav-tile" href="/admin/admin_meldungen.php"><span class="nav-icon">🛡️</span><?= htmlspecialchars(t('lobby.meldungen')) ?></a>
+        <?php endif; ?>
         <?php if (auth_is_admin()): ?>
             <a class="nav-tile" href="/admin/index.php"><span class="nav-icon">🛠️</span><?= htmlspecialchars(t('lobby.admin')) ?></a>
         <?php endif; ?>

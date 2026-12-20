@@ -1,5 +1,5 @@
 <?php
-// Version 1.5
+// Version 1.6
 // Admin-Übersicht: alle Verwaltungsseiten an einem Ort. Nur für Admins.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
@@ -29,6 +29,7 @@ $sections = [
     ],
     'Moderation' => [
         ['/admin/admin_loeschantraege.php', '🗑️', 'Löschanträge', $offeneLoeschungen ? $offeneLoeschungen . ' offen' : 'Anträge und Einsprüche'],
+        ['/admin/admin_meldungen.php', '🚩', 'Meldungen', 'Chat- und Sprachmeldungen prüfen'],
         ['/admin/admin_ideen.php', '🗂️', 'Ideen verwalten', 'Ideen aus der Community bearbeiten'],
         ['/admin/admin_emails.php', '✉️', 'E-Mails verwalten', 'E-Mail vom falschen Konto lösen oder übertragen'],
     ],

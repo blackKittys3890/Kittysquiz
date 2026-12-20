@@ -1,4 +1,4 @@
-<!-- Version 1.2 (English privacy policy, included by datenschutz.php when lang=en; the German text is authoritative) -->
+<!-- Version 1.3 (English privacy policy, included by datenschutz.php when lang=en; the German text is authoritative) -->
         <p>
             <strong>Note:</strong> This English version is provided for convenience. The German version is the legally binding text.
         </p>
@@ -129,7 +129,7 @@
         <h2>7. Camera and microphone</h2>
         <p>
             In the game you can turn on your camera and microphone. This happens only when you click, and you can turn it off again at any time.
-            Your video and audio are transmitted directly between the participants of the room (peer-to-peer connection via WebRTC). We do not store any video or audio recordings.
+            Your video and audio are transmitted between the participants of the room via a LiveKit server (WebRTC). We do not store any video or audio recordings.
         </p>
         <p>
             To set up the connection, the browser uses a public STUN server operated by Google (stun.l.google.com).
@@ -324,6 +324,14 @@
             JSON file. Secret details such as password hashes or AI keys are not included; for AI keys we state only their number. The legal basis is Art. 15 and 20 GDPR.
         </p>
 
+        <h2>23b. Reports</h2>
+        <p>
+            You can report a message in the Montagsmaler chat or a person in a voice or video room. For this we store your identifier as the reporting person, the identifier and name of the reported person, the reason you chose, your optional text, the room code and the time. For a chat report we also store an excerpt of up to five messages before and after it from the same room and round.
+        </p>
+        <p>
+            We do not record or store audio or video from voice and video rooms. Reported content is visible only to admins and moderators. Reports are automatically deleted 30 days after they were received. The processing is based on our legitimate interest in preventing abuse and ensuring fair play (Art. 6(1)(f) GDPR). Reporting is voluntary.
+        </p>
+
         <h2>24. Time zone and times</h2>
         <p>
             We store points in time uniformly in Berlin time. So that you see times in your own time zone, KittysQuiz reads the time zone from your browser and stores it in the cookie <code>kr_tz</code> (see section 5).
@@ -340,4 +348,4 @@
             Emoji-Erklärer, Stille Post) are not yet described here. We will add their details before they go live.
         </p>
         <p>
-            <strong>Last update:</strong> 20 December 2026, 00:47 (Berlin time)</p>
+            <strong>Last update:</strong> 20 December 2026, 11:55 (Berlin time)</p>
