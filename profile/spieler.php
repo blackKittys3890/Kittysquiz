@@ -1,5 +1,5 @@
 <?php
-// Version 1.17
+// Version 1.18
 // Öffentliche Profilseite eines Spielers (nur für angemeldete Nutzer): Name, @-Name, Profilbild, Badges.
 // Erfolge folgen später.
 require_once dirname(__DIR__) . '/config.php';
