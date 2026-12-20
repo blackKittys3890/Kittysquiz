@@ -1,5 +1,5 @@
 <?php
-// Version 1.23
+// Version 1.24
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/coins_lib.php';
@@ -256,7 +256,7 @@ function user_badges(string $key): array
     $st->execute([$key]);
     $row = $st->fetch() ?: [];
     $b = (string)($row['badge'] ?? '');
-    $list = array_values(array_intersect(array_filter(explode(',', $b)), ['discord', 'google', 'vector', 'github', 'steam', 'twitch', 'facebook', 'tiktok', 'spotify']));
+    $list = array_values(array_intersect(array_filter(explode(',', $b)), ['discord', 'google', 'vector', 'github', 'steam', 'twitch', 'facebook', 'tiktok', 'spotify', 'epic']));
     // Lehrer-Badge: nur vom Admin vergeben, nicht selbst wählbar
     if (!empty($row['is_teacher'])) array_unshift($list, 'teacher');
     // Rollen und automatische Abzeichen. Fehlen die Tabellen, bleibt die Liste unverändert.
