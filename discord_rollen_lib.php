@@ -1,20 +1,30 @@
 <?php
-// Version 1.5
+// Version 1.6
 // Discord-Rollen: Verifiziert und Discord bei Discord-Verknüpfung, Google, Vector, Lehrer, VIP und Premium nach Badge.
 // Fällt ein Badge weg oder wird die Verknüpfung getrennt, werden die Rollen wieder entfernt.
 // Badges kommen aus user_badges() in auth.php; Premium läuft automatisch ab, deshalb gibt es einen täglichen Abgleich.
 // Die Webseite ruft Discord nicht mehr selbst auf. Sie legt Aufträge in kr_rollen_auftraege ab, und der Discord-Bot holt sie
 // über api/bot.php (aktion=offen) ab und meldet sie zurück (aktion=erledigt / fehler).
 
+// Aktuelle Rollen-IDs (neuer Server-Stand). Verknüpfte Konten bekommen eine Rolle, sobald sie verknüpft sind.
 const KR_DISCORD_ROLLEN = [
-    'verifiziert' => '1579526773433962577',
-    'discord'     => '1579527192398925884',
-    'google'      => '1579527251081560274',
-    'vector'      => '1579527305032761364',
-    'teacher'     => '1579527406866145421',
-    'vip'         => '1579527523513929748',
-    'premium'     => '1579527560214220800',
+    'verifiziert' => '1583995610577633341',
+    'teacher'     => '1583995512510611650',
+    'vip'         => '1583995527341674706',
+    'premium'     => '1583995489005871197',
+    'discord'     => '1583981403924865115',
+    'google'      => '1583981415605993582',
+    'vector'      => '1583981442684166234',
+    'epic'        => '1583981839473840249',
+    'tiktok'      => '1583981823938138182',
+    'steam'       => '1583981762655162509',
+    'spotify'     => '1583981788609511524',
+    'facebook'    => '1583981720871510137',
+    'github'      => '1583981698570260631',
+    'twitch'      => '1583981744707604621',
 ];
+// Anbieter, deren Verknüpfung eine Rolle gibt
+const KR_VERKNUEPFT_ROLLEN = ['google', 'vector', 'epic', 'tiktok', 'steam', 'spotify', 'facebook', 'github', 'twitch'];
 
 function discord_rollen_bereit(): bool
 {
@@ -118,19 +128,24 @@ function discord_rollen_sync(string $profilKey, bool $erzwingen = false): void
 
     $verknuepft = [];
     foreach (linked_logins($profilKey) as $lk) {
-        if (str_starts_with($lk, 'google_')) $verknuepft[] = 'google';
-        elseif (str_starts_with($lk, 'vector_')) $verknuepft[] = 'vector';
+        foreach (KR_VERKNUEPFT_ROLLEN as $anbieter) {
+            if (str_starts_with($lk, $anbieter . '_')) $verknuepft[] = $anbieter;
+        }
     }
 
     $soll = [
         'verifiziert' => true,
         'discord'     => true,
+        // Google und Vector nur mit Badge, die übrigen Anbieter reicht die Verknüpfung
         'google'      => in_array('google', $badges, true) && in_array('google', $verknuepft, true),
         'vector'      => in_array('vector', $badges, true) && in_array('vector', $verknuepft, true),
         'teacher'     => in_array('teacher', $badges, true),
         'vip'         => in_array('vip', $badges, true),
         'premium'     => in_array('premium', $badges, true),
     ];
+    foreach (['epic', 'tiktok', 'steam', 'spotify', 'facebook', 'github', 'twitch'] as $anbieter) {
+        $soll[$anbieter] = in_array($anbieter, $verknuepft, true);
+    }
     foreach (KR_DISCORD_ROLLEN as $name => $roleId) {
         rollen_auftrag($discordId, $name, $roleId, (bool)$soll[$name], $erzwingen);
     }
