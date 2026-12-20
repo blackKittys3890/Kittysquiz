@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/tz_lib.php';
-// Version 1.10
+// Version 1.11
 // Adventskalender: jeden Tag im Dezember ein Türchen. Belohnungen: Premium-Tage oder ein Sonder-Badge.
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
@@ -53,7 +53,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['titel_speichern'])) {
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $advent_aktiv) {
     $tag = (int)($_POST['tag'] ?? 0);
-    if ($tag < 1 || $tag > 24 || $tag !== $tagHeute) {
+    // Verpasste Türchen dürfen nur Premium-Nutzer nachholen, zukünftige nie
+    $nachholen = $advent_aktiv && premium_active($me);
+    if ($tag < 1 || $tag > 24 || $tag > $tagHeute || ($tag < $tagHeute && !$nachholen)) {
         $msg = 'Dieses Türchen kannst du nur am jeweiligen Tag öffnen.';
     } else {
         $st = db()->prepare('INSERT IGNORE INTO kr_advent_claims (user_key, jahr, tag) VALUES (?, ?, ?)');
@@ -83,6 +85,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $advent_aktiv) {
                 db()->prepare('INSERT IGNORE INTO kr_user_badges (user_key, badge_code) VALUES (?, ?)')->execute([$me, $r['code']]);
                 $b = ADVENT_BADGES[$r['code']];
                 $msg = "Türchen $tag: das Badge {$b['icon']} {$b['name']}! 🎉";
+            }
+            if ($tag < $tagHeute) {
+                $msg = 'Nachgeholt (Premium): ' . $msg;
             }
             // Alle 24 geöffnet: Krone
             $alle = db()->prepare('SELECT COUNT(*) FROM kr_advent_claims WHERE user_key = ? AND jahr = ?');
@@ -222,15 +227,20 @@ $aktTitel = user_titel($me) ?? '';
         <span class="lg lg-verpasst">Verpasst</span>
     </div>
 
+    <?php $nachholen = $advent_aktiv && premium_active($me); ?>
+    <?php if ($nachholen): ?>
+        <p class="muted">Mit Premium kannst du verpasste Türchen dieses Dezembers nachholen.</p>
+    <?php endif; ?>
     <div class="advent-grid">
         <?php for ($t = 1; $t <= 24; $t++):
-            // Nur das Türchen von heute ist offen, verpasste Türchen lassen sich nicht nachholen
-            $erlaubt = $advent_aktiv && $t === $tagHeute;
+            // Heute ist offen. Verpasste Türchen nur mit Premium, zukünftige nie
+            $erlaubt = $advent_aktiv && ($t === $tagHeute || ($nachholen && $t < $tagHeute));
             $gezogen = in_array($t, $offen, true);
             $heuteTuer = $advent_aktiv && $t === $tagHeute;
             $verpasst = $advent_aktiv && $t < $tagHeute && !$gezogen;
             if ($gezogen)       { $status = 'offen';    $zeichen = '✓';  $label = 'geöffnet'; }
             elseif ($heuteTuer) { $status = 'heute';    $zeichen = '🎁'; $label = 'heute offen'; }
+            elseif ($verpasst && $nachholen) { $status = 'verpasst'; $zeichen = '↺'; $label = 'nachholen'; }
             elseif ($verpasst)  { $status = 'verpasst'; $zeichen = '–';  $label = 'verpasst'; }
             else                { $status = 'zu';       $zeichen = '🔒'; $label = 'noch zu'; }
         ?>
