@@ -444,7 +444,7 @@ return [
     'lobby.gast_link' => 'Gast-Link',
     'lobby.lehrer_rueckblick' => 'Lehrer-Rückblick',
     'lobby.zwei_fa' => '2FA einrichten',
-    'lobby.admin' => 'Admin-Features',
+    'lobby.admin' => 'Team-Funktionen',
     'lobby.datenschutz' => 'Datenschutz',
     'lobby.unterstuetzen' => 'Unterstützen',
 

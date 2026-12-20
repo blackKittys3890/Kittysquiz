@@ -1,5 +1,5 @@
 <?php
-// Version 1.4
+// Version 1.5
 // Admin-Übersicht: alle Verwaltungsseiten an einem Ort. Nur für Admins.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
@@ -24,22 +24,22 @@ try {
 }
 
 $sections = [
-    'Nutzer & Rechte' => [
+    'Entwickler' => [
+        ['/dev.php', '🧪', 'Entwickler-Bereich', $offeneFehler ? $offeneFehler . ' Fehlerberichte offen' : 'Testkonten, Fehlerberichte'],
+    ],
+    'Moderation' => [
+        ['/admin/admin_loeschantraege.php', '🗑️', 'Löschanträge', $offeneLoeschungen ? $offeneLoeschungen . ' offen' : 'Anträge und Einsprüche'],
+        ['/admin/admin_ideen.php', '🗂️', 'Ideen verwalten', 'Ideen aus der Community bearbeiten'],
+        ['/admin/admin_emails.php', '✉️', 'E-Mails verwalten', 'E-Mail vom falschen Konto lösen oder übertragen'],
+    ],
+    'Admin' => [
         ['/admin/admin_users.php', '🎓', 'Benutzer & Lehrer', 'Konten ansehen, Lehrer-Badge setzen'],
         ['/admin/badges_verwalten.php', '🏅', 'Abzeichen', 'Developer, Supporter, Bug Hunter, Erste 100 vergeben'],
-        ['/admin/admin_loeschantraege.php', '🗑️', 'Löschanträge', $offeneLoeschungen ? $offeneLoeschungen . ' offen' : 'Anträge und Einsprüche'],
-        ['/admin/admin_emails.php', '✉️', 'E-Mails verwalten', 'E-Mail vom falschen Konto lösen oder übertragen'],
-        ['/admin/creators.php', '⭐', 'Creator', 'Creator anlegen, Code vergeben, Status verwalten'],
         ['/admin/badge_bilder.php', '🖼️', 'Abzeichen-Bilder', 'Bild jedes Abzeichens ersetzen oder zurücksetzen'],
-    ],
-    'Spiel & Inhalte' => [
+        ['/admin/creators.php', '⭐', 'Creator', 'Creator anlegen, Code vergeben, Status verwalten'],
         ['/admin/admin_modes.php', '⚙️', 'Modi verwalten', 'Modi ein- und ausschalten'],
         ['/admin/packs.php', '🎁', 'Packs', 'Lobby-Packs mit Modi und Kategorien erstellen'],
-        ['/admin/admin_ideen.php', '🗂️', 'Ideen verwalten', 'Ideen aus der Community bearbeiten'],
         ['/updates/updates_admin.php', '📣', 'Updates schreiben', 'Blog-Einträge und Discord-Meldung'],
-    ],
-    'Entwicklung' => [
-        ['/dev.php', '🧪', 'Entwickler-Bereich', $offeneFehler ? $offeneFehler . ' Fehlerberichte offen' : 'Testkonten, Fehlerberichte'],
     ],
 ];
 ?>
@@ -49,7 +49,7 @@ $sections = [
     <meta charset="UTF-8">
     <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Admin-Features – <?= ai_h(defined('APP_NAME') ? APP_NAME : 'KittysQuiz') ?></title>
+    <title>Team-Funktionen – <?= ai_h(defined('APP_NAME') ? APP_NAME : 'KittysQuiz') ?></title>
     <style>
         body { margin: 0; padding: 22px; min-height: 100vh; font-family: system-ui, sans-serif; color: #fff;
             background: linear-gradient(160deg, #1d1b3a, #2c1046 60%, #14233b); }
@@ -70,8 +70,8 @@ $sections = [
 <body>
 <div class="wrap">
     <p><a href="/lobby.php">← Zur Lobby</a></p>
-    <h1>Admin-Features</h1>
-    <p class="muted">Alle Verwaltungsseiten an einem Ort. Diese Übersicht sehen nur Admins.</p>
+    <h1>Team-Funktionen</h1>
+    <p class="muted">Alle Team-Werkzeuge an einem Ort, nach Aufgabe sortiert. Diese Übersicht sehen nur Admins.</p>
 
     <?php foreach ($sections as $title => $tiles): ?>
         <h2><?= ai_h($title) ?></h2>
