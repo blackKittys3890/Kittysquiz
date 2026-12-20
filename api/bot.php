@@ -1,5 +1,5 @@
 <?php
-// Version 1.2
+// Version 1.3
 // Schnittstelle für den Discord-Bot. Antwortet nur mit gültigem Bearer-Token (BOT_API_TOKEN).
 // Gibt nur Angaben zurück, die der Bot für seine Befehle braucht. Keine E-Mail-Adressen, keine Geheimnisse.
 require_once dirname(__DIR__) . '/config.php';
@@ -8,6 +8,7 @@ require_once dirname(__DIR__) . '/rate_lib.php';
 require_once dirname(__DIR__) . '/coins_lib.php';
 require_once dirname(__DIR__) . '/discord_bot_lib.php';
 require_once dirname(__DIR__) . '/discord_rollen_lib.php';
+require_once dirname(__DIR__) . '/bot_nachrichten_lib.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -77,6 +78,49 @@ if ($aktion === 'erledigt' || $aktion === 'fehler') {
         $st->execute([$grund, $id, $akt]);
     }
     bot_antwort(200, ['ok' => true, 'geaendert' => $st->rowCount()]);
+}
+
+if ($aktion === 'nachrichten_offen') {
+    // Offene Nachrichten für Discord. Kanal-IDs für Deutsch und Englisch gleich mitgeliefert.
+    bot_nachricht_tabelle();
+    $st = db()->query("SELECT id, typ, titel, text, url FROM kr_bot_nachrichten
+                       WHERE status = 'offen' ORDER BY erstellt, id LIMIT 10");
+    $liste = [];
+    foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+        $liste[] = [
+            'id' => (int)$r['id'],
+            'typ' => $r['typ'],
+            'titel' => $r['titel'],
+            'text' => $r['text'],
+            'url' => $r['url'],
+            'kanaele' => KR_BOT_KANAELE[$r['typ']],
+            'sprache_quelle' => 'de',
+        ];
+    }
+    bot_antwort(200, ['nachrichten' => $liste]);
+}
+
+if ($aktion === 'nachricht_erledigt' || $aktion === 'nachricht_fehler') {
+    $id = (int)($_REQUEST['id'] ?? 0);
+    if ($id <= 0) bot_antwort(400, ['fehler' => 'ungueltige_angabe']);
+    bot_nachricht_tabelle();
+    if ($aktion === 'nachricht_erledigt') {
+        $st = db()->prepare("UPDATE kr_bot_nachrichten SET status = 'erledigt', letzter_fehler = NULL WHERE id = ? AND status = 'offen'");
+        $st->execute([$id]);
+    } else {
+        $grund = substr((string)($_REQUEST['grund'] ?? ''), 0, 255);
+        $st = db()->prepare("UPDATE kr_bot_nachrichten
+                             SET versuche = versuche + 1, letzter_fehler = ?, status = IF(versuche >= 4, 'fehler', 'offen')
+                             WHERE id = ? AND status = 'offen'");
+        $st->execute([$grund, $id]);
+    }
+    bot_antwort(200, ['ok' => true, 'geaendert' => $st->rowCount()]);
+}
+
+if ($aktion === 'nachholen') {
+    // Für den Discord-Befehl /nachholen: alle bestehenden Blog-Einträge und umgesetzten Ideen einreihen
+    $neu = bot_nachrichten_nachholen();
+    bot_antwort(200, ['ok' => true, 'neu_eingereiht' => $neu]);
 }
 
 bot_antwort(400, ['fehler' => 'unbekannte_aktion']);

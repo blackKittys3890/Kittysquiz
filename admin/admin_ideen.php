@@ -1,8 +1,9 @@
 <?php
-// Version 1.2
+// Version 1.3
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
 require_once dirname(__DIR__) . '/auth.php';
+require_once dirname(__DIR__) . '/bot_nachrichten_lib.php';
 
 $user = $_SESSION['discord_user'] ?? null;
 if (!$user) { header('Location: /index.php'); exit; }
@@ -27,8 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             $idea = $stmt->fetch();
             
             if ($idea) {
-                db()->prepare('INSERT INTO kr_bot_queue (action, payload) VALUES (?, ?)')
-                    ->execute(['idea_completed', json_encode(['text' => $idea['text']])]);
+                bot_nachricht_einreihen('idee:' . (int)$_POST['id'], 'update', 'Idee umgesetzt', (string)$idea['text'], null);
                 $msg = 'Status aktualisiert und an Discord gesendet.';
             }
         }
