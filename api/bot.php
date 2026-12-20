@@ -1,5 +1,5 @@
 <?php
-// Version 1.3
+// Version 1.4
 // Schnittstelle für den Discord-Bot. Antwortet nur mit gültigem Bearer-Token (BOT_API_TOKEN).
 // Gibt nur Angaben zurück, die der Bot für seine Befehle braucht. Keine E-Mail-Adressen, keine Geheimnisse.
 require_once dirname(__DIR__) . '/config.php';
@@ -71,9 +71,9 @@ if ($aktion === 'erledigt' || $aktion === 'fehler') {
         $st->execute([$id, $akt]);
     } else {
         // Nach 5 Fehlversuchen bleibt der Auftrag auf 'fehler' stehen und wird nicht mehr abgeholt
-        $grund = substr((string)($_REQUEST['grund'] ?? ''), 0, 255);
+        $grund = mb_substr((string)($_REQUEST['grund'] ?? ''), 0, 255);
         $st = db()->prepare("UPDATE kr_rollen_auftraege
-                             SET versuche = versuche + 1, letzter_fehler = ?, status = IF(versuche >= 4, 'fehler', 'offen')
+                             SET versuche = versuche + 1, letzter_fehler = ?, status = IF(versuche >= 5, 'fehler', 'offen')
                              WHERE id = ? AND aktion = ? AND status = 'offen'");
         $st->execute([$grund, $id, $akt]);
     }
@@ -108,9 +108,9 @@ if ($aktion === 'nachricht_erledigt' || $aktion === 'nachricht_fehler') {
         $st = db()->prepare("UPDATE kr_bot_nachrichten SET status = 'erledigt', letzter_fehler = NULL WHERE id = ? AND status = 'offen'");
         $st->execute([$id]);
     } else {
-        $grund = substr((string)($_REQUEST['grund'] ?? ''), 0, 255);
+        $grund = mb_substr((string)($_REQUEST['grund'] ?? ''), 0, 255);
         $st = db()->prepare("UPDATE kr_bot_nachrichten
-                             SET versuche = versuche + 1, letzter_fehler = ?, status = IF(versuche >= 4, 'fehler', 'offen')
+                             SET versuche = versuche + 1, letzter_fehler = ?, status = IF(versuche >= 5, 'fehler', 'offen')
                              WHERE id = ? AND status = 'offen'");
         $st->execute([$grund, $id]);
     }
