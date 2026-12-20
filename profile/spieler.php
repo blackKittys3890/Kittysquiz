@@ -1,5 +1,5 @@
 <?php
-// Version 1.16
+// Version 1.17
 // Öffentliche Profilseite eines Spielers (nur für angemeldete Nutzer): Name, @-Name, Profilbild, Badges.
 // Erfolge folgen später.
 require_once dirname(__DIR__) . '/config.php';
@@ -116,6 +116,12 @@ if ($p) {
 
             <section class="card">
                 <h2>Abzeichen</h2>
+                <style>
+                    .badge-kachel { text-align:center; width:84px; outline:none; cursor:pointer; }
+                    .badge-kachel img { width:72px; height:72px; object-fit:contain; display:block; margin:0 auto; }
+                    .badge-kachel .badge-name { display:none; margin-top:6px; font-size:13px; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.6); }
+                    .badge-kachel:hover .badge-name, .badge-kachel:focus .badge-name, .badge-kachel.badge-offen .badge-name { display:block; }
+                </style>
                 <?php if (!$badges): ?>
                     <p class="muted">Noch keine Abzeichen.</p>
                 <?php else: ?>
@@ -133,16 +139,22 @@ if ($p) {
                                 $ext = is_file(dirname(__DIR__) . '/img/badges/' . $b . '-badge.svg') ? 'svg' : 'png';
                             }
                         ?>
-                            <div style="text-align:center;min-width:90px;">
+                            <div class="badge-kachel" tabindex="0">
                                 <?php if ($istCreator): ?>
                                     <div style="width:72px;height:72px;display:flex;align-items:center;justify-content:center;margin:0 auto;transform:scale(2.5);"><?= creator_badge_html($cid, str_starts_with($b, 'creator_og:')) ?></div>
                                 <?php else: ?>
                                     <img src="<?= htmlspecialchars(badge_override_url($b) ?? ('/img/badges/' . $b . '-badge.' . $ext . '?v=' . (int)@filemtime(dirname(__DIR__) . '/img/badges/' . $b . '-badge.' . $ext))) ?>" alt="<?= htmlspecialchars($label) ?>" style="width:72px;height:72px;object-fit:contain;">
                                 <?php endif; ?>
-                                <div class="muted" style="margin-top:6px;"><?= htmlspecialchars($label) ?></div>
+                                <div class="badge-name"><?= htmlspecialchars($label) ?></div>
                             </div>
                         <?php endforeach; ?>
                     </div>
+                    <script>
+                        // Tippen oder Klicken blendet den Namen ein oder aus (auch ohne Maus)
+                        document.querySelectorAll('.badge-kachel').forEach(function (k) {
+                            k.addEventListener('click', function () { k.classList.toggle('badge-offen'); });
+                        });
+                    </script>
                 <?php endif; ?>
             </section>
 
