@@ -26,7 +26,7 @@ $token = str_starts_with($kopf, 'Bearer ') ? substr($kopf, 7) : '';
 if ($token === '' || !hash_equals(BOT_API_TOKEN, $token)) {
     bot_antwort(401, ['fehler' => 'nicht_berechtigt']);
 }
-if (!rate_hit('botapi', 120, 60)) bot_antwort(429, ['fehler' => 'zu_viele_anfragen']);
+if (!rate_hit('botapi', 600, 60)) bot_antwort(429, ['fehler' => 'zu_viele_anfragen']);
 
 $aktion = (string)($_REQUEST['aktion'] ?? '');
 
