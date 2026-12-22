@@ -14,7 +14,7 @@ function current_user() {
 }
 
 function user_is_team(string $key) {
-    $teamroles = ["admin", "developer", "designer"];
+    $teamroles = ["admin", "developer", "designer", "moderator"];
     $st = db()->prepare('SELECT role FROM kr_roles WHERE user_key = ?');
     $st->execute([$key]);
     $row = $st->fetchAll();
