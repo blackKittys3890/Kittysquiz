@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Creator gestaltet das eigene Badge: Vorlage (Symbol, Farbe, Text) oder eigenes Bild.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
@@ -20,7 +20,16 @@ if (!$c || (int)$c['aktiv'] !== 1) {
 
 $msg = '';
 $err = '';
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+$linkFehler = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['aktion'] ?? '') === 'links') {
+    if (creator_links_speichern((int)$c['id'], $_POST) === null) {
+        $msg = kr_lang() === 'en' ? 'Links saved.' : 'Links gespeichert.';
+    } else {
+        $linkFehler = kr_lang() === 'en'
+            ? 'Invalid link: use https and the domain of the platform.'
+            : 'Ungültiger Link: nur https und die Domain der Plattform.';
+    }
+} elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $fehler = creator_design_speichern((int)$c['id'], $_POST, $_FILES['badge_bild'] ?? null);
     if ($fehler === null) {
         $msg = t('creator.gespeichert');
@@ -88,6 +97,22 @@ $farbe = preg_match('/^#[0-9a-fA-F]{6}$/', (string)$c['badge_color']) ? $c['badg
             </label>
 
             <button type="submit" class="btn btn-block"><?= htmlspecialchars(t('creator.speichern')) ?></button>
+        </form>
+    </section>
+
+    <section class="card">
+        <h3><?= kr_lang() === 'en' ? 'Your links' : 'Deine Links' ?></h3>
+        <p class="muted"><?= kr_lang() === 'en' ? 'Only https links to the platform. Leave a field empty to remove it.' : 'Nur https-Links zur Plattform. Ein leeres Feld entfernt den Link.' ?></p>
+        <?php if ($linkFehler): ?><p class="error"><?= htmlspecialchars($linkFehler) ?></p><?php endif; ?>
+        <?php $links = creator_links_laden((int)$c['id']); ?>
+        <form method="post" class="invite-form">
+            <input type="hidden" name="aktion" value="links">
+            <?php foreach (array_keys(KR_CREATOR_PLATTFORMEN) as $pl): ?>
+                <label><?= htmlspecialchars(ucfirst($pl)) ?>
+                    <input type="url" name="links[<?= htmlspecialchars($pl) ?>]" maxlength="255" placeholder="https://" value="<?= htmlspecialchars($links[$pl] ?? '') ?>">
+                </label>
+            <?php endforeach; ?>
+            <button type="submit" class="btn btn-block"><?= kr_lang() === 'en' ? 'Save links' : 'Links speichern' ?></button>
         </form>
     </section>
 </div>

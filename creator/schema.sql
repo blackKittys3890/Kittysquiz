@@ -29,3 +29,11 @@ CREATE TABLE IF NOT EXISTS kr_creator_og (
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (user_key, creator_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Links der Creator (ein Link je Plattform)
+CREATE TABLE IF NOT EXISTS kr_creator_links (
+    creator_id INT NOT NULL,
+    plattform VARCHAR(20) NOT NULL,
+    url VARCHAR(255) NOT NULL,
+    PRIMARY KEY (creator_id, plattform)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

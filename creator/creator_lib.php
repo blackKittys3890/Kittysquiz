@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Creator-Badges: Codes einlösen, Unterstützung verwalten, Badge zeichnen.
 // Regeln: Ein Nutzer unterstützt nur einen aktiven Creator. Wird der Status entzogen, bleibt das OG-Badge.
 
@@ -130,3 +130,60 @@ function creator_design_speichern(int $id, array $post, ?array $datei): ?string
     return null;
 }
 // Version 1.0
+
+// Creator-Links: pro Plattform eine https-URL auf die passende Domain
+const KR_CREATOR_PLATTFORMEN = [
+    'youtube'   => ['youtube.com', 'youtu.be'],
+    'twitch'    => ['twitch.tv'],
+    'tiktok'    => ['tiktok.com'],
+    'instagram' => ['instagram.com'],
+];
+
+function creator_links_laden(int $id): array
+{
+    $st = db()->prepare('SELECT plattform, url FROM kr_creator_links WHERE creator_id = ?');
+    $st->execute([$id]);
+    $out = [];
+    foreach ($st->fetchAll() as $z) $out[$z['plattform']] = $z['url'];
+    return $out;
+}
+
+function creator_link_gueltig(string $url, array $domains): bool
+{
+    $teile = parse_url($url);
+    if (!$teile || ($teile['scheme'] ?? '') !== 'https' || empty($teile['host'])) return false;
+    $host = strtolower($teile['host']);
+    foreach ($domains as $d) {
+        if ($host === $d || str_ends_with($host, '.' . $d)) return true;
+    }
+    return false;
+}
+
+// Gibt null bei Erfolg zurück, sonst 'link_ungueltig'. Leeres Feld entfernt den Link.
+function creator_links_speichern(int $id, array $post): ?string
+{
+    $links = is_array($post['links'] ?? null) ? $post['links'] : [];
+    $db = db();
+    $db->beginTransaction();
+    try {
+        foreach (KR_CREATOR_PLATTFORMEN as $plattform => $domains) {
+            $url = trim((string)($links[$plattform] ?? ''));
+            if ($url === '') {
+                $del = $db->prepare('DELETE FROM kr_creator_links WHERE creator_id = ? AND plattform = ?');
+                $del->execute([$id, $plattform]);
+                continue;
+            }
+            if (mb_strlen($url, 'UTF-8') > 255 || !creator_link_gueltig($url, $domains)) {
+                $db->rollBack();
+                return 'link_ungueltig';
+            }
+            $st = $db->prepare('INSERT INTO kr_creator_links (creator_id, plattform, url) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE url = VALUES(url)');
+            $st->execute([$id, $plattform, $url]);
+        }
+        $db->commit();
+    } catch (Throwable $e) {
+        if ($db->inTransaction()) $db->rollBack();
+        return 'speichern_fehler';
+    }
+    return null;
+}
