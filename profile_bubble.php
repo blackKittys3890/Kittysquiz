@@ -1,5 +1,5 @@
 <?php
-// Version 1.7
+// Version 1.8
 // Profilbild unten links (Kreis). Führt zu „Mein Profil“. Nur für angemeldete Nutzer.
 if (empty($_SESSION['discord_user'])) return;
 // Auf dem Spielfeld kein Profil-Kreis
@@ -12,6 +12,7 @@ $kos = kosmetik_aktiv((string)$u['id']);
 $rahmenKlasse = $kos['rahmen'] ? ' design-' . $kos['rahmen'] : '';
 ?>
 <style>
+    .profile-bubble.in-drawer { position: relative; left: auto; bottom: auto; width: 44px; height: 44px; margin: 4px auto 14px; }
     .profile-bubble.design-gold { box-shadow: 0 0 0 3px #f5c542, 0 0 14px 4px rgba(245,197,66,.7); }
     .profile-bubble.design-eis { box-shadow: 0 0 0 3px #bfeaff, 0 0 14px 4px rgba(120,200,255,.8); }
     .profile-bubble.design-wald { box-shadow: 0 0 0 3px #1f6b3f, 0 0 12px 4px rgba(60,170,100,.7); }
@@ -21,7 +22,7 @@ $rahmenKlasse = $kos['rahmen'] ? ' design-' . $kos['rahmen'] : '';
     .profile-bubble.design-schneeflocke { box-shadow: 0 0 0 3px #fff, 0 0 0 6px #d62828, 0 0 16px 6px rgba(255,255,255,.55); }
 </style>
 <?php $side = str_contains($_SERVER['SCRIPT_NAME'] ?? '', 'board.php') ? 'right' : 'left'; ?>
-<a class="profile-bubble <?= $side ?><?= $rahmenKlasse ?>" href="/profile/index.php" title="Mein Profil: <?= htmlspecialchars($name) ?>">
+<a class="profile-bubble <?= $side ?><?= $rahmenKlasse ?><?= !empty($bubbleInDrawer) ? ' in-drawer' : '' ?>" href="/profile/index.php" title="Mein Profil: <?= htmlspecialchars($name) ?>">
     <img src="<?= htmlspecialchars($avatar) ?>" alt="">
 </a>
 <?php
