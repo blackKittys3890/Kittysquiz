@@ -3,7 +3,7 @@ require_once __DIR__ . '/tz_lib.php';
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 
-// Version 3.87
+// Version 3.88
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
@@ -179,7 +179,8 @@ try {
         .nav-tile:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 0, 0, .25); }
         .nav-icon { font-size: 22px; line-height: 1; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; background: rgba(255, 255, 255, .08); flex-shrink: 0; }
         .menu-btn { width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--card); color: inherit; font-size: 20px; cursor: pointer; }
-        .kr-drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(300px, 85vw); overflow-y: auto; transform: translateX(105%); transition: transform .25s ease; z-index: 300; background: #241a48; color: #fff; padding: 16px; box-shadow: -8px 0 24px rgba(0, 0, 0, .35); box-sizing: border-box; }
+        .kr-drawer { position: fixed; top: 0; left: 0; bottom: 0; width: min(300px, 85vw); overflow-y: auto; transform: translateX(-105%); transition: transform .25s ease, width .25s ease; z-index: 300; background: #241a48; color: #fff; padding: 16px; box-shadow: 8px 0 24px rgba(0, 0, 0, .35); box-sizing: border-box; }
+        .kr-collapse { display: none; background: none; border: 0; color: inherit; font-size: 18px; line-height: 1; cursor: pointer; padding: 4px; }
         .kr-drawer.open { transform: none; }
         .kr-drawer-back { position: fixed; inset: 0; background: rgba(0, 0, 0, .45); z-index: 250; }
         .drawer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
@@ -194,8 +195,15 @@ try {
         body { padding-bottom: 110px; }
         @media (min-width: 900px) {
             .menu-btn, .drawer-close, .kr-drawer-back { display: none !important; }
-            .kr-drawer { transform: none; width: 230px; box-shadow: none; }
-            body { padding-left: 250px; }
+            .kr-drawer { transform: none; width: 230px; box-shadow: 8px 0 24px rgba(0, 0, 0, .2); }
+            .kr-collapse { display: inline-block; }
+            body { padding-left: 250px; transition: padding-left .25s ease; }
+            .kr-drawer.collapsed { width: 72px; padding: 16px 10px; }
+            .kr-drawer.collapsed .drawer-title, .kr-drawer.collapsed .drawer-head strong { display: none; }
+            .kr-drawer.collapsed .drawer-link { font-size: 0; justify-content: center; padding: 10px 0; }
+            .kr-drawer.collapsed .drawer-link span:first-child { font-size: 18px; width: auto; }
+            .kr-drawer.collapsed .drawer-head { justify-content: center; }
+            body.kr-collapsed { padding-left: 92px; }
         }
     </style>
 <?php echo prefs_script_tag(); ?>
@@ -264,7 +272,7 @@ if ($prefs && !$prefs['gefragt']): ?>
     </header>
     <div class="kr-drawer-back" id="krDrawerBack" hidden></div>
     <aside class="kr-drawer" id="krDrawer" aria-label="Menü">
-        <div class="drawer-head"><strong><?= APP_NAME ?></strong><button type="button" class="drawer-close" id="krDrawerClose" aria-label="<?= kr_lang() === 'en' ? 'Close' : 'Schließen' ?>">×</button></div>
+        <div class="drawer-head"><strong><?= APP_NAME ?></strong><button type="button" class="kr-collapse" id="krCollapse" aria-label="<?= kr_lang() === 'en' ? 'Collapse menu' : 'Menü einklappen' ?>" title="<?= kr_lang() === 'en' ? 'Collapse menu' : 'Menü einklappen' ?>">⇤</button><button type="button" class="drawer-close" id="krDrawerClose" aria-label="<?= kr_lang() === 'en' ? 'Close' : 'Schließen' ?>">×</button></div>
         <div class="drawer-group drawer-nav">
             <?php foreach ([
                 ['/ideen.php', '💡', 'lobby.nav.ideen'],
@@ -307,6 +315,21 @@ if ($prefs && !$prefs['gefragt']): ?>
     bg.addEventListener('click', () => setz(false));
     x.addEventListener('click', () => setz(false));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setz(false); });
+
+    // Einklappen (nur Desktop): merkt sich die Wahl im Browser
+    const c = document.getElementById('krCollapse');
+    const setzEingeklappt = (v) => {
+        d.classList.toggle('collapsed', v);
+        document.body.classList.toggle('kr-collapsed', v);
+        c.textContent = v ? '⇥' : '⇤';
+        try { localStorage.setItem('krMenuEingeklappt', v ? '1' : '0'); } catch (e) {}
+    };
+    if (c) {
+        c.addEventListener('click', () => setzEingeklappt(!d.classList.contains('collapsed')));
+        let gemerkt = null;
+        try { gemerkt = localStorage.getItem('krMenuEingeklappt'); } catch (e) {}
+        if (gemerkt === '1' && window.matchMedia('(min-width: 900px)').matches) setzEingeklappt(true);
+    }
 })();
 </script>
 
