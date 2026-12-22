@@ -1,5 +1,5 @@
 <?php
-// Version 1.2
+// Version 1.3
 // Admin: Creator anlegen (Code vergeben), Status entziehen oder wieder geben.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
@@ -41,6 +41,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($aktion === 'status') {
         db()->prepare('UPDATE kr_creators SET aktiv = 1 - aktiv WHERE id = ?')->execute([(int)($_POST['id'] ?? 0)]);
         $meldung = 'Status geändert. Unterstützer behalten ihr OG-Badge, wenn der Status entzogen wird.';
+    } elseif ($aktion === 'hervorheben') {
+        db()->prepare('UPDATE kr_creators SET hervorgehoben = 1 - hervorgehoben WHERE id = ?')->execute([(int)($_POST['id'] ?? 0)]);
+        $meldung = 'Hervorhebung geändert.';
     }
 }
 
@@ -81,7 +84,7 @@ $liste = db()->query('SELECT c.*, (SELECT COUNT(*) FROM kr_creator_support s WHE
 
     <h2>Alle Creator</h2>
     <table>
-        <tr><th>ID</th><th>Name</th><th>Code</th><th>Schlüssel</th><th>Unterstützer</th><th>Status</th><th></th></tr>
+        <tr><th>ID</th><th>Name</th><th>Code</th><th>Schlüssel</th><th>Unterstützer</th><th>Status</th><th>Hervorgehoben</th><th></th></tr>
         <?php foreach ($liste as $c): ?>
             <tr>
                 <td><?= (int)$c['id'] ?></td>
@@ -90,6 +93,14 @@ $liste = db()->query('SELECT c.*, (SELECT COUNT(*) FROM kr_creator_support s WHE
                 <td><?= htmlspecialchars((string)$c['user_key']) ?></td>
                 <td><?= (int)$c['anzahl'] ?></td>
                 <td><?= (int)$c['aktiv'] === 1 ? 'aktiv' : 'entzogen (OG)' ?></td>
+                <td>
+                    <form method="post">
+                        <input type="hidden" name="aktion" value="hervorheben">
+                        <input type="hidden" name="id" value="<?= (int)$c['id'] ?>">
+                        <?= (int)$c['hervorgehoben'] === 1 ? 'ja' : 'nein' ?>
+                        <button type="submit" class="btn btn-small"><?= (int)$c['hervorgehoben'] === 1 ? 'Entfernen' : 'Hervorheben' ?></button>
+                    </form>
+                </td>
                 <td>
                     <form method="post">
                         <input type="hidden" name="aktion" value="status">
