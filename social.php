@@ -1,4 +1,11 @@
 <?php
+require_once 'config.php';
+require_once 'db.php';
+
+$stmt = db()->prepare('SELECT name, hervorgehoben FROM kr_creators WHERE aktiv = 1 ORDER by hervorgehoben DESC');
+$stmt->execute();
+$creators = $stmt->fetchAll();
+
 $lang = $_GET['lang'] ?? 'en';
 
 if (!in_array($lang, ['de', 'en'], true)) {
@@ -13,6 +20,8 @@ if ($lang === 'de') {
     $description = 'Here you can find our social media channels and those of our content creators. Feel free to follow!';
 }
 
+
+
 ?>
 <!DOCTYPE html>
 <html lang="<?= htmlspecialchars($lang) ?>">
@@ -26,5 +35,6 @@ if ($lang === 'de') {
 <body>
     <h1><?= htmlspecialchars($title) ?></h1>
     <p><?= htmlspecialchars($description) ?></p>
+    <h2><?= htmlspecialchars($creators[0]['name']) ?></h2>
 </body>
 </html>
