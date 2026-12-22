@@ -1,0 +1,77 @@
+<!-- Version 1.0 -->
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>KittysQuiz – Stream-Werbung</title>
+<style>
+  /* Transparenter Hintergrund: als Browserquelle in OBS oder Streamlabs einbinden (1920 x 1080 empfohlen) */
+  html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .stage { position: fixed; left: 0; right: 0; bottom: 40px; display: flex; justify-content: center; }
+  .banner {
+    display: flex; align-items: center; gap: 22px;
+    background: linear-gradient(135deg, rgba(29,27,58,.93), rgba(44,16,70,.93));
+    border: 3px solid #3ddbc4; border-radius: 22px; padding: 18px 28px;
+    box-shadow: 0 12px 40px rgba(0,0,0,.45); color: #fff; max-width: 1100px;
+    opacity: 0; transform: translateY(20px); transition: opacity .6s ease, transform .6s ease;
+  }
+  .banner.an { opacity: 1; transform: translateY(0); }
+  .logo { width: 84px; height: 84px; border-radius: 18px; flex: 0 0 auto; background: #2c1046; display: grid; place-items: center; font-size: 46px; }
+  .text h1 { margin: 0 0 6px; font-size: 34px; line-height: 1.15; }
+  .text p { margin: 0; font-size: 22px; opacity: .92; }
+  .link { margin-top: 10px; display: inline-block; font-size: 22px; font-weight: 800; color: #1d1b3a; background: #3ddbc4; padding: 6px 16px; border-radius: 12px; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="banner" id="banner">
+    <div class="logo">🐱</div>
+    <div class="text">
+      <h1 id="titel"></h1>
+      <p id="beschreibung"></p>
+      <span class="link">kittysquiz.app</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Texte. Sprache über ?lang=en, Standard ist Deutsch.
+  const params = new URLSearchParams(location.search);
+  const sprache = params.get('lang') === 'en' ? 'en' : 'de';
+  const botschaften = {
+    de: [
+      { titel: 'Quiz mit deinen Freunden', text: 'Spiele Quiz-Runden, Montagsmaler und mehr. Kostenlos und ohne Installation.' },
+      { titel: 'Eigene Fragen erstellen', text: 'Erstelle Fragen für deine Kategorien, auch mit KI-Unterstützung.' },
+      { titel: 'Jetzt mitspielen', text: 'Kostenlos anmelden und direkt im Browser loslegen.' }
+    ],
+    en: [
+      { titel: 'Quiz with your friends', text: 'Play quiz rounds, Pictionary-style drawing and more. Free, no install needed.' },
+      { titel: 'Create your own questions', text: 'Make questions for your categories, with optional AI help.' },
+      { titel: 'Join in now', text: 'Sign up for free and start playing in your browser.' }
+    ]
+  };
+
+  const liste = botschaften[sprache];
+  const banner = document.getElementById('banner');
+  const titel = document.getElementById('titel');
+  const beschreibung = document.getElementById('beschreibung');
+  let i = 0;
+
+  function zeige(n) {
+    banner.classList.remove('an');
+    setTimeout(() => {
+      titel.textContent = liste[n].titel;
+      beschreibung.textContent = liste[n].text;
+      banner.classList.add('an');
+    }, 650);
+  }
+
+  zeige(i);
+  // Alle 8 Sekunden die nächste Botschaft
+  setInterval(() => { i = (i + 1) % liste.length; zeige(i); }, 8000);
+</script>
+</body>
+</html>
+<!-- Version 1.0 -->
