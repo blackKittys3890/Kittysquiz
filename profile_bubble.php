@@ -1,5 +1,5 @@
 <?php
-// Version 1.8
+// Version 1.9
 // Profilbild unten links (Kreis). Führt zu „Mein Profil“. Nur für angemeldete Nutzer.
 if (empty($_SESSION['discord_user'])) return;
 // Auf dem Spielfeld kein Profil-Kreis
@@ -12,7 +12,7 @@ $kos = kosmetik_aktiv((string)$u['id']);
 $rahmenKlasse = $kos['rahmen'] ? ' design-' . $kos['rahmen'] : '';
 ?>
 <style>
-    .profile-bubble.in-drawer { position: relative; left: auto; bottom: auto; width: 44px; height: 44px; margin: 4px auto 14px; }
+    .profile-bubble.in-drawer { display: block; position: relative; left: auto; bottom: auto; width: 44px; height: 44px; margin: 4px auto 14px; }
     .profile-bubble.design-gold { box-shadow: 0 0 0 3px #f5c542, 0 0 14px 4px rgba(245,197,66,.7); }
     .profile-bubble.design-eis { box-shadow: 0 0 0 3px #bfeaff, 0 0 14px 4px rgba(120,200,255,.8); }
     .profile-bubble.design-wald { box-shadow: 0 0 0 3px #1f6b3f, 0 0 12px 4px rgba(60,170,100,.7); }
