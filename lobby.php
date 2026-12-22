@@ -3,7 +3,7 @@ require_once __DIR__ . '/tz_lib.php';
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 
-// Version 3.88
+// Version 3.89
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
@@ -272,6 +272,7 @@ if ($prefs && !$prefs['gefragt']): ?>
     </header>
     <div class="kr-drawer-back" id="krDrawerBack" hidden></div>
     <aside class="kr-drawer" id="krDrawer" aria-label="Menü">
+        <?php $bubbleInDrawer = true; require_once __DIR__ . '/profile_bubble.php'; ?>
         <div class="drawer-head"><strong><?= APP_NAME ?></strong><button type="button" class="kr-collapse" id="krCollapse" aria-label="<?= kr_lang() === 'en' ? 'Collapse menu' : 'Menü einklappen' ?>" title="<?= kr_lang() === 'en' ? 'Collapse menu' : 'Menü einklappen' ?>">⇤</button><button type="button" class="drawer-close" id="krDrawerClose" aria-label="<?= kr_lang() === 'en' ? 'Close' : 'Schließen' ?>">×</button></div>
         <div class="drawer-group drawer-nav">
             <?php foreach ([
@@ -534,7 +535,7 @@ if ($prefs && !$prefs['gefragt']): ?>
 </script>
 <script src="/js/cookie-hinweis.js?v=2"></script>
 <script src="/js/bigtext.js"></script>
-<?php require_once __DIR__ . '/profile_bubble.php'; ?>
+<?php if (empty($bubbleInDrawer)) { require_once __DIR__ . '/profile_bubble.php'; } ?>
 <script>
 // Kurzer Ton beim Drüberfahren (und Antippen) eines Icons. Schaltbar über die Sound-Einstellung (kr_sound).
 (function () {
