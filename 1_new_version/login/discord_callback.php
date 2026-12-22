@@ -9,7 +9,7 @@ if (empty($_GET['state']) || empty($_SESSION['oauth_state']) || $_GET['state'] !
 }
 
 $daten = [
-    'code' => $_GET['code'],
+    'code' => $_GET['code'] ?? '',
     'client_id' => DISCORD_CLIENT_ID,
     'client_secret' => DISCORD_CLIENT_SECRET,
     'redirect_uri' => DISCORD_REDIRECT_URI_NEU,
@@ -37,7 +37,7 @@ $user_json = curl_exec($ch2);
 curl_close($ch2);
 
 $user = json_decode($user_json, true);
-
+session_regenerate_id(true);
 $_SESSION['user'] = $user;
 header('Location: ../index.php');
 exit;
