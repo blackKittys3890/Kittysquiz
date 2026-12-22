@@ -1,5 +1,5 @@
 <?php
-// Version 1.49
+// Version 1.50
 // Profil: Konto-Übersicht, E-Mail ändern (mit Bestätigung), Passwort ändern (nur lokal), Konto löschen.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
@@ -212,6 +212,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $fehler = creator_code_einloesen($key, (string)($_POST['code'] ?? ''));
         if ($fehler === null) { $msg = t('creator.code_ok'); }
         else { $err = t('creator.' . $fehler); }
+    }
+
+    elseif ($action === 'creator_links') {
+        $eigenerCreator = creator_by_user($key);
+        if ($eigenerCreator && creator_links_speichern((int)$eigenerCreator['id'], $_POST) === null) {
+            $msg = kr_lang() === 'en' ? 'Links saved.' : 'Links gespeichert.';
+        } else {
+            $err = kr_lang() === 'en'
+                ? 'Invalid link: use https and the domain of the platform.'
+                : 'Ungültiger Link: nur https und die Domain der Plattform.';
+        }
     }
 
     elseif ($action === 'set_sichtbar') {
@@ -626,6 +637,18 @@ $email = auth_email_for($key);
             </form>
             <?php if ($eigenerCreator = creator_by_user($key)): ?>
                 <p style="margin-top:10px;"><a class="btn btn-small" href="/profile/creator.php"><?= htmlspecialchars(t('creator.gestalten')) ?></a></p>
+                <h3 style="margin-top:18px;"><?= kr_lang() === 'en' ? 'Your links' : 'Deine Links' ?></h3>
+                <p class="muted"><?= kr_lang() === 'en' ? 'Only https links to the platform. Leave a field empty to remove it.' : 'Nur https-Links zur Plattform. Ein leeres Feld entfernt den Link.' ?></p>
+                <?php $creatorLinks = creator_links_laden((int)$eigenerCreator['id']); ?>
+                <form method="post" class="invite-form">
+                    <input type="hidden" name="action" value="creator_links">
+                    <?php foreach (array_keys(KR_CREATOR_PLATTFORMEN) as $pl): ?>
+                        <label><?= htmlspecialchars(ucfirst($pl)) ?>
+                            <input type="url" name="links[<?= htmlspecialchars($pl) ?>]" maxlength="255" placeholder="https://" value="<?= htmlspecialchars($creatorLinks[$pl] ?? '') ?>">
+                        </label>
+                    <?php endforeach; ?>
+                    <button type="submit" class="btn btn-block"><?= kr_lang() === 'en' ? 'Save links' : 'Links speichern' ?></button>
+                </form>
             <?php endif; ?>
         </section>
 
