@@ -34,11 +34,11 @@ if ($lang === 'de') {
     <link rel="stylesheet" href="/css/lobby.css?v=1.1">
     <link rel="stylesheet" href="css/style.css">
 </head>
-<header>
-    <a class="btn btn-ghost btn-small" href="/lobby.php"><?= htmlspecialchars(t('prof.zur_lobby')) ?></a>
-</header>
 
 <body>
+    <header>
+        <a class="btn btn-ghost btn-small" href="/lobby.php"><?= htmlspecialchars(t('prof.zur_lobby')) ?></a>
+    </header>
     <h1><?= htmlspecialchars($title) ?></h1>
     <p><?= htmlspecialchars($description) ?></p>
     <?php foreach ($creators as $creator): ?>
