@@ -1,0 +1,47 @@
+/* Version 1.1 – Creator-Karten: hell, Plattformen als grüne Kreise */
+
+.karte {
+    background: #d9d9d9;
+    color: #1a1a1a;
+    border: 3px solid #1f1f1f;
+    border-radius: 16px;
+    padding: 24px 20px;
+    margin: 16px auto;
+    max-width: 260px;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+.karte.hervorgehoben {
+    border-color: var(--mint);
+}
+
+.karte h2 {
+    margin: 0 0 16px;
+    font-size: 18px;
+    font-weight: 500;
+    color: #1a1a1a;
+}
+
+.karte a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin: 4px;
+    border-radius: 50%;
+    background: #0b3d2c;
+}
+
+.karte a:hover {
+    background: #145a40;
+}
+
+.karte a img {
+    width: 20px;
+    height: 20px;
+    filter: brightness(0) invert(1);
+}
+
+/* Version 1.1 (Ende) */
