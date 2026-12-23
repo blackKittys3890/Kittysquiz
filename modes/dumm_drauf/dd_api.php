@@ -107,10 +107,9 @@ $players = array_map(fn($p) => [
 ], q('SELECT discord_id, username, avatar
       FROM kr_room_players
       WHERE room_id = ?
-        AND discord_id <> ?
         AND last_seen > NOW() - INTERVAL 10 SECOND
       ORDER BY joined_at, discord_id',
-     [$rid, $room['host_id']])->fetchAll());
+     [$rid])->fetchAll());
 
 echo json_encode([
     'isHost'     => $isHost,

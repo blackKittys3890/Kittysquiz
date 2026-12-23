@@ -144,10 +144,12 @@ if ($aktion === 'zug_beenden') {
 if ($aktion !== 'state') cn_fail(400, 'aktion');
 
 // Zustand für die Seite
-$spieler = cn_q('SELECT p.discord_id, p.team, p.meister, COALESCE(rp.username, p.discord_id) AS name
-    FROM kr_cn_spieler p
-    LEFT JOIN kr_room_players rp ON rp.room_id = p.room_id AND p.discord_id COLLATE utf8mb4_unicode_ci = rp.discord_id
-    WHERE p.room_id = ? ORDER BY name', [$roomId])->fetchAll();
+// Alle, die gerade in der Lobby sind (aktiv in den letzten 10 Sekunden); Team kommt aus kr_cn_spieler, falls schon gewählt
+$spieler = cn_q("SELECT rp.discord_id, COALESCE(p.team, '') AS team, COALESCE(p.meister, 0) AS meister, COALESCE(rp.username, rp.discord_id) AS name
+    FROM kr_room_players rp
+    LEFT JOIN kr_cn_spieler p ON p.room_id = rp.room_id AND p.discord_id COLLATE utf8mb4_unicode_ci = rp.discord_id COLLATE utf8mb4_unicode_ci
+    WHERE rp.room_id = ? AND (rp.discord_id LIKE 'bot\\_%' OR rp.last_seen > NOW() - INTERVAL 10 SECOND)
+    ORDER BY name", [$roomId])->fetchAll();
 
 $karten = [];
 foreach (cn_q('SELECT pos, wort, farbe, aufgedeckt FROM kr_cn_karten WHERE room_id = ? ORDER BY pos', [$roomId])->fetchAll() as $k) {
