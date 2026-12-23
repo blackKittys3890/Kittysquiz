@@ -66,11 +66,32 @@ function startRound(int $rid, int $round, string $mode): void {
     hs_apply_pending($rid);
     $g = ['mode' => $mode, 'round_no' => $round];
     $qid = pickQuestion($rid, $g);
+    $hinweis = null;
+    if (!$qid && $mode === 'class') {
+        // Für diesen Platz gibt es keine Frage: die nächsten Plätze durchgehen und dem Host Bescheid sagen
+        $start = $round;
+        for ($r = $round + 1; $r <= EI_MAX_CLASS * EI_ROUNDS_CLASS && !$qid; $r++) {
+            $g['round_no'] = $r;
+            $qid = pickQuestion($rid, $g);
+            if ($qid) $round = $r;
+        }
+        if ($qid) {
+            $von = classInfo($start);
+            $bis = classInfo($round);
+            $hinweis = 'Keine Frage für Kl. ' . $von['class'] . ' · ' . $von['fach'] . ' (' . $von['punkte'] . ') – übersprungen, weiter mit Kl. '
+                . $bis['class'] . ' · ' . $bis['fach'] . ' (' . $bis['punkte'] . ').';
+        }
+    }
     if (!$qid) fail(400, 'noquestion');
+    static $hinweisSpalte = false;
+    if (!$hinweisSpalte) {
+        q('ALTER TABLE kr_ei_game ADD COLUMN IF NOT EXISTS hinweis VARCHAR(200) NULL');
+        $hinweisSpalte = true;
+    }
     q('DELETE FROM kr_ei_strokes WHERE room_id = ?', [$rid]);
     q('INSERT INTO kr_ei_used (room_id, question_id) VALUES (?, ?)', [$rid, $qid]);
-    q('UPDATE kr_ei_game SET phase = \'ask\', cam_reveal = 1, mode = ?, round_no = ?, question_id = ?, deadline = NOW() + INTERVAL ' . ($mode === 'rapid' ? 10 : EI_TIME) . ' SECOND WHERE room_id = ?',
-      [$mode, $round, $qid, $rid]);
+    q('UPDATE kr_ei_game SET phase = \'ask\', cam_reveal = 1, mode = ?, round_no = ?, question_id = ?, hinweis = ?, deadline = NOW() + INTERVAL ' . ($mode === 'rapid' ? 10 : EI_TIME) . ' SECOND WHERE room_id = ?',
+      [$mode, $round, $qid, $hinweis, $rid]);
 }
 
 // Heartbeat: eigenen Eintrag als aktiv markieren (Eingestuhlt-Seite ruft diese API regelmäßig ab)
@@ -375,6 +396,7 @@ echo json_encode([
     'class'       => $info['class'] ?? null,
     'fach'        => $info['fach'] ?? null,
     'punkte'      => $info['punkte'] ?? null,
+    'hinweis'     => $isHost ? ($g['hinweis'] ?? null) : null,
     'rapidTotal'  => EI_RAPID_Q,
     'secondsLeft' => $secondsLeft,
     'question'    => $question,

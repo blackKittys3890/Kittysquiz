@@ -439,6 +439,8 @@ function draw() {
     } else {
         $('info').textContent = '';
     }
+    // Host: Hinweis, wenn Plätze mangels Fragen übersprungen wurden
+    if (S.hinweis) $('info').textContent += (($('info').textContent ? ' · ' : '') + S.hinweis);
 
     $('timer').textContent = S.phase === 'ask' && S.secondsLeft !== null ? S.secondsLeft + ' s' : '';
 
