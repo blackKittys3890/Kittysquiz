@@ -550,6 +550,8 @@ const PLAYER_COLORS = ['#3b6fe0', '#e03b3b', '#f08a24', '#8b4fd6', '#f2c230', '#
 
 // ---------- Namensschild malen (Lobby) ----------
 let schildCv = null, schildCtx = null, schildDown = false, schildLast = null, schildTarget = null, schildKey = null;
+// Pro Spieler merken, ob gerade gemalt wird (true) oder das gespeicherte Schild nur angezeigt wird (false)
+const schildEdit = {};
 let schildUndo = [];
 
 // Vor jedem Strich den Stand merken, damit man zurückgehen kann
@@ -612,9 +614,14 @@ function drawSchild() {
     const mine = target === myId;
     const other = S.players.find(p => p.id === target);
     const gespeichert = mine ? (isHost ? S.hostSchild : (S.me && S.me.schild)) : (other && other.schild);
+    // Gespeichert: nur Text und "Neu malen", das Malfeld ist ausgeblendet
+    const malen = schildEdit[target] !== undefined ? schildEdit[target] : !gespeichert;
     const info = $('schildInfo');
-    info.textContent = (mine ? 'Dein Namensschild' : 'Namensschild von ' + (other ? other.name : '?')) +
-        (gespeichert ? ' (gespeichert, neu malen zum Ändern)' : ' (noch nicht gemalt)');
+    const name = mine ? 'Dein Namensschild' : 'Namensschild von ' + (other ? other.name : '?');
+    info.textContent = malen
+        ? name + (gespeichert ? ' (wird geändert)' : ' (noch nicht gemalt)')
+        : name + ' (gespeichert)';
+    $('schildPad').style.display = malen ? '' : 'none';
 
     const btns = $('schildBtns');
     btns.innerHTML = '';
@@ -624,10 +631,16 @@ function drawSchild() {
             btns.append(btn(p.name + (p.schild ? ' ✓' : ''), p.schild ? '' : 'gold', () => { schildTarget = p.id; drawSchild(); }));
         }
     }
-    btns.append(btn('↶ Zurück', '', () => schildBack()));
-    btns.append(btn('Speichern', 'green', () => {
-        api('schild', { data: schildCv.toDataURL('image/png'), for: String(target) });
-    }));
+    if (malen) {
+        btns.append(btn('↶ Zurück', '', () => schildBack()));
+        btns.append(btn('Speichern', 'green', () => {
+            schildEdit[target] = false;
+            api('schild', { data: schildCv.toDataURL('image/png'), for: String(target) });
+            drawSchild();
+        }));
+    } else {
+        btns.append(btn('Neu malen', '', () => { schildEdit[target] = true; drawSchild(); }));
+    }
 }
 
 // ---------- Lehrkraft-Kachel: Kamera oder Antwort ----------
