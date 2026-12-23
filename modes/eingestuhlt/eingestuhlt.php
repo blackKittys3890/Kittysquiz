@@ -304,6 +304,11 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
         <div class="signWrap"><h1 class="sign">Eingeschult!</h1></div>
     </div>
 
+    <div id="camZoom" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.85); z-index:999; align-items:center; justify-content:center; flex-direction:column; padding:16px; box-sizing:border-box;">
+        <div id="camZoomName" style="color:#fff; font-size:20px; margin-bottom:10px"></div>
+        <div id="camZoomBox" style="background:#000; border-radius:12px; overflow:hidden; width:min(90vw, 142vh); aspect-ratio:16 / 9"></div>
+        <button id="camZoomClose" class="btn" type="button" style="margin-top:12px">Schließen</button>
+    </div>
     <div id="controls" class="chalk"></div>
     <div id="schildBox" class="chalk" style="display:none;margin-top:12px">
         <div id="schildInfo" class="sm"></div>
@@ -715,6 +720,40 @@ function camContent() {
     return el('div', 'sm', 'Keine Kamera');
 }
 
+// ---------- Host: Kamera eines Spielers groß ansehen ----------
+let zoomTrack = null, zoomEl = null;
+function closeZoom() {
+    if (zoomTrack && zoomEl) { try { zoomTrack.detach(zoomEl); } catch (e) {} }
+    zoomTrack = null;
+    zoomEl = null;
+    $('camZoomBox').innerHTML = '';
+    $('camZoom').style.display = 'none';
+}
+function openZoom(id, name) {
+    const track = mediaFor(id).track;
+    if (!track) return;
+    closeZoom();
+    const v = track.attach();
+    v.playsInline = true;
+    v.muted = true;
+    v.autoplay = true;
+    v.style.cssText = 'width:100%; height:100%; object-fit:contain; display:block';
+    v.addEventListener('loadedmetadata', () => {
+        const hoch = v.videoHeight > v.videoWidth;
+        const box = $('camZoomBox');
+        box.style.aspectRatio = hoch ? '9 / 16' : '16 / 9';
+        box.style.width = hoch ? 'min(45vh, 90vw)' : 'min(90vw, 142vh)';
+    });
+    $('camZoomBox').append(v);
+    $('camZoomName').textContent = name;
+    $('camZoom').style.display = 'flex';
+    zoomTrack = track;
+    zoomEl = v;
+}
+$('camZoomClose').addEventListener('click', closeZoom);
+$('camZoom').addEventListener('click', (e) => { if (e.target === $('camZoom')) closeZoom(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeZoom(); });
+
 // Strg+Z (Cmd+Z am Mac) macht den letzten Strich am Namensschild rückgängig
 document.addEventListener('keydown', (e) => {
     if (!((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z')) return;
@@ -747,6 +786,11 @@ function drawPlayers() {
             const cam = el('div', 'pcam16');
             cam.append(vid);
             camEl = cam;
+            // Host: Klick auf eine Kamera zeigt sie groß an
+            if (isHost) {
+                cam.style.cursor = 'zoom-in';
+                cam.addEventListener('click', () => openZoom(p.id, p.name));
+            }
             if (ans) {
                 const sw = !!cardSwap[p.id];
                 const main = el('div', 'swapMain');
