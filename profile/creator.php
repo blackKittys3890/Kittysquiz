@@ -1,5 +1,5 @@
 <?php
-// Version 1.3
+// Version 1.2
 // Creator gestaltet das eigene Badge: Vorlage (Symbol, Farbe, Text) oder eigenes Bild.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
@@ -21,32 +21,14 @@ if (!$c || (int)$c['aktiv'] !== 1) {
 $msg = '';
 $err = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $aktion = $_POST['action'] ?? 'design';
-    if ($aktion === 'creator_links') {
-        if (creator_links_speichern((int)$c['id'], $_POST) === null) {
-            $msg = kr_lang() === 'en' ? 'Links saved.' : 'Links gespeichert.';
-        } else {
-            $err = kr_lang() === 'en'
-                ? 'Invalid link: use https and the domain of the platform.'
-                : 'Ungültiger Link: nur https und die Domain der Plattform.';
-        }
-    } elseif ($aktion === 'creator_profil') {
-        if (creator_profil_speichern((int)$c['id'], $_POST) === null) {
-            $msg = kr_lang() === 'en' ? 'Profile saved.' : 'Profil gespeichert.';
-        } else {
-            $err = kr_lang() === 'en' ? 'Please choose a valid content language.' : 'Bitte wähle eine gültige Content-Sprache.';
-        }
+    $fehler = creator_design_speichern((int)$c['id'], $_POST, $_FILES['badge_bild'] ?? null);
+    if ($fehler === null) {
+        $msg = t('creator.gespeichert');
+        $c = creator_by_user($key);
     } else {
-        $fehler = creator_design_speichern((int)$c['id'], $_POST, $_FILES['badge_bild'] ?? null);
-        if ($fehler === null) {
-            $msg = t('creator.gespeichert');
-        } else {
-            $err = t('creator.' . $fehler);
-        }
+        $err = t('creator.' . $fehler);
     }
-    $c = creator_by_user($key);
 }
-$creatorLinks = creator_links_laden((int)$c['id']);
 $farbe = preg_match('/^#[0-9a-fA-F]{6}$/', (string)$c['badge_color']) ? $c['badge_color'] : '#f5a623';
 ?>
 <!DOCTYPE html>
@@ -106,41 +88,6 @@ $farbe = preg_match('/^#[0-9a-fA-F]{6}$/', (string)$c['badge_color']) ? $c['badg
             </label>
 
             <button type="submit" class="btn btn-block"><?= htmlspecialchars(t('creator.speichern')) ?></button>
-        </form>
-    </section>
-
-    <section class="card">
-        <h2><?= kr_lang() === 'en' ? 'Your links' : 'Deine Links' ?></h2>
-        <p class="muted"><?= kr_lang() === 'en' ? 'Only https links to the platform. Leave a field empty to remove it.' : 'Nur https-Links zur Plattform. Ein leeres Feld entfernt den Link.' ?></p>
-        <form method="post" class="invite-form">
-            <input type="hidden" name="action" value="creator_links">
-            <?php foreach (array_keys(KR_CREATOR_PLATTFORMEN) as $pl): ?>
-                <label><?= htmlspecialchars(ucfirst($pl)) ?>
-                    <input type="url" name="links[<?= htmlspecialchars($pl) ?>]" maxlength="255" placeholder="https://" value="<?= htmlspecialchars($creatorLinks[$pl] ?? '') ?>">
-                </label>
-            <?php endforeach; ?>
-            <button type="submit" class="btn btn-block"><?= kr_lang() === 'en' ? 'Save links' : 'Links speichern' ?></button>
-        </form>
-    </section>
-
-    <section class="card">
-        <h2><?= kr_lang() === 'en' ? 'Your profile on the social page' : 'Dein Profil auf der Social-Seite' ?></h2>
-        <form method="post" class="invite-form">
-            <input type="hidden" name="action" value="creator_profil">
-            <label><?= kr_lang() === 'en' ? 'Description (German)' : 'Beschreibung (Deutsch)' ?>
-                <textarea name="beschreibung_de" maxlength="300" rows="3"><?= htmlspecialchars($c['beschreibung_de'] ?? '') ?></textarea>
-            </label>
-            <label><?= kr_lang() === 'en' ? 'Description (English)' : 'Beschreibung (Englisch)' ?>
-                <textarea name="beschreibung_en" maxlength="300" rows="3"><?= htmlspecialchars($c['beschreibung_en'] ?? '') ?></textarea>
-            </label>
-            <label><?= kr_lang() === 'en' ? 'Content language' : 'Content-Sprache' ?>
-                <select name="content_sprache">
-                    <?php foreach (KR_CREATOR_CONTENT_SPRACHEN as $schl => $name): ?>
-                        <option value="<?= htmlspecialchars($schl) ?>" <?= (($c['content_sprache'] ?? 'de') === $schl) ? 'selected' : '' ?>><?= htmlspecialchars($name) ?></option>
-                    <?php endforeach; ?>
-                </select>
-            </label>
-            <button type="submit" class="btn btn-block"><?= kr_lang() === 'en' ? 'Save profile' : 'Profil speichern' ?></button>
         </form>
     </section>
 </div>
