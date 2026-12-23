@@ -1,0 +1,28 @@
+/* Version 1.0 – Styles für social.php */
+
+.karte {
+    background: var(--card);
+    border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: 16px;
+    padding: 16px 20px;
+    margin: 12px auto;
+    max-width: 480px;
+    box-shadow: var(--shadow);
+}
+
+.karte.hervorgehoben {
+    border: 2px solid var(--mint);
+    background: var(--card-strong);
+}
+
+.karte h2 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    color: var(--text);
+}
+
+.karte.hervorgehoben h2 {
+    color: var(--mint);
+}
+
+/* Version 1.0 (Ende) */
