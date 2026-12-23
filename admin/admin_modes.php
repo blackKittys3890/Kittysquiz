@@ -33,6 +33,8 @@ $modes = [
     'speed_kopie' => 'Speed-Kopie',
     'codenames' => 'Codenames',
     'schnellmodus' => 'Schnellmodus (Punkte-Board)',
+    'aktivitaet' => 'Activity-Raum',
+    'higher_lower' => 'Höher oder Tiefer',
 ];
 
 $msg = '';
