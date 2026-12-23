@@ -1,5 +1,5 @@
 <?php
-// Version 1.50
+// Version 1.51
 // Profil: Konto-Übersicht, E-Mail ändern (mit Bestätigung), Passwort ändern (nur lokal), Konto löschen.
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
@@ -212,6 +212,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $fehler = creator_code_einloesen($key, (string)($_POST['code'] ?? ''));
         if ($fehler === null) { $msg = t('creator.code_ok'); }
         else { $err = t('creator.' . $fehler); }
+    }
+
+    elseif ($action === 'creator_profil') {
+        $eigenerCreator = creator_by_user($key);
+        $fehler = $eigenerCreator ? creator_profil_speichern((int)$eigenerCreator['id'], $_POST) : 'profil_ungueltig';
+        if ($fehler === null) {
+            $msg = kr_lang() === 'en' ? 'Profile saved.' : 'Profil gespeichert.';
+        } else {
+            $err = kr_lang() === 'en' ? 'Please choose a valid content language.' : 'Bitte wähle eine gültige Content-Sprache.';
+        }
     }
 
     elseif ($action === 'creator_links') {
@@ -648,6 +658,24 @@ $email = auth_email_for($key);
                         </label>
                     <?php endforeach; ?>
                     <button type="submit" class="btn btn-block"><?= kr_lang() === 'en' ? 'Save links' : 'Links speichern' ?></button>
+                </form>
+                <h3 style="margin-top:18px;"><?= kr_lang() === 'en' ? 'Your profile on the social page' : 'Dein Profil auf der Social-Seite' ?></h3>
+                <form method="post" class="invite-form">
+                    <input type="hidden" name="action" value="creator_profil">
+                    <label><?= kr_lang() === 'en' ? 'Description (German)' : 'Beschreibung (Deutsch)' ?>
+                        <textarea name="beschreibung_de" maxlength="300" rows="3"><?= htmlspecialchars($eigenerCreator['beschreibung_de'] ?? '') ?></textarea>
+                    </label>
+                    <label><?= kr_lang() === 'en' ? 'Description (English)' : 'Beschreibung (Englisch)' ?>
+                        <textarea name="beschreibung_en" maxlength="300" rows="3"><?= htmlspecialchars($eigenerCreator['beschreibung_en'] ?? '') ?></textarea>
+                    </label>
+                    <label><?= kr_lang() === 'en' ? 'Content language' : 'Content-Sprache' ?>
+                        <select name="content_sprache">
+                            <?php foreach (KR_CREATOR_CONTENT_SPRACHEN as $schl => $name): ?>
+                                <option value="<?= htmlspecialchars($schl) ?>" <?= (($eigenerCreator['content_sprache'] ?? 'de') === $schl) ? 'selected' : '' ?>><?= htmlspecialchars($name) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </label>
+                    <button type="submit" class="btn btn-block"><?= kr_lang() === 'en' ? 'Save profile' : 'Profil speichern' ?></button>
                 </form>
             <?php endif; ?>
         </section>
