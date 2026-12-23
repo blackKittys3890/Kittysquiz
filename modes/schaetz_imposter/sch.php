@@ -112,6 +112,13 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
                 <button class="btn" id="abstimmBtn" type="button"><?= t('sch.abstimmung_oeffnen') ?></button>
                 <button class="btn" id="auszaehlBtn" type="button"><?= t('sch.auszaehlen') ?></button>
             </div>
+            <div style="margin-top:10px">
+                <label for="varianteSel" style="font-weight:700"><?= t('sch.variante') ?></label>
+                <select id="varianteSel" class="input" style="margin-top:4px; width:100%">
+                    <option value="1"><?= t('sch.variante_1') ?></option>
+                    <option value="2"><?= t('sch.variante_2') ?></option>
+                </select>
+            </div>
             <div class="status" id="hostStatus"></div>
         </div>
     </div>
@@ -181,13 +188,15 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
                 $('startBtn').disabled = !(S.phase === 'aus' || S.phase === 'ende');
                 $('startBtn').textContent = S.phase === 'ende' ? TX.neue_runde : TX.start;
                 $('abstimmBtn').disabled = S.phase !== 'schaetzen';
+                $('varianteSel').value = String(S.variante || 1);
+                $('varianteSel').disabled = !(S.phase === 'aus' || S.phase === 'ende');
                 $('auszaehlBtn').disabled = S.phase !== 'abstimmung';
             }
         }
 
         function renderSchaetzen() {
             let hinweis = '';
-            if (S.ich_imposter) hinweis = TX.imp_hinweis;
+            if (S.ich_imposter) hinweis = S.frage && S.frage.andere ? TX.imp_hinweis_andere : TX.imp_hinweis;
             else if (S.loesung !== null) hinweis = TX.crew_hinweis.replace('{zahl}', zahlText(S.loesung)).replace('{einheit}', S.frage.einheit).trim();
             else if (S.bereich) hinweis = TX.crew_bereich.replace('{von}', zahlText(S.bereich.von)).replace('{bis}', zahlText(S.bereich.bis)).replace('{einheit}', S.frage.einheit).trim();
             $('rollenHinweis').textContent = hinweis;
@@ -227,7 +236,9 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
 
         function renderEnde() {
             const loes = S.frage ? TX.loesung.replace('{zahl}', zahlText(S.loesung)).replace('{einheit}', S.frage.einheit).trim() : '';
-            let text = loes + '\n' + TX.imposter_war.replace('{namen}', S.aufloesung.join(', ')) + '\n';
+            let text = loes + '\n';
+            if (S.frage2) text += TX.andere_loesung.replace('{text}', S.frage2.text).replace('{zahl}', zahlText(S.frage2.loesung)).replace('{einheit}', S.frage2.einheit).trim() + '\n';
+            text += TX.imposter_war.replace('{namen}', S.aufloesung.join(', ')) + '\n';
             text += S.gewinner === 'crew' ? TX.crew_gewinnt : TX.imposter_gewinnt;
             if (S.gefangen) text += '\n' + TX.gefangen.replace('{name}', S.gefangen);
             $('endeText').textContent = text;
@@ -247,6 +258,11 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
         });
         $('abstimmBtn').addEventListener('click', async () => {
             const r = await call('abstimmung');
+            $('hostStatus').textContent = r.ok ? '' : fehlerText(r);
+            refresh();
+        });
+        $('varianteSel').addEventListener('change', async () => {
+            const r = await call('variante', { variante: $('varianteSel').value });
             $('hostStatus').textContent = r.ok ? '' : fehlerText(r);
             refresh();
         });

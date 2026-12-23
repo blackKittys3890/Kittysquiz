@@ -1,5 +1,5 @@
 <?php
-// Version 1.4
+// Version 1.5
 // Schätz-Imposter: Tabellen, Fragenpool und Spiellogik.
 
 function sch_q(string $sql, array $p = []): PDOStatement {
@@ -35,6 +35,9 @@ function sch_schema(): void {
         ziel VARCHAR(190) NOT NULL,
         UNIQUE KEY uq_sch_stimme (room_id, runde, waehler)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    // Spielvariante: 2 = der Imposter bekommt eine andere Frage als die Crew
+    db()->exec("ALTER TABLE kr_sch_game ADD COLUMN IF NOT EXISTS variante TINYINT NOT NULL DEFAULT 1");
+    db()->exec("ALTER TABLE kr_sch_game ADD COLUMN IF NOT EXISTS frage2_idx INT NOT NULL DEFAULT -1");
     $fertig = true;
 }
 
@@ -124,14 +127,18 @@ function sch_spieler(int $roomId): array {
 
 // Bots spielen mit: sie schätzen und stimmen zufällig, mit einer Wahrscheinlichkeit pro Aufruf
 function sch_bots_tick(int $roomId): void {
-    $g = sch_q('SELECT phase, runde, frage_idx FROM kr_sch_game WHERE room_id = ?', [$roomId])->fetch();
+    $g = sch_q('SELECT phase, runde, frage_idx, frage2_idx, variante FROM kr_sch_game WHERE room_id = ?', [$roomId])->fetch();
     if (!$g) return;
     if ($g['phase'] === 'schaetzen') {
         $loesung = (float)sch_fragen()[(int)$g['frage_idx']][1];
+        $loesungImp = (int)$g['variante'] === 2 && (int)$g['frage2_idx'] >= 0
+            ? (float)sch_fragen()[(int)$g['frage2_idx']][1] : $loesung;
         foreach (sch_q("SELECT discord_id, imposter FROM kr_sch_rollen WHERE room_id = ? AND zahl IS NULL AND discord_id LIKE 'bot\\_%'", [$roomId])->fetchAll() as $b) {
             if (random_int(1, 3) !== 1) continue;
-            $faktor = (int)$b['imposter'] === 1 ? 0.4 + random_int(0, 120) / 100 : 0.9 + random_int(0, 20) / 100;
-            sch_q('UPDATE kr_sch_rollen SET zahl = ? WHERE room_id = ? AND discord_id = ?', [round($loesung * $faktor, 2), $roomId, $b['discord_id']]);
+            $ist = (int)$b['imposter'] === 1;
+            $faktor = $ist ? 0.4 + random_int(0, 120) / 100 : 0.9 + random_int(0, 20) / 100;
+            $basis = $ist ? $loesungImp : $loesung;
+            sch_q('UPDATE kr_sch_rollen SET zahl = ? WHERE room_id = ? AND discord_id = ?', [round($basis * $faktor, 2), $roomId, $b['discord_id']]);
         }
         if ((int)sch_q('SELECT COUNT(*) FROM kr_sch_rollen WHERE room_id = ? AND zahl IS NULL', [$roomId])->fetchColumn() === 0) {
             sch_q("UPDATE kr_sch_game SET phase = 'abstimmung' WHERE room_id = ? AND phase = 'schaetzen'", [$roomId]);
@@ -162,13 +169,19 @@ function sch_neue_runde(int $roomId): bool {
     $imposter = array_slice($ids, 0, sch_anzahl(count($ids)));
     $n = count(sch_fragen());
     $frage = random_int(0, $n - 1);
+    // Variante 2: der Imposter bekommt eine andere Frage
+    $g = sch_q('SELECT variante FROM kr_sch_game WHERE room_id = ?', [$roomId])->fetch();
+    $frage2 = -1;
+    if ($g && (int)$g['variante'] === 2) {
+        do { $frage2 = random_int(0, $n - 1); } while ($frage2 === $frage);
+    }
     sch_q('DELETE FROM kr_sch_rollen WHERE room_id = ?', [$roomId]);
     foreach ($ids as $id) {
         sch_q('INSERT INTO kr_sch_rollen (room_id, discord_id, imposter, zahl) VALUES (?, ?, ?, NULL)',
             [$roomId, $id, in_array($id, $imposter, true) ? 1 : 0]);
     }
-    sch_q("UPDATE kr_sch_game SET phase = 'schaetzen', runde = runde + 1, frage_idx = ?, gefangen = NULL, gewinner = NULL WHERE room_id = ?",
-        [$frage, $roomId]);
+    sch_q("UPDATE kr_sch_game SET phase = 'schaetzen', runde = runde + 1, frage_idx = ?, frage2_idx = ?, gefangen = NULL, gewinner = NULL WHERE room_id = ?",
+        [$frage, $frage2, $roomId]);
     return true;
 }
 
