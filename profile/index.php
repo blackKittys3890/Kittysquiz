@@ -420,7 +420,6 @@ $email = auth_email_for($key);
             <a href="#aussehen" data-tab-btn="aussehen" class="profil-tab"><?= htmlspecialchars(t('prof.tab_aussehen')) ?></a>
             <a href="#creator" data-tab-btn="creator" class="profil-tab"><?= htmlspecialchars(t('prof.tab_creator')) ?></a>
             <a href="#einstellungen" data-tab-btn="einstellungen" class="profil-tab"><?= htmlspecialchars(t('prof.tab_einstellungen')) ?></a>
-            <a href="#sicherheit" data-tab-btn="sicherheit" class="profil-tab"><?= htmlspecialchars(t('prof.tab_sicherheit')) ?></a>
         </nav>
     <div class="stack">
         <section class="card" data-tab="konto">
@@ -742,7 +741,7 @@ $email = auth_email_for($key);
             </form>
         </section>
 
-        <section class="card" data-tab="sicherheit">
+        <section class="card" data-tab="einstellungen">
             <h2><?= htmlspecialchars(t('prof.h_mail')) ?></h2>
             <p class="muted"><?= htmlspecialchars(t('prof.mail_text_hinweis')) ?></p>
             <form method="post" class="invite-form">
@@ -753,7 +752,7 @@ $email = auth_email_for($key);
         </section>
 
         <?php if ($isLocal): ?>
-        <section class="card" data-tab="sicherheit">
+        <section class="card" data-tab="einstellungen">
             <h2><?= htmlspecialchars(t('prof.h_pw')) ?></h2>
             <form method="post" class="invite-form">
                 <input type="hidden" name="action" value="change_password">
@@ -765,13 +764,13 @@ $email = auth_email_for($key);
         </section>
         <?php endif; ?>
 
-        <section class="card" data-tab="konto" style="margin-bottom:18px;">
+        <section class="card" data-tab="einstellungen" style="margin-bottom:18px;">
                     <h2>Meine Daten</h2>
                     <p class="muted">Du kannst eine Kopie deiner gespeicherten Daten anfordern. Wir schicken dir den Download-Link per E-Mail.</p>
                     <p><a class="btn btn-small" href="/profile/datenexport.php">Daten anfordern</a></p>
                 </section>
 
-        <section class="card" data-tab="sicherheit">
+        <section class="card" data-tab="einstellungen">
             <h2><?= htmlspecialchars(t('prof.h_loeschen')) ?></h2>
             <p class="muted"><?= htmlspecialchars(t('prof.loeschen_text')) ?></p>
             <form method="post" class="invite-form" onsubmit="return confirm(<?= htmlspecialchars(json_encode(t('prof.loeschen_frage')), ENT_QUOTES) ?>);">
@@ -791,6 +790,11 @@ $email = auth_email_for($key);
                 <label><input type="checkbox" name="vorlesen" <?= $prefsP['vorlesen'] ? 'checked' : '' ?>> <?= htmlspecialchars(t('prefs.vorlesen')) ?></label>
                 <button type="submit" class="btn btn-block"><?= htmlspecialchars(t('prefs.speichern')) ?></button>
             </form>
+            <h3 style="margin-top:18px;"><?= kr_lang() === 'en' ? 'Language' : 'Sprache' ?></h3>
+            <p>
+                <a class="btn btn-small" href="/profile/index.php?lang=de#einstellungen">Deutsch</a>
+                <a class="btn btn-small" href="/profile/index.php?lang=en#einstellungen">English</a>
+            </p>
         </section>
 
         <section class="card" data-tab="vorschau">
