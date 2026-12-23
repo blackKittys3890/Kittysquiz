@@ -1,18 +1,6 @@
 <?php
 // Version 1.1
 // Stadt Land Fluss: Schnittstelle für Status, Start, Antworten, Stopp, Abstimmung und Auswertung.
-// TEMPORÄR (Fehlersuche): mit ?debug=1 wird der echte PHP-Fehler als Text ausgegeben. Danach wieder entfernen.
-if (($_GET['debug'] ?? '') === '1') {
-    ini_set('display_errors', '1');
-    error_reporting(E_ALL);
-    set_exception_handler(function ($e) {
-        echo 'EXCEPTION: ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine();
-    });
-    register_shutdown_function(function () {
-        $e = error_get_last();
-        if ($e) echo "\nFATAL: " . $e['message'] . ' in ' . $e['file'] . ':' . $e['line'];
-    });
-}
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
