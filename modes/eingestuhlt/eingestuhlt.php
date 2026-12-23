@@ -1068,6 +1068,8 @@ function syncCamButtons() {
 
 function drawCams() {
     syncCamButtons();
+    // Kamera-Videos sitzen in den Spielerkarten und der Lehrkraft-Kachel, deshalb dort neu zeichnen
+    if (S) { drawHostTile(); drawPlayers(); }
     arena.innerHTML = '';
     return;
     const sig = JSON.stringify(roomPlayers.map(p => {
@@ -1089,7 +1091,8 @@ async function refreshRoomPlayers() {
         const res = await fetch('/api/players.php?code=' + encodeURIComponent(code), { cache: 'no-store' });
         if (res.ok) roomPlayers = await res.json();
     } catch (e) {}
-    drawCams();
+    // Nur die Knöpfe aktualisieren, die Karten nicht alle 2 Sekunden neu zeichnen
+    syncCamButtons();
     setTimeout(refreshRoomPlayers, 2000);
 }
 
