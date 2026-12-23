@@ -67,6 +67,7 @@ unset($_SESSION['bb_flash']);
 <!DOCTYPE html>
 <html lang="de">
 <head>
+    <link rel="icon" href="/icon.ico">
     <meta charset="UTF-8">
     <title>Abzeichen-Bilder – KittysQuiz</title>
     <link rel="stylesheet" href="/css/base.css?v=1.4">

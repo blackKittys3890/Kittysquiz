@@ -54,6 +54,7 @@ $csrf = $_SESSION['rollen_uebernahme_csrf'];
 <!DOCTYPE html>
 <html lang="de">
 <head>
+    <link rel="icon" href="/icon.ico">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Discord-Rollen übernehmen</title>

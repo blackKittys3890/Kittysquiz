@@ -89,6 +89,7 @@ $liste = db()->query('SELECT id, name, aktiv, sort FROM kr_packs ORDER BY sort, 
 <!DOCTYPE html>
 <html lang="de">
 <head>
+    <link rel="icon" href="/icon.ico">
     <meta charset="UTF-8">
     <title>Packs verwalten – KittysQuiz</title>
     <link rel="stylesheet" href="/css/base.css?v=1.4">

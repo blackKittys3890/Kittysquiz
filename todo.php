@@ -46,6 +46,7 @@ if ($offen) $html .= '</ul>';
 <!DOCTYPE html>
 <html lang="de">
 <head>
+    <link rel="icon" href="/icon.ico">
     <meta charset="UTF-8">
     <meta name="robots" content="noindex, nofollow">
     <meta name="viewport" content="width=device-width, initial-scale=1">

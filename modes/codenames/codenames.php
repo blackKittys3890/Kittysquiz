@@ -7,6 +7,8 @@ require_once dirname(__DIR__, 2) . '/auth.php';
 require_once dirname(__DIR__, 2) . '/i18n.php';
 require_once dirname(__DIR__, 2) . '/prefs_lib.php';
 require_once dirname(__DIR__, 2) . '/seo_lib.php';
+require_once dirname(__DIR__) . '/host_settings_lib.php';
+require_once dirname(__DIR__) . '/mode_redirect.php';
 require_once __DIR__ . '/cn_lib.php';
 cn_schema(); // Tabellen werden beim Öffnen automatisch angelegt
 kr_lang();
@@ -33,10 +35,22 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
     ON DUPLICATE KEY UPDATE username = VALUES(username), avatar = VALUES(avatar), last_seen = NOW()')
     ->execute([$room['id'], $me, $user['name'] ?? ($user['username'] ?? ''), $user['avatar'] ?? null]);
 $codeEsc = htmlspecialchars($code, ENT_QUOTES);
+$isHost = (string)$room['host_id'] === $me;
+
+// Host-Schalter: Modus wechseln, Host-Menü (Spielmodus-Optionen)
+if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mode'])) {
+    $newMode = (string)$_POST['switch_mode'];
+    if (array_key_exists($newMode, hs_mode_urls()) && mode_selectable($newMode)) {
+        db()->prepare('UPDATE kr_rooms SET mode = ? WHERE id = ?')->execute([$newMode, $room['id']]);
+        header('Location: ' . hs_mode_url($newMode, $code));
+        exit;
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="de">
 <head>
+    <link rel="icon" href="/icon.ico">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Codenames – KittysQuiz</title>
@@ -67,8 +81,12 @@ $codeEsc = htmlspecialchars($code, ENT_QUOTES);
     <?= prefs_script_tag() ?>
 </head>
 <body>
+<?php require dirname(__DIR__) . '/lobby_button.php'; ?>
+<?php require dirname(__DIR__, 2) . '/modus_auswahl.php'; ?>
+<?php require dirname(__DIR__) . '/host_menu.php'; ?>
+<?= mode_redirect_script('codenames') ?>
 <div class="cn-wrap">
-    <p><a class="btn btn-ghost btn-small" href="/lobby.php">← Zur Lobby</a> · Raum <strong><?= $codeEsc ?></strong></p>
+    <p>Raum <strong><?= $codeEsc ?></strong></p>
     <h1>Codenames</h1>
     <p class="cn-muted">Kein Host: Jeder wählt sein Team. Pro Team gibt ein Meister Hinweise, die anderen raten. Wer den Attentäter aufdeckt, verliert.</p>
 

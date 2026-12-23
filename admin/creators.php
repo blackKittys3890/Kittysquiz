@@ -56,6 +56,7 @@ $liste = db()->query('SELECT c.*, (SELECT COUNT(*) FROM kr_creator_support s WHE
 <!DOCTYPE html>
 <html lang="de">
 <head>
+    <link rel="icon" href="/icon.ico">
     <meta charset="UTF-8">
     <title>Creator verwalten – KittysQuiz</title>
     <link rel="stylesheet" href="/css/base.css?v=1.4">

@@ -8,7 +8,8 @@ require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
 
 function magic_fehler(string $text): void {
-    ?><!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    ?><!DOCTYPE html><html lang="de"><head>
+    <link rel="icon" href="/icon.ico"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Anmelden per Link – KittysQuiz</title><link rel="stylesheet" href="/css/base.css?v=1.6"></head><body>
     <div class="card" style="max-width:420px;margin:40px auto;"><h2>Anmelden nicht möglich</h2>
     <p><?= htmlspecialchars($text) ?></p><p><a href="magic_link.php">Neuen Link anfordern</a> · <a href="index.php">Zur Anmeldung</a></p></div>

@@ -8,6 +8,7 @@ $de = $lang !== 'en';
 <!DOCTYPE html>
 <html lang="<?= $de ? 'de' : 'en' ?>">
 <head>
+    <link rel="icon" href="/icon.ico">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
