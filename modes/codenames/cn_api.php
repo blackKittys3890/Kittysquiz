@@ -64,7 +64,10 @@ if ($aktion === 'team') {
 
 if ($aktion === 'start') {
     if ($g['phase'] !== 'teams' && $g['phase'] !== 'ende') cn_fail(409, 'running');
-    $spieler = cn_q("SELECT discord_id, team FROM kr_cn_spieler WHERE room_id = ? AND team IN ('rot','blau') AND discord_id IN (SELECT discord_id FROM kr_room_players WHERE room_id = ? AND (discord_id LIKE 'bot\\_%' OR last_seen > NOW() - INTERVAL 10 SECOND))", [$roomId, $roomId])->fetchAll();
+    // Join mit COLLATE auf beiden Seiten, sonst SQL-Fehler 1267 (unterschiedliche Sortierung)
+    $spieler = cn_q("SELECT p.discord_id, p.team FROM kr_cn_spieler p
+        JOIN kr_room_players rp ON rp.room_id = p.room_id AND p.discord_id COLLATE utf8mb4_unicode_ci = rp.discord_id COLLATE utf8mb4_unicode_ci
+        WHERE p.room_id = ? AND p.team IN ('rot','blau') AND (rp.discord_id LIKE 'bot\\_%' OR rp.last_seen > NOW() - INTERVAL 10 SECOND)", [$roomId])->fetchAll();
     $rot = array_values(array_filter($spieler, fn($s) => $s['team'] === 'rot'));
     $blau = array_values(array_filter($spieler, fn($s) => $s['team'] === 'blau'));
     if (count($rot) < 2 || count($blau) < 2) cn_fail(409, 'zu_wenige');
