@@ -289,8 +289,7 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
         }
 
         // Schreibbereich
-        // Der Host beantwortet keine Kategorien, er sieht nur Themen und die Lobby
-        const schreiben = !ME_HOST && ['schreiben', 'stopp'].includes(S.phase) && S.kategorien.length > 0;
+        const schreiben = ['schreiben', 'stopp'].includes(S.phase) && S.kategorien.length > 0;
         $('schreibPanel').style.display = schreiben ? '' : 'none';
         $('stoppBtn').disabled = S.phase !== 'schreiben';
         if (schreiben && (S.runde !== lastRunde)) {
@@ -299,12 +298,12 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
         }
 
         // Abstimmung
-        $('abstimmPanel').style.display = (!ME_HOST && S.phase === 'abstimmung') ? '' : 'none';
-        if (!ME_HOST && S.phase === 'abstimmung') renderAbstimmung();
+        $('abstimmPanel').style.display = S.phase === 'abstimmung' ? '' : 'none';
+        if (S.phase === 'abstimmung') renderAbstimmung();
 
         // Ergebnis
-        $('ergebnisPanel').style.display = (!ME_HOST && S.phase === 'auswertung') ? '' : 'none';
-        if (!ME_HOST && S.phase === 'auswertung') renderErgebnis();
+        $('ergebnisPanel').style.display = S.phase === 'auswertung' ? '' : 'none';
+        if (S.phase === 'auswertung') renderErgebnis();
 
         renderPunkte();
     }
