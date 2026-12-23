@@ -294,12 +294,9 @@ if ($prefs && !$prefs['gefragt']): ?>
             <a class="drawer-link" href="/couch/index.php"><span>🛋️</span><?= kr_lang() === 'en' ? 'Couch games' : 'Couch-Spiele' ?></a>
             <a class="drawer-link drawer-shop" href="/shop.php"><span>🪙</span>Shop<?= ($user && !$gast) ? ' · ' . (int)coins_stand((string)$user['id']) . ' Coins' : '' ?></a>
         </div>
-        <div class="drawer-title">Community</div>
+        <div class="drawer-title">Content Creator</div>
         <div class="drawer-group">
-            <a class="drawer-link" href="https://discord.gg/ZSEZfxKwb8" target="_blank" rel="noopener"><span>💬</span>Discord</a>
-            <a class="drawer-link" href="https://www.tiktok.com/@kittysquiz" target="_blank" rel="noopener"><span>🎵</span>TikTok</a>
-            <a class="drawer-link" href="https://www.youtube.com/channel/UCYkBMhKrA0NFGfazzs5jy_w" target="_blank" rel="noopener"><span>▶️</span>YouTube</a>
-            <a class="drawer-link" href="https://www.instagram.com/kittysquiz/" target="_blank" rel="noopener"><span>📷</span>Instagram</a>
+            <a class="drawer-link" href="/social.php" target="_blank" rel="noopener"><span>💬</span>Unsere Content Creator</a>
         </div>
         <div class="drawer-title"><?= kr_lang() === 'en' ? 'Account' : 'Konto' ?></div>
         <div class="drawer-group">
