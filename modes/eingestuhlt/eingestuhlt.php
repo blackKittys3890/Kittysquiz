@@ -257,7 +257,7 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
         /* Host: 16:9-Kamera etwas größer, Tafel und Host-Kachel bleiben gleich hoch, Spielerkarten bleiben sichtbar */
         @media (min-width: 761px) {
             .playersWrap { min-height: 200px; }
-            .stage .qbox, .hostTile { height: 200px; }
+            .stage .qbox, .hostTile { height: 280px; }
             .pad { width: min(260px, 90%); }
         }
         .hostBody video { width: auto; height: 100%; max-width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
