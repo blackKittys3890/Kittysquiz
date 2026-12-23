@@ -58,7 +58,7 @@ db()->prepare('
     <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Werwolf – <?= htmlspecialchars($code) ?></title>
-    <link rel="stylesheet" href="/css/kr-tiles.css?v=1">
+    <link rel="stylesheet" href="/css/kr-tiles.css?v=2">
     <style>
         body { font-family: system-ui, sans-serif; background: #1f1438; color: #f5f0ff; margin: 0; padding: 20px; }
         h1 { margin: 10px 0; }
