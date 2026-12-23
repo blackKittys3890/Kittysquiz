@@ -47,7 +47,7 @@ if ($lang === 'de') {
             <?php foreach ($links as $link): ?>
                 <a href="<?= htmlspecialchars($link['url']) ?>" target="_blank"><img
                         src="img/badges/<?= htmlspecialchars($link['plattform']) ?>-badge.png"
-                        alt="Picture of the social media platform" width="20" height="20"></a>
+                        alt="Picture of the social media platform: <?= htmlspecialchars($link['plattform']) ?>" width="20" height="20"></a>
 
             <?php endforeach; ?>
         </div>
