@@ -286,6 +286,12 @@ if ($user && !$gast) {
 $istAdmin = auth_is_admin();
 $darfPruefen = meldung_darf_pruefen();
 $istTeam = $istDev || $istAdmin || $darfPruefen;
+$hatLokal = false;
+if ($user && !$gast) {
+    $stL = db()->prepare("SELECT 1 FROM kr_links WHERE profile_key = ? AND login_key LIKE 'local_%'");
+    $stL->execute([(string)$user['id']]);
+    $hatLokal = (bool)$stL->fetchColumn();
+}
 ?>
     <aside class="kr-drawer" id="krDrawer" aria-label="Menü">
         <?php $bubbleInDrawer = true; require_once __DIR__ . '/profile_bubble.php'; ?>
@@ -331,7 +337,7 @@ $istTeam = $istDev || $istAdmin || $darfPruefen;
             <?php if ($user && !$gast): ?>
                 <a class="drawer-link" href="/melden.php"><span>🚩</span><?= htmlspecialchars(t('lobby.melden')) ?></a>
             <?php endif; ?>
-            <?php if (str_starts_with((string)$me, 'local_')): ?>
+            <?php if ($hatLokal || str_starts_with((string)$me, 'local_')): ?>
                 <a class="drawer-link" href="/2fa_setup.php"><span>🔐</span><?= htmlspecialchars(t('lobby.zwei_fa')) ?></a>
             <?php endif; ?>
             <a class="drawer-link" href="logout.php"><span>🚪</span><?= htmlspecialchars(t('lobby.abmelden')) ?></a>
