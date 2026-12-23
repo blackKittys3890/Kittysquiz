@@ -1,279 +1,149 @@
-// Version 2.1
-// Gemeinsame Kamera-, Mikrofon- und Spielerlogik für raum.php und board.php
+// Version 3.0
+// Gemeinsame Kamera und Mikrofon für alle Spielmodi über LiveKit (wie Eingeschult).
+// Benötigt vorher: <script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.js"></script>
 const KRCams = (() => {
-    const ICE_CONFIG = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+    const LK = window.LivekitClient;
+    const IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 
     let roomCode = '';
     let myId = '';
     let onUpdate = () => {};
-    let players = [];
+    let room = null;
+    const audioEls = new Map();   // id -> verstecktes <audio>-Element für den Ton dieser Person
+    const videoCache = new Map(); // id -> { sid, el }
 
-    let camStream = null;
-    let camTrack = null;
-    let micStream = null;
-    let micTrack = null;
-
-    const peers = new Map();        // id -> { pc, sender, audioSender, polite, makingOffer, ignoreOffer }
-    const remoteTracks = new Map(); // id -> Video-Track dieser Person
-    const remoteAudio = new Map();  // id -> <audio>-Element mit dem Ton dieser Person
-    const camOn = new Map();        // id -> bool, vom Gegenüber gemeldet
-    const micOnMap = new Map();     // id -> bool, vom Gegenüber gemeldet
-
-    function sendSignal(to, kind, data) {
-        const body = new URLSearchParams({
-            code: roomCode,
-            to: to,
-            payload: JSON.stringify({ kind, data }),
-        });
-        return fetch('/api/signal.php', { method: 'POST', body }).catch(() => {});
+    function participantFor(id) {
+        if (!room) return null;
+        if (id === myId) return room.localParticipant;
+        return room.remoteParticipants.get(id) || null;
     }
 
-    function micOnNow() {
-        return !!(micTrack && micTrack.enabled);
-    }
-
-    // Kamera- und Mikrofonstatus an alle Verbindungen senden
-    function broadcastState() {
-        for (const id of peers.keys()) {
-            sendSignal(id, 'cam', { on: !!camStream });
-            sendSignal(id, 'mic', { on: micOnNow() });
-        }
+    function cameraTrack(id) {
+        const p = participantFor(id);
+        if (!p) return null;
+        const pub = p.getTrackPublication(LK.Track.Source.Camera);
+        return pub && pub.track && !pub.isMuted ? pub.track : null;
     }
 
     function showsVideo(id) {
-        if (id === myId) return !!camStream;
-        return !!camOn.get(id) && remoteTracks.has(id);
+        return !!cameraTrack(id);
     }
 
     function trackFor(id) {
-        return id === myId ? camTrack : (remoteTracks.get(id) || null);
+        return cameraTrack(id);
     }
 
-    // Liefert ein Video-Element für diese Person oder null (dann Profilbild anzeigen)
+    // Videoelement für eine Kachel. Gleiches Element bleibt erhalten, solange dieselbe Spur läuft.
     function createVideo(id, mirror) {
-        const track = trackFor(id);
-        if (!showsVideo(id) || !track) return null;
-        const video = document.createElement('video');
-        video.autoplay = true;
-        video.playsInline = true;
-        video.muted = true;
-        if (mirror) video.style.transform = 'scaleX(-1)';
-        video.srcObject = new MediaStream([track]);
-        return video;
+        const track = cameraTrack(id);
+        if (!track) {
+            const c = videoCache.get(id);
+            if (c) { try { c.track.detach(c.el); } catch (e) {} videoCache.delete(id); }
+            return null;
+        }
+        const c = videoCache.get(id);
+        if (c && c.sid === track.sid) {
+            c.el.style.transform = mirror ? 'scaleX(-1)' : '';
+            return c.el;
+        }
+        if (c) { try { c.track.detach(c.el); } catch (e) {} }
+        const v = track.attach();
+        v.playsInline = true;
+        v.muted = true;
+        if (mirror) v.style.transform = 'scaleX(-1)';
+        videoCache.set(id, { sid: track.sid, el: v, track });
+        return v;
     }
 
-    // Ist das Mikrofon dieser Person gerade an (nicht stummgeschaltet)?
+    function micStateOf(p) {
+        return !!(p && p.isMicrophoneEnabled);
+    }
+
     function isMicOn(id) {
-        return id === myId ? micOnNow() : !!micOnMap.get(id);
+        return micStateOf(participantFor(id));
     }
 
-    // Zustand für den Mikrofon-Button
+    // Für die Kachel-Knöpfe: gestartet (Mikro existiert) und an
     function micState() {
-        return { started: !!micTrack, enabled: micOnNow() };
+        const lp = room ? room.localParticipant : null;
+        return { started: !!(lp && lp.getTrackPublication(LK.Track.Source.Microphone)), enabled: !!(lp && lp.isMicrophoneEnabled) };
     }
 
-    function attachAudio(id, track) {
-        detachAudio(id);
-        const a = new Audio();
-        a.autoplay = true;
-        a.srcObject = new MediaStream([track]);
-        a.play().catch(() => {});
-        remoteAudio.set(id, a);
+    function isCamOn() {
+        return !!(room && room.localParticipant.isCameraEnabled);
     }
 
-    function detachAudio(id) {
-        const a = remoteAudio.get(id);
-        if (a) {
-            a.pause();
-            a.srcObject = null;
-            remoteAudio.delete(id);
-        }
+    async function toggle() {
+        if (!room) return false;
+        const lp = room.localParticipant;
+        await lp.setCameraEnabled(!lp.isCameraEnabled);
+        onUpdate();
+        return !!lp.isCameraEnabled;
     }
 
-    function getPeer(id) {
-        if (peers.has(id)) return peers.get(id);
-
-        const pc = new RTCPeerConnection(ICE_CONFIG);
-        const entry = { pc, sender: null, audioSender: null, polite: myId < id, makingOffer: false, ignoreOffer: false };
-        peers.set(id, entry);
-
-        // Ein Video- und ein Audio-Kanal in beide Richtungen
-        const videoT = pc.addTransceiver('video', { direction: 'sendrecv' });
-        entry.sender = videoT.sender;
-        if (camTrack) videoT.sender.replaceTrack(camTrack).catch(() => {});
-
-        const audioT = pc.addTransceiver('audio', { direction: 'sendrecv' });
-        entry.audioSender = audioT.sender;
-        if (micTrack) audioT.sender.replaceTrack(micTrack).catch(() => {});
-
-        pc.onnegotiationneeded = async () => {
-            try {
-                entry.makingOffer = true;
-                await pc.setLocalDescription();
-                sendSignal(id, 'sdp', pc.localDescription);
-            } catch (e) {
-                console.warn('Negotiation-Fehler', e);
-            } finally {
-                entry.makingOffer = false;
-            }
-        };
-
-        pc.onicecandidate = ({ candidate }) => {
-            if (candidate) sendSignal(id, 'ice', candidate);
-        };
-
-        pc.ontrack = ({ track }) => {
-            if (track.kind === 'audio') {
-                attachAudio(id, track);
-                track.onended = () => detachAudio(id);
-                return;
-            }
-            remoteTracks.set(id, track);
-            track.onended = () => {
-                remoteTracks.delete(id);
-                onUpdate(players);
-            };
-            onUpdate(players);
-        };
-
-        // Dem neuen Gegenüber sofort meinen Kamera- und Mikrofonstatus mitteilen
-        sendSignal(id, 'cam', { on: !!camStream });
-        sendSignal(id, 'mic', { on: micOnNow() });
-
-        return entry;
+    async function toggleMic() {
+        if (!room) return micState();
+        const lp = room.localParticipant;
+        await lp.setMicrophoneEnabled(!lp.isMicrophoneEnabled);
+        onUpdate();
+        return micState();
     }
 
-    async function handleSignal(from, kind, data) {
-        const e = getPeer(from);
-        const pc = e.pc;
+    function redraw() {
+        onUpdate();
+    }
+
+    async function connect() {
+        if (!LK) { console.warn('LiveKit konnte nicht geladen werden'); return; }
         try {
-            if (kind === 'cam') {
-                camOn.set(from, !!data.on);
-                onUpdate(players);
-            } else if (kind === 'mic') {
-                micOnMap.set(from, !!data.on);
-                onUpdate(players);
-            } else if (kind === 'sdp') {
-                const collision = data.type === 'offer' &&
-                    (e.makingOffer || pc.signalingState !== 'stable');
-                e.ignoreOffer = !e.polite && collision;
-                if (e.ignoreOffer) return;
+            const res = await fetch('/api/livekit_token.php?code=' + encodeURIComponent(roomCode), { cache: 'no-store' });
+            const data = await res.json();
+            if (!res.ok || !data.token) throw new Error(data.error || 'kein Zugang');
 
-                await pc.setRemoteDescription(data);
-                if (data.type === 'offer') {
-                    await pc.setLocalDescription();
-                    sendSignal(from, 'sdp', pc.localDescription);
-                }
-            } else if (kind === 'ice') {
-                try {
-                    await pc.addIceCandidate(data);
-                } catch (err) {
-                    if (!e.ignoreOffer) throw err;
-                }
+            room = new LK.Room({
+                adaptiveStream: true,
+                dynacast: true,
+                videoCaptureDefaults: {
+                    resolution: IS_MOBILE ? { width: 320, height: 180, frameRate: 15 } : { width: 640, height: 360, frameRate: 20 },
+                },
+            });
+            const E = LK.RoomEvent;
+            for (const ev of [E.ParticipantConnected, E.ParticipantDisconnected, E.TrackMuted, E.TrackUnmuted, E.LocalTrackPublished, E.LocalTrackUnpublished]) {
+                room.on(ev, redraw);
             }
-        } catch (err) {
-            console.warn('Signal-Fehler', err);
-        }
-    }
+            room.on(E.TrackSubscribed, (track, pub, participant) => {
+                if (track.kind === 'audio') {
+                    const a = track.attach();
+                    a.style.display = 'none';
+                    document.body.append(a);
+                    audioEls.set(participant.identity, a);
+                }
+                redraw();
+            });
+            room.on(E.TrackUnsubscribed, (track, pub, participant) => {
+                if (track.kind === 'audio') {
+                    track.detach().forEach(a => a.remove());
+                    audioEls.delete(participant.identity);
+                }
+                redraw();
+            });
+            room.on(E.Disconnected, () => { room = null; redraw(); setTimeout(connect, 6000); });
 
-    async function pollSignals() {
-        try {
-            const res = await fetch('/api/signal.php?code=' + encodeURIComponent(roomCode), { cache: 'no-store' });
-            if (res.ok) {
-                const msgs = await res.json();
-                for (const m of msgs) {
-                    const { kind, data } = JSON.parse(m.payload);
-                    await handleSignal(m.from_id, kind, data);
-                }
-            }
+            await room.connect(data.url, data.token);
+            redraw();
         } catch (e) {
-            // nächster Durchlauf versucht es erneut
+            console.warn('Kamera-Verbindung fehlgeschlagen', e);
+            room = null;
+            setTimeout(connect, 6000);
         }
-        setTimeout(pollSignals, 1000);
-    }
-
-    function syncPeers() {
-        const ids = new Set(players.map(p => p.discord_id).filter(id => id !== myId));
-        ids.forEach(id => getPeer(id));
-
-        for (const [id, e] of peers) {
-            if (!ids.has(id)) {
-                e.pc.close();
-                peers.delete(id);
-                remoteTracks.delete(id);
-                camOn.delete(id);
-                micOnMap.delete(id);
-                detachAudio(id);
-            }
-        }
-    }
-
-    async function pollPlayers() {
-        try {
-            const res = await fetch('/api/players.php?code=' + encodeURIComponent(roomCode), { cache: 'no-store' });
-            if (res.ok) {
-                players = await res.json();
-                syncPeers();
-                onUpdate(players);
-            }
-        } catch (e) {
-            // nächster Durchlauf versucht es erneut
-        }
-        setTimeout(pollPlayers, 2000);
     }
 
     function init(options) {
         roomCode = options.code;
         myId = options.myId;
         onUpdate = options.onUpdate || (() => {});
-
-        pollPlayers();
-        pollSignals();
-
-        window.addEventListener('pagehide', () => {
-            for (const e of peers.values()) e.pc.close();
-            if (camStream) camStream.getTracks().forEach(t => t.stop());
-            if (micStream) micStream.getTracks().forEach(t => t.stop());
-            navigator.sendBeacon('/api/leave.php', new URLSearchParams({ code: roomCode }));
-        });
-    }
-
-    // Eigene Kamera ein- oder ausschalten. Gibt zurück, ob sie jetzt läuft.
-    async function toggle() {
-        if (camStream) {
-            camStream.getTracks().forEach(t => t.stop());
-            camStream = null;
-            camTrack = null;
-        } else {
-            camStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-            camTrack = camStream.getVideoTracks()[0];
-        }
-        for (const e of peers.values()) {
-            e.sender.replaceTrack(camTrack).catch(() => {});
-        }
-        broadcastState();
-        onUpdate(players);
-        return !!camStream;
-    }
-
-    // Mikrofon starten (beim ersten Mal) bzw. stumm schalten oder wieder einschalten
-    async function toggleMic() {
-        if (!micTrack) {
-            micStream = await navigator.mediaDevices.getUserMedia({
-                audio: { echoCancellation: true, noiseSuppression: true },
-                video: false,
-            });
-            micTrack = micStream.getAudioTracks()[0];
-            for (const e of peers.values()) {
-                e.audioSender.replaceTrack(micTrack).catch(() => {});
-            }
-        } else {
-            // Stummschalten, ohne den Track neu anzufordern
-            micTrack.enabled = !micTrack.enabled;
-        }
-        broadcastState();
-        onUpdate(players);
-        return micState();
+        window.addEventListener('pagehide', () => { if (room) room.disconnect(); });
+        connect();
     }
 
     return {
@@ -285,7 +155,7 @@ const KRCams = (() => {
         showsVideo,
         trackFor,
         createVideo,
-        isCamOn: () => !!camStream,
+        isCamOn,
+        redraw,
     };
 })();
-// Version 2.1

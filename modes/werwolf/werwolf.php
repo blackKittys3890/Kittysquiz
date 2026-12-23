@@ -98,7 +98,8 @@ db()->prepare('
     <div class="kr-bar" id="krBar"></div>
     <div class="kr-tiles" id="players"></div>
 
-    <script src="/js/kr-cams.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.js"></script>
+    <script src="/js/kr-cams.js?v=3"></script>
     <script src="/js/kr-tiles.js?v=1"></script>
     <script>
         const code = <?= json_encode($code) ?>;
