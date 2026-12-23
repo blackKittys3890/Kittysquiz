@@ -48,13 +48,41 @@ if (!empty($me) && !is_guest()) {
 // Gastdaten aufräumen: Gäste ohne Aktivität seit 6 Stunden werden aus den Räumen entfernt
 db()->prepare("DELETE FROM kr_room_players WHERE LEFT(discord_id, 6) = 'guest_' AND last_seen < NOW() - INTERVAL 6 HOUR")->execute();
 
+// Eigenen Raum-Code dürfen nur Admins und Devs festlegen
+$darfEigenenCode = false;
+if (!$gast && !empty($user['id'])) {
+    $darfEigenenCode = auth_is_admin();
+    if (!$darfEigenenCode) {
+        $rc = db()->prepare("SELECT 1 FROM kr_roles WHERE user_key = ? AND role = 'developer'");
+        $rc->execute([(string)$user['id']]);
+        $darfEigenenCode = (bool)$rc->fetchColumn();
+    }
+}
+$codeFehler = '';
+
 // Raum erstellen
 if (!$gast && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'create') {
     $code = strtoupper(substr(str_shuffle('ABCDEFGHJKLMNPQRSTUVWXYZ23456789'), 0, 6));
-    db()->prepare('INSERT INTO kr_rooms (code, host_id) VALUES (?, ?)')->execute([$code, $me]);
-    achievement_check_rooms($me);
-    header('Location: /modes/board/board.php?code=' . $code);
-    exit;
+    $eigen = strtoupper(trim((string)($_POST['eigener_code'] ?? '')));
+    if ($eigen !== '' && $darfEigenenCode) {
+        if (!preg_match('/^[A-Z0-9]{4,8}$/', $eigen)) {
+            $codeFehler = t('lobby.eigener_code_format');
+        } else {
+            $vorhanden = db()->prepare('SELECT 1 FROM kr_rooms WHERE code = ?');
+            $vorhanden->execute([$eigen]);
+            if ($vorhanden->fetchColumn()) {
+                $codeFehler = t('lobby.eigener_code_belegt');
+            } else {
+                $code = $eigen;
+            }
+        }
+    }
+    if ($codeFehler === '') {
+        db()->prepare('INSERT INTO kr_rooms (code, host_id) VALUES (?, ?)')->execute([$code, $me]);
+        achievement_check_rooms($me);
+        header('Location: /modes/board/board.php?code=' . $code);
+        exit;
+    }
 }
 
 // Räume laden, bei denen der Host dabei ist
@@ -426,6 +454,12 @@ if ($user && !$gast) {
             <h2><?= htmlspecialchars(t('lobby.neuer_raum')) ?></h2>
             <form method="post">
                 <input type="hidden" name="action" value="create">
+                <?php if ($darfEigenenCode): ?>
+                    <input type="text" name="eigener_code" maxlength="8" placeholder="<?= htmlspecialchars(t('lobby.eigener_code_platz')) ?>" style="margin-bottom:8px">
+                <?php endif; ?>
+                <?php if ($codeFehler !== ''): ?>
+                    <div style="color:#c0392b; margin-bottom:8px"><?= htmlspecialchars($codeFehler) ?></div>
+                <?php endif; ?>
                 <button type="submit" class="btn btn-block"><?= htmlspecialchars(t('lobby.raum_gruenden')) ?></button>
             </form>
             <hr class="raum-trenner">
