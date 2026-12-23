@@ -46,6 +46,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     kr_setting_schreiben('tester_unveroeffentlicht', isset($_POST['tester_vorab']) ? '1' : '0');
     foreach ($modes as $key => $label) {
+        kr_setting_schreiben('tester_mode_' . $key, isset($_POST['tester_mode'][$key]) ? '1' : '0');
+    }
+    foreach ($modes as $key => $label) {
         $roh = trim((string)($_POST['release'][$key] ?? ''));
         $wert = '';
         if ($roh !== '') {
@@ -97,6 +100,9 @@ foreach ($modes as $key => $label) {
                 <div class="muted" style="font-size:13px; margin:-4px 0 8px 26px;">
                     Veröffentlichung (Berliner Zeit):
                     <input type="datetime-local" name="release[<?= htmlspecialchars($key) ?>]" value="<?= htmlspecialchars($releaseWert) ?>">
+                </div>
+                <div class="muted" style="font-size:13px; margin:-4px 0 8px 26px;">
+                    <label><input type="checkbox" name="tester_mode[<?= htmlspecialchars($key) ?>]" value="1" <?= kr_tester_darf_modus($key) ? 'checked' : '' ?>> Tester dürfen diesen Modus spielen</label>
                 </div>
             <?php endforeach; ?>
             <hr>

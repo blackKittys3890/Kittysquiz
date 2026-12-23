@@ -34,10 +34,18 @@ function kr_tester_darf_unveroeffentlicht(): bool
     return kr_setting_lesen('tester_unveroeffentlicht') === '1';
 }
 
+// Hat der Admin diesen Modus für Tester freigegeben? (Einstellung tester_mode_<key> = 1)
+function kr_tester_darf_modus(string $modeKey): bool
+{
+    return kr_setting_lesen('tester_mode_' . $modeKey) === '1';
+}
+
 // Darf dieser Nutzer Modi mit Veröffentlichungstermin schon vorab spielen?
-function mode_vorab_erlaubt(): bool
+// Mit $modeKey nur für genau diesen Modus. Tester brauchen dafür die Freigabe des Modus.
+function mode_vorab_erlaubt(string $modeKey = ''): bool
 {
     if (auth_is_admin()) return true;
     $key = (string)($_SESSION['discord_user']['id'] ?? '');
-    return kr_ist_tester($key) && kr_tester_darf_unveroeffentlicht();
+    if (!kr_ist_tester($key) || !kr_tester_darf_unveroeffentlicht()) return false;
+    return $modeKey === '' || kr_tester_darf_modus($modeKey);
 }

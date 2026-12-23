@@ -102,7 +102,8 @@ function mode_enabled(string $key): bool
 function mode_selectable(string $key): bool
 {
     $me = (string)($_SESSION['discord_user']['id'] ?? '');
-    return mode_enabled($key) || auth_is_admin() || kr_ist_tester($me);
+    // Tester sehen nur ausgeschaltete Modi, die der Admin für Tester freigegeben hat
+    return mode_enabled($key) || auth_is_admin() || (kr_ist_tester($me) && kr_tester_darf_modus($key));
 }
 
 // E-Mail vom Anbieter (Discord/Google) übernehmen, aber nur wenn sie bestätigt, frei und noch nicht hinterlegt ist
