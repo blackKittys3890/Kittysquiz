@@ -48,20 +48,6 @@ if ($lang === 'de') {
         ?>
         <div class="karte <?= $creator['hervorgehoben'] ? 'hervorgehoben' : '' ?>">
             <h2><?= htmlspecialchars($creator['name']) ?></h2>
-            <?php
-            $beschreibung = $lang === 'de' ? $creator['beschreibung_de'] : $creator['beschreibung_en'];
-            if ($beschreibung === null || $beschreibung === '') {
-                $beschreibung = $lang === 'de' ? $creator['beschreibung_en'] : $creator['beschreibung_de'];
-            }
-            $sprache = $creator['content_sprache'] ?? 'de';
-            $sprachName = match ($sprache) {
-                'en' => $lang === 'de' ? 'Englisch' : 'English',
-                'beide' => $lang === 'de' ? 'Deutsch und Englisch' : 'German and English',
-                default => $lang === 'de' ? 'Deutsch' : 'German',
-            };
-            ?>
-            <?php if ($beschreibung): ?><p><?= htmlspecialchars($beschreibung) ?></p><?php endif; ?>
-            <p class="sprache"><?= htmlspecialchars('Content: ' . $sprachName) ?></p>
             <?php foreach ($links as $link): ?>
                 <a href="<?= htmlspecialchars($link['url']) ?>" target="_blank"><img
                         src="img/badges/<?= htmlspecialchars($link['plattform']) ?>-badge.png"
