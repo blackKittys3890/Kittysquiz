@@ -198,7 +198,7 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
             .stage .qbox { height: 170px; min-height: 0; margin: 0; padding: 10px 16px; font-size: 20px; border-width: 8px; }
             .hostTile { height: 170px; min-height: 0; padding: 30px 8px 14px; }
             .hostBar button { padding: 2px 8px; font-size: 12px; }
-            .hostBody video { width: auto; height: 100%; max-height: 118px; aspect-ratio: 16 / 9; }
+            .hostBody video { width: auto; height: 100%; aspect-ratio: 16 / 9; }
             .signWrap .sign { font-size: 20px; }
             #controls .btn, #schildBox .btn, #padBox .btn, #sayBox .btn { padding: 5px 10px; font-size: 13px; margin: 2px; }
             .pad { width: min(340px, 90%); margin: 4px 0; }
