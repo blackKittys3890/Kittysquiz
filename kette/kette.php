@@ -99,7 +99,7 @@ $letzter = mb_strtoupper(mb_substr($spiel['letztes'], -1, 1, 'UTF-8'), 'UTF-8');
 </head>
 <body>
     <div class="card">
-        <p><a href="/lobby.php">← Lobby</a></p>
+        <p><a class="btn btn-ghost btn-small" href="/lobby.php">← Zur Lobby</a></p>
         <h1>Wörterkette</h1>
 
         <?php if ($spiel['vorbei']): ?>

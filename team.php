@@ -77,7 +77,7 @@ $de = kr_lang() !== 'en';
 </head>
 <body>
 <div class="team-wrap">
-    <p><a href="/lobby.php"><?= $de ? '← Zur Lobby' : '← To the lobby' ?></a></p>
+    <p><a class="btn btn-ghost btn-small" href="/lobby.php"><?= $de ? '← Zur Lobby' : '← To the lobby' ?></a></p>
     <h1>Team-Funktionen</h1>
     <p class="muted"><?= $de ? 'Hier siehst du alle Team-Werkzeuge, die dein Konto nutzen darf.' : 'All team tools your account may use are listed here.' ?></p>
 

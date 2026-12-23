@@ -114,7 +114,7 @@ $ranking = $st->fetchAll();
 </head>
 <body>
 <div class="card">
-    <p><a href="/lobby.php">← Zur Lobby</a></p>
+    <p><a class="btn btn-ghost btn-small" href="/lobby.php">← Zur Lobby</a></p>
     <h1>Rätsel des Tages</h1>
     <p class="muted"><?= rd_h((new DateTime($today, $tz))->format('d.m.Y')) ?> · Ein Versuch pro Tag</p>
 

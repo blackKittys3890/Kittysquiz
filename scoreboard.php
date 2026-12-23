@@ -60,7 +60,7 @@ uasort($users, fn($a, $b) => $b['points'] <=> $a['points'] ?: $b['wins'] <=> $a[
 <div class="page">
     <header class="topbar">
         <div class="brand">🏆 Scoreboard</div>
-        <a class="btn btn-ghost btn-small" href="/lobby.php">Zur Lobby</a>
+        <a class="btn btn-ghost btn-small" href="/lobby.php">← Zur Lobby</a>
     </header>
 
     <section class="card" style="margin-bottom:18px;">

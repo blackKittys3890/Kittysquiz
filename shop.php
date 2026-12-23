@@ -86,7 +86,7 @@ $saisonStartet = time() < strtotime(PASS_START);
 </head>
 <body>
 <div class="card">
-    <p><a href="/lobby.php">← Zur Lobby</a></p>
+    <p><a class="btn btn-ghost btn-small" href="/lobby.php">← Zur Lobby</a></p>
     <h1>Shop</h1>
     <p>Du hast <strong><?= $h($stand) ?> Coins</strong>. Coins verdienst du mit dem Tagesbonus, gewonnenen Runden und Erfolgen. Kaufen kannst du sie nicht.</p>
     <?php if ($meldung): ?><div class="meldung"><?= $h($meldung) ?></div><?php endif; ?>

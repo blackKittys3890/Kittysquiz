@@ -30,7 +30,7 @@ foreach ($st->fetchAll() as $z) {
     <link rel="stylesheet" href="/css/higher_lower.css?v=1">
 </head>
 <body>
-    <p><a href="/lobby.php">← Zur Lobby</a></p>
+    <p><a class="btn btn-ghost btn-small" href="/lobby.php">← Zur Lobby</a></p>
     <h1>Höher oder tiefer</h1>
     <div class="hl-stand">Serie: <b id="hlSerie">0</b> · Rekord: <b id="hlRekord">0</b></div>
     <?php if (!$items): ?><p class="hl-info">Noch keine Einträge hinterlegt.</p><?php endif; ?>

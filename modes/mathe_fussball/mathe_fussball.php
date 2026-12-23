@@ -190,7 +190,7 @@ input, select { padding:8px; border-radius:10px; border:none; font-size:15px; ma
 </head>
 <body>
 <div class="wrap">
-    <p><a href="/lobby.php">← Lobby</a> · <a href="/modes/mathe_fussball/mathe_fussball.php?publikum=1" target="_blank">Publikum-Fenster öffnen</a></p>
+    <p><a class="btn btn-ghost btn-small" href="/lobby.php">← Zur Lobby</a> · <a href="/modes/mathe_fussball/mathe_fussball.php?publikum=1" target="_blank">Publikum-Fenster öffnen</a></p>
     <h1>Mathe-Fußball</h1>
 
     <div class="card">

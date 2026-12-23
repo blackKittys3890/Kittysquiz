@@ -64,7 +64,7 @@ if ($offen) $html .= '</ul>';
 </head>
 <body>
 <div class="wrap">
-    <p><a href="/lobby.php">← Zur Lobby</a> · <small>Stand: Datei TODO.md</small></p>
+    <p><a class="btn btn-ghost btn-small" href="/lobby.php">← Zur Lobby</a> · <small>Stand: Datei TODO.md</small></p>
     <?= $html ?>
 </div>
 </body>

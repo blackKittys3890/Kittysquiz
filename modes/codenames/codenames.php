@@ -68,7 +68,7 @@ $codeEsc = htmlspecialchars($code, ENT_QUOTES);
 </head>
 <body>
 <div class="cn-wrap">
-    <p><a href="/lobby.php">← Lobby</a> · Raum <strong><?= $codeEsc ?></strong></p>
+    <p><a class="btn btn-ghost btn-small" href="/lobby.php">← Zur Lobby</a> · Raum <strong><?= $codeEsc ?></strong></p>
     <h1>Codenames</h1>
     <p class="cn-muted">Kein Host: Jeder wählt sein Team. Pro Team gibt ein Meister Hinweise, die anderen raten. Wer den Attentäter aufdeckt, verliert.</p>
 

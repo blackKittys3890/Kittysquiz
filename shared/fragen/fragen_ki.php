@@ -159,7 +159,7 @@ try {
     </style>
 </head>
 <body>
-    <p><a href="/lobby.php">← Lobby</a> · <a href="fragen_import.php">Datei hochladen</a> · <a href="fragen.php">Fragen verwalten</a></p>
+    <p><a class="btn btn-ghost btn-small" href="/lobby.php">← Zur Lobby</a> · <a href="fragen_import.php">Datei hochladen</a> · <a href="fragen.php">Fragen verwalten</a></p>
     <h1>Fragen mit KI erstellen</h1>
     <?php if (!$kiProviders): ?>
         <p class="err">Du hast noch keinen KI-Schlüssel hinterlegt. <a href="/profile/api_keys.php">Jetzt unter Profil → API-Schlüssel eintragen</a>.</p>

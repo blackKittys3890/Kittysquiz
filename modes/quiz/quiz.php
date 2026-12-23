@@ -164,7 +164,7 @@ if (isset($_GET['bank'])) {
 </head>
 <body>
 <div class="wrap">
-    <p><a href="/lobby.php">← Lobby</a></p>
+    <p><a class="btn btn-ghost btn-small" href="/lobby.php">← Zur Lobby</a></p>
     <h1>Quiz-Duell · Fragen-Bank</h1>
     <p class="small">Deine Fragen. Nur du siehst sie. Für jede Frage gibt es eine richtige und drei falsche Antworten.</p>
     <?php if ($msg !== ''): ?><p class="notice"><?= h($msg) ?></p><?php endif; ?>
@@ -246,7 +246,7 @@ if ($code === '') {
 </head>
 <body>
 <div class="wrap">
-    <p><a href="/lobby.php">← Lobby</a></p>
+    <p><a class="btn btn-ghost btn-small" href="/lobby.php">← Zur Lobby</a></p>
     <h1>Quiz-Duell</h1>
     <?php if ($isTeacher): ?>
         <div class="card">
@@ -358,7 +358,7 @@ $joinLink = 'https://kittysquiz.app/modes/quiz/quiz.php?code=' . $code;
 </head>
 <body>
 <div class="wrap">
-    <p><a href="/lobby.php">← Lobby</a><?php if ($isHost): ?> · <a href="/modes/quiz/quiz.php?bank=1">Fragen-Bank</a><?php endif; ?></p>
+    <p><a class="btn btn-ghost btn-small" href="/lobby.php">← Zur Lobby</a><?php if ($isHost): ?> · <a href="/modes/quiz/quiz.php?bank=1">Fragen-Bank</a><?php endif; ?></p>
     <div id="root"></div>
     <div id="flash"></div>
 </div>

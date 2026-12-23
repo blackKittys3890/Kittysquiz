@@ -274,7 +274,7 @@ $katModusF = $selected['modus'] ?? 'quiz';
     </style>
 </head>
 <body>
-    <p><a href="/lobby.php">← Zur Lobby</a></p>
+    <p><a class="btn btn-ghost btn-small" href="/lobby.php">← Zur Lobby</a></p>
     <h1>Kategorien & Fragen</h1>
 
     <?php if ($msg): ?><p class="msg"><?= htmlspecialchars($msg) ?></p><?php endif; ?>

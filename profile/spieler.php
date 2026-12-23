@@ -85,7 +85,7 @@ if ($p) {
     <?php if (empty($_GET['embed'])): ?>
     <header class="topbar">
         <div class="brand">Spielerprofil</div>
-        <a class="btn btn-ghost btn-small" href="/lobby.php">Zur Lobby</a>
+        <a class="btn btn-ghost btn-small" href="/lobby.php">← Zur Lobby</a>
     </header>
     <?php endif; ?>
 

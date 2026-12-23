@@ -36,7 +36,7 @@ $tiles = [
 </head>
 <body>
 <div class="page">
-    <p><a href="/lobby.php"><?= $de ? '← Zur Lobby' : '← To the lobby' ?></a></p>
+    <p><a class="btn btn-ghost btn-small" href="/lobby.php"><?= $de ? '← Zur Lobby' : '← To the lobby' ?></a></p>
     <section class="card">
         <h1><?= $de ? 'Lehrer-Funktionen' : 'Teacher tools' ?></h1>
         <?php if (!$istLehrer): ?>
