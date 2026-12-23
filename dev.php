@@ -354,7 +354,7 @@ if (!$switched) {
 
         <?php if ($isAdmin): ?>
             <h2>Abzeichen</h2>
-            <p><a href="/admin/badges_verwalten.php">Abzeichen von Nutzern verwalten</a></p>
+            <p><a href="/team.php">Team-Funktionen (Abzeichen, Benutzer und mehr)</a></p>
         <?php endif; ?>
     <?php endif; ?>
 </div>
