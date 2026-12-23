@@ -20,8 +20,6 @@ if ($lang === 'de') {
     $description = 'Here you can find our social media channels and those of our content creators. Feel free to follow!';
 }
 
-
-
 ?>
 <!DOCTYPE html>
 <html lang="<?= htmlspecialchars($lang) ?>">
@@ -36,7 +34,10 @@ if ($lang === 'de') {
     <h1><?= htmlspecialchars($title) ?></h1>
     <p><?= htmlspecialchars($description) ?></p>
     <?php foreach ($creators as $creator): ?>
-        <h2><?= htmlspecialchars($creator['name']) ?></h2>
+    <div class="karte <?= $creator['hervorgehoben'] ? 'hervorgehoben' : '' ?>">
+    <h2><?= htmlspecialchars($creator['name']) ?></h2>
+    </div>
     <?php endforeach; ?>
+
 </body>
 </html>
