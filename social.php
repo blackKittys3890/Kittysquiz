@@ -2,8 +2,9 @@
 require_once 'config.php';
 require_once 'db.php';
 require_once __DIR__ . '/creator/creator_lib.php';
+require_once __DIR__ . '/auth.php';
 
-$stmt = db()->prepare('SELECT id, name, hervorgehoben, beschreibung_de, beschreibung_en, content_sprache FROM kr_creators WHERE aktiv = 1 ORDER by hervorgehoben DESC');
+$stmt = db()->prepare('SELECT c.id, c.user_key, c.name, c.hervorgehoben, c.beschreibung_de, c.beschreibung_en, c.content_sprache, p.avatar FROM kr_creators c LEFT JOIN kr_profiles p ON p.user_key = c.user_key WHERE c.aktiv = 1 ORDER BY c.hervorgehoben DESC');
 $stmt->execute();
 $creators = $stmt->fetchAll();
 
@@ -44,6 +45,7 @@ if ($lang === 'de') {
         $links = $linkStmt->fetchAll();
         ?>
         <div class="karte <?= $creator['hervorgehoben'] ? 'hervorgehoben' : '' ?>">
+            <img class="creator-avatar" src="<?= htmlspecialchars(kr_avatar((string)$creator['user_key'], $creator['avatar'] ?? null)) ?>" alt="">
             <h2><?= htmlspecialchars($creator['name']) ?></h2>
             <?php
             $beschreibung = $lang === 'de' ? $creator['beschreibung_de'] : $creator['beschreibung_en'];
