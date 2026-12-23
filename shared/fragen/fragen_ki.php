@@ -17,14 +17,15 @@ $draft = $_SESSION['ki_draft'] ?? null;   // { kategorie, fragen: [ {punkte, fra
 // Anfrage an den gewählten KI-Anbieter mit dem Key des Kontos. Gibt eine Liste von Fragen zurück oder wirft eine Exception.
 const KI_MIN_FRAGEN_PRO_KATEGORIE = 3;
 
-// Modi, für die die KI Fragen schreiben kann (higher_lower hat feste Punkte und ein Zahlenfeld, daher nicht hier)
-const KI_MODI = ['quiz' => 'Quiz-Duell', 'punkte' => 'Punkte-Spielfeld', 'aktivitaet' => 'Activity-Modus', 'eingestuhlt' => 'Eingeschult'];
+// Modi, für die die KI Fragen schreiben kann
+const KI_MODI = ['quiz' => 'Quiz-Duell', 'punkte' => 'Punkte-Spielfeld', 'higher_lower' => 'Höher oder tiefer', 'aktivitaet' => 'Activity-Modus', 'eingestuhlt' => 'Eingeschult'];
 
 // Was die KI je Modus liefern soll
 const KI_MODUS_ANWEISUNG = [
     'quiz' => 'Modus Quiz-Duell: normale Quizfragen mit kurzer, eindeutiger Antwort.',
     'punkte' => 'Modus Punkte-Spielfeld: normale Quizfragen mit kurzer, eindeutiger Antwort. Höhere Punktwerte dürfen schwerer sein.',
     'aktivitaet' => 'Modus Activity: Die Antwort ist ein Begriff, den man zeichnen, pantomimisch darstellen oder beschreiben kann (ein Hauptwort oder kurzer Begriff, keine Sätze). Die Frage ist ein kurzer Hinweis zur Kategorie und darf den Begriff nicht nennen. Keine Begriffe, die man nur mit Schrift erklären kann.',
+    'higher_lower' => 'Modus Höher oder tiefer: Die Frage ist der Name eines Motivs (z. B. ein Ort, Tier oder Bauwerk). Die Antwort ist eine einzelne ganze Zahl von 1 bis 1000 ohne Einheit, die man vergleichen kann (z. B. Einwohnerzahl oder Höhe in Metern). Die Punkte sind fest, daher immer 100 angeben.',
     'eingestuhlt' => 'Modus Eingeschult: Die Kategorie heißt genau „Kl. X · Fach“ (X ist eine Klassenstufe von 1 bis 13, z. B. „Kl. 5 · Mathe“). Die Fragen passen zum Schulstoff dieser Klasse. Nur die angegebenen Punktwerte verwenden.',
 ];
 
@@ -67,11 +68,14 @@ function ki_generate(string $kategorie, int $anzahl, array $punkte, string $stil
     $out = [];
     foreach ($list as $item) {
         if (!isset($item['frage'], $item['antwort'])) continue;
+        $antwort = trim((string)$item['antwort']);
+        // Höher oder tiefer: Antwort muss eine Zahl von 1 bis 1000 sein, Punkte sind fest
+        if ($modus === 'higher_lower' && (!ctype_digit($antwort) || (int)$antwort < 1 || (int)$antwort > 1000)) continue;
         $out[] = [
             'kategorie' => mb_substr(trim((string)($item['kategorie'] ?? '')) ?: $kategorie, 0, 100),
-            'punkte' => (int)($item['punkte'] ?? 100),
+            'punkte' => $modus === 'higher_lower' ? 100 : (int)($item['punkte'] ?? 100),
             'frage'  => trim((string)$item['frage']),
-            'antwort' => trim((string)$item['antwort']),
+            'antwort' => $antwort,
         ];
     }
     if ($auto) {
@@ -103,9 +107,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $msg = 'Bitte eine Kategorie angeben (1 bis 100 Zeichen) oder die KI Kategorien vorschlagen lassen.';
         } elseif (!$auto && $modus === 'eingestuhlt' && !preg_match('/^Kl\. ([1-9]|1[0-3]) · .+$/u', $kat)) {
             $msg = 'Beim Modus Eingeschult heißt die Kategorie „Kl. 5 · Mathe“ (Klasse 1 bis 13).';
+        } elseif ($modus === 'higher_lower') {
+            $punkte = [100];
         } elseif (!$punkte) {
             $msg = 'Bitte mindestens einen Punktwert wählen.';
-        } else {
+        }
+        if ($msg === '' && $punkte) {
             try {
                 $prov = (string)($_POST['provider'] ?? '');
                 $key = ak_is_ki_provider($prov) ? ak_get($me, $prov) : null;
