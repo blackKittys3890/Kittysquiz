@@ -271,6 +271,22 @@ if ($prefs && !$prefs['gefragt']): ?>
         </div>
     </header>
     <div class="kr-drawer-back" id="krDrawerBack" hidden></div>
+<?php
+require_once __DIR__ . '/meldungen_lib.php';
+$istDev = false;
+if ($user && !$gast) {
+    try {
+        $rs = db()->prepare("SELECT 1 FROM kr_roles WHERE user_key = ? AND role = 'developer'");
+        $rs->execute([(string)$user['id']]);
+        $istDev = (bool)$rs->fetchColumn();
+    } catch (Throwable $e) {
+        $istDev = false;
+    }
+}
+$istAdmin = auth_is_admin();
+$darfPruefen = meldung_darf_pruefen();
+$istTeam = $istDev || $istAdmin || $darfPruefen;
+?>
     <aside class="kr-drawer" id="krDrawer" aria-label="Menü">
         <?php $bubbleInDrawer = true; require_once __DIR__ . '/profile_bubble.php'; ?>
         <div class="drawer-head"><strong><?= APP_NAME ?></strong><button type="button" class="kr-collapse" id="krCollapse" aria-label="<?= kr_lang() === 'en' ? 'Collapse menu' : 'Menü einklappen' ?>" title="<?= kr_lang() === 'en' ? 'Collapse menu' : 'Menü einklappen' ?>">⇤</button><button type="button" class="drawer-close" id="krDrawerClose" aria-label="<?= kr_lang() === 'en' ? 'Close' : 'Schließen' ?>">×</button></div>
@@ -294,6 +310,30 @@ if ($prefs && !$prefs['gefragt']): ?>
             <a class="drawer-link" href="/couch/index.php"><span>🛋️</span><?= kr_lang() === 'en' ? 'Couch games' : 'Couch-Spiele' ?></a>
             <a class="drawer-link drawer-shop" href="/shop.php"><span>🪙</span>Shop<?= ($user && !$gast) ? ' · ' . (int)coins_stand((string)$user['id']) . ' Coins' : '' ?></a>
         </div>
+<?php if ($isTeacher): ?>
+        <div class="drawer-title"><?= kr_lang() === 'en' ? 'Teacher' : 'Lehrer' ?></div>
+        <div class="drawer-group">
+            <a class="drawer-link" href="/modes/quiz/quiz.php"><span>🎯</span>Quiz-Duell (Lehrer)</a>
+            <a class="drawer-link" href="/modes/mathe_fussball/mathe_fussball.php"><span>⚽</span>Mathe-Fußball (Lehrer)</a>
+            <a class="drawer-link" href="/modes/bibel_fussball/bibel_fussball.php"><span>📖</span>Bibelfußball (Lehrer)</a>
+            <a class="drawer-link" href="/gast_link.php"><span>🔗</span><?= htmlspecialchars(t('lobby.gast_link')) ?></a>
+            <a class="drawer-link" href="/modes/rueckblick/rueckblick.php"><span>📊</span><?= htmlspecialchars(t('lobby.lehrer_rueckblick')) ?></a>
+        </div>
+<?php endif; ?>
+<?php if ($istTeam): ?>
+        <div class="drawer-title">Team</div>
+        <div class="drawer-group">
+            <?php if ($istDev || $istAdmin): ?>
+                <a class="drawer-link" href="/dev.php"><span>🧪</span><?= htmlspecialchars(t('lobby.dev')) ?></a>
+            <?php endif; ?>
+            <?php if ($darfPruefen): ?>
+                <a class="drawer-link" href="/admin/admin_meldungen.php"><span>🛡️</span><?= htmlspecialchars(t('lobby.meldungen')) ?></a>
+            <?php endif; ?>
+            <?php if ($istAdmin): ?>
+                <a class="drawer-link" href="/admin/index.php"><span>🛠️</span><?= htmlspecialchars(t('lobby.admin')) ?></a>
+            <?php endif; ?>
+        </div>
+<?php endif; ?>
         <div class="drawer-title">Content Creator</div>
         <div class="drawer-group">
             <a class="drawer-link" href="/social.php?lang=<?= kr_lang() ?>" target="_blank" rel="noopener"><span>💬</span><?= kr_lang() === 'en' ? 'Our social team' : 'Unser Social Team' ?></a>
@@ -449,41 +489,8 @@ if ($prefs && !$prefs['gefragt']): ?>
         <?php if (str_starts_with((string)$me, 'local_')): ?>
             <a class="nav-tile" href="/2fa_setup.php"><span class="nav-icon">🔐</span><?= htmlspecialchars(t('lobby.zwei_fa')) ?></a>
         <?php endif; ?>
-        <?php if ($isTeacher): ?>
-            <h3 class="menu-sub"><?= htmlspecialchars(t('lobby.spielmodi')) ?></h3>
-            <a class="nav-tile" href="/modes/quiz/quiz.php"><span class="nav-icon">🎯</span>Quiz-Duell (Lehrer)</a>
-            <a class="nav-tile" href="/modes/mathe_fussball/mathe_fussball.php"><span class="nav-icon">⚽</span>Mathe-Fußball (Lehrer)</a>
-            <a class="nav-tile" href="/modes/bibel_fussball/bibel_fussball.php"><span class="nav-icon">📖</span>Bibelfußball (Lehrer)</a>
-            <h3 class="menu-sub"><?= htmlspecialchars(t('lobby.lehrer_werkzeuge')) ?></h3>
-            <a class="nav-tile" href="/gast_link.php"><span class="nav-icon">🔗</span><?= htmlspecialchars(t('lobby.gast_link')) ?></a>
-            <a class="nav-tile" href="/modes/rueckblick/rueckblick.php"><span class="nav-icon">📊</span><?= htmlspecialchars(t('lobby.lehrer_rueckblick')) ?></a>
-        <?php endif; ?>
-        <?php
-        // Entwickler (Rolle developer) sehen den Entwickler-Bereich, Admins sehen zusätzlich die Team-Funktionen
-        $istDev = false;
-        if ($user && !$gast) {
-            try {
-                $rs = db()->prepare("SELECT 1 FROM kr_roles WHERE user_key = ? AND role = 'developer'");
-                $rs->execute([(string)$user['id']]);
-                $istDev = (bool)$rs->fetchColumn();
-            } catch (Throwable $e) {
-                // Lobby darf wegen der Rollen-Prüfung nie ausfallen
-                $istDev = false;
-            }
-        }
-        ?>
-        <?php if ($istDev || auth_is_admin()): ?>
-            <a class="nav-tile" href="/dev.php"><span class="nav-icon">🧪</span><?= htmlspecialchars(t('lobby.dev')) ?></a>
-        <?php endif; ?>
         <?php if ($user && !$gast): ?>
             <a class="nav-tile" href="/melden.php"><span class="nav-icon">🚩</span><?= htmlspecialchars(t('lobby.melden')) ?></a>
-        <?php endif; ?>
-        <?php require_once __DIR__ . '/meldungen_lib.php'; ?>
-        <?php if (meldung_darf_pruefen()): ?>
-            <a class="nav-tile" href="/admin/admin_meldungen.php"><span class="nav-icon">🛡️</span><?= htmlspecialchars(t('lobby.meldungen')) ?></a>
-        <?php endif; ?>
-        <?php if (auth_is_admin()): ?>
-            <a class="nav-tile" href="/admin/index.php"><span class="nav-icon">🛠️</span><?= htmlspecialchars(t('lobby.admin')) ?></a>
         <?php endif; ?>
     </nav>
 </div>
