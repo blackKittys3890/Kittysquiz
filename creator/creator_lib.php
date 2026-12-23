@@ -1,5 +1,5 @@
 <?php
-// Version 1.1
+// Version 1.2
 // Creator-Badges: Codes einlösen, Unterstützung verwalten, Badge zeichnen.
 // Regeln: Ein Nutzer unterstützt nur einen aktiven Creator. Wird der Status entzogen, bleibt das OG-Badge.
 
@@ -184,6 +184,29 @@ function creator_links_speichern(int $id, array $post): ?string
     } catch (Throwable $e) {
         if ($db->inTransaction()) $db->rollBack();
         return 'speichern_fehler';
+    }
+    return null;
+}
+
+// Creator-Profil: Beschreibung auf Deutsch und Englisch, Content-Sprache
+const KR_CREATOR_CONTENT_SPRACHEN = [
+    'de' => 'Deutsch',
+    'en' => 'Englisch',
+    'beide' => 'Deutsch und Englisch',
+];
+
+// Gibt null bei Erfolg zurück, sonst den Fehlerschlüssel 'profil_ungueltig'
+function creator_profil_speichern(int $id, array $post): ?string
+{
+    $de = mb_substr(trim(strip_tags((string)($post['beschreibung_de'] ?? ''))), 0, 300, 'UTF-8');
+    $en = mb_substr(trim(strip_tags((string)($post['beschreibung_en'] ?? ''))), 0, 300, 'UTF-8');
+    $sprache = (string)($post['content_sprache'] ?? '');
+    if (!array_key_exists($sprache, KR_CREATOR_CONTENT_SPRACHEN)) return 'profil_ungueltig';
+    try {
+        db()->prepare('UPDATE kr_creators SET beschreibung_de = ?, beschreibung_en = ?, content_sprache = ? WHERE id = ?')
+            ->execute([$de !== '' ? $de : null, $en !== '' ? $en : null, $sprache, $id]);
+    } catch (Throwable $e) {
+        return 'profil_ungueltig';
     }
     return null;
 }
