@@ -126,6 +126,7 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
                 <button class="btn" id="startBtn" type="button"></button>
                 <button class="btn" id="abstimmBtn" type="button"><?= t('emo.abstimmung_oeffnen') ?></button>
                 <button class="btn" id="auszaehlBtn" type="button"><?= t('emo.auszaehlen') ?></button>
+                <button class="btn" id="resetBtn" type="button"><?= t('emo.reset') ?></button>
             </div>
             <div class="status" id="hostStatus"></div>
         </div>
@@ -255,6 +256,12 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
         $('tippBtn').addEventListener('click', async () => {
             const r = await call('tipp', { text: $('tippFeld').value });
             $('ratStatus').textContent = r.ok ? TX.gespeichert : fehlerText(r);
+            refresh();
+        });
+        $('resetBtn').addEventListener('click', async () => {
+            if (!confirm(TX.reset_frage)) return;
+            const r = await call('reset');
+            $('hostStatus').textContent = r.ok ? '' : fehlerText(r);
             refresh();
         });
         $('startBtn').addEventListener('click', async () => {

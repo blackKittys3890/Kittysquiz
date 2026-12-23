@@ -336,6 +336,8 @@ return [
     'emo.auszaehlen' => 'Auszählen',
     'emo.laeuft' => 'Die Runde läuft noch.',
     'emo.zu_wenige' => 'Mindestens 3 Spieler sind nötig.',
+    'emo.reset' => 'Spiel zurücksetzen',
+    'emo.reset_frage' => 'Das laufende Spiel wirklich abbrechen? Die Runde wird zurückgesetzt.',
     'emo.fehler' => 'Fehler',
     'sp.titel' => 'Stille Post Extrem',
     'sp.aus_titel' => 'Bereit für eine Runde?',

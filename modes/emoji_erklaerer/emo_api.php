@@ -164,6 +164,15 @@ switch ($action) {
         emo_auszaehlen($rid);
         emo_out(['ok' => true]);
 
+    case 'reset':
+        // Bricht das laufende Spiel ab und setzt Runde, Rollen, Raten und Stimmen zurück
+        if (!$isHost) emo_fehler('nur_host');
+        emo_q("UPDATE kr_emo_game SET phase = 'aus', begriff_idx = -1, erklaerer = NULL, emojis = NULL, gefangen = NULL, gewinner = NULL WHERE room_id = ?", [$rid]);
+        emo_q('DELETE FROM kr_emo_rollen WHERE room_id = ?', [$rid]);
+        emo_q('DELETE FROM kr_emo_raten WHERE room_id = ?', [$rid]);
+        emo_q('DELETE FROM kr_emo_stimmen WHERE room_id = ?', [$rid]);
+        emo_out(['ok' => true]);
+
     case 'state':
         emo_out(emo_zustand($rid, $me, $isHost));
 

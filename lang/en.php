@@ -336,6 +336,8 @@ return [
     'emo.auszaehlen' => 'Count votes',
     'emo.laeuft' => 'The round is still running.',
     'emo.zu_wenige' => 'At least 3 players are needed.',
+    'emo.reset' => 'Reset game',
+    'emo.reset_frage' => 'Really abort the current game? The round will be reset.',
     'emo.fehler' => 'Error',
     'sp.titel' => 'Telephone Pictionary Extreme',
     'sp.aus_titel' => 'Ready for a round?',
