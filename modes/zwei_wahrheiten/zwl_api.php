@@ -1,6 +1,20 @@
 <?php
 // Version 1.1
 // 2 Wahrheiten, 1 Lüge: Schnittstelle für Eingabe, Vorstellen, Abstimmen und Auswertung.
+// DEBUG: Fehlertext ausgeben, damit die Ursache sichtbar wird. Danach wieder entfernen.
+ini_set('display_errors', '0');
+header('Content-Type: application/json; charset=utf-8');
+set_exception_handler(function (Throwable $e) {
+    http_response_code(500);
+    echo json_encode(['ok' => false, 'error' => 'server', 'detail' => $e->getMessage()]);
+});
+register_shutdown_function(function () {
+    $err = error_get_last();
+    if ($err && in_array($err['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR], true)) {
+        if (!headers_sent()) http_response_code(500);
+        echo json_encode(['ok' => false, 'error' => 'fatal', 'detail' => $err['message'] . ' in ' . basename($err['file']) . ':' . $err['line']]);
+    }
+});
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -227,7 +241,7 @@ if ($g['phase'] === 'abstimmung' || $g['phase'] === 'auswertung') {
 }
 
 $punkte = zwl_q('SELECT p.discord_id, p.punkte, r.username FROM kr_zwl_punkte p
-    LEFT JOIN kr_room_players r ON r.room_id = p.room_id AND r.discord_id = p.discord_id
+    LEFT JOIN kr_room_players r ON r.room_id = p.room_id AND r.discord_id COLLATE utf8mb4_unicode_ci = p.discord_id COLLATE utf8mb4_unicode_ci
     WHERE p.room_id = ? ORDER BY p.punkte DESC, r.username', [$roomId])->fetchAll();
 
 zwl_ok([
