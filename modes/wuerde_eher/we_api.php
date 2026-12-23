@@ -63,7 +63,7 @@ if ($aktion === 'vote') {
     if ($g['phase'] !== 'abstimmung') we_fail(409, 'nicht_abstimmung');
     if (!in_array($me, $abstimmende, true)) we_fail(403, 'kein_abstimmender');
     $ziel = (string)($_POST['ziel'] ?? '');
-    if ($ziel === '' || $ziel === $me || !in_array($ziel, $aktivIds, true)) we_fail(400, 'ziel');
+    if ($ziel === '' || !in_array($ziel, $aktivIds, true)) we_fail(400, 'ziel');
     we_q('INSERT INTO kr_we_stimmen (room_id, runde, waehler, ziel) VALUES (?, ?, ?, ?)
           ON DUPLICATE KEY UPDATE ziel = VALUES(ziel)', [$roomId, (int)$g['runde'], $me, $ziel]);
     // Alle Abstimmenden haben gewählt: automatisch auswerten

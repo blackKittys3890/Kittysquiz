@@ -172,7 +172,7 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className = 'ziel' + (S.meineStimme === p.id ? ' gewaehlt' : '');
-                const darfWaehlen = S.ich_darf_abstimmen && !p.eigene;
+                const darfWaehlen = S.ich_darf_abstimmen;
                 btn.disabled = !darfWaehlen;
                 btn.innerHTML = '<span>' + esc(p.name) + (p.eigene ? ' ' + TX.du : '') + '</span><span>' + (S.meineStimme === p.id ? '✔' : '') + '</span>';
                 btn.addEventListener('click', async () => {
