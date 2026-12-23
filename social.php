@@ -2,7 +2,7 @@
 require_once 'config.php';
 require_once 'db.php';
 
-$stmt = db()->prepare('SELECT name, hervorgehoben FROM kr_creators WHERE aktiv = 1 ORDER by hervorgehoben DESC');
+$stmt = db()->prepare('SELECT id, name, hervorgehoben FROM kr_creators WHERE aktiv = 1 ORDER by hervorgehoben DESC');
 $stmt->execute();
 $creators = $stmt->fetchAll();
 
@@ -23,22 +23,36 @@ if ($lang === 'de') {
 ?>
 <!DOCTYPE html>
 <html lang="<?= htmlspecialchars($lang) ?>">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($title) ?></title>
     <meta name="description" content="<?= htmlspecialchars($description) ?>">
-    <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/style.css">
 </head>
+
 <body>
     <h1><?= htmlspecialchars($title) ?></h1>
     <p><?= htmlspecialchars($description) ?></p>
     <?php foreach ($creators as $creator): ?>
-    <div class="karte <?= $creator['hervorgehoben'] ? 'hervorgehoben' : '' ?>">
-    <h2><?= htmlspecialchars($creator['name']) ?></h2>
-    </div>
+        <?php
+        $linkStmt = db()->prepare('SELECT plattform, url FROM kr_creator_links WHERE creator_id = ?');
+        $linkStmt->execute([$creator['id']]);
+        $links = $linkStmt->fetchAll();
+        ?>
+        <div class="karte <?= $creator['hervorgehoben'] ? 'hervorgehoben' : '' ?>">
+            <h2><?= htmlspecialchars($creator['name']) ?></h2>
+            <?php foreach ($links as $link): ?>
+                <a href="<?= htmlspecialchars($link['url']) ?>" target="_blank"><img
+                        src="img/badges/<?= htmlspecialchars($link['plattform']) ?>-badge.png"
+                        alt="Picture of the social media platform" width="20" height="20"></a>
+
+            <?php endforeach; ?>
+        </div>
     <?php endforeach; ?>
 
 </body>
+
 </html>
