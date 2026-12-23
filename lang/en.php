@@ -62,6 +62,8 @@ return [
     'slf.abstimmung_hinweis' => 'Give every answer from someone else a thumbs up or down. An answer counts if it has more thumbs up than thumbs down.',
     'slf.ergebnis' => 'Result of the round',
     'slf.punkte' => 'Points',
+    'slf.lobby' => 'Who is in the lobby',
+    'slf.aktuell' => 'Categories of this round',
     'slf.auswerten' => 'Evaluate',
     'slf.keine_antworten' => 'No answers given.',
     'slf.passt_nicht' => '(does not match the letter)',

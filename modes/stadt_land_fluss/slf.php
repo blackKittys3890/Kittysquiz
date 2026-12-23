@@ -114,6 +114,7 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
         <div class="karte" id="hostPanel">
             <div class="kat-titel"><?= t('slf.kat_titel') ?></div>
             <div class="hinweis"><?= t('slf.kat_hinweis') ?></div>
+            <div class="hinweis" id="hostAktuell"></div>
             <textarea class="kats" id="katInput" placeholder="Stadt&#10;Land&#10;Fluss&#10;Tier&#10;Name&#10;Essen"></textarea>
             <div style="margin-top:8px"><button class="btn gold" id="startBtn" type="button"><?= t('slf.starten') ?></button></div>
             <div class="status" id="hostStatus"></div>
@@ -155,7 +156,7 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
         </div>
 
         <div class="karte">
-            <div class="kat-titel"><?= t('slf.punkte') ?></div>
+            <div class="kat-titel"><?= $isHost ? t('slf.lobby') : t('slf.punkte') ?></div>
             <table class="punkte" id="punkteTabelle"></table>
         </div>
     </div>
@@ -241,8 +242,10 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
 
         // Host-Bereich
         if (ME_HOST) {
-            $('startBtn').disabled = !['lobby', 'auswertung'].includes(S.phase);
-            $('hostPanel').style.display = ['lobby', 'auswertung'].includes(S.phase) ? '' : 'none';
+            const laeuft = !['lobby', 'auswertung'].includes(S.phase);
+            $('startBtn').disabled = laeuft;
+            $('katInput').disabled = laeuft;
+            $('hostAktuell').textContent = S.kategorien.length ? TX.aktuell + ': ' + S.kategorien.join(', ') : '';
             const aktion = $('aktionen');
             aktion.innerHTML = '';
             if (S.phase === 'abstimmung') {
@@ -260,7 +263,8 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
         }
 
         // Schreibbereich
-        const schreiben = ['schreiben', 'stopp'].includes(S.phase) && S.kategorien.length > 0;
+        // Der Host beantwortet keine Kategorien, er sieht nur Themen und die Lobby
+        const schreiben = !ME_HOST && ['schreiben', 'stopp'].includes(S.phase) && S.kategorien.length > 0;
         $('schreibPanel').style.display = schreiben ? '' : 'none';
         $('stoppBtn').disabled = S.phase !== 'schreiben';
         if (schreiben && (S.runde !== lastRunde)) {
@@ -269,12 +273,12 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
         }
 
         // Abstimmung
-        $('abstimmPanel').style.display = S.phase === 'abstimmung' ? '' : 'none';
-        if (S.phase === 'abstimmung') renderAbstimmung();
+        $('abstimmPanel').style.display = (!ME_HOST && S.phase === 'abstimmung') ? '' : 'none';
+        if (!ME_HOST && S.phase === 'abstimmung') renderAbstimmung();
 
         // Ergebnis
-        $('ergebnisPanel').style.display = S.phase === 'auswertung' ? '' : 'none';
-        if (S.phase === 'auswertung') renderErgebnis();
+        $('ergebnisPanel').style.display = (!ME_HOST && S.phase === 'auswertung') ? '' : 'none';
+        if (!ME_HOST && S.phase === 'auswertung') renderErgebnis();
 
         renderPunkte();
     }

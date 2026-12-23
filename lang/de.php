@@ -62,6 +62,8 @@ return [
     'slf.abstimmung_hinweis' => 'Gib jeder fremden Antwort ein Daumen hoch oder runter. Eine Antwort gilt, wenn sie mehr Hoch- als Runterstimmen hat.',
     'slf.ergebnis' => 'Ergebnis der Runde',
     'slf.punkte' => 'Punkte',
+    'slf.lobby' => 'Wer ist in der Lobby',
+    'slf.aktuell' => 'Kategorien dieser Runde',
     'slf.auswerten' => 'Auswerten',
     'slf.keine_antworten' => 'Keine Antworten abgegeben.',
     'slf.passt_nicht' => '(passt nicht zum Buchstaben)',
