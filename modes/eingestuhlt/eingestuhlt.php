@@ -260,7 +260,7 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
             .stage .qbox, .hostTile { height: 140px; }
             .pad { width: min(260px, 90%); }
         }
-        .hostBody video { width: 78%; height: auto; max-height: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+        .hostBody video { width: auto; height: 100%; max-width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
         .swapMain > .pcam16 { width: 78%; height: auto; max-height: 100%; aspect-ratio: 16 / 9; margin: 0 auto; }
         /* Hochkant-Kameras (Handy, 9:16) bleiben ganz sichtbar und werden nicht beschnitten */
         .hostBody video.portrait, .pcam16 video.portrait { width: auto; height: 100%; max-width: 100%; aspect-ratio: 9 / 16; object-fit: contain; display: block; margin: 0 auto; }
