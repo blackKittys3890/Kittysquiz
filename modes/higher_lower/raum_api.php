@@ -8,6 +8,18 @@ require_once dirname(__DIR__, 2) . '/auth.php';
 // Warnungen nicht in die Antwort schreiben, sonst ist das JSON kaputt
 ini_set('display_errors', '0');
 header('Content-Type: application/json; charset=utf-8');
+// DEBUG: Fehlertext ausgeben, damit die Ursache sichtbar wird. Danach wieder entfernen.
+set_exception_handler(function (Throwable $e) {
+    http_response_code(500);
+    echo json_encode(['ok' => false, 'error' => 'server', 'detail' => $e->getMessage()]);
+});
+register_shutdown_function(function () {
+    $err = error_get_last();
+    if ($err && in_array($err['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR], true)) {
+        if (!headers_sent()) http_response_code(500);
+        echo json_encode(['ok' => false, 'error' => 'fatal', 'detail' => $err['message'] . ' in ' . basename($err['file']) . ':' . $err['line']]);
+    }
+});
 
 // Tabellen des Modus anlegen, falls sie auf dem Server noch fehlen (sonst leere 500er-Antwort)
 db()->exec("CREATE TABLE IF NOT EXISTS kr_hl_state (
