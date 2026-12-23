@@ -123,7 +123,7 @@ db()->prepare('
 
     <div class="kr-tiles" id="players"></div>
 
-    <link rel="stylesheet" href="/css/kr-tiles.css?v=3">
+    <link rel="stylesheet" href="/css/kr-tiles.css?v=4">
     <script src="/js/kr-cams.js"></script>
     <script src="/js/kr-tiles.js?v=1"></script>
     <script>
