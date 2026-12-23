@@ -17,6 +17,13 @@ $draft = $_SESSION['ki_draft'] ?? null;   // { kategorie, fragen: [ {punkte, fra
 // Anfrage an den gewählten KI-Anbieter mit dem Key des Kontos. Gibt eine Liste von Fragen zurück oder wirft eine Exception.
 const KI_MIN_FRAGEN_PRO_KATEGORIE = 3;
 
+// Server-Schlüssel aus config.php (KI_SERVER_KEYS = ['groq' => '...']), wenn ein Konto keinen eigenen Key hat
+function ki_server_key(string $provider): string
+{
+    if (!defined('KI_SERVER_KEYS') || !is_array(KI_SERVER_KEYS)) return '';
+    return (string)(KI_SERVER_KEYS[$provider] ?? '');
+}
+
 // Modi, für die die KI Fragen schreiben kann
 const KI_MODI = ['quiz' => 'Quiz-Duell', 'punkte' => 'Punkte-Spielfeld', 'higher_lower' => 'Höher oder tiefer', 'aktivitaet' => 'Activity-Modus', 'eingestuhlt' => 'Eingeschult'];
 
@@ -115,7 +122,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($msg === '' && $punkte) {
             try {
                 $prov = (string)($_POST['provider'] ?? '');
-                $key = ak_is_ki_provider($prov) ? ak_get($me, $prov) : null;
+                // Eigener Key zuerst, sonst der Server-Schlüssel aus der config
+                $key = ak_is_ki_provider($prov) ? (ak_get($me, $prov) ?: ki_server_key($prov)) : null;
                 $fragen = ki_generate($kat, $anzahl, $punkte, $stil, $prov, (string)$key, $modus);
                 $_SESSION['ki_draft'] = ['kategorie' => $kat !== '' ? $kat : 'Von der KI vorgeschlagen', 'modus' => $modus, 'fragen' => $fragen];
                 $draft = $_SESSION['ki_draft'];
@@ -159,6 +167,12 @@ try {
     }
 } catch (Throwable $e) {
     $kiProviders = [];
+}
+// Anbieter mit Server-Schlüssel, auch wenn das Konto keinen eigenen hat
+foreach (AK_PROVIDERS as $pid => $_info) {
+    if (ak_is_ki_provider($pid) && !isset($kiProviders[$pid]) && ki_server_key($pid) !== '') {
+        $kiProviders[$pid] = 'Server';
+    }
 }
 ?>
 <!DOCTYPE html>
@@ -206,7 +220,7 @@ try {
             <label>KI-Anbieter
                 <select name="provider" <?= $kiProviders ? '' : 'disabled' ?> style="width:100%;padding:10px;margin-top:6px;border:none;border-radius:8px;background:#3b2a6b;color:#fff;font:inherit">
                     <?php foreach ($kiProviders as $pid => $hint): ?>
-                        <option value="<?= htmlspecialchars($pid) ?>"><?= htmlspecialchars(AK_PROVIDERS[$pid]['label']) ?> (•••• <?= htmlspecialchars($hint) ?>)</option>
+                        <option value="<?= htmlspecialchars($pid) ?>"><?= htmlspecialchars(AK_PROVIDERS[$pid]['label']) ?> <?= $hint === 'Server' ? '(Server-Schlüssel)' : '(•••• ' . htmlspecialchars($hint) . ')' ?></option>
                     <?php endforeach; ?>
                 </select>
             </label>
