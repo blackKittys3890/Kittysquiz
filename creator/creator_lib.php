@@ -189,10 +189,10 @@ function creator_links_speichern(int $id, array $post): ?string
 }
 
 // Creator-Profil: Beschreibung auf Deutsch und Englisch, Content-Sprache
-const KR_CREATOR_CONTENT_SPRACHEN = [
-    'de' => 'Deutsch',
-    'en' => 'Englisch',
-    'beide' => 'Deutsch und Englisch',
+const KR_CREATOR_CONTENT_SPRACHEN = [   
+    'Content auf Deutsch' => 'Deutsch',
+    'Content auf Englisch' => 'Englisch',
+    'Content in beiden Sprachen / Content in both languages' => 'Deutsch und Englisch',
 ];
 
 // Gibt null bei Erfolg zurück, sonst den Fehlerschlüssel 'profil_ungueltig'
