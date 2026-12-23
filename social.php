@@ -2,7 +2,7 @@
 require_once 'config.php';
 require_once 'db.php';
 
-$stmt = db()->prepare('SELECT id, name, hervorgehoben FROM kr_creators WHERE aktiv = 1 ORDER by hervorgehoben DESC');
+$stmt = db()->prepare('SELECT id, name, hervorgehoben, beschreibung_de, beschreibung_en, content_sprache FROM kr_creators WHERE aktiv = 1 ORDER by hervorgehoben DESC');
 $stmt->execute();
 $creators = $stmt->fetchAll();
 
@@ -37,6 +37,9 @@ if ($lang === 'de') {
     <h1><?= htmlspecialchars($title) ?></h1>
     <p><?= htmlspecialchars($description) ?></p>
     <?php foreach ($creators as $creator): ?>
+        <img
+                        src="img/badges/<?= htmlspecialchars($link['plattform']) ?>-badge.png"
+                        alt="Picture of the social media platform: <?= htmlspecialchars($link['plattform']) ?>" width="20" height="20"></a>
         <?php
         $linkStmt = db()->prepare('SELECT plattform, url FROM kr_creator_links WHERE creator_id = ?');
         $linkStmt->execute([$creator['id']]);
@@ -48,8 +51,9 @@ if ($lang === 'de') {
                 <a href="<?= htmlspecialchars($link['url']) ?>" target="_blank"><img
                         src="img/badges/<?= htmlspecialchars($link['plattform']) ?>-badge.png"
                         alt="Picture of the social media platform: <?= htmlspecialchars($link['plattform']) ?>" width="20" height="20"></a>
-
             <?php endforeach; ?>
+            <p><?= htmlspecialchars($creator['beschreibung_' . $lang]) ?></p>
+            <p><?= htmlspecialchars($creator['content_sprache']) ?></p>
         </div>
     <?php endforeach; ?>
 
