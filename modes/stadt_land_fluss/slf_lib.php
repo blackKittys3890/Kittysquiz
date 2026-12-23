@@ -57,6 +57,14 @@ function slf_schema(): void {
         erstellt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         KEY idx_room_status (room_id, status)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    // Die Tabellen brauchen dieselbe Sortierung wie die kr_-Tabellen, sonst scheitern JOINs mit Fehler 1267
+    foreach (['kr_slf_game', 'kr_slf_antworten', 'kr_slf_stimmen', 'kr_slf_punkte', 'kr_slf_vorschlaege'] as $tab) {
+        $st = db()->prepare("SELECT TABLE_COLLATION FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?");
+        $st->execute([$tab]);
+        if ($st->fetchColumn() !== 'utf8mb4_unicode_ci') {
+            db()->exec("ALTER TABLE `$tab` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+        }
+    }
     $fertig = true;
 }
 
