@@ -495,7 +495,6 @@ $istTeam = $istDev || $istAdmin || $darfPruefen;
     </nav>
 </div>
 
-<?php if ($user && !$gast): ?><p style="text-align:center;"><a href="/shop.php">Shop · <?= (int)coins_stand((string)$user['id']) ?> Coins</a></p><?php endif; ?>
 <footer class="site-footer"><a href="/impressum.php">Impressum</a> · <a href="/datenschutz.php"><?= htmlspecialchars(t('lobby.datenschutz')) ?></a> · <a href="https://whydonate.com/fundraising/kittysquiz" target="_blank" rel="noopener">❤️ <?= htmlspecialchars(t('lobby.unterstuetzen')) ?></a></footer>
 
 <script>
