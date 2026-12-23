@@ -235,7 +235,7 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
         /* Host-Kachel: Kamera groß, Antwort klein oben rechts, Klick tauscht */
         .hostTile { position: relative; overflow: visible; padding: 8px !important; }
         .hostBody { position: absolute; inset: 8px 8px 20px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0; gap: 4px; }
-        .hostBody video { width: 100%; height: 100%; max-height: none; aspect-ratio: auto; object-fit: cover; border-radius: 12px; }
+        .hostBody video { width: auto; height: 100%; max-width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; }
         .hostBody .av { width: 80px; height: 80px; }
         .hostSmall { position: absolute; top: 12px; right: 12px; width: 34%; aspect-ratio: 4 / 3; background: #fff; border: 3px solid #111; border-radius: 6px; overflow: hidden; cursor: pointer; z-index: 3; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 8px rgba(0,0,0,.4); }
         .hostSmall video { width: 100%; height: 100%; object-fit: cover; }
@@ -262,6 +262,8 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
         }
         .hostBody video { width: 78%; height: auto; max-height: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
         .swapMain > .pcam16 { width: 78%; height: auto; max-height: 100%; aspect-ratio: 16 / 9; margin: 0 auto; }
+        /* Hochkant-Kameras (Handy, 9:16) bleiben ganz sichtbar und werden nicht beschnitten */
+        .hostBody video.portrait, .pcam16 video.portrait { width: auto; height: 100%; max-width: 100%; aspect-ratio: 9 / 16; object-fit: contain; display: block; margin: 0 auto; }
         /* Spicken: Zeichnung neben dem eigenen Feld, Anzeige auf der Karte */
         .padRow { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
         .padCol { flex: 0 1 auto; }
@@ -648,6 +650,7 @@ function hostCamEl(track) {
     v.playsInline = true;
     v.muted = true;
     v.style.transform = 'scaleX(-1)';
+    v.addEventListener('loadedmetadata', () => v.classList.toggle('portrait', v.videoHeight > v.videoWidth));
     hostVideo = { sid: track.sid, el: v, track };
     return v;
 }
@@ -1031,6 +1034,7 @@ function videoFor(id, track, mirror) {
     v.playsInline = true;
     v.muted = true;
     v.style.transform = mirror ? 'scaleX(-1)' : '';
+    v.addEventListener('loadedmetadata', () => v.classList.toggle('portrait', v.videoHeight > v.videoWidth));
     videoCache.set(id, { sid: track.sid, el: v, track });
     return v;
 }
