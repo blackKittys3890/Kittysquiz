@@ -1,7 +1,6 @@
 <?php
-// Version 1.0
+// Version 1.2
 // Schnittstelle für Höher oder tiefer im Raum: Status, neue Runde, Tipp abgeben, aufdecken.
-// Version 1.1
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -9,6 +8,33 @@ require_once dirname(__DIR__, 2) . '/auth.php';
 // Warnungen nicht in die Antwort schreiben, sonst ist das JSON kaputt
 ini_set('display_errors', '0');
 header('Content-Type: application/json; charset=utf-8');
+
+// Tabellen des Modus anlegen, falls sie auf dem Server noch fehlen (sonst leere 500er-Antwort)
+db()->exec("CREATE TABLE IF NOT EXISTS kr_hl_state (
+    room_id INT NOT NULL PRIMARY KEY,
+    runde INT NOT NULL DEFAULT 0,
+    a_name VARCHAR(255) NOT NULL,
+    a_bild VARCHAR(500) NULL,
+    a_herzen INT NOT NULL,
+    b_name VARCHAR(255) NOT NULL,
+    b_bild VARCHAR(500) NULL,
+    b_herzen INT NOT NULL,
+    aufgedeckt TINYINT(1) NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+db()->exec("CREATE TABLE IF NOT EXISTS kr_hl_tipps (
+    room_id INT NOT NULL,
+    runde INT NOT NULL,
+    discord_id VARCHAR(32) NOT NULL,
+    wahl VARCHAR(8) NOT NULL,
+    PRIMARY KEY (room_id, runde, discord_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+db()->exec("CREATE TABLE IF NOT EXISTS kr_hl_punkte (
+    room_id INT NOT NULL,
+    discord_id VARCHAR(32) NOT NULL,
+    punkte INT NOT NULL DEFAULT 0,
+    PRIMARY KEY (room_id, discord_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
 $user = $_SESSION['discord_user'] ?? null;
 if (!$user) { http_response_code(403); echo json_encode(['ok' => false, 'error' => 'login']); exit; }
 $me = (string)$user['id'];
