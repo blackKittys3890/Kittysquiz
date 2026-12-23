@@ -84,7 +84,8 @@ if ($phase === 'nacht' && $mine !== null && $mine['rolle'] === 'hexe') {
 $tote = $g['letzte_tote'] !== '' ? array_map(fn($id) => $namen[$id] ?? '?', explode(',', $g['letzte_tote'])) : [];
 $ausschluss = $g['ausschluss'] !== '' ? ($namen[$g['ausschluss']] ?? null) : null;
 
-$zeigeRollen = $isHost || $vorbei;
+// Der Host sieht alle Rollen nur, wenn er nicht mitspielt (Spielleitung), und am Ende des Spiels
+$zeigeRollen = ($isHost && $mine === null) || $vorbei;
 $liste = [];
 foreach ($spieler as $p) {
     $lebt = (int)$p['lebt'] === 1;

@@ -367,7 +367,8 @@ db()->prepare('
             grid: 'players',
             bar: 'krBar',
             extra: p => {
-                const text = [p.rolleName, p.hatGehandelt === true ? '✔ gewählt' : ''].filter(Boolean).join(' · ');
+                // Die eigene Rolle steht nur hinter „Rolle zeigen“, nicht unter der eigenen Kamera
+                const text = [p.isMe ? null : p.rolleName, p.hatGehandelt === true ? '✔ gewählt' : ''].filter(Boolean).join(' · ');
                 return text ? el('div', 'kr-status', text) : null;
             }
         });
