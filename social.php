@@ -68,10 +68,8 @@ if ($lang === 'de') {
                         alt="Picture of the social media platform: <?= htmlspecialchars($link['plattform']) ?>" width="20"
                         height="20"></a>
             <?php endforeach; ?>
-                        <img
-                        src="img/creator/<?= htmlspecialchars($creator['badge_bild']) ?>"
-                        alt="The Badge from the creator: <?= htmlspecialchars($creator['name']) ?>" width="25"
-                        height="25"></a>
+            <img src="img/creator/<?= htmlspecialchars($creator['badge_bild']) ?>"
+                alt="The Badge from the creator: <?= htmlspecialchars($creator['name']) ?>" width="25" height="25">
         </div>
     <?php endforeach; ?>
 
