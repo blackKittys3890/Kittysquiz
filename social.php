@@ -31,8 +31,12 @@ if ($lang === 'de') {
     <title><?= htmlspecialchars($title) ?></title>
     <meta name="description" content="<?= htmlspecialchars($description) ?>">
     <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="/css/lobby.css?v=1.1">
     <link rel="stylesheet" href="css/style.css">
 </head>
+<header>
+    <a class="btn btn-ghost btn-small" href="/lobby.php"><?= htmlspecialchars(t('prof.zur_lobby')) ?></a>
+</header>
 
 <body>
     <h1><?= htmlspecialchars($title) ?></h1>
@@ -60,7 +64,8 @@ if ($lang === 'de') {
             <?php foreach ($links as $link): ?>
                 <a href="<?= htmlspecialchars($link['url']) ?>" target="_blank"><img
                         src="img/badges/<?= htmlspecialchars($link['plattform']) ?>-badge.png"
-                        alt="Picture of the social media platform: <?= htmlspecialchars($link['plattform']) ?>" width="20" height="20"></a>
+                        alt="Picture of the social media platform: <?= htmlspecialchars($link['plattform']) ?>" width="20"
+                        height="20"></a>
             <?php endforeach; ?>
         </div>
     <?php endforeach; ?>
