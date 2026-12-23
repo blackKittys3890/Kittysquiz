@@ -108,7 +108,7 @@ td, th { padding:6px; border-bottom:1px solid rgba(255,255,255,.1); text-align:l
 </head>
 <body>
 <div class="wrap">
-    <p><a href="/lobby.php">← Lobby</a> · <a href="/updates/updates.php">Zur Updates-Seite</a></p>
+    <p><a href="/team.php">← Team-Funktionen</a> · <a href="/updates/updates.php">Zur Updates-Seite</a></p>
     <h1>Updates verwalten</h1>
 
     <?php if ($flash): ?><div class="card <?= $flashErr ? 'err' : 'ok' ?>"><?= ua_h($flash) ?></div><?php endif; ?>

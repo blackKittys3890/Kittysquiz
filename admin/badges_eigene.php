@@ -70,7 +70,7 @@ $abz = db()->query('SELECT code, name, icon FROM kr_badge_defs ORDER BY name')->
     </style>
 </head>
 <body>
-    <p><a href="/admin/index.php" style="color:#9ff0ff">← Admin</a></p>
+    <p><a href="/team.php" style="color:#9ff0ff">← Team-Funktionen</a></p>
     <h1>Eigene Abzeichen</h1>
     <?php if ($meldung !== ''): ?><p class="msg"><?= be_h($meldung) ?></p><?php endif; ?>
     <div class="box">

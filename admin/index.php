@@ -10,6 +10,8 @@ function ai_h($s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF
 $user = $_SESSION['discord_user'] ?? null;
 if (!$user) { header('Location: /index.php'); exit; }
 if (!auth_is_admin()) { http_response_code(403); exit('Nur für Admins.'); }
+header('Location: /team.php');
+exit;
 
 // Offene Zähler für die Kacheln
 $offeneLoeschungen = 0;
@@ -70,7 +72,7 @@ $sections = [
 </head>
 <body>
 <div class="wrap">
-    <p><a href="/lobby.php">← Zur Lobby</a></p>
+    <p><a href="/team.php">← Team-Funktionen</a></p>
     <h1>Team-Funktionen</h1>
     <p class="muted">Alle Team-Werkzeuge an einem Ort, nach Aufgabe sortiert. Diese Übersicht sehen nur Admins.</p>
 

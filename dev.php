@@ -80,7 +80,7 @@ function dv_is_admin(string $key): bool
 
 $isAdmin = dv_is_admin($realKey);
 $isDev = $isAdmin || dv_has_role($realKey, 'developer');
-if (!$isDev) { header('Location: /lobby.php'); exit; }
+if (!$isDev) { header('Location: /team.php'); exit; }
 
 if (empty($_SESSION['dv_csrf'])) $_SESSION['dv_csrf'] = bin2hex(random_bytes(16));
 
@@ -130,7 +130,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!$t) throw new RuntimeException('Testkonto nicht gefunden.');
             $_SESSION['dev_return'] = $user;
             $_SESSION['discord_user'] = ['id' => (string)$t['user_key'], 'name' => (string)$t['display_name'], 'guest' => false, 'test' => true];
-            header('Location: /lobby.php');
+            header('Location: /team.php');
             exit;
         }
         elseif ($action === 'invite_key') {
@@ -236,7 +236,7 @@ if (!$switched) {
 </head>
 <body>
 <div class="card">
-    <p><a href="/lobby.php">← Zur Lobby</a></p>
+    <p><a href="/team.php">← Team-Funktionen</a></p>
     <h1>Entwickler</h1>
     <?php if ($flash): ?><p class="flash"><?= dv_h($flash) ?></p><?php endif; ?>
 
