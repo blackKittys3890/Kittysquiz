@@ -85,6 +85,19 @@ function slf_kategorien(array $g): array {
     return is_array($k) ? $k : [];
 }
 
+// Eingabe des Hosts in eine Liste umwandeln: JSON-Array oder Zeilen/Kommas, ohne Dubletten
+function slf_kat_parsen(string $roh): array {
+    $liste = json_decode($roh, true);
+    if (!is_array($liste)) $liste = preg_split('/[\r\n,]+/', $roh);
+    $kat = [];
+    foreach ($liste as $k) {
+        $k = trim((string)$k);
+        if ($k === '' || mb_strlen($k, 'UTF-8') > 30 || in_array(mb_strtolower($k, 'UTF-8'), array_map(fn($x) => mb_strtolower($x, 'UTF-8'), $kat), true)) continue;
+        $kat[] = $k;
+    }
+    return $kat;
+}
+
 // Vergleichsform einer Antwort: Groß/Klein und Leerzeichen egal
 function slf_norm(string $text): string {
     return mb_strtolower(trim(preg_replace('/\s+/u', ' ', $text)), 'UTF-8');

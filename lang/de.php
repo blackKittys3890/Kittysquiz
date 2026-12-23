@@ -65,7 +65,7 @@ return [
     'slf.lobby' => 'Wer ist in der Lobby',
     'slf.abbrechen' => 'Runde abbrechen',
     'slf.abbrechen_frage' => 'Runde wirklich abbrechen? Die Antworten dieser Runde werden nicht gewertet.',
-    'slf.aktuell' => 'Kategorien dieser Runde',
+    'slf.kat_liste' => 'Kategorien',
     'slf.auswerten' => 'Auswerten',
     'slf.keine_antworten' => 'Keine Antworten abgegeben.',
     'slf.passt_nicht' => '(passt nicht zum Buchstaben)',

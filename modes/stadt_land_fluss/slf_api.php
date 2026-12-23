@@ -71,15 +71,7 @@ if ($aktion === 'start') {
     if (!in_array($phase, ['lobby', 'auswertung'], true)) slf_fail(409, 'running');
 
     // Kategorien: Liste (JSON-Array oder Zeilen), 1 bis 12 Stück, je höchstens 30 Zeichen
-    $roh = $_POST['kategorien'] ?? '';
-    $liste = json_decode((string)$roh, true);
-    if (!is_array($liste)) $liste = preg_split('/[\r\n,]+/', (string)$roh);
-    $kat = [];
-    foreach ($liste as $k) {
-        $k = trim((string)$k);
-        if ($k === '' || mb_strlen($k, 'UTF-8') > 30 || in_array(mb_strtolower($k, 'UTF-8'), array_map(fn($x) => mb_strtolower($x, 'UTF-8'), $kat), true)) continue;
-        $kat[] = $k;
-    }
+    $kat = slf_kat_parsen((string)($_POST['kategorien'] ?? ''));
     if (count($kat) < 1) slf_fail(400, 'kategorien');
     if (count($kat) > SLF_MAX_KAT) slf_fail(400, 'zu_viele_kategorien');
 
@@ -165,11 +157,22 @@ if ($aktion === 'vorschlag_annehmen' || $aktion === 'vorschlag_ablehnen') {
     slf_ok();
 }
 
+if ($aktion === 'kategorien_speichern') {
+    // Host hält die Kategorien für die nächste Runde fest, damit alle in der Lobby sie sehen
+    if (!$isHost) slf_fail(403, 'host_only');
+    if (!in_array($phase, ['lobby', 'auswertung'], true)) slf_fail(409, 'running');
+    $kat = slf_kat_parsen((string)($_POST['kategorien'] ?? ''));
+    if (count($kat) > SLF_MAX_KAT) slf_fail(400, 'zu_viele_kategorien');
+    slf_q('UPDATE kr_slf_game SET kategorien = ? WHERE room_id = ?',
+        [$kat ? json_encode($kat, JSON_UNESCAPED_UNICODE) : null, $roomId]);
+    slf_ok();
+}
+
 if ($aktion === 'abbrechen') {
-    // Host bricht die laufende Runde ab: zurück zum Startbildschirm (Lobby, ohne Kategorien)
+    // Host bricht die laufende Runde ab: zurück zum Startbildschirm, die Kategorien bleiben stehen
     if (!$isHost) slf_fail(403, 'host_only');
     if ($phase === 'lobby') slf_fail(409, 'lobby');
-    slf_q("UPDATE kr_slf_game SET phase = 'lobby', buchstabe = NULL, kategorien = NULL,
+    slf_q("UPDATE kr_slf_game SET phase = 'lobby', buchstabe = NULL,
            stopp_am = NULL, ende_am = NULL WHERE room_id = ?", [$roomId]);
     slf_ok();
 }
