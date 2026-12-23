@@ -45,7 +45,45 @@ function slg_schema(): void {
         ziel VARCHAR(190) NOT NULL,
         UNIQUE KEY uq_slg_stimme (room_id, runde, waehler)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    // Lostopf: Kategorien, die die Spieler vor dem Start hineinwerfen
+    db()->exec("CREATE TABLE IF NOT EXISTS kr_slg_lostopf (
+        room_id INT NOT NULL,
+        discord_id VARCHAR(190) NOT NULL,
+        kategorie VARCHAR(60) NOT NULL,
+        PRIMARY KEY (room_id, discord_id, kategorie)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    // Kategorien aus dem Lostopf, die im aktuellen Spiel schon gezogen wurden
+    db()->exec("CREATE TABLE IF NOT EXISTS kr_slg_benutzt (
+        room_id INT NOT NULL,
+        kategorie VARCHAR(60) NOT NULL,
+        PRIMARY KEY (room_id, kategorie)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     $fertig = true;
+}
+
+// 5 Kategorien für die Runde: aus dem Lostopf, ohne Wiederholung im Spiel
+function slg_kategorie_auswahl(int $roomId): array {
+    $pool = array_map(fn($r) => (string)$r['kategorie'],
+        slg_q('SELECT DISTINCT kategorie FROM kr_slg_lostopf WHERE room_id = ?', [$roomId])->fetchAll());
+    if (count($pool) < 5) {
+        // Zu wenig im Topf: der Rest wird aus dem Standardpool aufgefüllt
+        $rest = array_values(array_diff(slg_kategorien(), $pool));
+        shuffle($rest);
+        $auswahl = array_merge($pool, array_slice($rest, 0, 5 - count($pool)));
+        shuffle($auswahl);
+        return $auswahl;
+    }
+    $benutzt = array_map(fn($r) => (string)$r['kategorie'],
+        slg_q('SELECT kategorie FROM kr_slg_benutzt WHERE room_id = ?', [$roomId])->fetchAll());
+    $frei = array_values(array_diff($pool, $benutzt));
+    if (count($frei) < 5) {
+        slg_q('DELETE FROM kr_slg_benutzt WHERE room_id = ?', [$roomId]);
+        $frei = $pool;
+    }
+    shuffle($frei);
+    $auswahl = array_slice($frei, 0, 5);
+    foreach ($auswahl as $k) slg_q('INSERT IGNORE INTO kr_slg_benutzt (room_id, kategorie) VALUES (?, ?)', [$roomId, $k]);
+    return $auswahl;
 }
 
 // 60 Kategorien für Stadt, Land, Lüge
@@ -128,9 +166,11 @@ function slg_neue_runde(int $roomId): bool {
     $ids = array_map(fn($p) => (string)$p['discord_id'], $spieler);
     shuffle($ids);
     $imposter = array_slice($ids, 0, slg_anzahl(count($ids)));
-    $kat = slg_kategorien();
-    shuffle($kat);
-    $auswahl = array_slice($kat, 0, 5);
+    // Ein neues Spiel beginnt: Die Kategorien aus dem Topf sind wieder frei
+    if (slg_q('SELECT phase FROM kr_slg_game WHERE room_id = ?', [$roomId])->fetchColumn() === 'aus') {
+        slg_q('DELETE FROM kr_slg_benutzt WHERE room_id = ?', [$roomId]);
+    }
+    $auswahl = slg_kategorie_auswahl($roomId);
     $buchstaben = slg_buchstaben();
     $buchstabe = $buchstaben[random_int(0, count($buchstaben) - 1)];
     slg_q('DELETE FROM kr_slg_rollen WHERE room_id = ?', [$roomId]);
