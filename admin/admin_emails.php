@@ -64,7 +64,7 @@ if ($q !== '') {
     $st = db()->prepare(
         'SELECT e.user_key, e.email, p.display_name
            FROM kr_emails e
-           LEFT JOIN kr_profiles p ON p.user_key = e.user_key
+           LEFT JOIN kr_profiles p ON p.user_key COLLATE utf8mb4_unicode_ci = e.user_key COLLATE utf8mb4_unicode_ci
           WHERE e.email LIKE ? OR e.user_key LIKE ? OR p.display_name LIKE ?
           ORDER BY e.email LIMIT 100');
     $st->execute([$like, $like, $like]);

@@ -153,7 +153,7 @@ function slg_pruefe(int $roomId): void {
     if (!$g || $g['phase'] !== 'schreiben') return;
     $jetzt = (int)slg_q('SELECT FLOOR(UNIX_TIMESTAMP(NOW(3)) * 1000)')->fetchColumn();
     $aktiv = count(slg_spieler($roomId));
-    $fertig = (int)slg_q("SELECT COUNT(*) FROM kr_slg_rollen r JOIN kr_room_players p ON p.room_id = r.room_id AND p.discord_id = r.discord_id
+    $fertig = (int)slg_q("SELECT COUNT(*) FROM kr_slg_rollen r JOIN kr_room_players p ON p.room_id = r.room_id AND p.discord_id COLLATE utf8mb4_unicode_ci = r.discord_id COLLATE utf8mb4_unicode_ci
         WHERE r.room_id = ? AND r.fertig = 1 AND (r.discord_id LIKE 'bot\\_%' OR p.last_seen > NOW() - INTERVAL 10 SECOND)", [$roomId])->fetchColumn();
     if (($aktiv > 0 && $fertig >= $aktiv) || ((int)$g['ende_ms'] > 0 && $jetzt > (int)$g['ende_ms'])) {
         slg_q("UPDATE kr_slg_game SET phase = 'abstimmung' WHERE room_id = ? AND phase = 'schreiben'", [$roomId]);

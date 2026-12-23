@@ -71,7 +71,7 @@ if ($aktion !== 'state') kb_fail(400, 'action');
 $g = kb_q('SELECT * FROM kr_kb_game WHERE room_id = ?', [$roomId])->fetch();
 $halter = $g['halter'] !== null ? (string)$g['halter'] : null;
 $punkte = kb_q('SELECT p.discord_id, p.minus, r.username FROM kr_room_players r
-    LEFT JOIN kr_kb_punkte p ON p.room_id = r.room_id AND p.discord_id = r.discord_id
+    LEFT JOIN kr_kb_punkte p ON p.room_id = r.room_id AND p.discord_id COLLATE utf8mb4_unicode_ci = r.discord_id COLLATE utf8mb4_unicode_ci
     WHERE r.room_id = ? ORDER BY COALESCE(p.minus, 0) ASC, r.username', [$roomId])->fetchAll();
 
 kb_ok([

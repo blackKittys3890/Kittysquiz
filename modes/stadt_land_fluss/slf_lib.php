@@ -112,12 +112,12 @@ function slf_startet_mit(string $antwort, string $buchstabe): bool {
 // Haben alle anwesenden Spieler alle fremden Antworten bewertet?
 function slf_alle_gestimmt(int $roomId, int $runde): bool {
     $gesamt = (int)slf_q('SELECT COUNT(*) FROM kr_room_players p
-        JOIN kr_slf_antworten a ON a.room_id = p.room_id AND a.runde = ? AND a.discord_id <> p.discord_id
+        JOIN kr_slf_antworten a ON a.room_id = p.room_id AND a.runde = ? AND a.discord_id COLLATE utf8mb4_unicode_ci <> p.discord_id COLLATE utf8mb4_unicode_ci
         WHERE p.room_id = ? AND p.last_seen > NOW() - INTERVAL 10 SECOND', [$runde, $roomId])->fetchColumn();
     if ($gesamt === 0) return false;
     $abgegeben = (int)slf_q('SELECT COUNT(*) FROM kr_slf_stimmen s
         JOIN kr_slf_antworten a ON a.id = s.antwort_id
-        JOIN kr_room_players p ON p.room_id = a.room_id AND p.discord_id = s.discord_id
+        JOIN kr_room_players p ON p.room_id = a.room_id AND p.discord_id COLLATE utf8mb4_unicode_ci = s.discord_id COLLATE utf8mb4_unicode_ci
         WHERE a.room_id = ? AND a.runde = ? AND a.discord_id <> s.discord_id
           AND p.last_seen > NOW() - INTERVAL 10 SECOND', [$roomId, $runde])->fetchColumn();
     return $abgegeben >= $gesamt;

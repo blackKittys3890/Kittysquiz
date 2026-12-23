@@ -128,7 +128,7 @@ $runde = $st->fetch() ?: null;
 $st = db()->prepare('SELECT rp.discord_id, rp.username, COALESCE(p.punkte, 0) AS punkte,
         rp.last_seen > NOW() - INTERVAL 10 SECOND AS online
     FROM kr_room_players rp
-    LEFT JOIN kr_aktivitaet_punkte p ON p.room_id = rp.room_id AND p.discord_id = rp.discord_id
+    LEFT JOIN kr_aktivitaet_punkte p ON p.room_id = rp.room_id AND p.discord_id COLLATE utf8mb4_unicode_ci = rp.discord_id COLLATE utf8mb4_unicode_ci
     WHERE rp.room_id = ? AND rp.last_seen > NOW() - INTERVAL 10 SECOND
     ORDER BY punkte DESC, rp.username');
 $st->execute([$roomId]);

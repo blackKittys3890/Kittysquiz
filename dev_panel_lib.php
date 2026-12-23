@@ -46,7 +46,7 @@ function dev_act_as(string $code): ?string
     if ($as === '' || !dev_mode_on()) return null;
     $st = db()->prepare('SELECT r.id FROM kr_rooms r
         JOIN kr_test_users t ON t.owner_key = ? AND t.user_key = ?
-        JOIN kr_room_players p ON p.room_id = r.id AND p.discord_id = t.user_key
+        JOIN kr_room_players p ON p.room_id = r.id AND p.discord_id COLLATE utf8mb4_unicode_ci = t.user_key COLLATE utf8mb4_unicode_ci
         WHERE r.code = ? AND r.host_id = ?');
     $st->execute([dev_real_key(), $as, strtoupper($code), dev_real_key()]);
     return $st->fetchColumn() ? $as : null;
@@ -57,8 +57,8 @@ function dev_test_keys_json(string $code): string
 {
     if (!dev_mode_on()) return '[]';
     $st = db()->prepare('SELECT t.user_key FROM kr_rooms r
-        JOIN kr_test_users t ON t.owner_key = r.host_id
-        JOIN kr_room_players p ON p.room_id = r.id AND p.discord_id = t.user_key
+        JOIN kr_test_users t ON t.owner_key COLLATE utf8mb4_unicode_ci = r.host_id COLLATE utf8mb4_unicode_ci
+        JOIN kr_room_players p ON p.room_id = r.id AND p.discord_id COLLATE utf8mb4_unicode_ci = t.user_key COLLATE utf8mb4_unicode_ci
         WHERE r.code = ? AND r.host_id = ? ORDER BY t.id');
     $st->execute([strtoupper($code), dev_real_key()]);
     return json_encode($st->fetchAll(PDO::FETCH_COLUMN), JSON_UNESCAPED_UNICODE);

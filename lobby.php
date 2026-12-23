@@ -95,7 +95,7 @@ $notes = [];
 $friendList = [];
 try {
     $st = db()->prepare('SELECT k.requester, p.display_name, p.handle FROM kr_friends k
-                         LEFT JOIN kr_profiles p ON p.user_key = k.requester
+                         LEFT JOIN kr_profiles p ON p.user_key COLLATE utf8mb4_unicode_ci = k.requester COLLATE utf8mb4_unicode_ci
                          WHERE (k.user_a = ? OR k.user_b = ?) AND k.status = ? AND k.requester <> ?
                          ORDER BY k.id DESC LIMIT 20');
     $st->execute([$me, $me, 'pending', $me]);
@@ -107,7 +107,7 @@ try {
     // Raum-Einladungen von Freunden
     $st = db()->prepare('SELECT i.room_code, r.mode, p.display_name FROM kr_room_invites i
                          JOIN kr_rooms r ON r.code = i.room_code
-                         LEFT JOIN kr_profiles p ON p.user_key = i.from_key
+                         LEFT JOIN kr_profiles p ON p.user_key COLLATE utf8mb4_unicode_ci = i.from_key COLLATE utf8mb4_unicode_ci
                          WHERE i.to_key = ? ORDER BY i.id DESC LIMIT 10');
     $st->execute([$me]);
     $pages = ['points' => '/modes/board/board.php', 'hearts' => '/modes/herzen/herzen.php',

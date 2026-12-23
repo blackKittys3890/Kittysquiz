@@ -294,7 +294,7 @@ if ($phase === 'lobby') {
 } else {
     $rows = q('SELECT p.discord_id, p.lives, p.sixes, p.joker, p.out, p.points, r.username, r.avatar, r.decoration, r.premium
                FROM kr_ei_players p
-               JOIN kr_room_players r ON r.room_id = p.room_id AND r.discord_id = p.discord_id
+               JOIN kr_room_players r ON r.room_id = p.room_id AND r.discord_id COLLATE utf8mb4_unicode_ci = p.discord_id COLLATE utf8mb4_unicode_ci
                WHERE p.room_id = ? ORDER BY r.joined_at, p.discord_id', [$rid])->fetchAll();
 }
 
@@ -316,16 +316,16 @@ foreach (q('SELECT target_id FROM kr_ei_spies WHERE room_id = ? AND round_no = ?
 
 $suspect = [];
 foreach (q('SELECT s.spy_id, a.answer AS spied, b.answer AS own FROM kr_ei_spies s
-            JOIN kr_ei_answers a ON a.room_id = s.room_id AND a.round_no = s.round_no AND a.discord_id = s.target_id
-            JOIN kr_ei_answers b ON b.room_id = s.room_id AND b.round_no = s.round_no AND b.discord_id = s.spy_id
+            JOIN kr_ei_answers a ON a.room_id = s.room_id AND a.round_no = s.round_no AND a.discord_id COLLATE utf8mb4_unicode_ci = s.target_id COLLATE utf8mb4_unicode_ci
+            JOIN kr_ei_answers b ON b.room_id = s.room_id AND b.round_no = s.round_no AND b.discord_id COLLATE utf8mb4_unicode_ci = s.spy_id COLLATE utf8mb4_unicode_ci
             WHERE s.room_id = ? AND s.round_no = ?', [$rid, $round])->fetchAll() as $x) {
     if (norm($x['spied']) === norm($x['own'])) $suspect[$x['spy_id']] = true;
 }
 
 $penalty = [];
 foreach (q('SELECT s.spy_id FROM kr_ei_spies s
-            JOIN kr_ei_answers a ON a.room_id = s.room_id AND a.round_no = s.round_no AND a.discord_id = s.target_id
-            JOIN kr_ei_answers b ON b.room_id = s.room_id AND b.round_no = s.round_no AND b.discord_id = s.spy_id
+            JOIN kr_ei_answers a ON a.room_id = s.room_id AND a.round_no = s.round_no AND a.discord_id COLLATE utf8mb4_unicode_ci = s.target_id COLLATE utf8mb4_unicode_ci
+            JOIN kr_ei_answers b ON b.room_id = s.room_id AND b.round_no = s.round_no AND b.discord_id COLLATE utf8mb4_unicode_ci = s.spy_id COLLATE utf8mb4_unicode_ci
             WHERE s.room_id = ? AND s.round_no = ? AND a.correct = 0 AND b.correct = 0', [$rid, $round])->fetchAll(PDO::FETCH_COLUMN) as $sid) {
     $penalty[$sid] = true;
 }
@@ -333,7 +333,7 @@ foreach (q('SELECT s.spy_id FROM kr_ei_spies s
 // Wer bei wem abschaut (für alle sichtbar)
 $spyOn = [];
 foreach (q('SELECT s.spy_id, r.username FROM kr_ei_spies s
-            JOIN kr_room_players r ON r.room_id = s.room_id AND r.discord_id = s.target_id
+            JOIN kr_room_players r ON r.room_id = s.room_id AND r.discord_id COLLATE utf8mb4_unicode_ci = s.target_id COLLATE utf8mb4_unicode_ci
             WHERE s.room_id = ? AND s.round_no = ?', [$rid, $round])->fetchAll() as $x) {
     $spyOn[$x['spy_id']][] = $x['username'];
 }

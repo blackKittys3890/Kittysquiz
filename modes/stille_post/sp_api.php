@@ -21,7 +21,7 @@ function sp_zustand(int $rid, string $me, bool $isHost): array {
 
     $namen = [];
     foreach (sp_q("SELECT ro.discord_id, COALESCE(p.username, ro.discord_id) AS name FROM kr_sp_spieler ro
-        LEFT JOIN kr_room_players p ON p.room_id = ro.room_id AND p.discord_id = ro.discord_id
+        LEFT JOIN kr_room_players p ON p.room_id = ro.room_id AND p.discord_id COLLATE utf8mb4_unicode_ci = ro.discord_id COLLATE utf8mb4_unicode_ci
         WHERE ro.room_id = ? AND ro.runde = ?", [$rid, $runde])->fetchAll() as $r) {
         $namen[(string)$r['discord_id']] = (string)$r['name'];
     }

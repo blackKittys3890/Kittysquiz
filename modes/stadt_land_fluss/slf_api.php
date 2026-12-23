@@ -187,7 +187,7 @@ if (in_array($g['phase'], ['abstimmung', 'auswertung'], true)) {
             COALESCE(SUM(CASE WHEN s.wert = -1 THEN 1 ELSE 0 END), 0) AS down,
             MAX(CASE WHEN s.discord_id = ? THEN s.wert ELSE 0 END) AS meine_stimme
         FROM kr_slf_antworten a
-        LEFT JOIN kr_room_players r ON r.room_id = a.room_id AND r.discord_id = a.discord_id
+        LEFT JOIN kr_room_players r ON r.room_id = a.room_id AND r.discord_id COLLATE utf8mb4_unicode_ci = a.discord_id COLLATE utf8mb4_unicode_ci
         LEFT JOIN kr_slf_stimmen s ON s.antwort_id = a.id
         WHERE a.room_id = ? AND a.runde = ?
         GROUP BY a.id, a.kat_index, a.discord_id, a.antwort, a.gueltig, a.punkte, r.username
@@ -208,7 +208,7 @@ if (in_array($g['phase'], ['abstimmung', 'auswertung'], true)) {
 
 $punkte = slf_q('SELECT r.discord_id, r.username, r.avatar, COALESCE(p.punkte, 0) AS punkte
     FROM kr_room_players r
-    LEFT JOIN kr_slf_punkte p ON p.room_id = r.room_id AND p.discord_id = r.discord_id
+    LEFT JOIN kr_slf_punkte p ON p.room_id = r.room_id AND p.discord_id COLLATE utf8mb4_unicode_ci = r.discord_id COLLATE utf8mb4_unicode_ci
     WHERE r.room_id = ? AND r.last_seen > NOW() - INTERVAL 10 SECOND
     ORDER BY punkte DESC, r.username', [$roomId])->fetchAll();
 

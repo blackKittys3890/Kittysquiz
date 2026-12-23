@@ -77,7 +77,7 @@ $st = db()->prepare("
     SELECT a.user_key, SUM(a.points) AS pts, COUNT(*) AS played,
            COALESCE(NULLIF(p.display_name, ''), 'Spieler') AS name
     FROM kr_daily_answers a
-    LEFT JOIN kr_profiles p ON p.user_key = a.user_key
+    LEFT JOIN kr_profiles p ON p.user_key COLLATE utf8mb4_unicode_ci = a.user_key COLLATE utf8mb4_unicode_ci
     WHERE a.day >= ? AND LEFT(a.user_key, 6) <> 'guest_'
     GROUP BY a.user_key, p.display_name
     ORDER BY pts DESC, played ASC
