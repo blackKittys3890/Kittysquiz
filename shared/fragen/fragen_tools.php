@@ -139,11 +139,12 @@ function ft_to_records(array $rows): array
 }
 
 // Fragen speichern (Kategorie wird angelegt, falls sie fehlt). Doppelte werden übersprungen.
-function ft_save(PDO $pdo, string $owner, array $records): array
+// $modus gilt nur für neu angelegte Kategorien; bestehende behalten ihren Modus.
+function ft_save(PDO $pdo, string $owner, array $records, string $modus = 'quiz'): array
 {
     $res = ['added' => 0, 'skipped' => 0, 'errors' => []];
     $findCat = $pdo->prepare('SELECT id FROM kr_categories WHERE owner_id = ? AND name = ?');
-    $newCat  = $pdo->prepare('INSERT INTO kr_categories (owner_id, name) VALUES (?, ?)');
+    $newCat  = $pdo->prepare('INSERT INTO kr_categories (owner_id, name, modus) VALUES (?, ?, ?)');
     $findQ   = $pdo->prepare('SELECT id FROM kr_questions WHERE category_id = ? AND points = ? AND question = ?');
     $newQ    = $pdo->prepare('INSERT INTO kr_questions (category_id, points, question, answer) VALUES (?, ?, ?, ?)');
     $cache = [];
@@ -181,7 +182,7 @@ function ft_save(PDO $pdo, string $owner, array $records): array
             $findCat->execute([$owner, $cat]);
             $id = $findCat->fetchColumn();
             if (!$id) {
-                $newCat->execute([$owner, $cat]);
+                $newCat->execute([$owner, $cat, $modus]);
                 $id = $pdo->lastInsertId();
             }
             $cache[$cat] = (int)$id;
