@@ -296,7 +296,7 @@ if ($prefs && !$prefs['gefragt']): ?>
         </div>
         <div class="drawer-title">Content Creator</div>
         <div class="drawer-group">
-            <a class="drawer-link" href="/social.php" target="_blank" rel="noopener"><span>💬</span>Unsere Content Creator</a>
+            <a class="drawer-link" href="/social.php" target="_blank" rel="noopener"><span>💬</span>Unser Social Team</a>
         </div>
         <div class="drawer-title"><?= kr_lang() === 'en' ? 'Account' : 'Konto' ?></div>
         <div class="drawer-group">
