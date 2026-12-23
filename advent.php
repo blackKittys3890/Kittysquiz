@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/tz_lib.php';
-// Version 1.12
+// Version 1.13
 // Adventskalender: jeden Tag im Dezember ein Türchen. Belohnungen: Premium-Tage oder ein Sonder-Badge.
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
@@ -82,7 +82,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $advent_aktiv) {
                 db()->prepare('INSERT IGNORE INTO kr_profil_design (user_key, design) VALUES (?, ?)')->execute([$me, 'eigener_titel']);
                 db()->prepare('INSERT IGNORE INTO kr_user_badges (user_key, badge_code) VALUES (?, ?)')->execute([$me, 'wochenheld']);
                 premium_add_days($me, 3);
-                $msg = "Türchen 24: Sternenhimmel-Design, das Badge 🏅 Wochenheld, 3 Tage Premium und ein eigener Titel! 🎉";
+                coins_buchen($me, 500, 'Adventskalender 24', 'advent-' . $jahr . '-24');
+                $msg = "Türchen 24: Sternenhimmel-Design, das Badge 🏅 Wochenheld, 3 Tage Premium, 500 Coins 🪙 und ein eigener Titel! 🎉";
             } elseif ($r['typ'] === 'hintergrund') {
                 db()->prepare('INSERT IGNORE INTO kr_profil_design (user_key, design) VALUES (?, ?)')->execute([$me, $r['code']]);
                 $bg = ADVENT_LOBBY_BGS[$r['code']];
