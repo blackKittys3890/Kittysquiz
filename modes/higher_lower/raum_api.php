@@ -1,14 +1,9 @@
 <?php
-// Version 1.2
+// Version 1.3
 // Schnittstelle für Höher oder tiefer im Raum: Status, neue Runde, Tipp abgeben, aufdecken.
-require_once dirname(__DIR__, 2) . '/config.php';
-require_once dirname(__DIR__, 2) . '/db.php';
-require_once dirname(__DIR__, 2) . '/auth.php';
-
-// Warnungen nicht in die Antwort schreiben, sonst ist das JSON kaputt
+// DEBUG: Fehlertext ausgeben, damit die Ursache sichtbar wird. Danach wieder entfernen.
 ini_set('display_errors', '0');
 header('Content-Type: application/json; charset=utf-8');
-// DEBUG: Fehlertext ausgeben, damit die Ursache sichtbar wird. Danach wieder entfernen.
 set_exception_handler(function (Throwable $e) {
     http_response_code(500);
     echo json_encode(['ok' => false, 'error' => 'server', 'detail' => $e->getMessage()]);
@@ -20,6 +15,10 @@ register_shutdown_function(function () {
         echo json_encode(['ok' => false, 'error' => 'fatal', 'detail' => $err['message'] . ' in ' . basename($err['file']) . ':' . $err['line']]);
     }
 });
+
+require_once dirname(__DIR__, 2) . '/config.php';
+require_once dirname(__DIR__, 2) . '/db.php';
+require_once dirname(__DIR__, 2) . '/auth.php';
 
 // Tabellen des Modus anlegen, falls sie auf dem Server noch fehlen (sonst leere 500er-Antwort)
 db()->exec("CREATE TABLE IF NOT EXISTS kr_hl_state (
