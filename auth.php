@@ -3,6 +3,7 @@
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/coins_lib.php';
+require_once __DIR__ . '/tester_lib.php';
 // Gemeinsame Anmelde-Hilfen: „Angemeldet bleiben“ und E-Mail-Pflicht.
 
 const REMEMBER_DAYS = 30;
@@ -100,7 +101,8 @@ function mode_enabled(string $key): bool
 // Darf dieser Nutzer den Modus wählen? Admins dürfen alles.
 function mode_selectable(string $key): bool
 {
-    return mode_enabled($key) || auth_is_admin();
+    $me = (string)($_SESSION['discord_user']['id'] ?? '');
+    return mode_enabled($key) || auth_is_admin() || kr_ist_tester($me);
 }
 
 // E-Mail vom Anbieter (Discord/Google) übernehmen, aber nur wenn sie bestätigt, frei und noch nicht hinterlegt ist
@@ -231,6 +233,7 @@ const KR_BADGE_LABELS = [
     'testpilot' => 'Testpilot',
     'hilfsbereit' => 'Hilfsbereit',
     'designer' => 'Designer',
+    'tester' => 'Tester',
     'github' => 'GitHub',
     'steam' => 'Steam',
     'twitch' => 'Twitch',
@@ -241,7 +244,7 @@ const KR_BADGE_LABELS = [
     'ki_sammler' => 'KI-Sammler',
 ];
 // Vom Admin vergeben. VIP und Bug Hunter gibt es nur auf diesem Weg.
-const KR_BADGE_MANUAL = ['developer', 'supporter', 'bug_hunter', 'gruender', 'vip', 'premium', 'testpilot', 'hilfsbereit', 'designer'];
+const KR_BADGE_MANUAL = ['developer', 'supporter', 'bug_hunter', 'gruender', 'vip', 'premium', 'testpilot', 'hilfsbereit', 'designer', 'tester'];
 // Vom System vergeben (Berechnung aus den Daten): admin, stammspieler, raetsel_meister.
 const KR_BADGE_AUTO = ['admin', 'stammspieler', 'raetsel_meister', 'raetsel_serie', 'scharfschuetze', 'punktejaeger', 'ki_pionier', 'ki_sammler'];
 const KR_STAMMSPIELER_RUNDEN = 20;

@@ -14,7 +14,7 @@ $currentMode = $room['mode'] ?? 'points';
 // Wenn das Formular abgeschickt wurde, direkt weiterleiten
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mode'])) {
     $newMode = $_POST['switch_mode'];
-    $gesperrt = mode_release_restzeit($newMode) !== null && !auth_is_admin();
+    $gesperrt = mode_release_restzeit($newMode) !== null && !mode_vorab_erlaubt();
     if (!$gesperrt && in_array($newMode, array_keys(hs_mode_urls()), true)) {
         $upd = db()->prepare('UPDATE kr_rooms SET mode = ? WHERE code = ?');
         $upd->execute([$newMode, $code]);
@@ -69,7 +69,7 @@ function modus_bild(string $key): ?string {
 }
 
 $kacheln = [];
-$istAdmin = auth_is_admin();
+$istAdmin = mode_vorab_erlaubt();
 foreach ($modi as $key => $name) {
     if (!mode_selectable($key)) continue;
     $rest = mode_release_restzeit($key);

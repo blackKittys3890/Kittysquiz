@@ -41,6 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         db()->prepare('INSERT INTO kr_modes (mode_key, enabled) VALUES (?, ?) ON DUPLICATE KEY UPDATE enabled = VALUES(enabled)')
             ->execute([$key, $on]);
     }
+    kr_setting_schreiben('tester_unveroeffentlicht', isset($_POST['tester_vorab']) ? '1' : '0');
     $msg = 'Gespeichert.';
 }
 
@@ -78,6 +79,11 @@ foreach ($modes as $key => $label) {
                     <?= htmlspecialchars($label) ?>
                 </label>
             <?php endforeach; ?>
+            <hr>
+            <label class="remember">
+                <input type="checkbox" name="tester_vorab" value="1" <?= kr_tester_darf_unveroeffentlicht() ? 'checked' : '' ?>>
+                Tester dürfen unveröffentlichte Modi (mit Termin) schon vorab spielen
+            </label>
             <button type="submit" class="btn btn-block">Speichern</button>
         </form>
     </section>
