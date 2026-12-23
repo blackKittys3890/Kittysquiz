@@ -279,6 +279,7 @@ return [
     'mei.crew_gewinnt' => 'Die Crew gewinnt!',
     'mei.imposter_gewinnt' => 'Der Imposter gewinnt!',
     'mei.gefangen' => 'Gefangen wurde: {name}',
+    'mei.weiter_text' => '{name} war unschuldig und scheidet aus. Das Spiel geht weiter!',
     'mei.gespeichert' => 'Gespeichert ✔ (du kannst sie noch ändern)',
     'mei.start' => 'Runde starten',
     'mei.neue_runde' => 'Neue Runde',

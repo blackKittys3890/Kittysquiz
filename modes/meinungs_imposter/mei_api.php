@@ -49,7 +49,8 @@ function mei_zustand(int $rid, string $me, bool $isHost): array {
     }
 
     $aufloesung = [];
-    if ($phase === 'ende') {
+    // Bei „weiter“ bleibt der Imposter noch geheim
+    if ($phase === 'ende' && $g['gewinner'] !== 'weiter') {
         foreach ($spieler as $s) if ((int)$s['imposter'] === 1) $aufloesung[] = (string)$s['name'];
     }
     $gefangenName = null;

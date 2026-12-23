@@ -1,5 +1,5 @@
 <?php
-// Version 1.1
+// Version 1.2
 // Meinungs-Imposter: Tabellen, Fragenpool und Spiellogik. Skala 1 bis 10.
 
 function mei_q(string $sql, array $p = []): PDOStatement {
@@ -33,6 +33,12 @@ function mei_schema(): void {
         waehler VARCHAR(190) NOT NULL,
         ziel VARCHAR(190) NOT NULL,
         UNIQUE KEY uq_mei_stimme (room_id, runde, waehler)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    // Spieler, die in einem laufenden Spiel als Unschuldige gefangen wurden
+    db()->exec("CREATE TABLE IF NOT EXISTS kr_mei_raus (
+        room_id INT NOT NULL,
+        discord_id VARCHAR(190) NOT NULL,
+        PRIMARY KEY (room_id, discord_id)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     $fertig = true;
 }
@@ -189,7 +195,12 @@ function mei_bots_tick(int $roomId): void {
 }
 
 function mei_neue_runde(int $roomId): bool {
-    $spieler = mei_spieler($roomId);
+    // Ein neues Spiel beginnt nur, wenn das vorherige Spiel beendet war
+    $vorher = mei_q('SELECT gewinner FROM kr_mei_game WHERE room_id = ?', [$roomId])->fetchColumn();
+    if ($vorher !== 'weiter') mei_q('DELETE FROM kr_mei_raus WHERE room_id = ?', [$roomId]);
+    $raus = array_map(fn($r) => (string)$r['discord_id'],
+        mei_q('SELECT discord_id FROM kr_mei_raus WHERE room_id = ?', [$roomId])->fetchAll());
+    $spieler = array_values(array_filter(mei_spieler($roomId), fn($p) => !in_array((string)$p['discord_id'], $raus, true)));
     if (count($spieler) < 3) return false;
     $ids = array_map(fn($p) => (string)$p['discord_id'], $spieler);
     shuffle($ids);
@@ -213,6 +224,17 @@ function mei_auszaehlen(int $roomId): void {
     if ($zaehl && (count($zaehl) === 1 || (int)$zaehl[0]['n'] > (int)$zaehl[1]['n'])) $gefangen = (string)$zaehl[0]['ziel'];
     $istImposter = $gefangen !== null
         && (int)mei_q('SELECT imposter FROM kr_mei_rollen WHERE room_id = ? AND discord_id = ?', [$roomId, $gefangen])->fetchColumn() === 1;
+    $gewinner = 'imposter';
+    if ($istImposter) {
+        $gewinner = 'crew';
+    } elseif ($gefangen !== null) {
+        // Unschuldiger gefangen: er scheidet aus, das Spiel geht weiter
+        mei_q('INSERT IGNORE INTO kr_mei_raus (room_id, discord_id) VALUES (?, ?)', [$roomId, $gefangen]);
+        $uebrig = (int)mei_q('SELECT COUNT(*) FROM kr_mei_rollen WHERE room_id = ? AND discord_id NOT IN
+            (SELECT discord_id FROM kr_mei_raus WHERE room_id = ?)', [$roomId, $roomId])->fetchColumn();
+        // Nur noch Imposter und ein Unschuldiger: der Imposter gewinnt
+        $gewinner = $uebrig <= 2 ? 'imposter' : 'weiter';
+    }
     mei_q("UPDATE kr_mei_game SET phase = 'ende', gefangen = ?, gewinner = ? WHERE room_id = ? AND phase = 'abstimmung'",
-        [$gefangen, $istImposter ? 'crew' : 'imposter', $roomId]);
+        [$gefangen, $gewinner, $roomId]);
 }
