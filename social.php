@@ -35,6 +35,8 @@ if ($lang === 'de') {
 <body>
     <h1><?= htmlspecialchars($title) ?></h1>
     <p><?= htmlspecialchars($description) ?></p>
-    <h2><?= htmlspecialchars($creators[0]['name']) ?></h2>
+    <?php foreach ($creators as $creator): ?>
+        <h2><?= htmlspecialchars($creator['name']) ?></h2>
+    <?php endforeach; ?>
 </body>
 </html>
