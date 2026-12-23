@@ -142,6 +142,15 @@ if ($aktion === 'start') {
     zwl_ok();
 }
 
+if ($aktion === 'abbrechen') {
+    if (!$isHost) zwl_fail(403, 'host_only');
+    zwl_q("UPDATE kr_zwl_game SET phase = 'eingabe', runde = 0, erzaehler = NULL WHERE room_id = ?", [$roomId]);
+    zwl_q('UPDATE kr_zwl_eingaben SET gespielt = 0 WHERE room_id = ?', [$roomId]);
+    zwl_q('DELETE FROM kr_zwl_stimmen WHERE room_id = ?', [$roomId]);
+    zwl_q('DELETE FROM kr_zwl_punkte WHERE room_id = ?', [$roomId]);
+    zwl_ok();
+}
+
 if ($aktion === 'oeffnen') {
     if ($g['phase'] !== 'vorstellen') zwl_fail(409, 'nicht_vorstellen');
     if (!$isHost && (string)$g['erzaehler'] !== $me) zwl_fail(403, 'nur_erzaehler_oder_host');

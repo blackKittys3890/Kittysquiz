@@ -128,6 +128,7 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
                 <button class="btn" id="startBtn" type="button"></button>
                 <button class="btn" id="oeffnenBtn" type="button"><?= t('zwl.oeffnen') ?></button>
                 <button class="btn" id="auswertenBtn" type="button"><?= t('zwl.auswerten') ?></button>
+                <button class="btn" id="abbrechenBtn" type="button"><?= t('zwl.abbrechen') ?></button>
             </div>
             <div class="status" id="hostStatus"></div>
         </div>
@@ -209,7 +210,8 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
             if (ME_HOST) {
                 const kannStarten = (S.phase === 'eingabe' || S.phase === 'auswertung') && S.mindestens && S.uebrig > 0;
                 $('startBtn').disabled = !kannStarten;
-                $('startBtn').textContent = S.runde > 0 ? TX.naechste : TX.vorstellen;
+                $('startBtn').textContent = S.runde > 0 ? TX.naechste : TX.spiel_starten;
+                $('abbrechenBtn').disabled = S.runde === 0;
                 $('oeffnenBtn').disabled = S.phase !== 'vorstellen';
                 $('auswertenBtn').disabled = S.phase !== 'abstimmung';
             }
@@ -282,6 +284,12 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
 
         $('startBtn').addEventListener('click', async () => {
             const r = await call('start');
+            $('hostStatus').textContent = r.ok ? '' : fehlerText(r);
+            refresh();
+        });
+        $('abbrechenBtn').addEventListener('click', async () => {
+            if (!confirm(TX.abbrechen_frage)) return;
+            const r = await call('abbrechen');
             $('hostStatus').textContent = r.ok ? '' : fehlerText(r);
             refresh();
         });
