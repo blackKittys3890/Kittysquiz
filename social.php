@@ -4,7 +4,7 @@ require_once 'db.php';
 require_once __DIR__ . '/i18n.php';
 require_once __DIR__ . '/creator/creator_lib.php';
 
-$stmt = db()->prepare('SELECT id, name, hervorgehoben, beschreibung_de, beschreibung_en, content_sprache FROM kr_creators WHERE aktiv = 1 ORDER by hervorgehoben DESC');
+$stmt = db()->prepare('SELECT badge_bild, id, name, hervorgehoben, beschreibung_de, beschreibung_en, content_sprache FROM kr_creators WHERE aktiv = 1 ORDER by hervorgehoben DESC');
 $stmt->execute();
 $creators = $stmt->fetchAll();
 
@@ -68,6 +68,10 @@ if ($lang === 'de') {
                         alt="Picture of the social media platform: <?= htmlspecialchars($link['plattform']) ?>" width="20"
                         height="20"></a>
             <?php endforeach; ?>
+                        <img
+                        src="img/creator/<?= htmlspecialchars($creator['badge_bild']) ?>"
+                        alt="The Badge from the creator: <?= htmlspecialchars($creator['name']) ?>" width="25"
+                        height="25"></a>
         </div>
     <?php endforeach; ?>
 
