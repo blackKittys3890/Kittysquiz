@@ -313,25 +313,13 @@ $istTeam = $istDev || $istAdmin || $darfPruefen;
 <?php if ($isTeacher): ?>
         <div class="drawer-title"><?= kr_lang() === 'en' ? 'Teacher' : 'Lehrer' ?></div>
         <div class="drawer-group">
-            <a class="drawer-link" href="/modes/quiz/quiz.php"><span>🎯</span>Quiz-Duell (Lehrer)</a>
-            <a class="drawer-link" href="/modes/mathe_fussball/mathe_fussball.php"><span>⚽</span>Mathe-Fußball (Lehrer)</a>
-            <a class="drawer-link" href="/modes/bibel_fussball/bibel_fussball.php"><span>📖</span>Bibelfußball (Lehrer)</a>
-            <a class="drawer-link" href="/gast_link.php"><span>🔗</span><?= htmlspecialchars(t('lobby.gast_link')) ?></a>
-            <a class="drawer-link" href="/modes/rueckblick/rueckblick.php"><span>📊</span><?= htmlspecialchars(t('lobby.lehrer_rueckblick')) ?></a>
+            <a class="drawer-link" href="/lehrer.php"><span>🎓</span><?= kr_lang() === 'en' ? 'Teacher tools' : 'Lehrer-Funktionen' ?></a>
         </div>
 <?php endif; ?>
 <?php if ($istTeam): ?>
         <div class="drawer-title">Team</div>
         <div class="drawer-group">
-            <?php if ($istDev || $istAdmin): ?>
-                <a class="drawer-link" href="/dev.php"><span>🧪</span><?= htmlspecialchars(t('lobby.dev')) ?></a>
-            <?php endif; ?>
-            <?php if ($darfPruefen): ?>
-                <a class="drawer-link" href="/admin/admin_meldungen.php"><span>🛡️</span><?= htmlspecialchars(t('lobby.meldungen')) ?></a>
-            <?php endif; ?>
-            <?php if ($istAdmin): ?>
-                <a class="drawer-link" href="/admin/index.php"><span>🛠️</span><?= htmlspecialchars(t('lobby.admin')) ?></a>
-            <?php endif; ?>
+            <a class="drawer-link" href="/team.php"><span>🛡️</span>Team-Funktionen</a>
         </div>
 <?php endif; ?>
         <div class="drawer-title">Content Creator</div>
