@@ -42,6 +42,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ->execute([$key, $on]);
     }
     kr_setting_schreiben('tester_unveroeffentlicht', isset($_POST['tester_vorab']) ? '1' : '0');
+    foreach ($modes as $key => $label) {
+        $roh = trim((string)($_POST['release'][$key] ?? ''));
+        $wert = '';
+        if ($roh !== '') {
+            $zeit = DateTime::createFromFormat('Y-m-d\TH:i', $roh, new DateTimeZone('Europe/Berlin'));
+            if ($zeit) $wert = $zeit->format('Y-m-d H:i:s');
+        }
+        kr_setting_schreiben('mode_release_' . $key, $wert);
+    }
     $msg = 'Gespeichert.';
 }
 
@@ -78,6 +87,14 @@ foreach ($modes as $key => $label) {
                     <input type="checkbox" name="on[<?= htmlspecialchars($key) ?>]" value="1" <?= $enabled[$key] ? 'checked' : '' ?>>
                     <?= htmlspecialchars($label) ?>
                 </label>
+                <?php
+                $releaseRoh = kr_setting_lesen('mode_release_' . $key) ?: (MODE_RELEASE[$key] ?? '');
+                $releaseWert = $releaseRoh !== '' ? str_replace(' ', 'T', substr($releaseRoh, 0, 16)) : '';
+                ?>
+                <div class="muted" style="font-size:13px; margin:-4px 0 8px 26px;">
+                    Veröffentlichung (Berliner Zeit):
+                    <input type="datetime-local" name="release[<?= htmlspecialchars($key) ?>]" value="<?= htmlspecialchars($releaseWert) ?>">
+                </div>
             <?php endforeach; ?>
             <hr>
             <label class="remember">
