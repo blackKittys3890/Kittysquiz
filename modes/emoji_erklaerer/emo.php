@@ -1,6 +1,6 @@
 <?php
 // Version 1.0
-// Emoji-Erklärer mit Saboteur: Raum-Seite. Ohne Code wird ein neuer Raum angelegt.
+// Emoji-Erklärer: Raum-Seite. Ohne Code wird ein neuer Raum angelegt.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -109,13 +109,6 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
             <div class="hinweis" id="ratFortschritt"></div>
         </div>
 
-        <div class="karte" id="abstimmKarte" style="display:none">
-            <div class="titel"><?= t('emo.abstimm_titel') ?></div>
-            <div class="hinweis" style="margin-bottom:8px"><?= t('emo.abstimm_text') ?></div>
-            <div id="zeilen"></div>
-            <div class="hinweis" id="fortschritt"></div>
-        </div>
-
         <div class="karte" id="endeKarte" style="display:none">
             <div class="titel"><?= t('emo.ende_titel') ?></div>
             <div id="endeText" style="white-space:pre-line"></div>
@@ -124,7 +117,6 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
         <div class="karte" id="hostKarte" style="display:<?= $isHost ? '' : 'none' ?>">
             <div style="display:flex; gap:8px; flex-wrap:wrap">
                 <button class="btn" id="startBtn" type="button"></button>
-                <button class="btn" id="abstimmBtn" type="button"><?= t('emo.abstimmung_oeffnen') ?></button>
                 <button class="btn" id="auszaehlBtn" type="button"><?= t('emo.auszaehlen') ?></button>
                 <button class="btn" id="resetBtn" type="button"><?= t('emo.reset') ?></button>
             </div>
@@ -189,8 +181,6 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
             $('ratKarte').style.display = S.phase === 'raten' && !S.ich_erklaerer ? '' : 'none';
             if (S.phase === 'raten' && !S.ich_erklaerer) renderRaten();
 
-            $('abstimmKarte').style.display = S.phase === 'abstimmung' ? '' : 'none';
-            if (S.phase === 'abstimmung') renderAbstimmung();
 
             $('endeKarte').style.display = S.phase === 'ende' ? '' : 'none';
             if (S.phase === 'ende') renderEnde();
@@ -198,13 +188,12 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
             if (ME_HOST) {
                 $('startBtn').disabled = !(S.phase === 'aus' || S.phase === 'ende');
                 $('startBtn').textContent = S.phase === 'ende' ? TX.neue_runde : TX.start;
-                $('abstimmBtn').disabled = S.phase !== 'raten';
-                $('auszaehlBtn').disabled = S.phase !== 'abstimmung';
+                $('auszaehlBtn').disabled = S.phase !== 'raten';
             }
         }
 
         function renderRaten() {
-            let hinweis = S.ich_saboteur ? TX.sab_hinweis : TX.crew_hinweis;
+            let hinweis = TX.crew_hinweis;
             $('rolleHinweis').textContent = hinweis;
             $('ratFortschritt').textContent = TX.fortschritt_tipp.replace('{n}', S.getippt).replace('{m}', S.zuTippen);
             const feld = $('tippFeld');
@@ -212,39 +201,11 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
             $('ratStatus').textContent = S.meinTipp !== null ? TX.gespeichert : '';
         }
 
-        function renderAbstimmung() {
-            const box = $('zeilen');
-            box.innerHTML = '';
-            const eigeneId = (S.spieler.find((p) => p.eigene) || {}).id;
-            S.liste.forEach((e) => {
-                const zeile = document.createElement('div');
-                zeile.className = 'zeile';
-                const links = document.createElement('div');
-                links.innerHTML = esc(e.name) + ': „' + esc(e.text) + '“ <span class="' + (e.richtig ? 'richtig' : 'falsch') + '">' + (e.richtig ? '✔' : '✖') + '</span>' + (e.id === eigeneId ? ' ' + esc(TX.du) : '');
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'btn';
-                btn.disabled = e.id === eigeneId;
-                btn.textContent = S.meineStimme === e.id ? '✔ ' + TX.gewaehlt : TX.waehlen;
-                btn.addEventListener('click', async () => {
-                    if (busy) return;
-                    busy = true;
-                    const r = await call('vote', { ziel: e.id });
-                    busy = false;
-                    if (!r.ok) $('hostStatus').textContent = fehlerText(r);
-                    refresh();
-                });
-                zeile.append(links, btn);
-                box.appendChild(zeile);
-            });
-            $('fortschritt').textContent = TX.fortschritt.replace('{n}', S.abgestimmt).replace('{m}', S.abstimmende);
-        }
-
         function renderEnde() {
             let text = TX.begriff_war.replace('{begriff}', S.begriff || '–') + '\n';
-            if (S.aufloesung.length) text += TX.saboteur_war.replace('{namen}', S.aufloesung.join(', ')) + '\n';
-            text += S.gewinner === 'crew' ? TX.crew_gewinnt : TX.saboteur_gewinnt;
-            if (S.gefangen) text += '\n' + TX.gefangen.replace('{name}', S.gefangen);
+            (S.liste || []).forEach((t) => {
+                text += t.name + ': ' + t.text + (t.richtig ? ' ✔' : '') + '\n';
+            });
             $('endeText').textContent = text;
         }
 
@@ -266,11 +227,6 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
         });
         $('startBtn').addEventListener('click', async () => {
             const r = await call('start');
-            $('hostStatus').textContent = r.ok ? '' : fehlerText(r);
-            refresh();
-        });
-        $('abstimmBtn').addEventListener('click', async () => {
-            const r = await call('abstimmung');
             $('hostStatus').textContent = r.ok ? '' : fehlerText(r);
             refresh();
         });

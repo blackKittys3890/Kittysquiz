@@ -1,6 +1,6 @@
 <?php
 // Version 1.1
-// Emoji-Erklärer mit Saboteur: JSON-Schnittstelle für Start, Emojis, Tipps, Abstimmung und Auswertung.
+// Emoji-Erklärer: JSON-Schnittstelle für Start, Emojis, Tipps, Abstimmung und Auswertung.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -21,13 +21,12 @@ function emo_zustand(int $rid, string $me, bool $isHost): array {
         WHERE ro.room_id = ? ORDER BY name", [$rid])->fetchAll();
     $ich = null;
     foreach ($spieler as $s) if ((string)$s['discord_id'] === $me) $ich = $s;
-    $ichSab = $ich !== null && (int)$ich['saboteur'] === 1;
     $ichErk = (string)$g['erklaerer'] === $me && $phase !== 'aus';
 
-    // Den Begriff kennen alle außer den Saboteuren; nach der Runde sehen ihn alle
+    // Den Begriff kennt nur der Erklärer; nach der Runde sehen ihn alle
     $begriff = null;
     if ($g['begriff_idx'] !== null && (int)$g['begriff_idx'] >= 0 && $phase !== 'aus') {
-        if (!$ichSab || $phase === 'ende') $begriff = emo_begriffe()[(int)$g['begriff_idx']];
+        if ($ichErk || $phase === 'ende') $begriff = emo_begriffe()[(int)$g['begriff_idx']];
     }
 
     $erkName = null;
@@ -43,9 +42,9 @@ function emo_zustand(int $rid, string $me, bool $isHost): array {
         $stimmen[(string)$v['waehler']] = (string)$v['ziel'];
     }
 
-    // Tipps aller Rater, sichtbar in Abstimmung und Auflösung
+    // Tipps aller Rater, sichtbar in der Auflösung
     $liste = [];
-    if (in_array($phase, ['abstimmung', 'ende'], true)) {
+    if ($phase === 'ende') {
         foreach ($spieler as $s) {
             $id = (string)$s['discord_id'];
             if (!isset($tipps[$id])) continue;
@@ -53,10 +52,6 @@ function emo_zustand(int $rid, string $me, bool $isHost): array {
         }
     }
 
-    $aufloesung = [];
-    if ($phase === 'ende') {
-        foreach ($spieler as $s) if ((int)$s['saboteur'] === 1) $aufloesung[] = (string)$s['name'];
-    }
     $gefangenName = null;
     if ($g['gefangen'] !== null) {
         foreach ($spieler as $s) if ((string)$s['discord_id'] === (string)$g['gefangen']) $gefangenName = (string)$s['name'];
@@ -71,7 +66,6 @@ function emo_zustand(int $rid, string $me, bool $isHost): array {
         'emojis' => $g['emojis'] ?: null,
         'erklaererName' => $erkName,
         'ich_erklaerer' => $ichErk,
-        'ich_saboteur' => $ichSab,
         'meinTipp' => $tipps[$me]['text'] ?? null,
         'getippt' => count($tipps),
         'zuTippen' => max(0, $raterAnz),
@@ -81,7 +75,6 @@ function emo_zustand(int $rid, string $me, bool $isHost): array {
         'meineStimme' => $stimmen[$me] ?? null,
         'abgestimmt' => count($stimmen),
         'abstimmende' => count($spieler),
-        'aufloesung' => $aufloesung,
         'gefangen' => $gefangenName,
         'gewinner' => $g['gewinner'],
         'isHost' => $isHost,
@@ -136,32 +129,14 @@ switch ($action) {
             ON DUPLICATE KEY UPDATE text = VALUES(text), richtig = VALUES(richtig)', [$rid, $runde, $me, $text, $richtig]);
         $getippt = (int)emo_q('SELECT COUNT(*) FROM kr_emo_raten WHERE room_id = ? AND runde = ?', [$rid, $runde])->fetchColumn();
         $zuTippen = (int)emo_q('SELECT COUNT(*) FROM kr_emo_rollen WHERE room_id = ?', [$rid])->fetchColumn() - 1;
-        if ($getippt >= $zuTippen) emo_q("UPDATE kr_emo_game SET phase = 'abstimmung' WHERE room_id = ? AND phase = 'raten'", [$rid]);
-        emo_out(['ok' => true]);
-
-    case 'abstimmung':
-        if (!$isHost) emo_fehler('nur_host');
-        if ($phase !== 'raten') emo_fehler('nicht_raten');
-        emo_q("UPDATE kr_emo_game SET phase = 'abstimmung' WHERE room_id = ? AND phase = 'raten'", [$rid]);
-        emo_out(['ok' => true]);
-
-    case 'vote':
-        if ($phase !== 'abstimmung') emo_fehler('nicht_abstimmung');
-        $ziel = (string)($_POST['ziel'] ?? '');
-        if ($ziel === $me) emo_fehler('eigene');
-        $istSpieler = fn(string $id): bool => (bool)emo_q('SELECT 1 FROM kr_emo_rollen WHERE room_id = ? AND discord_id = ?', [$rid, $id])->fetchColumn();
-        if (!$istSpieler($me) || !$istSpieler($ziel)) emo_fehler('nicht_dabei');
-        emo_q('INSERT INTO kr_emo_stimmen (room_id, runde, waehler, ziel) VALUES (?, ?, ?, ?)
-            ON DUPLICATE KEY UPDATE ziel = VALUES(ziel)', [$rid, $runde, $me, $ziel]);
-        $gezaehlt = (int)emo_q('SELECT COUNT(*) FROM kr_emo_stimmen WHERE room_id = ? AND runde = ?', [$rid, $runde])->fetchColumn();
-        $alle = (int)emo_q('SELECT COUNT(*) FROM kr_emo_rollen WHERE room_id = ?', [$rid])->fetchColumn();
-        if ($gezaehlt >= $alle) emo_auszaehlen($rid);
+        emo_pruefe_fertig($rid);
         emo_out(['ok' => true]);
 
     case 'auszaehlen':
+        // Der Host löst die Runde vorzeitig auf
         if (!$isHost) emo_fehler('nur_host');
-        if ($phase !== 'abstimmung') emo_fehler('nicht_abstimmung');
-        emo_auszaehlen($rid);
+        if ($phase !== 'raten') emo_fehler('nicht_raten');
+        emo_q("UPDATE kr_emo_game SET phase = 'ende' WHERE room_id = ? AND phase = 'raten'", [$rid]);
         emo_out(['ok' => true]);
 
     case 'reset':

@@ -1,6 +1,6 @@
 <?php
 // Version 1.1
-// Emoji-Erklärer mit Saboteur: Tabellen, Begriffe, Eingabeprüfung und Spiellogik.
+// Emoji-Erklärer: Tabellen, Begriffe, Eingabeprüfung und Spiellogik.
 
 function emo_q(string $sql, array $p = []): PDOStatement {
     $s = db()->prepare($sql);
@@ -105,7 +105,7 @@ function emo_spieler(int $roomId): array {
         ORDER BY username", [$roomId])->fetchAll();
 }
 
-// Bots spielen mit: Bot-Erklärer setzt Emojis, Bots raten und stimmen zufällig, mit einer Wahrscheinlichkeit pro Aufruf
+// Bots spielen mit: der Bot-Erklärer setzt Emojis, Bots raten zufällig, mit einer Wahrscheinlichkeit pro Aufruf
 function emo_bots_tick(int $roomId): void {
     $g = emo_q('SELECT phase, runde, erklaerer, begriff_idx FROM kr_emo_game WHERE room_id = ?', [$roomId])->fetch();
     if (!$g) return;
@@ -121,34 +121,26 @@ function emo_bots_tick(int $roomId): void {
             }
         }
     } elseif ($g['phase'] === 'raten') {
-        $rollen = emo_q('SELECT discord_id, saboteur FROM kr_emo_rollen WHERE room_id = ?', [$roomId])->fetchAll();
+        $ids = array_map(fn($r) => (string)$r['discord_id'], emo_q('SELECT discord_id FROM kr_emo_rollen WHERE room_id = ?', [$roomId])->fetchAll());
         $getippt = array_map(fn($r) => (string)$r['discord_id'], emo_q('SELECT discord_id FROM kr_emo_raten WHERE room_id = ? AND runde = ?', [$roomId, $runde])->fetchAll());
-        foreach ($rollen as $r) {
-            $id = (string)$r['discord_id'];
+        foreach ($ids as $id) {
             if (!str_starts_with($id, 'bot_') || $id === (string)$g['erklaerer'] || in_array($id, $getippt, true) || random_int(1, 3) !== 1) continue;
-            $kennt = (int)$r['saboteur'] === 0 && random_int(0, 1) === 1;
-            $text = $kennt ? $begriffe[(int)$g['begriff_idx']] : $begriffe[random_int(0, count($begriffe) - 1)];
+            // Bots raten den Begriff, manchmal treffen sie ihn
+            $text = random_int(0, 2) === 0 ? $begriffe[(int)$g['begriff_idx']] : $begriffe[random_int(0, count($begriffe) - 1)];
             $richtig = emo_richtig($text, $begriffe[(int)$g['begriff_idx']]) ? 1 : 0;
             emo_q('INSERT INTO kr_emo_raten (room_id, runde, discord_id, text, richtig) VALUES (?, ?, ?, ?, ?)
                 ON DUPLICATE KEY UPDATE text = VALUES(text), richtig = VALUES(richtig)', [$roomId, $runde, $id, $text, $richtig]);
         }
-        $getippt = (int)emo_q('SELECT COUNT(*) FROM kr_emo_raten WHERE room_id = ? AND runde = ?', [$roomId, $runde])->fetchColumn();
-        $zuTippen = (int)emo_q('SELECT COUNT(*) FROM kr_emo_rollen WHERE room_id = ?', [$roomId])->fetchColumn() - 1;
-        if ($getippt >= $zuTippen) emo_q("UPDATE kr_emo_game SET phase = 'abstimmung' WHERE room_id = ? AND phase = 'raten'", [$roomId]);
-    } elseif ($g['phase'] === 'abstimmung') {
-        $ids = array_map(fn($r) => (string)$r['discord_id'], emo_q('SELECT discord_id FROM kr_emo_rollen WHERE room_id = ?', [$roomId])->fetchAll());
-        $gewaehlt = array_map(fn($r) => (string)$r['waehler'], emo_q('SELECT waehler FROM kr_emo_stimmen WHERE room_id = ? AND runde = ?', [$roomId, $runde])->fetchAll());
-        foreach ($ids as $id) {
-            if (!str_starts_with($id, 'bot_') || in_array($id, $gewaehlt, true) || random_int(1, 3) !== 1) continue;
-            $andere = array_values(array_diff($ids, [$id]));
-            if (!$andere) continue;
-            $ziel = $andere[random_int(0, count($andere) - 1)];
-            emo_q('INSERT INTO kr_emo_stimmen (room_id, runde, waehler, ziel) VALUES (?, ?, ?, ?)
-                ON DUPLICATE KEY UPDATE ziel = VALUES(ziel)', [$roomId, $runde, $id, $ziel]);
-        }
-        $gezaehlt = (int)emo_q('SELECT COUNT(*) FROM kr_emo_stimmen WHERE room_id = ? AND runde = ?', [$roomId, $runde])->fetchColumn();
-        if ($gezaehlt >= count($ids)) emo_auszaehlen($roomId);
+        emo_pruefe_fertig($roomId);
     }
+}
+
+// Alle Rater haben getippt: die Runde ist vorbei und wird aufgelöst
+function emo_pruefe_fertig(int $roomId): void {
+    $runde = (int)emo_q('SELECT runde FROM kr_emo_game WHERE room_id = ?', [$roomId])->fetchColumn();
+    $getippt = (int)emo_q('SELECT COUNT(*) FROM kr_emo_raten WHERE room_id = ? AND runde = ?', [$roomId, $runde])->fetchColumn();
+    $zuTippen = (int)emo_q('SELECT COUNT(*) FROM kr_emo_rollen WHERE room_id = ?', [$roomId])->fetchColumn() - 1;
+    if ($getippt >= $zuTippen) emo_q("UPDATE kr_emo_game SET phase = 'ende' WHERE room_id = ? AND phase = 'raten'", [$roomId]);
 }
 
 function emo_neue_runde(int $roomId): bool {
@@ -156,28 +148,13 @@ function emo_neue_runde(int $roomId): bool {
     if (count($spieler) < 3) return false;
     $ids = array_map(fn($p) => (string)$p['discord_id'], $spieler);
     shuffle($ids);
-    $saboteure = array_slice($ids, 0, emo_anzahl(count($ids)));
-    $crew = array_values(array_diff($ids, $saboteure));
-    $erklaerer = $crew[array_rand($crew)];
+    $erklaerer = $ids[array_rand($ids)];
     $begriff = random_int(0, count(emo_begriffe()) - 1);
     emo_q('DELETE FROM kr_emo_rollen WHERE room_id = ?', [$roomId]);
     foreach ($ids as $id) {
-        emo_q('INSERT INTO kr_emo_rollen (room_id, discord_id, saboteur) VALUES (?, ?, ?)',
-            [$roomId, $id, in_array($id, $saboteure, true) ? 1 : 0]);
+        emo_q('INSERT INTO kr_emo_rollen (room_id, discord_id, saboteur) VALUES (?, ?, 0)', [$roomId, $id]);
     }
     emo_q("UPDATE kr_emo_game SET phase = 'erklaeren', runde = runde + 1, begriff_idx = ?, erklaerer = ?,
         emojis = NULL, gefangen = NULL, gewinner = NULL WHERE room_id = ?", [$begriff, $erklaerer, $roomId]);
     return true;
-}
-
-function emo_auszaehlen(int $roomId): void {
-    $runde = (int)emo_q('SELECT runde FROM kr_emo_game WHERE room_id = ?', [$roomId])->fetchColumn();
-    $zaehl = emo_q('SELECT ziel, COUNT(*) AS n FROM kr_emo_stimmen WHERE room_id = ? AND runde = ? GROUP BY ziel ORDER BY n DESC',
-        [$roomId, $runde])->fetchAll();
-    $gefangen = null;
-    if ($zaehl && (count($zaehl) === 1 || (int)$zaehl[0]['n'] > (int)$zaehl[1]['n'])) $gefangen = (string)$zaehl[0]['ziel'];
-    $istSaboteur = $gefangen !== null
-        && (int)emo_q('SELECT saboteur FROM kr_emo_rollen WHERE room_id = ? AND discord_id = ?', [$roomId, $gefangen])->fetchColumn() === 1;
-    emo_q("UPDATE kr_emo_game SET phase = 'ende', gefangen = ?, gewinner = ? WHERE room_id = ? AND phase = 'abstimmung'",
-        [$gefangen, $istSaboteur ? 'crew' : 'saboteur', $roomId]);
 }
