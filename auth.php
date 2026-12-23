@@ -98,6 +98,29 @@ function mode_enabled(string $key): bool
     return $v === false ? true : (bool)$v;
 }
 
+// Admins und Developer dürfen Kategorien für ausgeschaltete Modi (Test) anlegen und nutzen
+function kr_darf_testmodi(): bool
+{
+    if (auth_is_admin()) return true;
+    $me = (string)($_SESSION['discord_user']['id'] ?? '');
+    if ($me === '') return false;
+    $st = db()->prepare("SELECT 1 FROM kr_roles WHERE user_key = ? AND role = 'developer'");
+    $st->execute([$me]);
+    return (bool)$st->fetchColumn();
+}
+
+// Modi für die Kategorien-Auswahl: ausgeschaltete Modi nur für Admins und Developer, mit Zusatz (Test)
+function kr_modi_fuer_kategorien(array $modi): array
+{
+    $out = [];
+    foreach ($modi as $key => $label) {
+        $an = mode_enabled($key);
+        if (!$an && !kr_darf_testmodi()) continue;
+        $out[$key] = $label . ($an ? '' : ' (Test)');
+    }
+    return $out;
+}
+
 // Darf dieser Nutzer den Modus wählen? Admins dürfen alles.
 function mode_selectable(string $key): bool
 {

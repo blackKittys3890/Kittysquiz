@@ -1,7 +1,8 @@
 <?php
-// Version 2.2
+// Version 2.3
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
+require_once dirname(__DIR__, 2) . '/auth.php';
 
 $user = $_SESSION['discord_user'] ?? null;
 if (!$user) {
@@ -48,7 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($action === 'add_category') {
         $name = trim($_POST['name'] ?? '');
         $modus = (string)($_POST['modus'] ?? 'quiz');
-        if (!isset(MODI_AUSWAHL[$modus])) $modus = 'quiz';
+        if (!isset(kr_modi_fuer_kategorien(MODI_AUSWAHL)[$modus])) $modus = 'quiz';
         if ($name === '' || mb_strlen($name) > 100) {
             flash('Kategoriename: 1 bis 100 Zeichen.');
         } elseif ($modus === 'eingestuhlt' && !preg_match('/^Kl\. ([1-9]|1[0-3]) · .+$/u', $name)) {
@@ -289,7 +290,7 @@ $katModusF = $selected['modus'] ?? 'quiz';
             </label>
             <label>Modus
                 <select name="modus">
-                    <?php foreach (MODI_AUSWAHL as $k => $label): ?>
+                    <?php foreach (kr_modi_fuer_kategorien(MODI_AUSWAHL) as $k => $label): ?>
                         <option value="<?= $k ?>" <?= $filterModus === $k ? 'selected' : '' ?>><?= htmlspecialchars($label) ?></option>
                     <?php endforeach; ?>
                 </select>
@@ -304,7 +305,7 @@ $katModusF = $selected['modus'] ?? 'quiz';
         <h2>Alle Kategorien</h2>
         <p>
             <a href="fragen.php" class="small-tab<?= $filterModus === '' ? ' on' : '' ?>">Alle</a>
-            <?php foreach (MODI_AUSWAHL as $k => $label): ?>
+            <?php foreach (kr_modi_fuer_kategorien(MODI_AUSWAHL) as $k => $label): ?>
                 <a href="?modus=<?= $k ?>" class="small-tab<?= $filterModus === $k ? ' on' : '' ?>"><?= htmlspecialchars($label) ?></a>
             <?php endforeach; ?>
         </p>

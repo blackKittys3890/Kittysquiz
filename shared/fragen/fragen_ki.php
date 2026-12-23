@@ -1,8 +1,9 @@
 <?php
-// Version 1.6
+// Version 1.7
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/api_keys_lib.php';
 require_once dirname(__DIR__, 2) . '/db.php';
+require_once dirname(__DIR__, 2) . '/auth.php';
 require_once __DIR__ . '/fragen_tools.php';
 
 $user = $_SESSION['discord_user'] ?? null;
@@ -94,7 +95,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stil = trim($_POST['stil'] ?? '');
         $auto = isset($_POST['auto_kategorie']);
         $modus = (string)($_POST['modus'] ?? 'quiz');
-        if (!isset(KI_MODI[$modus])) $modus = 'quiz';
+        if (!isset(kr_modi_fuer_kategorien(KI_MODI)[$modus])) $modus = 'quiz';
         if ($auto) $kat = '';
         if ($auto && $anzahl < KI_MIN_FRAGEN_PRO_KATEGORIE) {
             $msg = 'Mit KI-Kategorien brauchst du mindestens ' . KI_MIN_FRAGEN_PRO_KATEGORIE . ' Fragen.';
@@ -190,7 +191,7 @@ try {
             <input type="hidden" name="action" value="generate">
             <label>Spielmodus (für welchen Modus die Fragen sind)
                 <select name="modus" style="width:100%;padding:10px;margin-top:6px;border:none;border-radius:8px;background:#3b2a6b;color:#fff;font:inherit">
-                    <?php foreach (KI_MODI as $mid => $mlabel): ?>
+                    <?php foreach (kr_modi_fuer_kategorien(KI_MODI) as $mid => $mlabel): ?>
                         <option value="<?= $mid ?>"><?= htmlspecialchars($mlabel) ?></option>
                     <?php endforeach; ?>
                 </select>
