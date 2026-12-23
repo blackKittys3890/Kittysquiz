@@ -1,5 +1,5 @@
 <?php
-// Version 1.1
+// Version 1.2
 // Kategorien-Bombe: Schnittstelle für Start, Weitergeben, Stopp und Status.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
@@ -70,13 +70,11 @@ if ($aktion === 'modus') {
 
 if ($aktion === 'weitergeben') {
     if (!$isHost) kb_fail(403, 'host_only');
-    $ziel = (string)($_POST['ziel'] ?? '');
+    $ziel = null; // Zufällig: der Host überspringt sich selbst
     $g = kb_q('SELECT phase, uebergabe FROM kr_kb_game WHERE room_id = ?', [$roomId])->fetch();
     if ($g['uebergabe'] !== 'host') kb_fail(409, 'nicht_host_modus');
     if (!in_array($g['phase'], ['laeuft', 'wartet'], true)) kb_fail(409, 'nicht_laeuft');
-    $gueltig = $ziel !== '' && kb_q("SELECT 1 FROM kr_room_players WHERE room_id = ? AND discord_id = ? AND last_seen > NOW() - INTERVAL 10 SECOND AND discord_id NOT LIKE 'bot\\_%'", [$roomId, $ziel])->fetchColumn();
-    if (!$gueltig) kb_fail(400, 'ziel');
-    kb_neue_bombe($roomId, null, $ziel);
+    if (!kb_neue_bombe($roomId, $me, $ziel)) kb_fail(409, 'zu_wenige');
     kb_ok();
 }
 

@@ -110,9 +110,8 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
                 </select>
             </div>
             <div id="hostWeiter" style="display:none; margin-top:10px">
-                <div class="hinweis"><?= t('kb.waehlen') ?></div>
-                <div style="display:flex; gap:8px; margin-top:6px; flex-wrap:wrap">
-                    <select id="zielSel" class="input" style="flex:1; min-width:140px"></select>
+                <div class="hinweis"><?= t('kb.zufaellig_hinweis') ?></div>
+                <div style="display:flex; justify-content:center; margin-top:6px">
                     <button class="btn" id="weitergebenBtn" type="button"><?= t('kb.weitergeben') ?></button>
                 </div>
             </div>
@@ -261,22 +260,6 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
                 $('uebergabeSel').disabled = S.phase !== 'aus';
                 const hostWeiter = S.uebergabe === 'host' && (S.phase === 'laeuft' || S.phase === 'wartet');
                 $('hostWeiter').style.display = hostWeiter ? '' : 'none';
-                if (hostWeiter) {
-                    const sel = $('zielSel');
-                    const liste = (S.spieler || []).map((p) => p.id + '|' + p.name + '|' + (S.halter && S.halter.id === p.id ? 1 : 0)).join(';');
-                    if (sel.dataset.liste !== liste) {
-                        const alt = sel.value;
-                        sel.innerHTML = '';
-                        (S.spieler || []).forEach((p) => {
-                            const o = document.createElement('option');
-                            o.value = p.id;
-                            o.textContent = p.name + (S.halter && S.halter.id === p.id ? ' ' + TX.aktuell : '');
-                            sel.appendChild(o);
-                        });
-                        if (alt && [...sel.options].some((o) => o.value === alt)) sel.value = alt;
-                        sel.dataset.liste = liste;
-                    }
-                }
             }
         }
 
@@ -302,7 +285,7 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
             refresh();
         });
         $('weitergebenBtn').addEventListener('click', async () => {
-            const r = await call('weitergeben', { ziel: $('zielSel').value });
+            const r = await call('weitergeben');
             $('hostStatus').textContent = r.ok ? '' : fehlerText(r);
             refresh();
         });
