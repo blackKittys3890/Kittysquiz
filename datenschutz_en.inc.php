@@ -71,7 +71,7 @@
         <h3>b3) Creator badges</h3>
         <p>
             With a creator code we store which creator you support, so that the creator badge can be displayed. Creators who design their badge are stored with their display name, their design and, if applicable, the uploaded image.
-            The legal basis is Art. 6 para. 1 lit. b GDPR.
+            Creators can also store links to their channels (YouTube, Twitch, TikTok, Instagram), a short description in German and English, and their content language on their creator page. These details are shown on the social page. The legal basis is Art. 6 para. 1 lit. b GDPR.
         </p>
 
         <h3>c) Local account</h3>
@@ -352,4 +352,4 @@
             Emoji-Erklärer, Stille Post) are not yet described here. We will add their details before they go live.
         </p>
         <p>
-            <strong>Last update:</strong> 20 December 2026, 22:30 (Berlin time)</p>
+            <strong>Last update:</strong> 23 December 2026, 02:08 (Berlin time)</p>

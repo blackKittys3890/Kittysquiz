@@ -8,11 +8,7 @@ $stmt = db()->prepare('SELECT badge_bild, id, name, hervorgehoben, beschreibung_
 $stmt->execute();
 $creators = $stmt->fetchAll();
 
-$lang = $_GET['lang'] ?? 'en';
-
-if (!in_array($lang, ['de', 'en'], true)) {
-    $lang = 'en';
-}
+$lang = kr_lang();
 
 if ($lang === 'de') {
     $title = 'Social Media';
