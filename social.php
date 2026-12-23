@@ -29,6 +29,7 @@ if ($lang === 'de') {
     <title><?= htmlspecialchars($title) ?></title>
     <meta name="description" content="<?= htmlspecialchars($description) ?>">
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/base.css">
 </head>
 <body>
     <h1><?= htmlspecialchars($title) ?></h1>
