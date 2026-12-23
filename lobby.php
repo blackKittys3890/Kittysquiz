@@ -478,9 +478,6 @@ $istTeam = $istDev || $istAdmin || $darfPruefen;
 
     </div>
 
-    <h2 class="menu-title"><?= htmlspecialchars(t('lobby.menue')) ?></h2>
-    <nav class="nav-grid">
-    </nav>
 </div>
 
 <footer class="site-footer"><a href="/impressum.php">Impressum</a> · <a href="/datenschutz.php"><?= htmlspecialchars(t('lobby.datenschutz')) ?></a> · <a href="https://whydonate.com/fundraising/kittysquiz" target="_blank" rel="noopener">❤️ <?= htmlspecialchars(t('lobby.unterstuetzen')) ?></a></footer>
