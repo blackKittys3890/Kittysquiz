@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Kategorien-Bombe: Schnittstelle für Start, Weitergeben, Stopp und Status.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
@@ -52,10 +52,31 @@ if ($aktion === 'start') {
 }
 
 if ($aktion === 'weiter') {
-    $g = kb_q('SELECT phase, halter, ende_ms FROM kr_kb_game WHERE room_id = ?', [$roomId])->fetch();
+    $g = kb_q('SELECT phase, halter, ende_ms, uebergabe FROM kr_kb_game WHERE room_id = ?', [$roomId])->fetch();
     if ($g['phase'] !== 'laeuft') kb_fail(409, 'nicht_laeuft');
+    if ($g['uebergabe'] === 'host') kb_fail(409, 'host_gibt');
     if ((string)$g['halter'] !== $me) kb_fail(403, 'nicht_halter');
     kb_neue_bombe($roomId, $me);
+    kb_ok();
+}
+
+if ($aktion === 'modus') {
+    if (!$isHost) kb_fail(403, 'host_only');
+    $g = kb_q('SELECT phase FROM kr_kb_game WHERE room_id = ?', [$roomId])->fetch();
+    if ($g['phase'] !== 'aus') kb_fail(409, 'running');
+    kb_q('UPDATE kr_kb_game SET uebergabe = ? WHERE room_id = ?', [(string)($_POST['uebergabe'] ?? '') === 'host' ? 'host' : 'spieler', $roomId]);
+    kb_ok();
+}
+
+if ($aktion === 'weitergeben') {
+    if (!$isHost) kb_fail(403, 'host_only');
+    $ziel = (string)($_POST['ziel'] ?? '');
+    $g = kb_q('SELECT phase, uebergabe FROM kr_kb_game WHERE room_id = ?', [$roomId])->fetch();
+    if ($g['uebergabe'] !== 'host') kb_fail(409, 'nicht_host_modus');
+    if (!in_array($g['phase'], ['laeuft', 'wartet'], true)) kb_fail(409, 'nicht_laeuft');
+    $gueltig = $ziel !== '' && kb_q("SELECT 1 FROM kr_room_players WHERE room_id = ? AND discord_id = ? AND last_seen > NOW() - INTERVAL 10 SECOND AND discord_id NOT LIKE 'bot\\_%'", [$roomId, $ziel])->fetchColumn();
+    if (!$gueltig) kb_fail(400, 'ziel');
+    kb_neue_bombe($roomId, null, $ziel);
     kb_ok();
 }
 
@@ -91,4 +112,6 @@ kb_ok([
         'eigene' => (string)$p['discord_id'] === $me,
     ], $punkte),
     'isHost' => $isHost,
+    'uebergabe' => $g['uebergabe'] ?? 'spieler',
+    'spieler' => $isHost ? array_map(fn($r) => ['id' => (string)$r['discord_id'], 'name' => $r['username'] ?: 'Spieler'], kb_q("SELECT discord_id, username FROM kr_room_players WHERE room_id = ? AND last_seen > NOW() - INTERVAL 10 SECOND AND discord_id NOT LIKE 'bot\\_%' ORDER BY username", [$roomId])->fetchAll()) : [],
 ]);

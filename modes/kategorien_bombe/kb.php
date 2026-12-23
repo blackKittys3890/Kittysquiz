@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Kategorien-Bombe: Raum-Seite. Ohne Code wird ein neuer Raum angelegt.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
@@ -102,6 +102,20 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
                 <button class="btn" id="startBtn" type="button"><?= t('kb.start') ?></button>
                 <button class="btn" id="stopBtn" type="button"><?= t('kb.stopp') ?></button>
             </div>
+            <div style="margin-top:10px">
+                <label for="uebergabeSel" style="font-weight:700"><?= t('kb.uebergabe') ?></label>
+                <select id="uebergabeSel" class="input" style="margin-top:4px; width:100%">
+                    <option value="spieler"><?= t('kb.uebergabe_spieler') ?></option>
+                    <option value="host"><?= t('kb.uebergabe_host') ?></option>
+                </select>
+            </div>
+            <div id="hostWeiter" style="display:none; margin-top:10px">
+                <div class="hinweis"><?= t('kb.waehlen') ?></div>
+                <div style="display:flex; gap:8px; margin-top:6px; flex-wrap:wrap">
+                    <select id="zielSel" class="input" style="flex:1; min-width:140px"></select>
+                    <button class="btn" id="weitergebenBtn" type="button"><?= t('kb.weitergeben') ?></button>
+                </div>
+            </div>
             <div class="status" id="hostStatus"></div>
         </div>
     </div>
@@ -136,9 +150,10 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
             if (navigator.vibrate) navigator.vibrate(muster);
         }
 
-        async function call(action) {
+        async function call(action, extra = {}) {
             const fd = new FormData();
             fd.append('action', action);
+            Object.entries(extra).forEach(([k, v]) => fd.append(k, v));
             const r = await fetch(API, { method: 'POST', body: fd, credentials: 'same-origin' });
             try { return await r.json(); }
             catch (e) { console.error('KB Antwort ist kein JSON', action, e); return { ok: false, error: 'netz' }; }
@@ -202,9 +217,14 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
                 $('kat').textContent = S.kategorie;
                 $('buchstabe').textContent = (S.buchstabe ? TX.buchstabe + ' ' + S.buchstabe : '');
                 $('info').textContent = S.ich_halter
-                    ? TX.du_halter
+                    ? (S.uebergabe === 'host' ? TX.host_gibt_info : TX.du_halter)
                     : TX.weiter_gibt.replace('{name}', S.halter ? S.halter.name : '–');
                 tick();
+            } else if (S.phase === 'wartet') {
+                $('bombe').textContent = '💣';
+                $('kat').textContent = TX.wartet_titel;
+                $('buchstabe').textContent = '';
+                $('info').textContent = ME_HOST ? TX.wartet_host : TX.wartet_text;
             } else if (S.phase === 'explodiert') {
                 $('bombe').textContent = '💥';
                 $('bombe').className = 'bombe explodiert';
@@ -216,7 +236,7 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
             // Aktion für den Halter
             const aktion = $('aktion');
             aktion.innerHTML = '';
-            if (S.ich_halter) {
+            if (S.ich_halter && S.uebergabe !== 'host') {
                 const btn = document.createElement('button');
                 btn.className = 'btn gross';
                 btn.type = 'button';
@@ -237,6 +257,26 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
             if (ME_HOST) {
                 $('startBtn').disabled = S.phase !== 'aus';
                 $('stopBtn').disabled = S.phase === 'aus';
+                $('uebergabeSel').value = S.uebergabe || 'spieler';
+                $('uebergabeSel').disabled = S.phase !== 'aus';
+                const hostWeiter = S.uebergabe === 'host' && (S.phase === 'laeuft' || S.phase === 'wartet');
+                $('hostWeiter').style.display = hostWeiter ? '' : 'none';
+                if (hostWeiter) {
+                    const sel = $('zielSel');
+                    const liste = (S.spieler || []).map((p) => p.id + '|' + p.name + '|' + (S.halter && S.halter.id === p.id ? 1 : 0)).join(';');
+                    if (sel.dataset.liste !== liste) {
+                        const alt = sel.value;
+                        sel.innerHTML = '';
+                        (S.spieler || []).forEach((p) => {
+                            const o = document.createElement('option');
+                            o.value = p.id;
+                            o.textContent = p.name + (S.halter && S.halter.id === p.id ? ' ' + TX.aktuell : '');
+                            sel.appendChild(o);
+                        });
+                        if (alt && [...sel.options].some((o) => o.value === alt)) sel.value = alt;
+                        sel.dataset.liste = liste;
+                    }
+                }
             }
         }
 
@@ -253,6 +293,16 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
 
         $('startBtn').addEventListener('click', async () => {
             const r = await call('start');
+            $('hostStatus').textContent = r.ok ? '' : fehlerText(r);
+            refresh();
+        });
+        $('uebergabeSel').addEventListener('change', async () => {
+            const r = await call('modus', { uebergabe: $('uebergabeSel').value });
+            $('hostStatus').textContent = r.ok ? '' : fehlerText(r);
+            refresh();
+        });
+        $('weitergebenBtn').addEventListener('click', async () => {
+            const r = await call('weitergeben', { ziel: $('zielSel').value });
             $('hostStatus').textContent = r.ok ? '' : fehlerText(r);
             refresh();
         });

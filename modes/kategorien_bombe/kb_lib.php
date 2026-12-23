@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Kategorien-Bombe (Tick Tack Bumm): Tabellen, Kategorienpool, Bombenlogik.
 
 function kb_q(string $sql, array $p = []): PDOStatement {
@@ -22,6 +22,7 @@ function kb_schema(): void {
         ruhe_ms BIGINT NOT NULL DEFAULT 0,
         runde INT NOT NULL DEFAULT 0
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    db()->exec("ALTER TABLE kr_kb_game ADD COLUMN IF NOT EXISTS uebergabe VARCHAR(10) NOT NULL DEFAULT 'spieler'");
     db()->exec("CREATE TABLE IF NOT EXISTS kr_kb_punkte (
         room_id INT NOT NULL,
         discord_id VARCHAR(190) NOT NULL,
@@ -72,8 +73,8 @@ function kb_zufaellig_halter(int $roomId, ?string $ausser): ?string {
 }
 
 // Neue Bombe: zufälliger Halter, Kategorie, Buchstabe und Zeit (15 bis 45 Sekunden)
-function kb_neue_bombe(int $roomId, ?string $ausser): bool {
-    $halter = kb_zufaellig_halter($roomId, $ausser);
+function kb_neue_bombe(int $roomId, ?string $ausser, ?string $ziel = null): bool {
+    $halter = $ziel ?? kb_zufaellig_halter($roomId, $ausser);
     if ($halter === null) return false;
     $kat = kb_kategorien();
     $buchstaben = str_split('ABCDEFGHIJKLMNOPRSTUVWZ');
@@ -86,7 +87,7 @@ function kb_neue_bombe(int $roomId, ?string $ausser): bool {
 
 // Zeit prüfen: Bombe abgelaufen = Explosion, nach kurzer Pause startet die nächste Bombe
 function kb_pruefe(int $roomId): void {
-    $g = kb_q('SELECT phase, halter, ende_ms, ruhe_ms FROM kr_kb_game WHERE room_id = ?', [$roomId])->fetch();
+    $g = kb_q('SELECT phase, halter, ende_ms, ruhe_ms, uebergabe FROM kr_kb_game WHERE room_id = ?', [$roomId])->fetch();
     if (!$g) return;
     $jetzt = kb_now_ms();
     if ($g['phase'] === 'laeuft' && $jetzt > (int)$g['ende_ms']) {
@@ -96,6 +97,10 @@ function kb_pruefe(int $roomId): void {
                   ON DUPLICATE KEY UPDATE minus = minus + 1', [$roomId, $g['halter']]);
         }
     } elseif ($g['phase'] === 'explodiert' && $jetzt > (int)$g['ruhe_ms']) {
+        if ($g['uebergabe'] === 'host') {
+            kb_q("UPDATE kr_kb_game SET phase = 'wartet', halter = NULL WHERE room_id = ? AND phase = 'explodiert'", [$roomId]);
+            return;
+        }
         kb_neue_bombe($roomId, (string)$g['halter']);
     }
 }
