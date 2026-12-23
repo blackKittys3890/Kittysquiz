@@ -31,7 +31,7 @@ if ($lang === 'de') {
     <title><?= htmlspecialchars($title) ?></title>
     <meta name="description" content="<?= htmlspecialchars($description) ?>">
     <link rel="stylesheet" href="css/base.css">
-    <link rel="stylesheet" href="/css/lobby.css?v=1.1">
+    <link rel="stylesheet" href="css/lobby.css?v=1.1">
     <link rel="stylesheet" href="css/style.css">
 </head>
 
