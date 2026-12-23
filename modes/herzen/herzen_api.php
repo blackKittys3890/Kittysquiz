@@ -158,7 +158,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         q('
             INSERT INTO kr_hearts_players (room_id, discord_id, hearts)
             SELECT room_id, discord_id, ? FROM kr_room_players
-            WHERE room_id = ? AND discord_id <> ?
+            WHERE room_id = ? AND discord_id <> ? AND last_seen > NOW() - INTERVAL 10 SECOND
         ', [hs_value($roomId, 'startleben', 3), $roomId, $hostId]);
 
         $alive = alivePlayers($roomId);

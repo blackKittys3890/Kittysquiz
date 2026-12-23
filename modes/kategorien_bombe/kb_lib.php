@@ -63,7 +63,7 @@ function kb_kategorien(): array {
 
 // Zufälliger aktiver Spieler (ohne Bots), optional ohne den bisherigen Halter
 function kb_zufaellig_halter(int $roomId, ?string $ausser): ?string {
-    $spieler = kb_q("SELECT discord_id FROM kr_room_players WHERE room_id = ? AND last_seen > NOW() - INTERVAL 60 SECOND
+    $spieler = kb_q("SELECT discord_id FROM kr_room_players WHERE room_id = ? AND last_seen > NOW() - INTERVAL 10 SECOND
                      AND discord_id NOT LIKE 'bot\\_%'", [$roomId])->fetchAll();
     $ids = array_map(fn($r) => (string)$r['discord_id'], $spieler);
     if ($ausser !== null && count($ids) > 1) $ids = array_values(array_filter($ids, fn($id) => $id !== $ausser));

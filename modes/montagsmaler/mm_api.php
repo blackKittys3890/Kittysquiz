@@ -216,7 +216,7 @@ if ($runde > 0) {
 
 $teams = mm_q('SELECT id, name, color, points FROM kr_teams WHERE room_id = ? ORDER BY sort, id', [$roomId])->fetchAll();
 $spielerListe = mm_q('SELECT discord_id, username, team_id, last_seen > NOW() - INTERVAL 10 SECOND AS online
-    FROM kr_room_players WHERE room_id = ? ORDER BY username', [$roomId])->fetchAll();
+    FROM kr_room_players WHERE room_id = ? AND (LEFT(discord_id, 4) = \'bot_\' OR last_seen > NOW() - INTERVAL 10 SECOND) ORDER BY username', [$roomId])->fetchAll();
 
 // Nur Teammitglieder dürfen raten
 $meinTeam = null;

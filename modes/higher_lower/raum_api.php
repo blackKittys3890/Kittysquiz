@@ -154,7 +154,7 @@ $aufgedeckt = $r && (int)$r['aufgedeckt'] === 1;
 $st = db()->prepare('SELECT rp.discord_id, rp.username, COALESCE(p.punkte, 0) AS punkte
     FROM kr_room_players rp
     LEFT JOIN kr_hl_punkte p ON p.room_id = rp.room_id AND p.discord_id COLLATE utf8mb4_unicode_ci = rp.discord_id COLLATE utf8mb4_unicode_ci
-    WHERE rp.room_id = ? ORDER BY punkte DESC, rp.username');
+    WHERE rp.room_id = ? AND rp.last_seen > NOW() - INTERVAL 10 SECOND ORDER BY punkte DESC, rp.username');
 $st->execute([$roomId]);
 $spieler = [];
 foreach ($st->fetchAll() as $p) {

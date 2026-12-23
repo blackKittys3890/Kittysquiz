@@ -51,7 +51,7 @@ if ($aktion === 'new' || $aktion === 'guess' || $aktion === 'end') {
 
 if ($aktion === 'new') {
     // Spieler, die in den letzten 30 Minuten aktiv waren
-    $st = db()->prepare('SELECT discord_id, username FROM kr_room_players WHERE room_id = ? AND last_seen > NOW() - INTERVAL 30 MINUTE');
+    $st = db()->prepare('SELECT discord_id, username FROM kr_room_players WHERE room_id = ? AND last_seen > NOW() - INTERVAL 10 SECOND');
     $st->execute([$roomId]);
     $spieler = $st->fetchAll();
     if (count($spieler) < 2) rd_fail(400, 'players');
@@ -126,10 +126,10 @@ $st->execute([$roomId]);
 $runde = $st->fetch() ?: null;
 
 $st = db()->prepare('SELECT rp.discord_id, rp.username, COALESCE(p.punkte, 0) AS punkte,
-        rp.last_seen > NOW() - INTERVAL 30 MINUTE AS online
+        rp.last_seen > NOW() - INTERVAL 10 SECOND AS online
     FROM kr_room_players rp
     LEFT JOIN kr_aktivitaet_punkte p ON p.room_id = rp.room_id AND p.discord_id = rp.discord_id
-    WHERE rp.room_id = ? AND rp.last_seen > NOW() - INTERVAL 2 MINUTE
+    WHERE rp.room_id = ? AND rp.last_seen > NOW() - INTERVAL 10 SECOND
     ORDER BY punkte DESC, rp.username');
 $st->execute([$roomId]);
 $spieler = [];

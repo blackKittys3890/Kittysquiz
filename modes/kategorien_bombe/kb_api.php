@@ -42,7 +42,7 @@ kb_pruefe($roomId);
 
 if ($aktion === 'start') {
     if (!$isHost) kb_fail(403, 'host_only');
-    $aktiv = (int)kb_q("SELECT COUNT(*) FROM kr_room_players WHERE room_id = ? AND last_seen > NOW() - INTERVAL 60 SECOND
+    $aktiv = (int)kb_q("SELECT COUNT(*) FROM kr_room_players WHERE room_id = ? AND last_seen > NOW() - INTERVAL 10 SECOND
                         AND discord_id NOT LIKE 'bot\\_%'", [$roomId])->fetchColumn();
     if ($aktiv < 2) kb_fail(409, 'zu_wenige');
     $g = kb_q('SELECT phase FROM kr_kb_game WHERE room_id = ?', [$roomId])->fetch();

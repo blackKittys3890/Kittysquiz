@@ -89,7 +89,7 @@ function quiz_ranking(int $rid, string $hostId): array
         'SELECT p.discord_id AS id, p.username AS name, COALESCE(SUM(a.points), 0) AS score
          FROM kr_room_players p
          LEFT JOIN kr_quiz_answers a ON a.room_id = p.room_id AND a.discord_id = p.discord_id
-         WHERE p.room_id = ? AND p.discord_id <> ?
+         WHERE p.room_id = ? AND p.discord_id <> ? AND p.last_seen > NOW() - INTERVAL 10 SECOND
          GROUP BY p.discord_id, p.username
          ORDER BY score DESC, p.username ASC',
         [$rid, $hostId]

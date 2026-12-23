@@ -151,7 +151,7 @@ function mei_anzahl(int $n): int {
 
 function mei_spieler(int $roomId): array {
     return mei_q("SELECT discord_id, username FROM kr_room_players
-        WHERE room_id = ? AND (discord_id LIKE 'bot\\_%' OR last_seen > NOW() - INTERVAL 60 SECOND)
+        WHERE room_id = ? AND (discord_id LIKE 'bot\\_%' OR last_seen > NOW() - INTERVAL 10 SECOND)
         ORDER BY username", [$roomId])->fetchAll();
 }
 
