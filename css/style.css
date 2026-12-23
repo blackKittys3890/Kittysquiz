@@ -1,4 +1,4 @@
-/* Version 1.2 – Creator-Karten: hell, Plattformen als grüne Kreise */
+/* Version 1.1 – Creator-Karten: hell, Plattformen als grüne Kreise */
 
 .karte {
     background: #d9d9d9;
@@ -45,12 +45,3 @@
 }
 
 /* Version 1.1 (Ende) */
-
-.karte .creator-avatar {
-    display: block;
-    width: 96px;
-    height: 96px;
-    border-radius: 50%;
-    object-fit: cover;
-    margin: 0 auto 8px;
-}
