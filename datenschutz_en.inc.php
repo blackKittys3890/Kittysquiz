@@ -320,7 +320,7 @@
 
         <h2>23a. Data access</h2>
         <p>
-            In your profile you can request a copy of your stored data. We send you a link to the email address on file. Via the link (valid for 24 hours, at most one request per day) you download a
+            In your profile you can request a copy of your stored data. We send you a link to the email address on file. Via the link (valid for 24 hours, at most one request per day) you can view your data on a page and also download it as a
             JSON file. Secret details such as password hashes or AI keys are not included; for AI keys we state only their number. The legal basis is Art. 15 and 20 GDPR.
         </p>
 
@@ -352,4 +352,4 @@
             Emoji-Erklärer, Stille Post) are not yet described here. We will add their details before they go live.
         </p>
         <p>
-            <strong>Last update:</strong> 23 December 2026, 02:08 (Berlin time)</p>
+            <strong>Last update:</strong> 23 December 2026, 02:10 (Berlin time)</p>
