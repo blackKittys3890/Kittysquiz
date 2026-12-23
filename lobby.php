@@ -338,7 +338,7 @@ if ($user && !$gast) {
                 <a class="drawer-link" href="/melden.php"><span>🚩</span><?= htmlspecialchars(t('lobby.melden')) ?></a>
             <?php endif; ?>
             <?php if ($hatLokal || str_starts_with((string)$me, 'local_')): ?>
-                <a class="drawer-link" href="/2fa_setup.php"><span>🔐</span><?= htmlspecialchars(t('lobby.zwei_fa')) ?></a>
+                <a class="drawer-link" href="/2fa_setup.php"><span>🔐</span><?= kr_lang() === 'en' ? 'Two-factor settings' : '2FA-Einstellungen' ?></a>
             <?php endif; ?>
             <a class="drawer-link" href="logout.php"><span>🚪</span><?= htmlspecialchars(t('lobby.abmelden')) ?></a>
         </div>
