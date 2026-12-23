@@ -38,23 +38,30 @@ if ($lang === 'de') {
     <h1><?= htmlspecialchars($title) ?></h1>
     <p><?= htmlspecialchars($description) ?></p>
     <?php foreach ($creators as $creator): ?>
-        <img
-                        src="img/badges/<?= htmlspecialchars($link['plattform']) ?>-badge.png"
-                        alt="Picture of the social media platform: <?= htmlspecialchars($link['plattform']) ?>" width="20" height="20"></a>
         <?php
         $linkStmt = db()->prepare('SELECT plattform, url FROM kr_creator_links WHERE creator_id = ?');
         $linkStmt->execute([$creator['id']]);
         $links = $linkStmt->fetchAll();
+
+        $beschreibung = $creator['beschreibung_' . $lang] ?? null;
+        if (!$beschreibung) {
+            $andereSprache = $lang === 'de' ? 'en' : 'de';
+            $beschreibung = $creator['beschreibung_' . $andereSprache] ?? null;
+        }
+
+        $sprachLabel = KR_CREATOR_CONTENT_SPRACHEN[$creator['content_sprache']] ?? '';
         ?>
         <div class="karte <?= $creator['hervorgehoben'] ? 'hervorgehoben' : '' ?>">
             <h2><?= htmlspecialchars($creator['name']) ?></h2>
+            <?php if ($beschreibung): ?>
+                <p><?= htmlspecialchars($beschreibung) ?></p>
+            <?php endif; ?>
+            <p><?= htmlspecialchars($sprachLabel) ?></p>
             <?php foreach ($links as $link): ?>
                 <a href="<?= htmlspecialchars($link['url']) ?>" target="_blank"><img
                         src="img/badges/<?= htmlspecialchars($link['plattform']) ?>-badge.png"
                         alt="Picture of the social media platform: <?= htmlspecialchars($link['plattform']) ?>" width="20" height="20"></a>
             <?php endforeach; ?>
-            <p><?= htmlspecialchars($creator['beschreibung_' . $lang]) ?></p>
-            <p><?= htmlspecialchars($creator['content_sprache']) ?></p>
         </div>
     <?php endforeach; ?>
 
