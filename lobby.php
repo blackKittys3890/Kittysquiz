@@ -298,6 +298,10 @@ if ($prefs && !$prefs['gefragt']): ?>
         <div class="drawer-group">
             <a class="drawer-link" href="/social.php" target="_blank" rel="noopener"><span>💬</span>Unser Social Team</a>
         </div>
+        <div class="drawer-title">Content Creator</div>
+        <div class="drawer-group">
+            <a class="drawer-link" href="/social.php?lang=<?= kr_lang() ?>" target="_blank" rel="noopener"><span>💬</span><?= kr_lang() === 'en' ? 'Our social team' : 'Unser Social Team' ?></a>
+        </div>
         <div class="drawer-title"><?= kr_lang() === 'en' ? 'Account' : 'Konto' ?></div>
         <div class="drawer-group">
             <a class="drawer-link" href="logout.php"><span>🚪</span><?= htmlspecialchars(t('lobby.abmelden')) ?></a>
