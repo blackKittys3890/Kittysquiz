@@ -1,5 +1,5 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Alle Lehrer-Funktionen auf einer Seite. Nur für Lehrkräfte (kr_profiles.is_teacher).
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
@@ -10,7 +10,7 @@ $user = $_SESSION['discord_user'] ?? null;
 if (!$user || is_guest()) { header('Location: /index.php'); exit; }
 $st = db()->prepare('SELECT is_teacher FROM kr_profiles WHERE user_key = ?');
 $st->execute([(string)$user['id']]);
-if ((int)$st->fetchColumn() !== 1) { header('Location: /lobby.php'); exit; }
+$istLehrer = (int)$st->fetchColumn() === 1;
 $de = kr_lang() !== 'en';
 $tiles = [
     ['/modes/quiz/quiz.php', '🎯', 'Quiz-Duell (Lehrer)'],
@@ -39,11 +39,15 @@ $tiles = [
     <p><a href="/lobby.php"><?= $de ? '← Zur Lobby' : '← To the lobby' ?></a></p>
     <section class="card">
         <h1><?= $de ? 'Lehrer-Funktionen' : 'Teacher tools' ?></h1>
+        <?php if (!$istLehrer): ?>
+            <p class="muted"><?= $de ? 'Diese Funktionen sind nur für Lehrkräfte.' : 'These tools are for teachers only.' ?></p>
+        <?php else: ?>
         <div class="funk-grid">
             <?php foreach ($tiles as [$href, $icon, $name]): ?>
                 <a class="funk-kachel" href="<?= htmlspecialchars($href) ?>"><span><?= $icon ?></span><span><?= htmlspecialchars($name) ?></span></a>
             <?php endforeach; ?>
         </div>
+        <?php endif; ?>
     </section>
 </div>
 </body>
