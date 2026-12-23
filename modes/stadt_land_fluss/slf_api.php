@@ -165,6 +165,15 @@ if ($aktion === 'vorschlag_annehmen' || $aktion === 'vorschlag_ablehnen') {
     slf_ok();
 }
 
+if ($aktion === 'abbrechen') {
+    // Host bricht die laufende Runde ab: zurück zum Startbildschirm (Lobby, ohne Kategorien)
+    if (!$isHost) slf_fail(403, 'host_only');
+    if ($phase === 'lobby') slf_fail(409, 'lobby');
+    slf_q("UPDATE kr_slf_game SET phase = 'lobby', buchstabe = NULL, kategorien = NULL,
+           stopp_am = NULL, ende_am = NULL WHERE room_id = ?", [$roomId]);
+    slf_ok();
+}
+
 if ($aktion !== 'state') slf_fail(400, 'action');
 
 // ---------- Status ----------
@@ -206,7 +215,7 @@ if (in_array($g['phase'], ['abstimmung', 'auswertung'], true)) {
     ], $antworten);
 }
 
-$punkte = slf_q('SELECT r.discord_id, r.username, COALESCE(p.punkte, 0) AS punkte
+$punkte = slf_q('SELECT r.discord_id, r.username, r.avatar, COALESCE(p.punkte, 0) AS punkte
     FROM kr_room_players r
     LEFT JOIN kr_slf_punkte p ON p.room_id = r.room_id AND p.discord_id = r.discord_id
     WHERE r.room_id = ? AND r.last_seen > NOW() - INTERVAL 10 SECOND
@@ -225,6 +234,7 @@ slf_ok([
     'antworten' => $antworten,
     'punkte' => array_map(fn($p) => [
         'name' => $p['username'] ?: 'Spieler',
+        'avatar' => kr_avatar((string)$p['discord_id'], $p['avatar']),
         'punkte' => (int)$p['punkte'],
         'eigene' => (string)$p['discord_id'] === $me,
     ], $punkte),

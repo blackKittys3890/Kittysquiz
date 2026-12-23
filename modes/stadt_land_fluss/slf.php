@@ -84,6 +84,7 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
         .kat-titel { font-weight: bold; color: #f5a623; margin-top: 14px; }
         table.punkte { width: 100%; border-collapse: collapse; }
         table.punkte td { padding: 6px 4px; border-bottom: 1px solid #3b2a6b; }
+        img.lobby-av { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; vertical-align: middle; margin-right: 8px; }
         .hinweis { color: #bcb3d6; font-size: 14px; }
         .status { font-size: 13px; color: #8ef59a; min-height: 16px; }
     </style>
@@ -248,6 +249,19 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
             $('hostAktuell').textContent = S.kategorien.length ? TX.aktuell + ': ' + S.kategorien.join(', ') : '';
             const aktion = $('aktionen');
             aktion.innerHTML = '';
+            if (S.phase !== 'lobby') {
+                const ab = document.createElement('button');
+                ab.className = 'btn rot';
+                ab.type = 'button';
+                ab.textContent = TX.abbrechen;
+                ab.addEventListener('click', async () => {
+                    if (!confirm(TX.abbrechen_frage)) return;
+                    const r = await call('abbrechen');
+                    if (!r.ok) alert(r.error);
+                    refresh();
+                });
+                aktion.appendChild(ab);
+            }
             if (S.phase === 'abstimmung') {
                 const b = document.createElement('button');
                 b.className = 'btn gold';
@@ -363,7 +377,8 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
         t.innerHTML = '';
         (S.punkte || []).forEach((p) => {
             const tr = document.createElement('tr');
-            tr.innerHTML = '<td>' + esc(p.name) + (p.eigene ? ' ' + TX.du : '') + '</td><td style="text-align:right"><b>' + p.punkte + '</b></td>';
+            const bild = p.avatar ? '<img class="lobby-av" src="' + esc(p.avatar) + '" alt="">' : '';
+            tr.innerHTML = '<td>' + bild + esc(p.name) + (p.eigene ? ' ' + TX.du : '') + '</td><td style="text-align:right"><b>' + p.punkte + '</b></td>';
             t.appendChild(tr);
         });
     }

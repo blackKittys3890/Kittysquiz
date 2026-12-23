@@ -63,6 +63,8 @@ return [
     'slf.ergebnis' => 'Result of the round',
     'slf.punkte' => 'Points',
     'slf.lobby' => 'Who is in the lobby',
+    'slf.abbrechen' => 'Cancel round',
+    'slf.abbrechen_frage' => 'Really cancel the round? The answers of this round will not be scored.',
     'slf.aktuell' => 'Categories of this round',
     'slf.auswerten' => 'Evaluate',
     'slf.keine_antworten' => 'No answers given.',
