@@ -328,6 +328,12 @@ $istTeam = $istDev || $istAdmin || $darfPruefen;
         </div>
         <div class="drawer-title"><?= kr_lang() === 'en' ? 'Account' : 'Konto' ?></div>
         <div class="drawer-group">
+            <?php if ($user && !$gast): ?>
+                <a class="drawer-link" href="/melden.php"><span>🚩</span><?= htmlspecialchars(t('lobby.melden')) ?></a>
+            <?php endif; ?>
+            <?php if (str_starts_with((string)$me, 'local_')): ?>
+                <a class="drawer-link" href="/2fa_setup.php"><span>🔐</span><?= htmlspecialchars(t('lobby.zwei_fa')) ?></a>
+            <?php endif; ?>
             <a class="drawer-link" href="logout.php"><span>🚪</span><?= htmlspecialchars(t('lobby.abmelden')) ?></a>
         </div>
     </aside>
@@ -474,12 +480,6 @@ $istTeam = $istDev || $istAdmin || $darfPruefen;
 
     <h2 class="menu-title"><?= htmlspecialchars(t('lobby.menue')) ?></h2>
     <nav class="nav-grid">
-        <?php if (str_starts_with((string)$me, 'local_')): ?>
-            <a class="nav-tile" href="/2fa_setup.php"><span class="nav-icon">🔐</span><?= htmlspecialchars(t('lobby.zwei_fa')) ?></a>
-        <?php endif; ?>
-        <?php if ($user && !$gast): ?>
-            <a class="nav-tile" href="/melden.php"><span class="nav-icon">🚩</span><?= htmlspecialchars(t('lobby.melden')) ?></a>
-        <?php endif; ?>
     </nav>
 </div>
 

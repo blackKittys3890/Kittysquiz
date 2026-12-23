@@ -115,6 +115,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
+    elseif ($action === 'add_local_login') {
+        $st = db()->prepare("SELECT 1 FROM kr_links WHERE profile_key = ? AND login_key LIKE 'local_%'");
+        $st->execute([$key]);
+        $schonLokal = (bool)$st->fetchColumn();
+        $lname = trim($_POST['local_name'] ?? '');
+        $lpw = $_POST['local_pw'] ?? '';
+        $lpw2 = $_POST['local_pw2'] ?? '';
+        if ($isLocal) $err = 'Du bist schon mit einem lokalen Konto angemeldet.';
+        elseif ($schonLokal) $err = 'Für dieses Konto gibt es schon einen lokalen Login.';
+        elseif (!preg_match('/^[A-Za-z0-9_\-]{3,20}$/', $lname)) $err = 'Benutzername: 3 bis 20 Zeichen, nur Buchstaben, Zahlen, _ und -.';
+        elseif (mb_strlen($lpw) < 8) $err = t('prof.pw_kurz');
+        elseif ($lpw !== $lpw2) $err = t('prof.pw_ungleich');
+        else {
+            $chk = db()->prepare('SELECT 1 FROM kr_users WHERE username = ?');
+            $chk->execute([$lname]);
+            if ($chk->fetchColumn()) {
+                $err = 'Dieser Benutzername ist schon vergeben.';
+            } else {
+                db()->prepare('INSERT INTO kr_users (username, password_hash, avatar) VALUES (?, ?, NULL)')
+                    ->execute([$lname, password_hash($lpw, PASSWORD_DEFAULT)]);
+                $neueId = (int)db()->lastInsertId();
+                db()->prepare('INSERT INTO kr_links (login_key, profile_key) VALUES (?, ?)')
+                    ->execute(['local_' . $neueId, $key]);
+                $msg = 'Lokaler Login eingerichtet. Du kannst dich ab jetzt auch mit Benutzername und Passwort anmelden.';
+            }
+        }
+    }
+
     elseif ($action === 'change_names') {
         $display = trim($_POST['display_name'] ?? '');
         $handle = strtolower(trim($_POST['handle'] ?? ''));
@@ -790,6 +818,21 @@ $email = auth_email_for($key);
                 <label><input type="checkbox" name="vorlesen" <?= $prefsP['vorlesen'] ? 'checked' : '' ?>> <?= htmlspecialchars(t('prefs.vorlesen')) ?></label>
                 <button type="submit" class="btn btn-block"><?= htmlspecialchars(t('prefs.speichern')) ?></button>
             </form>
+            <?php
+            $stLokal = db()->prepare("SELECT 1 FROM kr_links WHERE profile_key = ? AND login_key LIKE 'local_%'");
+            $stLokal->execute([$key]);
+            if (!$isLocal && !$stLokal->fetchColumn()):
+            ?>
+            <h3 style="margin-top:18px;">Lokaler Login</h3>
+            <p class="muted">Du kannst zusätzlich einen Benutzernamen und ein Passwort einrichten. Dein Discord-Login und dein Profil bleiben dabei unverändert.</p>
+            <form method="post" class="invite-form">
+                <input type="hidden" name="action" value="add_local_login">
+                <input type="text" name="local_name" maxlength="20" placeholder="Benutzername" required>
+                <input type="password" name="local_pw" minlength="8" placeholder="Passwort (mind. 8 Zeichen)" required autocomplete="new-password">
+                <input type="password" name="local_pw2" minlength="8" placeholder="Passwort wiederholen" required autocomplete="new-password">
+                <button type="submit" class="btn btn-block">Lokalen Login einrichten</button>
+            </form>
+            <?php endif; ?>
             <h3 style="margin-top:18px;"><?= kr_lang() === 'en' ? 'Language' : 'Sprache' ?></h3>
             <p>
                 <a class="btn btn-small" href="/profile/index.php?lang=de#einstellungen">Deutsch</a>
