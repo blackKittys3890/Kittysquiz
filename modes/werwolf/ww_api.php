@@ -28,7 +28,7 @@ if (!$room) ww_antwort(['ok' => false, 'fehler' => 'Raum nicht gefunden.'], 404)
 
 $roomId = (int)$room['id'];
 $me = (string)$user['id'];
-$isHost = (string)$room['host_id'] === $me;
+$isHost = kr_room_is_host((int)$room['id'], $me, (string)$room['host_id']);
 $g = ww_game($roomId);
 $phase = (string)$g['phase'];
 $tag = (int)$g['tag'];

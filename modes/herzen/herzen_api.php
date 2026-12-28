@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__DIR__, 2) . '/auth.php';
 // Version 1.1
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
@@ -124,7 +125,7 @@ if (!$room) {
 
 $roomId = (int)$room['id'];
 $hostId = $room['host_id'];
-$isHost = $hostId === $me;
+$isHost = kr_room_is_host((int)$room['id'], (string)$me, (string)$hostId);
 
 q('INSERT IGNORE INTO kr_hearts_game (room_id) VALUES (?)', [$roomId]);
 q('UPDATE kr_room_players SET last_seen = NOW() WHERE room_id = ? AND discord_id = ?', [$roomId, $me]);

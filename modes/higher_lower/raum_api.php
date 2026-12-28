@@ -51,7 +51,7 @@ $st->execute([$code]);
 $room = $st->fetch();
 if (!$room) hr_fail(404, 'room');
 $roomId = (int)$room['id'];
-$isHost = (string)$room['host_id'] === $me;
+$isHost = kr_room_is_host((int)$room['id'], (string)$me, (string)$room['host_id']);
 
 $mit = db()->prepare('SELECT 1 FROM kr_room_players WHERE room_id = ? AND discord_id = ?');
 $mit->execute([$roomId, $me]);

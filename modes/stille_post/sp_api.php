@@ -94,7 +94,7 @@ $code = strtoupper(trim((string)($_GET['code'] ?? '')));
 $room = sp_q('SELECT id, host_id FROM kr_rooms WHERE code = ?', [$code])->fetch();
 if (!$room) sp_fehler('raum');
 $rid = (int)$room['id'];
-$isHost = (string)$room['host_id'] === $me;
+$isHost = kr_room_is_host((int)$room['id'], (string)$me, (string)$room['host_id']);
 sp_q('INSERT IGNORE INTO kr_sp_game (room_id) VALUES (?)', [$rid]);
 
 $action = (string)($_POST['action'] ?? $_GET['action'] ?? '');

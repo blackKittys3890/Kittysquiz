@@ -88,7 +88,7 @@ $code = strtoupper(trim((string)($_GET['code'] ?? '')));
 $room = mei_q('SELECT id, host_id FROM kr_rooms WHERE code = ?', [$code])->fetch();
 if (!$room) mei_fehler('raum');
 $rid = (int)$room['id'];
-$isHost = (string)$room['host_id'] === $me;
+$isHost = kr_room_is_host((int)$room['id'], (string)$me, (string)$room['host_id']);
 mei_q('INSERT IGNORE INTO kr_mei_game (room_id) VALUES (?)', [$rid]);
 
 $action = (string)($_POST['action'] ?? $_GET['action'] ?? '');

@@ -11,13 +11,15 @@ function mode_redirect_script(string $cur): string {
     const CUR = ' . $cur . ';
     const PAGES = ' . $seiten . ';
     const code = new URLSearchParams(location.search).get("code") || "";
+    const display = new URLSearchParams(location.search).get("host_display") === "1";
+    const controlFrame = new URLSearchParams(location.search).get("host_control_frame") === "1";
     async function pruefe() {
         try {
             const res = await fetch("/api/room_mode.php?code=" + encodeURIComponent(code), { cache: "no-store" });
             if (res.ok) {
                 const j = await res.json();
                 if (j.mode && PAGES[j.mode] && PAGES[j.mode] !== location.pathname) {
-                    location.href = PAGES[j.mode] + "?code=" + encodeURIComponent(code);
+                    location.href = PAGES[j.mode] + "?code=" + encodeURIComponent(code) + (display ? "&host_display=1" : "") + (controlFrame ? "&host_control_frame=1" : "");
                     return;
                 }
             }

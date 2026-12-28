@@ -21,10 +21,41 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') hs_json(['ok' => false, 'error' => t(
 $code = strtoupper($_GET['code'] ?? $_POST['code'] ?? '');
 $room = hs_q('SELECT id, host_id FROM kr_rooms WHERE code = ?', [$code])->fetch();
 if (!$room) hs_json(['ok' => false, 'error' => t('hs.err_raum')], 404);
-if ((string)$room['host_id'] !== (string)$user['id']) hs_json(['ok' => false, 'error' => t('hs.err_nur_host')], 403);
 $roomId = (int)$room['id'];
+$isOwner = (string)$room['host_id'] === (string)$user['id'];
+if (!kr_room_is_host($roomId, (string)$user['id'], (string)$room['host_id'])) {
+    hs_json(['ok' => false, 'error' => t('hs.err_nur_host')], 403);
+}
 
 $action = $_POST['action'] ?? '';
+
+if ($action === 'list_hosts') {
+    if (!$isOwner) hs_json(['ok' => false, 'error' => t('hs.err_nur_host')], 403);
+    $players = hs_q('SELECT p.discord_id, p.username
+        FROM kr_room_players p
+        WHERE p.room_id = ? AND p.discord_id <> ?
+        ORDER BY p.username, p.discord_id', [$roomId, (string)$room['host_id']])->fetchAll();
+    hs_json(['ok' => true, 'hosts' => hs_hosts($roomId), 'players' => $players]);
+}
+
+if ($action === 'add_host' || $action === 'remove_host') {
+    if (!$isOwner) hs_json(['ok' => false, 'error' => t('hs.err_nur_host')], 403);
+    $target = trim((string)($_POST['discord_id'] ?? ''));
+    if ($target === '' || $target === (string)$room['host_id']) {
+        hs_json(['ok' => false, 'error' => t('hs.err_unbekannt')], 400);
+    }
+    if ($action === 'add_host') {
+        if (!hs_q('SELECT 1 FROM kr_room_players WHERE room_id = ? AND discord_id = ?', [$roomId, $target])->fetchColumn()) {
+            hs_json(['ok' => false, 'error' => t('hs.err_unbekannt')], 400);
+        }
+        hs_ensure_hosts_table();
+        hs_q('INSERT IGNORE INTO kr_room_hosts (room_id, discord_id) VALUES (?, ?)', [$roomId, $target]);
+    } else {
+        hs_ensure_hosts_table();
+        hs_q('DELETE FROM kr_room_hosts WHERE room_id = ? AND discord_id = ?', [$roomId, $target]);
+    }
+    hs_json(['ok' => true]);
+}
 
 if ($action === 'save_setting') {
     $key  = $_POST['skey'] ?? '';

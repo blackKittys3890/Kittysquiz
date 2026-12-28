@@ -2,7 +2,27 @@
 // Version 1.3
 // Gemeinsames Host-Menü, oben rechts neben der Lobby, in allen Spielmodi.
 // Erwartet: $room (mit id, mode), $code, $isHost. Nur für den Host sichtbar.
-if (!isset($room, $isHost, $code) || !$isHost) return;
+if (!isset($room, $isHost, $code)) return;
+if (($_GET['host_display'] ?? '') === '1') {
+    ?>
+    <script>
+    (function () {
+        const nativeFetch = window.fetch.bind(window);
+        window.fetch = function (input, init) {
+            const source = input instanceof Request ? input.url : input;
+            const url = new URL(source, window.location.href);
+            if (url.origin === window.location.origin && url.pathname.includes('/modes/')) {
+                url.searchParams.set('host_display', '1');
+                input = input instanceof Request ? new Request(url.href, input) : url.href;
+            }
+            return nativeFetch(input, init);
+        };
+    })();
+    </script>
+    <?php
+    return;
+}
+if (!$isHost) return;
 require_once __DIR__ . '/host_settings_lib.php';
 require_once dirname(__DIR__) . '/i18n.php';
 
@@ -16,6 +36,8 @@ $hmOnBoard  = basename($_SERVER['SCRIPT_NAME'] ?? '') === 'board.php';
 $hmMM       = basename(dirname($_SERVER['SCRIPT_NAME'] ?? '')) === 'montagsmaler';
 $hmMmApi    = '/modes/montagsmaler/mm_api.php?code=' . urlencode($code);
 $hmDefs     = hs_defs();
+$hmIsOwner  = (string)$room['host_id'] === (string)($_SESSION['discord_user']['id'] ?? '');
+$hmControlFrame = ($_GET['host_control_frame'] ?? '') === '1';
 
 // Eine Zeile mit Eingabe, Wirkung und Speichern-Knopf
 $hmRow = function (string $key, array $def) use ($hmSaved) {
@@ -68,10 +90,27 @@ $hmRow = function (string $key, array $def) use ($hmSaved) {
 </style>
 
 <button class="hm-open" id="hmOpen" type="button"><?= t('hm.oeffnen') ?></button>
+<?php if (!$hmControlFrame): ?>
+<button class="hm-open" id="hmControlOpen" type="button" style="right: 290px"><?= t('hm.steuerseite') ?></button>
+<?php endif; ?>
 
 <div class="hm-overlay" id="hmOverlay">
     <div class="hm-box">
         <h3><?= htmlspecialchars(t('hm.titel', ['code' => $code])) ?></h3>
+
+        <?php if ($hmIsOwner): ?>
+        <div class="hm-sec">
+            <h4><?= t('hm.weitere_hosts') ?></h4>
+            <div class="hm-row">
+                <select id="hmHostPlayer" aria-label="<?= htmlspecialchars(t('hm.mitspieler_auswaehlen')) ?>">
+                    <option value=""><?= t('hm.mitspieler_auswaehlen') ?></option>
+                </select>
+                <button type="button" id="hmHostAdd"><?= t('hm.host_hinzufuegen') ?></button>
+            </div>
+            <div id="hmHostList" class="hm-hint"></div>
+            <div class="hm-hint" id="hmHostStatus"><?= t('hm.host_hinweis') ?></div>
+        </div>
+        <?php endif; ?>
 
         <div class="hm-sec">
             <h4><?= t('hm.modus') ?></h4>
@@ -138,8 +177,56 @@ $hmRow = function (string $key, array $def) use ($hmSaved) {
     }
 
     document.getElementById('hmOpen').addEventListener('click', () => ov.style.display = 'flex');
+    const controlOpen = document.getElementById('hmControlOpen');
+    if (controlOpen) controlOpen.addEventListener('click', () => {
+        window.open('/modes/host_control.php?code=' + encodeURIComponent(<?= json_encode($code) ?>), '_blank', 'noopener');
+        const display = new URL(window.location.href);
+        display.searchParams.set('host_display', '1');
+        window.location.href = display.toString();
+    });
     document.getElementById('hmClose').addEventListener('click', () => ov.style.display = 'none');
     ov.addEventListener('click', (e) => { if (e.target === ov) ov.style.display = 'none'; });
+
+    const hostPlayer = document.getElementById('hmHostPlayer');
+    if (hostPlayer) {
+        const hostList = document.getElementById('hmHostList');
+        const hostStatus = document.getElementById('hmHostStatus');
+        async function loadHosts() {
+            const res = await post({ action: 'list_hosts' });
+            if (!res.ok) {
+                hostStatus.textContent = res.error || TX.fehler;
+                return;
+            }
+            hostPlayer.replaceChildren(new Option(<?= json_encode(t('hm.mitspieler_auswaehlen')) ?>, ''));
+            res.players.forEach(p => hostPlayer.append(new Option(p.username, p.discord_id)));
+            hostList.replaceChildren();
+            res.hosts.forEach(h => {
+                const row = document.createElement('div');
+                row.className = 'hm-row';
+                const name = document.createElement('span');
+                name.textContent = h.username || h.discord_id;
+                name.style.flex = '1';
+                const remove = document.createElement('button');
+                remove.type = 'button';
+                remove.textContent = <?= json_encode(t('hm.host_entfernen')) ?>;
+                remove.addEventListener('click', async () => {
+                    const result = await post({ action: 'remove_host', discord_id: h.discord_id });
+                    if (!result.ok) hostStatus.textContent = result.error || TX.fehler;
+                    else loadHosts();
+                });
+                row.append(name, remove);
+                hostList.append(row);
+            });
+            hostStatus.textContent = <?= json_encode(t('hm.host_hinweis')) ?>;
+        }
+        document.getElementById('hmHostAdd').addEventListener('click', async () => {
+            if (!hostPlayer.value) return;
+            const res = await post({ action: 'add_host', discord_id: hostPlayer.value });
+            if (!res.ok) hostStatus.textContent = res.error || TX.fehler;
+            else loadHosts();
+        });
+        document.getElementById('hmOpen').addEventListener('click', loadHosts);
+    }
 
     document.querySelectorAll('[data-hs-save]').forEach((btn) => {
         btn.addEventListener('click', async () => {

@@ -149,13 +149,15 @@ const GAST_LINK = <?= json_encode($gastLink) ?>;
         const CUR = 'points';
         const PAGES = { points: '/modes/board/board.php', hearts: '/modes/herzen/herzen.php', dumm_drauf: '/modes/dumm_drauf/dumm_drauf.php', eingestuhlt: '/modes/eingestuhlt/eingestuhlt.php', werwolf: '/modes/werwolf/werwolf.php', stadt_land_fluss: '/modes/stadt_land_fluss/slf.php', montagsmaler: '/modes/montagsmaler/mm.php', wuerde_eher: '/modes/wuerde_eher/wuerde_eher.php', zwei_wahrheiten: '/modes/zwei_wahrheiten/zwl.php', aktivitaet: '/modes/aktivitaet/raum.php', higher_lower: '/modes/higher_lower/raum.php' };
         const code = new URLSearchParams(location.search).get('code') || '';
+        const hostDisplay = new URLSearchParams(location.search).get('host_display') === '1';
+        const hostControlFrame = new URLSearchParams(location.search).get('host_control_frame') === '1';
         async function checkMode() {
             try {
                 const res = await fetch('/api/room_mode.php?code=' + encodeURIComponent(code), { cache: 'no-store' });
                 if (res.ok) {
                     const j = await res.json();
                     if (j.mode && j.mode !== CUR && PAGES[j.mode]) {
-                        location.href = PAGES[j.mode] + '?code=' + encodeURIComponent(code);
+                        location.href = PAGES[j.mode] + '?code=' + encodeURIComponent(code) + (hostDisplay ? '&host_display=1' : '') + (hostControlFrame ? '&host_control_frame=1' : '');
                         return;
                     }
                 }
