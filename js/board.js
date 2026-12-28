@@ -604,7 +604,7 @@
 
             if (!a || (!isHost && !a.revealed)) { overlay.style.display = 'none'; return; }
 
-            overlay.style.display = 'flex';
+            overlay.style.display = 'block';
             document.getElementById('qCategory').textContent = `${a.category} · ${a.points} Punkte` + (state.aiHost ? ' · 🤖 KI-Moderation' : '');
             document.getElementById('qText').textContent = a.question || '';
             if (renderQuestion.sprachKey !== key) { renderQuestion.sprachKey = key; if (window.KRPrefs) KRPrefs.sprich(a.question || ''); }

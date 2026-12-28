@@ -6,7 +6,7 @@
     <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= htmlspecialchars(t('board.titel', ['code' => $code])) ?> – <?= APP_NAME ?></title>
-    <link rel="stylesheet" href="/css/board.css?v=2">
+    <link rel="stylesheet" href="/css/board.css?v=3">
     <link rel="stylesheet" href="/css/theme.css?v=1">
 <?php echo prefs_script_tag(); ?>
 </head>
@@ -46,6 +46,20 @@
     <?php endif; ?>
 
     <div class="turnBar" id="turnBar"></div>
+    <div class="question" id="questionOverlay">
+        <div class="qbox">
+            <div class="qCategory" id="qCategory"></div>
+            <div class="qText" id="qText"></div>
+            <?php if ($isHost && dev_mode_on()): ?>
+            <button id="kiSayBtn" type="button" style="margin-top:12px;padding:8px 14px;border-radius:8px;border:0;background:#15803d;color:#fff;font-weight:bold;cursor:pointer;pointer-events:auto">🔊 Frage vorlesen (Test)</button>
+            <?php endif; ?>
+            <img id="qImage" class="qImage" style="display:none" alt="<?= htmlspecialchars(t('board.frage_bild')) ?>" onclick="openImageZoom(this.src)">
+            <div class="qPreview" id="qPreview" style="display:none"><?= htmlspecialchars(t('board.vorschau')) ?></div>
+            <div class="qAnswer" id="qAnswer" style="display:none"></div>
+            <div class="qButtons" id="qButtons" style="display:none"></div>
+            <div class="qWait" id="qWait"><?= htmlspecialchars(t('board.warte')) ?></div>
+        </div>
+    </div>
     <div class="boardInfo" id="boardInfo"></div>
 
     <div class="boardWrap"><div class="board" id="board"></div></div>
@@ -66,21 +80,6 @@
     <div class="zoom" id="zoom">
         <div class="zoomBox" id="zoomBox"></div>
         <button class="btn grey" id="zoomClose" type="button">✕ <?= htmlspecialchars(t('board.schliessen')) ?></button>
-    </div>
-
-    <div class="question" id="questionOverlay">
-        <div class="qbox">
-            <div class="qCategory" id="qCategory"></div>
-            <div class="qText" id="qText"></div>
-            <?php if ($isHost && dev_mode_on()): ?>
-            <button id="kiSayBtn" type="button" style="margin-top:12px;padding:8px 14px;border-radius:8px;border:0;background:#15803d;color:#fff;font-weight:bold;cursor:pointer;pointer-events:auto">🔊 Frage vorlesen (Test)</button>
-            <?php endif; ?>
-            <img id="qImage" class="qImage" style="display:none" alt="<?= htmlspecialchars(t('board.frage_bild')) ?>" onclick="openImageZoom(this.src)">
-            <div class="qPreview" id="qPreview" style="display:none"><?= htmlspecialchars(t('board.vorschau')) ?></div>
-            <div class="qAnswer" id="qAnswer" style="display:none"></div>
-            <div class="qButtons" id="qButtons" style="display:none"></div>
-            <div class="qWait" id="qWait"><?= htmlspecialchars(t('board.warte')) ?></div>
-        </div>
     </div>
 
     <div class="image-zoom" id="imageZoom" onclick="closeImageZoom()">
@@ -142,7 +141,7 @@
         const IS_TEST = <?= json_encode(!empty($user['test'])) ?>;
 const GAST_LINK = <?= json_encode($gastLink) ?>;
 </script>
-<script src="/js/board.js?v=3"></script>
+<script src="/js/board.js?v=4"></script>
     <script src="/js/effects.js"></script>
     <script>
     (function () {
