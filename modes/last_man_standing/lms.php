@@ -115,6 +115,13 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
         .camera-heading .camera-title { margin: 0; color: #63e4f2; }
         .camera-grid { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 2px; }
         .camera-card { position: relative; flex: 0 0 clamp(180px, 16vw, 240px); aspect-ratio: 16 / 9; overflow: hidden; border: 2px solid #26d9f2; border-radius: 12px; background: #171923; }
+        .camera-card { cursor: zoom-in; }
+        .camera-zoom { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px; background: rgba(0,0,0,.88); backdrop-filter: blur(6px); }
+        .camera-zoom[hidden] { display: none; }
+        .camera-zoom-box { width: min(92vw, 1280px); }
+        .camera-zoom-card { width: 100%; flex: none; cursor: default; border-width: 3px; }
+        .camera-zoom-card .camera-name { font-size: clamp(1rem, 2vw, 1.3rem); }
+        .camera-zoom-card .camera-stat { font-size: 1rem; padding: 6px 10px; }
         #hostCamera .camera-card { width: 100%; }
         .camera-card.host { border-color: #ffd166; }
         .camera-feed { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(circle at top, #30314a, #11131b); }
@@ -190,6 +197,10 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
             <div class="camera-heading"><span class="camera-title">LIVE</span><h2>Spielerkameras</h2></div>
             <div class="camera-grid" id="playerCameras"></div>
         </section>
+        <div class="camera-zoom" id="cameraZoom" role="dialog" aria-modal="true" aria-label="Kamera vergrößert" hidden>
+            <div class="camera-zoom-box" id="cameraZoomBox"></div>
+            <button class="btn grey" id="cameraZoomClose" type="button">✕ Schließen</button>
+        </div>
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.js"></script>
@@ -213,6 +224,7 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
         let setupCategory = '';
         let cameraPlayers = [];
         let liveRoom = null;
+        let zoomPlayerId = null;
         const cameraVideos = new Map();
         const audioElements = new Map();
 
@@ -359,20 +371,27 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
             return publication && publication.track && !publication.isMuted ? publication.track : null;
         }
 
-        function cameraVideoFor(player, track) {
-            const cached = cameraVideos.get(player.discord_id);
+        function dropCameraVideo(playerId, view = null) {
+            for (const [key, cached] of cameraVideos) {
+                const [id, size] = key.split('|');
+                if (id !== playerId || (view && size !== view)) continue;
+                cached.track.detach(cached.element);
+                cameraVideos.delete(key);
+            }
+        }
+
+        function cameraVideoFor(player, track, view) {
+            const key = player.discord_id + '|' + view;
+            const cached = cameraVideos.get(key);
             if (!track) {
-                if (cached) {
-                    cached.track.detach(cached.element);
-                    cameraVideos.delete(player.discord_id);
-                }
+                dropCameraVideo(player.discord_id);
                 return null;
             }
             if (cached && cached.sid === track.sid) {
                 cached.element.style.transform = player.discord_id === myId ? 'scaleX(-1)' : '';
                 return cached.element;
             }
-            if (cached) cached.track.detach(cached.element);
+            if (cached) dropCameraVideo(player.discord_id, view);
             const element = track.attach();
             element.playsInline = true;
             element.muted = true;
@@ -380,19 +399,20 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
             element.style.height = '100%';
             element.style.objectFit = 'cover';
             element.style.transform = player.discord_id === myId ? 'scaleX(-1)' : '';
-            cameraVideos.set(player.discord_id, { sid: track.sid, track, element });
+            cameraVideos.set(key, { sid: track.sid, track, element });
             return element;
         }
 
-        function buildCameraCard(player) {
+        function buildCameraCard(player, zoomed = false) {
             const track = cameraTrackFor(player);
             const card = document.createElement('div');
-            card.className = 'camera-card' + (player.is_host ? ' host' : '');
+            card.className = 'camera-card' + (player.is_host ? ' host' : '') + (zoomed ? ' camera-zoom-card' : '');
             if (player.team_color && !player.is_host) card.style.borderColor = player.team_color;
+            if (!zoomed) card.addEventListener('click', () => openCameraZoom(player.discord_id));
 
             const feed = document.createElement('div');
             feed.className = 'camera-feed';
-            const video = cameraVideoFor(player, track);
+            const video = cameraVideoFor(player, track, zoomed ? 'zoom' : 'tile');
             if (video) {
                 feed.append(video);
             } else if (player.avatar_url) {
@@ -461,12 +481,40 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
             $('micBtn').textContent = local && local.isMicrophoneEnabled ? 'Mikro aus' : 'Mikro an';
 
             const activeIds = new Set(cameraPlayers.map(player => player.discord_id));
-            for (const [id, cached] of cameraVideos) {
-                if (!activeIds.has(id)) {
+            for (const [key, cached] of cameraVideos) {
+                const [id, view] = key.split('|');
+                if (!activeIds.has(id) || (view === 'zoom' && id !== zoomPlayerId)) {
                     cached.track.detach(cached.element);
-                    cameraVideos.delete(id);
+                    cameraVideos.delete(key);
                 }
             }
+            drawCameraZoom();
+        }
+
+        function openCameraZoom(playerId) {
+            zoomPlayerId = playerId;
+            $('cameraZoom').hidden = false;
+            drawCameraZoom();
+            $('cameraZoomClose').focus();
+        }
+
+        function closeCameraZoom() {
+            if (zoomPlayerId) dropCameraVideo(zoomPlayerId, 'zoom');
+            zoomPlayerId = null;
+            $('cameraZoom').hidden = true;
+            $('cameraZoomBox').innerHTML = '';
+        }
+
+        function drawCameraZoom() {
+            if (!zoomPlayerId) return;
+            const player = cameraPlayers.find(entry => entry.discord_id === zoomPlayerId);
+            if (!player) {
+                closeCameraZoom();
+                return;
+            }
+            const box = $('cameraZoomBox');
+            box.innerHTML = '';
+            box.append(buildCameraCard(player, true));
         }
 
         async function refreshCameraPlayers() {
@@ -575,6 +623,13 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
             } catch (error) {
                 $('lkStatus').textContent = 'Mikrofon konnte nicht geändert werden: ' + error.message;
             }
+        });
+        $('cameraZoomClose').addEventListener('click', closeCameraZoom);
+        $('cameraZoom').addEventListener('click', event => {
+            if (event.target === $('cameraZoom')) closeCameraZoom();
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && zoomPlayerId) closeCameraZoom();
         });
         document.addEventListener('click', () => {
             if (liveRoom) liveRoom.startAudio().catch(error => {
@@ -803,6 +858,7 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
         window.addEventListener('beforeunload', () => {
             if (liveRoom) liveRoom.disconnect();
             for (const audio of audioElements.values()) audio.remove();
+            for (const video of cameraVideos.values()) video.track.detach(video.element);
         });
     })();
     </script>
