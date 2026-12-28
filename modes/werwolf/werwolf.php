@@ -1,5 +1,5 @@
 <?php
-// Version 1.4
+// Version 1.6
 // Werwolf: Spielseite. Rollen, Nacht- und Tagphasen, Abstimmung. Die Spielstand-Daten kommen aus ww_state.php.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
@@ -58,7 +58,7 @@ db()->prepare('
     <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Werwolf – <?= htmlspecialchars($code) ?></title>
-    <link rel="stylesheet" href="/css/kr-tiles.css?v=1">
+    <link rel="stylesheet" href="/css/kr-tiles.css?v=4">
     <style>
         body { font-family: system-ui, sans-serif; background: #1f1438; color: #f5f0ff; margin: 0; padding: 20px; }
         h1 { margin: 10px 0; }
@@ -93,12 +93,14 @@ db()->prepare('
         <div id="aktion"></div>
     </div>
 
+    <div class="panel" id="voicePanel" style="display:none"></div>
     <div class="panel" id="hostPanel" style="display:none"></div>
 
     <div class="kr-bar" id="krBar"></div>
     <div class="kr-tiles" id="players"></div>
 
-    <script src="/js/kr-cams.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.js"></script>
+    <script src="/js/kr-cams.js?v=3"></script>
     <script src="/js/kr-tiles.js?v=1"></script>
     <script>
         const code = <?= json_encode($code) ?>;
@@ -163,6 +165,7 @@ db()->prepare('
             drawRolle();
             drawAktion();
             drawHost();
+            drawVoice();
             KRTiles.setPlayers(S.players.map(p => Object.assign({}, p, { out: !p.lebt, current: false })));
         }
 
@@ -361,13 +364,91 @@ db()->prepare('
             }
         }
 
+
+        // ---- Ansagen (nur im Browser des Hosts) ----
+        let stimmeAn = localStorage.getItem('ww_stimme') === '1';
+        let sprache = localStorage.getItem('ww_sprache') === 'en' ? 'en' : 'de';
+        let lastAnsageId = null;
+        let ansageKette = Promise.resolve();
+
+        function baueVoicePanel() {
+            const vp = document.getElementById('voicePanel');
+            vp.innerHTML = '';
+            const cb = el('input');
+            cb.type = 'checkbox';
+            cb.checked = stimmeAn;
+            cb.onchange = () => {
+                stimmeAn = cb.checked;
+                localStorage.setItem('ww_stimme', stimmeAn ? '1' : '0');
+            };
+            const sel = auswahl([{ value: 'de', label: 'Deutsch' }, { value: 'en', label: 'English' }], sprache);
+            sel.onchange = () => {
+                sprache = sel.value;
+                localStorage.setItem('ww_sprache', sprache);
+            };
+            const l = el('label');
+            l.append(cb, ' Ansagen abspielen');
+            const zeile = el('div', 'hostzeile');
+            zeile.append(l, el('span', '', 'Sprache:'), sel);
+            vp.append(zeile, el('p', 'muted', 'Die Ansagen hören alle im Raum. Namen werden nicht angesagt.'));
+        }
+
+        // Eine Datei nach der anderen. Fehlt eine Datei, geht es mit der nächsten weiter.
+        function ansagenSpielen(dateien) {
+            for (const d of dateien) {
+                ansageKette = ansageKette.then(() => spieleDatei(d));
+            }
+        }
+
+        // Eine Datei abspielen und gleichzeitig in den LiveKit-Raum senden, damit alle sie hören
+        async function spieleDatei(name) {
+            const audio = new Audio('/modes/werwolf/voice/' + sprache + '/' + name + '.mp3');
+            try {
+                await audio.play(); // Fehlt die Datei oder blockt der Browser, geht es mit der nächsten weiter
+            } catch (e) {
+                return;
+            }
+            const LK = window.LivekitClient;
+            const room = (typeof KRCams !== 'undefined' && KRCams.getRoom) ? KRCams.getRoom() : null;
+            let pub = null;
+            if (room && LK) {
+                try {
+                    const stream = audio.captureStream ? audio.captureStream() : audio.mozCaptureStream();
+                    const track = stream.getAudioTracks()[0];
+                    if (track) pub = await room.localParticipant.publishTrack(new LK.LocalAudioTrack(track), { name: 'ww-ansage' });
+                } catch (e) { pub = null; }
+            }
+            await new Promise(resolve => {
+                audio.onended = resolve;
+                audio.onerror = resolve;
+            });
+            if (pub) {
+                try { await room.localParticipant.unpublishTrack(pub.track || pub); } catch (e) {}
+            }
+        }
+
+        function drawVoice() {
+            const vp = document.getElementById('voicePanel');
+            vp.style.display = S.isHost ? '' : 'none';
+            if (!S.ansagen) return;
+            // Der erste Stand nach dem Laden wird nicht abgespielt (sonst kommt die alte Ansage nochmal)
+            if (lastAnsageId === null) { lastAnsageId = S.ansagen.id; return; }
+            if (S.ansagen.id === lastAnsageId) return;
+            lastAnsageId = S.ansagen.id;
+            if (!S.isHost || !stimmeAn) return;
+            ansagenSpielen(S.ansagen.dateien);
+        }
+
+        baueVoicePanel();
+
         KRTiles.mount({
             code: code,
             myId: myId,
             grid: 'players',
             bar: 'krBar',
             extra: p => {
-                const text = [p.rolleName, p.hatGehandelt === true ? '✔ gewählt' : ''].filter(Boolean).join(' · ');
+                // Die eigene Rolle steht nur hinter „Rolle zeigen“, nicht unter der eigenen Kamera
+                const text = [p.isMe ? null : p.rolleName, p.hatGehandelt === true ? '✔ gewählt' : ''].filter(Boolean).join(' · ');
                 return text ? el('div', 'kr-status', text) : null;
             }
         });
@@ -402,4 +483,4 @@ db()->prepare('
 <?php require_once dirname(__DIR__) . '/mode_redirect.php'; echo mode_redirect_script('werwolf'); ?>
 </body>
 </html>
-<!-- Version 1.0 -->
+<!-- Version 1.2 -->

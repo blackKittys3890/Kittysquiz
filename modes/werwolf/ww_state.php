@@ -1,10 +1,11 @@
 <?php
-// Version 1.0
+// Version 1.1
 // Werwolf: Spielstand für eine Person. Zeigt nur, was diese Person sehen darf.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
 require_once __DIR__ . '/ww_lib.php';
+require_once __DIR__ . '/ww_voice.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -84,7 +85,8 @@ if ($phase === 'nacht' && $mine !== null && $mine['rolle'] === 'hexe') {
 $tote = $g['letzte_tote'] !== '' ? array_map(fn($id) => $namen[$id] ?? '?', explode(',', $g['letzte_tote'])) : [];
 $ausschluss = $g['ausschluss'] !== '' ? ($namen[$g['ausschluss']] ?? null) : null;
 
-$zeigeRollen = $isHost || $vorbei;
+// Der Host sieht alle Rollen nur, wenn er nicht mitspielt (Spielleitung), und am Ende des Spiels
+$zeigeRollen = ($isHost && $mine === null) || $vorbei;
 $liste = [];
 foreach ($spieler as $p) {
     $lebt = (int)$p['lebt'] === 1;
@@ -118,6 +120,7 @@ echo json_encode([
     'nachtModus' => $g['nacht_modus'],
     'zuschauer' => $zuschauer,
     'sieger' => $g['sieger'] !== '' ? $g['sieger'] : null,
+    'ansagen' => ww_ansagen($g, $spieler),
     'isHost' => $isHost,
     'letzteTote' => $tote,
     'ausschluss' => $ausschluss,
@@ -139,4 +142,4 @@ echo json_encode([
         'opferLiveId' => $opferLiveId,
     ],
 ], JSON_UNESCAPED_UNICODE);
-// Version 1.0
+// Version 1.1
