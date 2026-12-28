@@ -109,8 +109,7 @@ $totalPages = max(1, (int)ceil($totalUsers / $pageSize));
 $page = min($requestedPage, $totalPages);
 $offset = ($page - 1) * $pageSize;
 
-$sql = 'SELECT * FROM (' . $directorySql . ') AS directory' . $filterSql . ' ORDER BY display_name, user_key LIMIT ' . $pageSize . ' OFFSET ?';
-$params[] = $offset;
+$sql = 'SELECT * FROM (' . $directorySql . ') AS directory' . $filterSql . ' ORDER BY display_name, user_key LIMIT ' . $pageSize . ' OFFSET ' . (int)$offset;
 $st = db()->prepare($sql);
 $st->execute($params);
 $rows = $st->fetchAll();
