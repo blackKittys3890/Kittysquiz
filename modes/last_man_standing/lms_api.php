@@ -357,6 +357,24 @@ if ($isHost) {
         GROUP BY c.id, c.name ORDER BY c.name", [$hostId])->fetchAll();
 }
 
+$terms = [];
+if ($phase !== 'idle' && !empty($game['category_id'])) {
+    $revealedIds = array_fill_keys(array_map('strval', lms_q(
+        'SELECT DISTINCT item_id FROM kr_lms_turns WHERE room_id = ? AND correct = 1 AND item_id IS NOT NULL',
+        [$roomId]
+    )->fetchAll(PDO::FETCH_COLUMN)), true);
+    foreach (lms_q('SELECT id, question, image_url FROM kr_questions WHERE category_id = ? ORDER BY id',
+        [(int)$game['category_id']])->fetchAll() as $term) {
+        $revealed = isset($revealedIds[(string)$term['id']]);
+        $terms[] = [
+            'id' => (int)$term['id'],
+            'revealed' => $revealed,
+            'question' => $revealed ? (string)$term['question'] : null,
+            'image_url' => $revealed && !empty($term['image_url']) ? (string)$term['image_url'] : null,
+        ];
+    }
+}
+
 echo json_encode([
     'ok' => true,
     'is_host' => $isHost,
@@ -371,6 +389,7 @@ echo json_encode([
     'entities' => $entities,
     'players' => $playerRows,
     'categories' => $categories,
+    'terms' => $terms,
     'scoreboards' => $scoreboards,
     'last' => $game['last_answer'] === null ? null : [
         'name' => $lastName,

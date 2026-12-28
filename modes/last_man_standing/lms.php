@@ -52,7 +52,7 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
             background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
             background-size: 50px 50px;
         }
-        .wrap { width: min(1500px, 100%); margin: 84px auto 26px; }
+        .wrap { width: min(1500px, 100%); margin: 84px auto 26px; padding-bottom: 190px; }
         .lms-layout { display: grid; grid-template-columns: minmax(230px, 290px) minmax(0, 1fr); gap: 14px; align-items: start; }
         .lms-sidebar, .lms-stage { min-width: 0; }
         .lms-sidebar {
@@ -75,6 +75,12 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
         .stage-heading h2 { margin: 0; font-size: 1rem; }
         .muted { color: #bfc7d6; opacity: .78; }
         .card { background: linear-gradient(150deg, rgba(37,34,52,.96), rgba(19,20,29,.97)); border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 16px; margin: 12px 0; }
+        .host-console { margin: 14px 0; padding: 15px; border: 2px solid rgba(255,209,102,.72); border-radius: 12px; background: linear-gradient(135deg, rgba(54,39,20,.96), rgba(27,22,25,.98)); box-shadow: inset 4px 0 #ffd166, 0 8px 22px rgba(0,0,0,.24); }
+        .host-console-banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; color: #ffd166; font-size: .75rem; font-weight: 950; letter-spacing: .12em; text-transform: uppercase; }
+        .host-console-banner span:first-child { padding: 5px 8px; border: 1px solid rgba(255,209,102,.45); border-radius: 6px; background: rgba(255,209,102,.1); }
+        .host-console h2, .host-console h3 { margin-top: 0; }
+        .host-console .btn { border-radius: 7px; }
+        #setupCard.host-console-card { border: 1px solid rgba(255,209,102,.5); background: linear-gradient(155deg, rgba(40,31,27,.98), rgba(19,20,29,.98)); }
         .btn { border: 0; border-radius: 10px; padding: 11px 14px; color: #fff; background: #7b2ff7; font-weight: 800; cursor: pointer; }
         .btn:disabled { opacity: .45; cursor: not-allowed; }
         .btn.good { background: #168a54; }
@@ -88,10 +94,14 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
         .team.current { border-color: #ffd166; box-shadow: 0 0 18px rgba(255,209,102,.22); }
         .team.placed { opacity: .62; filter: grayscale(.55); }
         .team-name { margin-bottom: 8px; font-size: 1.15rem; font-weight: 900; overflow-wrap: anywhere; }
+        .term-board { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
+        .term-card { position: relative; aspect-ratio: 1 / .92; overflow: hidden; border: 2px solid #35cde3; border-radius: 8px; background: linear-gradient(145deg, #1d3141, #131721); box-shadow: 0 4px 12px rgba(0,0,0,.3); }
+        .term-card.revealed { border-color: #35cde3; }
+        .term-card img { width: 100%; height: 100%; object-fit: cover; }
+        .term-card-label { position: absolute; inset: auto 0 0; padding: 5px 3px; background: rgba(5,8,14,.86); color: #fff; font-size: .68rem; font-weight: 900; line-height: 1.15; text-align: center; text-transform: uppercase; overflow-wrap: anywhere; }
+        .term-fallback { display: grid; width: 100%; height: 100%; place-items: center; background: linear-gradient(145deg,#173e4a,#17202d); color: #fff; font-size: 2rem; font-weight: 900; }
+        .term-hidden { display: grid; width: 100%; height: 100%; place-items: center; background: #f7f7fa; color: #ef5961; font-size: clamp(2rem, 5vw, 4rem); font-weight: 950; text-shadow: 0 2px 0 rgba(0,0,0,.12); }
         .hearts { color: #ff5674; font-size: 1.1rem; font-weight: 900; }
-        .scores { overflow-x: auto; }
-        .scores table { width: 100%; border-collapse: collapse; }
-        .scores th, .scores td { padding: 8px; border-bottom: 1px solid rgba(255,255,255,.12); text-align: left; }
         .players { display: grid; gap: 8px; }
         .player { display: grid; grid-template-columns: 1fr minmax(150px, 240px); gap: 12px; align-items: center; }
         .player select { width: 100%; }
@@ -99,27 +109,33 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
         .last-answer { font-size: 1.2rem; font-weight: 800; }
         .answer-image { display: block; max-width: min(100%, 520px); max-height: 420px; object-fit: contain; border-radius: 12px; margin: 14px auto 0; background: #100a1d; }
         .status { min-height: 1.4em; color: #ffd166; margin-top: 10px; }
-        .camera-dock { margin-top: 12px; padding: 12px; border: 1px solid rgba(255,255,255,.12); border-radius: 16px; background: rgba(10,12,18,.9); }
+        .camera-dock { position: fixed; left: max(14px, calc((100vw - 1500px) / 2)); right: max(14px, calc((100vw - 1500px) / 2)); bottom: 0; z-index: 40; padding: 9px 12px 10px; border: 1px solid rgba(255,255,255,.18); border-bottom: 0; border-radius: 16px 16px 0 0; background: rgba(10,12,18,.94); box-shadow: 0 -12px 30px rgba(0,0,0,.45); backdrop-filter: blur(12px); }
         .camera-dock h2 { display: inline; margin: 0; font-size: 1rem; }
         .camera-heading { display: flex; align-items: center; gap: 10px; margin: 0 2px 10px; }
         .camera-heading .camera-title { margin: 0; color: #63e4f2; }
-        .camera-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
-        .camera-card { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border: 2px solid #26d9f2; border-radius: 12px; background: #171923; }
+        .camera-grid { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 2px; }
+        .camera-card { position: relative; flex: 0 0 clamp(180px, 16vw, 240px); aspect-ratio: 16 / 9; overflow: hidden; border: 2px solid #26d9f2; border-radius: 12px; background: #171923; }
+        #hostCamera .camera-card { width: 100%; }
         .camera-card.host { border-color: #ffd166; }
         .camera-feed { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(circle at top, #30314a, #11131b); }
         .camera-feed video { width: 100%; height: 100%; object-fit: cover; }
         .camera-avatar { width: 28%; aspect-ratio: 1; border-radius: 50%; object-fit: cover; }
         .camera-name { position: absolute; left: 8px; bottom: 8px; max-width: calc(100% - 44px); padding: 4px 10px; border-radius: 16px; background: rgba(10,12,18,.82); color: #fff; font-size: .82rem; font-weight: 850; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .camera-live { position: absolute; top: 8px; right: 8px; padding: 3px 7px; border-radius: 12px; background: rgba(0,0,0,.65); color: #c4c9d4; font-size: .7rem; font-weight: 900; }
+        .camera-live { position: absolute; top: 8px; left: 8px; padding: 3px 7px; border-radius: 12px; background: rgba(0,0,0,.65); color: #c4c9d4; font-size: .7rem; font-weight: 900; }
         .camera-live.on { background: #168a54; color: #fff; }
+        .camera-stats { position: absolute; top: 8px; right: 8px; display: flex; gap: 4px; }
+        .camera-stat { padding: 3px 7px; border-radius: 12px; color: #fff; font-size: .75rem; font-weight: 950; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+        .camera-stat.hearts { background: rgba(205,26,63,.94); color: #fff; }
+        .camera-stat.points { background: rgba(27,31,42,.92); border: 1px solid rgba(255,209,102,.8); color: #ffd166; }
         @media (max-width: 900px) {
             .lms-layout { grid-template-columns: minmax(190px, 230px) minmax(0, 1fr); }
             .lms-sidebar, .lms-stage { padding: 12px; }
-            .camera-grid { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+            .camera-card { flex-basis: clamp(165px, 20vw, 220px); }
         }
         @media (max-width: 650px) {
             body { padding: 10px; }
             .wrap { margin-top: 86px; }
+            .wrap { padding-bottom: 156px; }
             .lms-layout { grid-template-columns: 1fr; }
             .lms-brand { font-size: 2.5rem; }
             .sidebar-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -127,7 +143,10 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
             .player { grid-template-columns: 1fr; gap: 4px; }
             .judge-row .btn { flex: 1 1 42%; }
             .teams { grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); }
-            .camera-grid { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+            .camera-dock { left: 8px; right: 8px; padding: 8px; }
+            .camera-card { flex-basis: clamp(150px, 42vw, 190px); }
+            .term-board { grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 5px; }
+            .term-card-label { font-size: .56rem; }
         }
     </style>
 </head>
@@ -247,53 +266,87 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
                 ? state.entities.find(entity => entity.id === state.current_entity_id)
                 : null;
             const phaseLabel = state.phase === 'playing' ? 'TURN' : state.phase === 'finished' ? 'RUNDE ENDE' : 'BEREIT';
+            const terms = state.terms || [];
+            const revealedTerms = terms.filter(term => term.revealed).length;
+            const selectedCategory = (state.categories || []).find(category => String(category.id) === String(setupCategory));
+            const totalTerms = state.phase === 'idle' && selectedCategory ? Number(selectedCategory.terms) : terms.length;
             $('sidebarStats').innerHTML =
                 '<div><div class="turn-stamp">' + phaseLabel + '</div><span class="turn-number">' + Number(state.turn_no || 0) + '</span></div>' +
                 '<div><div class="sidebar-label">Kategorie</div><div class="turn-focus">' + escapeHtml(state.category || 'Warte auf den Host') + '</div></div>' +
                 '<div><div class="sidebar-label">Am Zug</div><div class="turn-focus">' + escapeHtml(current ? current.name : (state.phase === 'finished' ? state.winner || 'Runde beendet' : '–')) + '</div></div>' +
                 '<div><div class="sidebar-label">' + (state.phase === 'idle' ? 'Teilnehmer' : 'Aktiv') + '</div><div class="alive-count"><strong>' +
-                    activeCount + '</strong> / ' + totalCount + '</div></div>';
+                    activeCount + '</strong> / ' + totalCount + '</div></div>' +
+                '<div><div class="sidebar-label">Begriffe</div><div class="alive-count"><strong>' +
+                    revealedTerms + '</strong> / ' + totalTerms + '</div></div>';
         }
 
         function renderEntities(scope) {
             const list = $('entityList');
             if (!list) return;
             const entities = entitiesForDisplay(scope);
-            const initialHearts = state.phase === 'idle'
-                ? (Number(setupHearts) || Number(state.hearts_per_entity) || 2)
-                : Number(state.hearts_per_entity);
             list.innerHTML = entities.map(entity => {
                 const placed = entity.hearts === 0;
-                const heartText = entity.hearts === null
-                    ? 'Startet mit ' + initialHearts + ' ♥'
-                    : entity.hearts + ' / ' + initialHearts + ' ♥';
-                const placement = entity.round_points === null || entity.round_points === undefined
-                    ? (entity.zero_order ? 'Platz ' + entity.zero_order + ' vorgemerkt' : '')
-                    : 'Runde: +' + entity.round_points + ' Punkte';
+                const statusText = placed ? 'Setzt aus' : entity.is_current ? 'Am Zug' : 'Im Spiel';
                 return '<div class="team' + (entity.is_current ? ' current' : '') + (placed ? ' placed' : '') +
                     '" style="border-color:' + escapeHtml(entity.color || '#7b2ff7') + '">' +
                     '<div class="team-name">' + escapeHtml(entity.name) + '</div>' +
-                    '<div class="hearts">' + escapeHtml(heartText) + '</div>' +
-                    '<div class="muted">Gesamt: ' + Number(entity.total_points || 0) + ' Punkte' +
-                    (placement ? ' · ' + escapeHtml(placement) : '') + '</div>' +
+                    '<div class="muted">' + statusText + '</div>' +
                     (scope === 'team' ? '<div class="muted">' + Number(entity.members || 0) + ' aktive Spieler</div>' : '') +
-                    (placed ? '<div class="muted">Setzt ab jetzt aus</div>' : '') + '</div>';
+                    '</div>';
             }).join('') || '<p>Noch keine Teilnehmer verfügbar.</p>';
         }
 
-        function renderScoreboard(scope) {
-            const list = $('scoreboard');
-            if (!list) return;
-            const scores = state.scoreboards[scope] || [];
-            const roundPlaces = new Map((state.phase === 'idle' ? [] : state.entities)
-                .filter(entity => entity.round_points !== null && entity.round_points !== undefined)
-                .map(entity => [String(entity.id), Number(entity.round_points)]));
-            list.innerHTML = '<h3>Gesamtpunkte (' + (scope === 'team' ? 'Teams' : 'Spieler') + ')</h3>' +
-                (scores.length ? '<table><thead><tr><th>Teilnehmer</th><th>Rundenpunkte</th><th>Gesamt</th></tr></thead><tbody>' +
-                    scores.map(score => '<tr><td>' + escapeHtml(score.name) + '</td><td>' +
-                        (roundPlaces.has(String(score.id)) ? roundPlaces.get(String(score.id)) : '–') +
-                        '</td><td><strong>' + Number(score.total_points) + '</strong></td></tr>').join('') +
-                    '</tbody></table>' : '<p class="muted">Noch keine Punkte. Die Rundenergebnisse werden hier addiert.</p>');
+        function renderTermBoard() {
+            const board = $('termBoard');
+            if (!board) return;
+            board.innerHTML = '';
+            const terms = state.terms || [];
+            if (!terms.length) {
+                board.textContent = 'Für diese Kategorie sind keine Begriffe verfügbar.';
+                return;
+            }
+            terms.forEach(term => {
+                const card = document.createElement('div');
+                card.className = 'term-card' + (term.revealed ? ' revealed' : '');
+                card.setAttribute('aria-label', term.revealed ? term.question : 'Begriff noch verdeckt');
+                if (term.revealed && term.image_url) {
+                    const image = document.createElement('img');
+                    image.src = term.image_url;
+                    image.alt = '';
+                    card.append(image);
+                } else if (term.revealed) {
+                    const label = document.createElement('div');
+                    label.className = 'term-fallback';
+                    label.textContent = '✓';
+                    card.append(label);
+                } else {
+                    const hidden = document.createElement('div');
+                    hidden.className = 'term-hidden';
+                    hidden.textContent = '?';
+                    card.append(hidden);
+                }
+                if (term.revealed) {
+                    const caption = document.createElement('span');
+                    caption.className = 'term-card-label';
+                    caption.textContent = term.question;
+                    card.append(caption);
+                }
+                board.append(card);
+            });
+        }
+
+        function cameraStatsFor(player) {
+            if (!state || player.is_host) return null;
+            const scope = state.phase === 'idle' ? (setupScope || state.scope || 'team') : state.scope;
+            const id = scope === 'team' ? String(player.team_id || '') : String(player.discord_id);
+            if (id === '') return null;
+            const entities = state.phase === 'idle' ? candidateEntities(scope) : state.entities;
+            const entity = entities.find(entry => String(entry.id) === id);
+            if (!entity) return null;
+            const hearts = state.phase === 'idle'
+                ? (Number(setupHearts) || Number(state.hearts_per_entity) || 2)
+                : Number(entity.hearts);
+            return { hearts, points: Number(entity.total_points || 0) };
         }
 
         function cameraTrackFor(player) {
@@ -361,6 +414,20 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
             badge.className = 'camera-live' + (track ? ' on' : '');
             badge.textContent = track ? 'LIVE' : 'OFF';
             card.append(badge);
+
+            const stats = cameraStatsFor(player);
+            if (stats) {
+                const statTray = document.createElement('div');
+                statTray.className = 'camera-stats';
+                const hearts = document.createElement('span');
+                hearts.className = 'camera-stat hearts';
+                hearts.textContent = '♥ ' + stats.hearts;
+                const points = document.createElement('span');
+                points.className = 'camera-stat points';
+                points.textContent = '★ ' + stats.points;
+                statTray.append(hearts, points);
+                card.append(statTray);
+            }
 
             const name = document.createElement('span');
             name.className = 'camera-name';
@@ -560,7 +627,6 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
             if (!state || state.phase !== 'idle') return;
             renderSidebar();
             renderEntities(setupScope);
-            renderScoreboard(setupScope);
             renderPlayers();
             const info = $('modeInfo');
             if (info) {
@@ -569,9 +635,7 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
                     : 'Jede aktive Person spielt einzeln; ein Fehler kostet 1 Herz. Bei 0 setzt sie aus und erhält Punkte für ihren Platz.';
             }
             $('gameDescription').textContent = 'Raum ' + code + ' · ' +
-                (setupScope === 'team' ? 'Teammodus' : 'Spielermodus') +
-                ' · ' + (Number(setupHearts) || Number(state.hearts_per_entity) || 2) + ' Herzen je ' +
-                (setupScope === 'team' ? 'Team' : 'Spieler') + ' · falsche Antwort: −1 Herz';
+                (setupScope === 'team' ? 'Teammodus' : 'Spielermodus');
         }
 
         function render() {
@@ -596,16 +660,19 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
             const status = $('statusCard');
             const game = $('gameCard');
             const setup = $('setupCard');
-            status.innerHTML = '<div class="teams" id="entityList"></div><div class="scores" id="scoreboard"></div>';
+            setup.classList.toggle('host-console-card', isHost);
             const displayScope = state.phase === 'idle' ? setupScope : state.scope;
-            renderEntities(displayScope);
-            renderScoreboard(displayScope);
+            if (state.phase === 'idle') {
+                status.innerHTML = '<div class="teams" id="entityList"></div>';
+                renderEntities(displayScope);
+            } else {
+                status.innerHTML = '<div class="term-board" id="termBoard"></div>';
+                renderTermBoard();
+            }
             setup.hidden = state.phase !== 'idle';
             game.hidden = state.phase === 'idle';
             $('gameDescription').textContent = 'Raum ' + code + ' · ' +
-                (displayScope === 'team' ? 'Teammodus' : 'Spielermodus') +
-                ' · ' + state.hearts_per_entity + ' Herzen je ' +
-                (displayScope === 'team' ? 'Team' : 'Spieler') + ' · falsche Antwort: −1 Herz';
+                (displayScope === 'team' ? 'Teammodus' : 'Spielermodus');
 
             if (state.phase === 'idle') {
                 if (isHost) {
@@ -614,7 +681,7 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
                             (Number(category.terms) < 1 ? ' disabled' : '') + '>' + escapeHtml(category.name) + ' (' + category.terms + ' Begriffe)</option>'
                     )).join('');
                     const hasTerms = state.categories.some(category => Number(category.terms) > 0);
-                    setup.innerHTML = '<h2>Spiel vorbereiten</h2>' +
+                    setup.innerHTML = '<div class="host-console-banner"><span>Host-Setup</span><span>Nur für den Host</span></div><h2>Runde konfigurieren</h2>' +
                         '<div class="setup-row"><label>Wertung für <select id="scopeSelect">' +
                             '<option value="team"' + (setupScope === 'team' ? ' selected' : '') + '>Teams</option>' +
                             '<option value="player"' + (setupScope === 'player' ? ' selected' : '') + '>Spieler einzeln</option>' +
@@ -659,8 +726,9 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
                         ? 'Letzter aktiver Teilnehmer: +' + state.round_size + ' Punkte.'
                         : 'Alle Teilnehmer haben 0 Herzen erreicht.') + '</p>' +
                     '<p>Letzter Begriff: ' + escapeHtml(state.last ? state.last.answer : '–') + '</p>' +
-                    (isHost ? '<button class="btn" id="resetGame" type="button">Nächste Runde vorbereiten</button> ' +
-                        '<button class="btn grey" id="resetFinishedScores" type="button">Gesamtpunkte zurücksetzen</button>' : '');
+                    (isHost ? '<section class="host-console"><div class="host-console-banner"><span>Host-Steuerung</span><span>Nächste Aktion</span></div>' +
+                        '<button class="btn" id="resetGame" type="button">Nächste Runde vorbereiten</button> ' +
+                        '<button class="btn grey" id="resetFinishedScores" type="button">Gesamtpunkte zurücksetzen</button></section>' : '');
                 $('resetGame')?.addEventListener('click', () => run(() => call('reset')));
                 $('resetFinishedScores')?.addEventListener('click', async () => {
                     if (window.confirm('Alle Last-Man-Standing-Gesamtpunkte dieses Raums zurücksetzen?')) {
@@ -678,11 +746,13 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
                 game.innerHTML = '<h2>Kategorie: ' + escapeHtml(state.category || '–') + '</h2>' +
                     '<div class="prompt" style="color:' + escapeHtml(current ? current.color : '#fff') + '">🎯 Dran: ' + escapeHtml(current ? current.name : '–') + '</div>' +
                     '<p class="muted">Nennt einen passenden Begriff. Der Host trägt ihn ein und bewertet ihn.</p>' +
-                    (isHost ? '<div id="answerForm"><div class="judge-row"><input id="answerInput" maxlength="200" placeholder="Genannter Begriff" style="flex:1 1 260px">' +
+                    (isHost ? '<section class="host-console"><div class="host-console-banner"><span>Host-Steuerung</span><span>Antwort bewerten</span></div>' +
+                        '<div id="answerForm"><div class="judge-row"><input id="answerInput" maxlength="200" placeholder="Genannter Begriff" style="flex:1 1 260px">' +
                         '<button class="btn good" type="button" data-correct="1">Richtig</button>' +
-                        '<button class="btn bad" type="button" data-correct="0">Falsch (−1 ♥)</button></div></div>' : '<p>Wartet, bis der Host den genannten Begriff bewertet.</p>') +
+                        '<button class="btn bad" type="button" data-correct="0">Falsch (−1 ♥)</button></div></div></section>' : '<p>Wartet, bis der Host den genannten Begriff bewertet.</p>') +
                     lastHtml +
-                    (isHost ? '<button class="btn grey" id="resetGame" type="button">Runde zurücksetzen</button>' : '');
+                    (isHost ? '<section class="host-console"><div class="host-console-banner"><span>Host-Steuerung</span><span>Runde verwalten</span></div>' +
+                        '<button class="btn grey" id="resetGame" type="button">Runde zurücksetzen</button></section>' : '');
                 const form = $('answerForm');
                 const answerInput = $('answerInput');
                 if (answerInput) {
