@@ -29,7 +29,7 @@ $rid    = (int)$room['id'];
 // Developer-Modus: der Host handelt für ein eigenes Testkonto (Parameter as)
 $asKey = dev_act_as($code);
 if ($asKey !== null) $me = $asKey;
-$isHost = $room['host_id'] === $me;
+$isHost = kr_room_is_host((int)$room['id'], (string)$me, (string)$room['host_id']);
 
 function q(string $sql, array $p = []): PDOStatement { $s = db()->prepare($sql); $s->execute($p); return $s; }
 function fail(int $c, string $e): void { http_response_code($c); echo json_encode(['error' => $e]); exit; }

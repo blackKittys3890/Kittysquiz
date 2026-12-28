@@ -89,6 +89,38 @@ function auth_is_admin(): bool
     return (bool)$st->fetchColumn();
 }
 
+function kr_room_hosts_ensure(): void
+{
+    static $tableReady = false;
+    if ($tableReady) return;
+    try {
+        db()->query('SELECT 1 FROM kr_room_hosts LIMIT 0');
+    } catch (PDOException $e) {
+        $sqlState = (string)($e->errorInfo[0] ?? $e->getCode());
+        $driverCode = (int)($e->errorInfo[1] ?? 0);
+        if ($sqlState !== '42S02' && $driverCode !== 1146) throw $e;
+        db()->exec("CREATE TABLE IF NOT EXISTS kr_room_hosts (
+            room_id INT NOT NULL,
+            discord_id VARCHAR(64) NOT NULL,
+            added_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (room_id, discord_id),
+            KEY (discord_id)
+        ) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    }
+    $tableReady = true;
+}
+
+function kr_room_is_host(int $roomId, string $userId, string $ownerId): bool
+{
+    if (($_GET['host_display'] ?? '') === '1') return false;
+    if ($userId === $ownerId) return true;
+
+    kr_room_hosts_ensure();
+    $st = db()->prepare('SELECT 1 FROM kr_room_hosts WHERE room_id = ? AND discord_id = ?');
+    $st->execute([$roomId, $userId]);
+    return (bool)$st->fetchColumn();
+}
+
 // Modus aktiv? Fehlt der Eintrag, gilt er als aktiv.
 function mode_enabled(string $key): bool
 {

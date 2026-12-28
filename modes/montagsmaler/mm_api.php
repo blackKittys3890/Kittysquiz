@@ -33,7 +33,7 @@ $code = strtoupper(trim((string)($_REQUEST['code'] ?? '')));
 $room = mm_q('SELECT id, host_id FROM kr_rooms WHERE code = ?', [$code])->fetch();
 if (!$room) mm_fail(404, 'room');
 $roomId = (int)$room['id'];
-$isHost = (string)$room['host_id'] === $me;
+$isHost = kr_room_is_host((int)$room['id'], (string)$me, (string)$room['host_id']);
 
 $mitglied = mm_q('SELECT 1 FROM kr_room_players WHERE room_id = ? AND discord_id = ?', [$roomId, $me])->fetchColumn();
 if (!$isHost && !$mitglied) mm_fail(403, 'not_member');

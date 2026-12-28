@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__DIR__, 2) . '/auth.php';
 // Version 3.0
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
@@ -33,7 +34,7 @@ if (!$room) {
 }
 
 // Nur der Host ordnet zu, und der Host selbst hat kein Team
-if ($room['host_id'] !== $me) {
+if (!kr_room_is_host((int)$room['id'], (string)$me, (string)$room['host_id'])) {
     http_response_code(403);
     echo '{"ok":false,"error":"host"}';
     exit;

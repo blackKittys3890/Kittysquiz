@@ -20,7 +20,7 @@ $stmt->execute([$code]);
 $room = $stmt->fetch();
 if (!$room) die('Raum nicht gefunden. <a href="/lobby.php">Zurück</a>');
 $roomId = (int)$room['id'];
-$isHost = $room['host_id'] === $user['id'];
+$isHost = kr_room_is_host((int)$room['id'], (string)$user['id'], (string)$room['host_id']);
 $isGuest = !empty($user['guest']);
 // Gast-Link mit Geheimschlüssel: nur dieser Link lässt Gäste ins Board
 $gastLink = !empty($room['guest_token'])

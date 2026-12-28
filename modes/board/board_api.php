@@ -12,6 +12,7 @@ register_shutdown_function(function () {
 });
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
+require_once dirname(__DIR__, 2) . '/auth.php';
 require_once __DIR__ . '/teams.php';
 require_once dirname(__DIR__) . '/host_settings_lib.php';
 
@@ -27,7 +28,7 @@ $room = $stmt->fetch();
 if (!$room) { http_response_code(404); echo json_encode(['error' => 'room']); exit; }
 
 $rid = (int)$room['id'];
-$isHost = $room['host_id'] === $me;
+$isHost = kr_room_is_host((int)$room['id'], (string)$me, (string)$room['host_id']);
 // Runde 1 nutzt Slots 0-5, Runde 2 nutzt Slots 6-11 (damit sich beide Runden nicht überschreiben)
 $roundOff = (int)$room['board_round'] === 2 ? 6 : 0;
 $otherOff = $roundOff === 0 ? 6 : 0;
