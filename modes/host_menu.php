@@ -1,8 +1,55 @@
 <?php
-// Version 1.3
+// Version 1.4
 // Gemeinsames Host-Menü, oben rechts neben der Lobby, in allen Spielmodi.
 // Erwartet: $room (mit id, mode), $code, $isHost. Nur für den Host sichtbar.
 if (!isset($room, $isHost, $code)) return;
+$hmRoomMode = (string)($room['mode'] ?? 'points');
+$hmInControlPage = basename($_SERVER['SCRIPT_NAME'] ?? '') === 'host_control.php';
+$hmUsesPageRoom = in_array($hmRoomMode, [
+    'points', 'schnellmodus', 'hearts', 'last_man_standing',
+    'eingestuhlt', 'dumm_drauf', 'werwolf', 'aktivitaet',
+], true) && !$hmInControlPage;
+?>
+<script>
+window.KRMediaPreferences = (function (code, userId) {
+    const key = name => 'kr_media:' + encodeURIComponent(code) + ':' + encodeURIComponent(userId) + ':' + name;
+    return {
+        get: name => {
+            try {
+                if (localStorage.getItem(key(name)) === '1') return true;
+            } catch (error) {
+                console.warn('Dauerhafte Medieneinstellung konnte nicht gelesen werden.', error);
+            }
+            try { return sessionStorage.getItem(name) === '1'; }
+            catch (error) {
+                console.warn('Tab-Medieneinstellung konnte nicht gelesen werden.', error);
+                return false;
+            }
+        },
+        set: (name, enabled) => {
+            try {
+                if (enabled) localStorage.setItem(key(name), '1');
+                else localStorage.removeItem(key(name));
+            } catch (error) {
+                console.warn('Medieneinstellung konnte nicht gespeichert werden.', error);
+            }
+            try {
+                if (enabled) sessionStorage.setItem(name, '1');
+                else sessionStorage.removeItem(name);
+            } catch (error) {
+                console.warn('Medieneinstellung konnte nicht für diesen Tab gespeichert werden.', error);
+            }
+        }
+    };
+})(<?= json_encode((string)$code) ?>, <?= json_encode((string)($_SESSION['discord_user']['id'] ?? '')) ?>);
+window.KRHostAudioShareConfig = {
+    code: <?= json_encode((string)$code) ?>,
+    isHost: <?= $isHost ? 'true' : 'false' ?>,
+    usePageRoom: <?= $hmUsesPageRoom ? 'true' : 'false' ?>
+};
+</script>
+<script src="/js/host-audio-share.js?v=1" defer></script>
+<?php
 if (($_GET['host_display'] ?? '') === '1') {
     ?>
     <script>
@@ -25,9 +72,10 @@ if (($_GET['host_display'] ?? '') === '1') {
 if (!$isHost) return;
 require_once __DIR__ . '/host_settings_lib.php';
 require_once dirname(__DIR__) . '/i18n.php';
+require_once dirname(__DIR__) . '/dev_panel_lib.php';
 
 $hmRoomId   = (int)$room['id'];
-$hmCurrent  = $room['mode'] ?? 'points';
+$hmCurrent  = $hmRoomMode;
 $hmCode     = htmlspecialchars($code, ENT_QUOTES);
 $hmApi      = '/modes/host_settings_api.php?code=' . urlencode($code);
 $hmSaved    = hs_load($hmRoomId);
@@ -38,7 +86,7 @@ $hmMmApi    = '/modes/montagsmaler/mm_api.php?code=' . urlencode($code);
 $hmDefs     = hs_defs();
 $hmIsOwner  = (string)$room['host_id'] === (string)($_SESSION['discord_user']['id'] ?? '');
 $hmControlFrame = ($_GET['host_control_frame'] ?? '') === '1';
-$hmInControlPage = basename($_SERVER['SCRIPT_NAME'] ?? '') === 'host_control.php';
+$hmDevPanel = dev_panel($code, $_SERVER['REQUEST_URI'] ?? '/');
 
 // Eine Zeile mit Eingabe, Wirkung und Speichern-Knopf
 $hmRow = function (string $key, array $def) use ($hmSaved) {
@@ -88,6 +136,19 @@ $hmRow = function (string $key, array $def) use ($hmSaved) {
     .hm-hint { font-size: 13px; color: #bcb3d6; }
     .hm-status { font-size: 13px; color: #8ef59a; min-height: 16px; width: 100%; }
     .hm-close { margin-top: 10px; width: 100%; }
+    .hm-dev-panel { display: grid; gap: 8px; font-size: 13px; }
+    .hm-dev-toggle, .hm-dev-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .hm-dev-toggle form, .hm-dev-row form { margin: 0; }
+    .hm-dev-toggle button, .hm-dev-row button { padding: 5px 9px; border: 0; border-radius: 6px; background: #444; color: #fff; font-weight: 700; cursor: pointer; }
+    .hm-dev-toggle button.is-on { background: #15803d; }
+    .hm-dev-row button.is-remove { background: #b91c1c; }
+    .hm-dev-list { display: grid; gap: 6px; max-height: 28vh; overflow-y: auto; }
+    .hm-dev-row > span { min-width: 0; overflow-wrap: anywhere; }
+    .hm-dev-message { color: #bcb3d6; }
+    .hm-audio-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .hm-audio-row select { flex: 1 1 220px; min-width: 0; }
+    .hm-audio-row button.is-on { background: #15803d; }
+    .hm-audio-status { min-height: 18px; margin-top: 6px; }
 </style>
 
 <button class="hm-open" id="hmOpen" type="button"><?= t('hm.oeffnen') ?></button>
@@ -158,6 +219,25 @@ $hmRow = function (string $key, array $def) use ($hmSaved) {
             <div class="hm-hint"><?= t('hm.optionen_hinweis') ?></div>
             <?php foreach (['sechs_modus', 'nacht_modus'] as $key) $hmRow($key, $hmDefs[$key]); ?>
         </div>
+
+        <div class="hm-sec">
+            <h4>Ton für alle teilen</h4>
+            <div class="hm-hint">Wähle eine Audioquelle oder starte die Tab-/Systemton-Freigabe. Beim Teilen eines Tabs muss im Browser-Fenster „Ton teilen“ aktiviert sein.</div>
+            <div class="hm-audio-row">
+                <select id="hmAudioSource" aria-label="Audioquelle">
+                    <option value="">Tab-/Systemton (beim Start auswählen)</option>
+                </select>
+                <button type="button" id="hmAudioBtn" disabled>🔊 Ton für alle teilen</button>
+            </div>
+            <div class="hm-hint hm-audio-status" id="hmAudioStatus" role="status" aria-live="polite"></div>
+        </div>
+
+        <?php if ($hmDevPanel !== ''): ?>
+        <div class="hm-sec">
+            <h4>Developer</h4>
+            <?= $hmDevPanel ?>
+        </div>
+        <?php endif; ?>
 
         <button type="button" class="hm-close" id="hmClose"><?= t('hm.schliessen') ?></button>
     </div>

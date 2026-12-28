@@ -1,7 +1,7 @@
 <?php
 
 error_reporting(E_ALL);
-// Version 1.1
+// Version 1.2
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
 
@@ -37,21 +37,30 @@ if (!$isHost) {
 }
 
 // Der Host ist Konferenzleiter (kann andere stummschalten und entfernen)
-
+$audioOnly = ($_GET['purpose'] ?? '') === 'shared_audio';
+$identity = $audioOnly
+    ? 'kr-audio-' . (string)$user['id'] . '-' . bin2hex(random_bytes(6))
+    : (string)$user['id'];
 $token = livekit_token(
-    (string)$user['id'],
+    $identity,
     (string)($user['name'] ?? $user['username'] ?? 'Spieler'),
     'kr-' . $code,
-    $isHost
+    $audioOnly ? false : $isHost,
+    $audioOnly ? $isHost : null
 );
 
-echo json_encode(['token' => $token, 'url' => LIVEKIT_URL]);
+echo json_encode([
+    'token' => $token,
+    'url' => LIVEKIT_URL,
+    'audioOnly' => $audioOnly,
+    'ownerId' => (string)$user['id'],
+]);
 // Version 1.0
 
 /**
  * Erzeugt einen signierten LiveKit-Zugangsschlüssel (JWT, HS256). Ohne Bibliothek.
  */
-function livekit_token(string $identity, string $name, string $room, bool $admin): string
+function livekit_token(string $identity, string $name, string $room, bool $admin, ?bool $canPublish = null): string
 {
     $b64 = fn(string $s) => rtrim(strtr(base64_encode($s), '+/', '-_'), '=');
 
@@ -66,7 +75,7 @@ function livekit_token(string $identity, string $name, string $room, bool $admin
         'video' => [
             'room'           => $room,
             'roomJoin'       => true,
-            'canPublish'     => true,
+            'canPublish'     => $canPublish ?? true,
             'canSubscribe'   => true,
             'canPublishData' => true,
             'roomAdmin'      => $admin,

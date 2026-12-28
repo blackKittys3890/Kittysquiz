@@ -1055,9 +1055,14 @@ const videoCache = new Map();
 function setStatus(text) { $('lkStatus').textContent = text; }
 
 function rememberFlag(name, on) {
+    if (name === 'kr_cam' && window.KRMediaPreferences) {
+        window.KRMediaPreferences.set(name, on);
+        return;
+    }
     try { if (on) sessionStorage.setItem(name, '1'); else sessionStorage.removeItem(name); } catch (e) {}
 }
 function wasFlagOn(name) {
+    if (name === 'kr_cam' && window.KRMediaPreferences && window.KRMediaPreferences.get(name)) return true;
     try { return sessionStorage.getItem(name) === '1'; } catch (e) { return false; }
 }
 
@@ -1161,8 +1166,14 @@ async function refreshRoomPlayers() {
 }
 
 async function restoreMedia() {
-    if (wasFlagOn('kr_cam')) await room.localParticipant.setCameraEnabled(true).catch(() => {});
-    if (wasFlagOn('kr_mic')) await room.localParticipant.setMicrophoneEnabled(true).catch(() => {});
+    if (wasFlagOn('kr_cam')) {
+        try { await room.localParticipant.setCameraEnabled(true); }
+        catch (e) { setStatus('Kamera konnte nicht gestartet werden: ' + e.message); }
+    }
+    if (wasFlagOn('kr_mic')) {
+        try { await room.localParticipant.setMicrophoneEnabled(true); }
+        catch (e) { setStatus('Mikrofon konnte nicht gestartet werden: ' + e.message); }
+    }
 }
 
 async function connectLiveKit() {
@@ -1205,9 +1216,15 @@ async function connectLiveKit() {
         });
         room.on(E.Reconnecting, () => setStatus('Verbindung wird wiederhergestellt …'));
         room.on(E.Reconnected, () => { setStatus(''); drawCams(); });
-        room.on(E.Disconnected, () => setStatus('getrennt, bitte Seite neu laden'));
+        room.on(E.Disconnected, () => {
+            window.KRHostAudioRoom = null;
+            if (window.KRHostAudioShare) window.KRHostAudioShare.setRoom(null);
+            setStatus('getrennt, bitte Seite neu laden');
+        });
 
         await room.connect(data.url, data.token);
+        window.KRHostAudioRoom = room;
+        if (window.KRHostAudioShare) window.KRHostAudioShare.setRoom(room);
         setStatus('');
         await restoreMedia();
         drawCams();
@@ -1363,7 +1380,6 @@ connectLiveKit();
 </script>
 <script>(function(){try{var c=new URLSearchParams(location.search).get('code');if(c)localStorage.setItem('kr_last_room',JSON.stringify({code:c.toUpperCase(),t:Date.now()}));}catch(e){}})();</script>
 <script src="/js/bigtext.js"></script>
-<?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 <?php require_once dirname(__DIR__) . '/mode_redirect.php'; echo mode_redirect_script('eingestuhlt'); ?>
 </body>
 </html>

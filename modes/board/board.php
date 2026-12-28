@@ -68,10 +68,6 @@
         <button class="btn camBtn" id="camBtn" type="button"><?= htmlspecialchars(t('board.kamera')) ?></button>
         <button class="btn camBtn" id="micBtn" type="button"><?= htmlspecialchars(t('board.mikro')) ?></button>
         <button class="btn camBtn" id="fullBtn" type="button">Full Mute</button>
-        <button class="btn camBtn" id="shareAudioBtn" type="button" style="display:none">🔊 <?= htmlspecialchars(t('board.song_teilen')) ?></button>
-        <select id="shareSrc" title="<?= htmlspecialchars(t('board.audioquelle')) ?>" style="display:none;max-width:260px;padding:6px;border-radius:8px;background:#3b2a6b;color:#fff;border:none;">
-            <option value=""><?= htmlspecialchars(t('board.tab_audio')) ?></option>
-        </select>
         <span class="lkStatus" id="lkStatus"></span>
     </div>
 
@@ -141,7 +137,7 @@
         const IS_TEST = <?= json_encode(!empty($user['test'])) ?>;
 const GAST_LINK = <?= json_encode($gastLink) ?>;
 </script>
-<script src="/js/board.js?v=4"></script>
+<script src="/js/board.js?v=5"></script>
     <script src="/js/effects.js"></script>
     <script>
     (function () {
@@ -167,7 +163,6 @@ const GAST_LINK = <?= json_encode($gastLink) ?>;
     })();
     </script>
 <script src="/js/bigtext.js"></script>
-<?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 <?php require_once dirname(__DIR__) . '/mode_redirect.php'; echo mode_redirect_script('points'); ?>
 </body>
 </html>

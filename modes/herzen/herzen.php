@@ -110,7 +110,7 @@ db()->prepare('
 
     <link rel="stylesheet" href="/css/kr-tiles.css?v=4">
     <script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.js"></script>
-    <script src="/js/kr-cams.js?v=3"></script>
+    <script src="/js/kr-cams.js?v=4"></script>
     <script src="/js/kr-tiles.js?v=1"></script>
 
     <script>
@@ -235,7 +235,6 @@ db()->prepare('
 </script>
 <script>(function(){try{var c=new URLSearchParams(location.search).get('code');if(c)localStorage.setItem('kr_last_room',JSON.stringify({code:c.toUpperCase(),t:Date.now()}));}catch(e){}})();</script>
 <script src="/js/bigtext.js"></script>
-<?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 <?php require_once dirname(__DIR__) . '/mode_redirect.php'; echo mode_redirect_script('hearts'); ?>
 </body>
 </html>

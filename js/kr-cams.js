@@ -1,4 +1,4 @@
-// Version 2.1
+// Version 2.2
 // Gemeinsame Kamera-, Mikrofon- und Spielerlogik für raum.php und board.php
 const KRCams = (() => {
     const LK = window.LivekitClient;
@@ -76,6 +76,7 @@ const KRCams = (() => {
         if (!room) return false;
         const lp = room.localParticipant;
         await lp.setCameraEnabled(!lp.isCameraEnabled);
+        if (window.KRMediaPreferences) window.KRMediaPreferences.set('kr_cam', !!lp.isCameraEnabled);
         onUpdate();
         return !!lp.isCameraEnabled;
     }
@@ -126,13 +127,30 @@ const KRCams = (() => {
                 }
                 redraw();
             });
-            room.on(E.Disconnected, () => { room = null; redraw(); setTimeout(connect, 6000); });
+            room.on(E.Disconnected, () => {
+                room = null;
+                window.KRHostAudioRoom = null;
+                if (window.KRHostAudioShare) window.KRHostAudioShare.setRoom(null);
+                redraw();
+                setTimeout(connect, 6000);
+            });
 
             await room.connect(data.url, data.token);
+            window.KRHostAudioRoom = room;
+            if (window.KRHostAudioShare) window.KRHostAudioShare.setRoom(room);
+            if (window.KRMediaPreferences && window.KRMediaPreferences.get('kr_cam')) {
+                try {
+                    await room.localParticipant.setCameraEnabled(true);
+                } catch (e) {
+                    console.error('Kamera konnte nach dem Moduswechsel nicht gestartet werden:', e);
+                }
+            }
             redraw();
         } catch (e) {
             console.warn('Kamera-Verbindung fehlgeschlagen', e);
             room = null;
+            window.KRHostAudioRoom = null;
+            if (window.KRHostAudioShare) window.KRHostAudioShare.setRoom(null);
             setTimeout(connect, 6000);
         }
     }
@@ -154,7 +172,8 @@ const KRCams = (() => {
         showsVideo,
         trackFor,
         createVideo,
-        isCamOn: () => !!camStream,
+        getRoom: () => room,
+        isCamOn: () => !!(room && room.localParticipant.isCameraEnabled),
     };
 })();
 // Version 2.1

@@ -85,7 +85,7 @@ $isHost = kr_room_is_host((int)$room['id'], (string)$me, (string)$room['host_id'
         const RD_ME = <?= json_encode($me) ?>;
     </script>
     <script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.js"></script>
-    <script src="/js/aktivitaet_raum.js?v=7"></script>
+    <script src="/js/aktivitaet_raum.js?v=8"></script>
 </body>
 </html>
 <!-- Version 1.4 -->

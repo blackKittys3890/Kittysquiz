@@ -399,11 +399,30 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
         }
 
         function savedDeviceFlag(key) {
+            if (key === 'kr_cam' && window.KRMediaPreferences) {
+                if (window.KRMediaPreferences.get(key)) return true;
+                try {
+                    if (localStorage.getItem(key) === '1') {
+                        window.KRMediaPreferences.set(key, true);
+                        localStorage.removeItem(key);
+                        return true;
+                    }
+                } catch (error) {
+                    console.warn('Kameraeinstellung konnte nicht migriert werden.', error);
+                }
+                return false;
+            }
             try { return localStorage.getItem(key) === '1'; }
             catch (error) { return false; }
         }
 
         function saveDeviceFlag(key, value) {
+            if (key === 'kr_cam' && window.KRMediaPreferences) {
+                window.KRMediaPreferences.set(key, value);
+                try { localStorage.removeItem(key); }
+                catch (error) { console.warn('Alte Kameraeinstellung konnte nicht entfernt werden.', error); }
+                return;
+            }
             try { localStorage.setItem(key, value ? '1' : '0'); }
             catch (error) { $('lkStatus').textContent = 'Geräteeinstellung konnte nicht gespeichert werden.'; }
         }
@@ -443,9 +462,15 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
                 });
                 liveRoom.on(events.Reconnecting, () => { $('lkStatus').textContent = 'Kameraverbindung wird wiederhergestellt …'; });
                 liveRoom.on(events.Reconnected, () => { $('lkStatus').textContent = ''; drawCameras(); });
-                liveRoom.on(events.Disconnected, () => { $('lkStatus').textContent = 'Kameraverbindung getrennt.'; });
+                liveRoom.on(events.Disconnected, () => {
+                    window.KRHostAudioRoom = null;
+                    if (window.KRHostAudioShare) window.KRHostAudioShare.setRoom(null);
+                    $('lkStatus').textContent = 'Kameraverbindung getrennt.';
+                });
 
                 await liveRoom.connect(data.url, data.token);
+                window.KRHostAudioRoom = liveRoom;
+                if (window.KRHostAudioShare) window.KRHostAudioShare.setRoom(liveRoom);
                 $('lkStatus').textContent = '';
                 if (savedDeviceFlag('kr_cam')) {
                     try { await liveRoom.localParticipant.setCameraEnabled(true); }

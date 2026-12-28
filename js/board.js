@@ -80,24 +80,17 @@
         const hostTeams = document.getElementById('hostTeams');
         const hostPlayers = document.getElementById('hostPlayers');
         const hostScores = document.getElementById('hostScores');
-        const shareAudioBtn = document.getElementById('shareAudioBtn');
         const fullBtn = document.getElementById('fullBtn');
 
-        if (isHost && shareAudioBtn) shareAudioBtn.style.display = '';
-        async function fillShareSources() {
-            const sel = document.getElementById('shareSrc');
-            if (!sel || !navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
-            const cur = sel.value;
-            const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput');
-            sel.innerHTML = '';
-            sel.append(new Option('Tab-Audio (Browser-Fenster wählen)', ''));
-            for (const d of devs) sel.append(new Option(d.label || 'Audiogerät', d.deviceId));
-            sel.value = cur;
-        }
-        if (isHost && document.getElementById('shareSrc')) {
-            document.getElementById('shareSrc').style.display = '';
-            document.getElementById('shareSrc').addEventListener('focus', fillShareSources);
-            fillShareSources();
+        function logShare(msg) {
+            const body = new URLSearchParams({ msg: String(msg), code: roomCode, ua: navigator.userAgent });
+            try {
+                if (navigator.sendBeacon && navigator.sendBeacon('/modes/board/log_share.php', body)) return;
+            } catch (error) {
+                console.warn('Board-Protokollierung fehlgeschlagen:', error);
+            }
+            fetch('/modes/board/log_share.php', { method: 'POST', cache: 'no-store', body })
+                .catch(error => console.warn('Board-Protokollierung fehlgeschlagen:', error));
         }
 
         let state = null;
@@ -327,9 +320,16 @@
             return makeBtn(label, cls + (selected ? ' sel' : ''), onClick);
         }
         function rememberFlag(name, on) {
+            if (name === 'kr_cam' && window.KRMediaPreferences) {
+                window.KRMediaPreferences.set(name, on);
+                return;
+            }
             try { if (on) sessionStorage.setItem(name, '1'); else sessionStorage.removeItem(name); } catch (e) {}
         }
-        function wasFlagOn(name) { try { return sessionStorage.getItem(name) === '1'; } catch (e) { return false; } }
+        function wasFlagOn(name) {
+            if (name === 'kr_cam' && window.KRMediaPreferences && window.KRMediaPreferences.get(name)) return true;
+            try { return sessionStorage.getItem(name) === '1'; } catch (e) { return false; }
+        }
 
         // ---- API: Host-Aktionen senden zusätzlich ein "refresh"-Signal an alle ----
         async function api(action, data = {}) {
@@ -971,95 +971,6 @@
         }
 
         // ============================================================
-        // SONG FÜR ALLE TEILEN (Host teilt Tab-/System-Audio via LiveKit)
-        // ============================================================
-        let shareAudioTrack = null;
-        let shareAudioPub   = null;
-        let shareDisplayStream = null;
-
-        // Ereignisse vom Song-Teilen in eine Textdatei auf dem Server schreiben (statt Meldungen)
-        function logShare(msg) {
-            try {
-                const body = new URLSearchParams({ msg: String(msg), code: roomCode, ua: navigator.userAgent });
-                // sendBeacon kommt auch dann noch durch, wenn die Seite gerade verlassen oder neu geladen wird
-                if (navigator.sendBeacon) navigator.sendBeacon('/modes/board/log_share.php', body);
-                else fetch('/modes/board/log_share.php', { method: 'POST', cache: 'no-store', body });
-            } catch (e) {}
-        }
-        logShare('Seite geladen');
-        window.addEventListener('pagehide', () => logShare('Seite wird verlassen oder neu geladen'));
-
-        if (isHost && shareAudioBtn) {
-            shareAudioBtn.addEventListener('click', async () => {
-                if (!room) { logShare('Nicht mit LiveKit verbunden'); return; }
-
-                if (shareAudioTrack) {
-                    logShare('Freigabe manuell beendet (Button gedrückt)');
-                    try { await room.localParticipant.unpublishTrack(shareAudioTrack); } catch (e) {}
-                    try { shareAudioTrack.stop(); } catch (e) {}
-                    if (shareDisplayStream) shareDisplayStream.getTracks().forEach(t => t.stop());
-                    shareAudioTrack = null; shareAudioPub = null; shareDisplayStream = null;
-                    shareAudioBtn.textContent = '🔊 Song für alle teilen';
-                    shareAudioBtn.classList.remove('active');
-                    return;
-                }
-
-                try {
-                    const srcSel = document.getElementById('shareSrc');
-                    const deviceId = srcSel ? srcSel.value : '';
-                    let stream;
-                    if (deviceId) {
-                        // Ausgewähltes Audiogerät (z. B. virtueller Kabel-Ausgang) direkt übertragen
-                        stream = await navigator.mediaDevices.getUserMedia({
-                            audio: { deviceId: { exact: deviceId }, echoCancellation: false, noiseSuppression: false, autoGainControl: false },
-                            video: false,
-                        });
-                    } else {
-                        stream = await navigator.mediaDevices.getDisplayMedia({
-                            video: true,
-                            audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
-                        });
-                    }
-                    const audioTrack = stream.getAudioTracks()[0];
-                    if (!audioTrack) {
-                        // Kein Ton-Check mehr: Firefox fragt die Freigabe erst nach dem Start, daher nichts abbrechen
-                        return;
-                    }
-                    // Video-Spur nicht stoppen: in Firefox beendet das die ganze Freigabe und damit auch den Ton
-                    shareDisplayStream = stream;
-                    shareAudioTrack = audioTrack;
-                    // Mikrofon aus, sonst nimmt es den Song von den Lautsprechern auf und die Runde hört ihn doppelt
-                    if (room.localParticipant.isMicrophoneEnabled) {
-                        await room.localParticipant.setMicrophoneEnabled(false).catch(() => {});
-                        rememberFlag('kr_mic', false);
-                        syncButtons();
-                    }
-                    shareAudioPub = await room.localParticipant.publishTrack(audioTrack, {
-                        name: 'shared-audio', source: LK.Track.Source.Unknown,
-                    });
-                    logShare('Freigabe gestartet, Spur: ' + audioTrack.label);
-                    shareAudioBtn.textContent = '⏹ Song-Teilen beenden';
-                    shareAudioBtn.classList.add('active');
-
-                    const vTrack = stream.getVideoTracks()[0];
-                    if (vTrack) vTrack.addEventListener('ended', () => logShare('Video-Spur beendet (Firefox-Freigabe gestoppt?)'));
-                    audioTrack.addEventListener('mute', () => logShare('Ton-Spur stumm geschaltet'));
-                    audioTrack.addEventListener('ended', async () => {
-                        logShare('Ton-Spur beendet, readyState=' + audioTrack.readyState + ', Video=' + (vTrack ? vTrack.readyState : 'keine'));
-                        try { await room.localParticipant.unpublishTrack(audioTrack); } catch (e) {}
-                        shareAudioTrack = null; shareAudioPub = null;
-                        if (shareDisplayStream) shareDisplayStream.getTracks().forEach(t => t.stop());
-                        shareDisplayStream = null;
-                        shareAudioBtn.textContent = '🔊 Song für alle teilen';
-                        shareAudioBtn.classList.remove('active');
-                    });
-                } catch (err) {
-                    logShare('Abbruch: ' + err.name + ' ' + err.message);
-                }
-            });
-        }
-
-        // ============================================================
         // LIVEKIT
         // ============================================================
         let room = null;
@@ -1103,12 +1014,18 @@
         }
         async function restoreMedia() {
             if (wasFlagOn('kr_cam')) {
-                logShare('Kamera wird beim Laden eingeschaltet');
-                await room.localParticipant.setCameraEnabled(true).catch(e => logShare('Kamera-Fehler: ' + (e && e.name) + ' ' + (e && e.message)));
+                try {
+                    await room.localParticipant.setCameraEnabled(true);
+                } catch (e) {
+                    setStatus('Kamera konnte nicht gestartet werden: ' + e.message);
+                }
             }
             if (wasFlagOn('kr_mic')) {
-                logShare('Mikrofon wird beim Laden eingeschaltet');
-                await room.localParticipant.setMicrophoneEnabled(true).catch(e => logShare('Mikrofon-Fehler: ' + (e && e.name) + ' ' + (e && e.message)));
+                try {
+                    await room.localParticipant.setMicrophoneEnabled(true);
+                } catch (e) {
+                    setStatus('Mikrofon konnte nicht gestartet werden: ' + e.message);
+                }
             }
         }
         async function connectLiveKit() {
@@ -1148,9 +1065,15 @@
                 room.on(E.ActiveSpeakersChanged, (sp) => { speakingSet = new Set(sp.map(s => s.identity)); paintSpeaking(); });
                 room.on(E.Reconnecting, () => setStatus('Verbindung wird wiederhergestellt …'));
                 room.on(E.Reconnected, () => { setStatus(''); drawCams(); });
-                room.on(E.Disconnected, (reason) => { logShare('LiveKit getrennt, Grund: ' + reason); setStatus('getrennt, bitte Seite neu laden'); });
+                room.on(E.Disconnected, () => {
+                    window.KRHostAudioRoom = null;
+                    if (window.KRHostAudioShare) window.KRHostAudioShare.setRoom(null);
+                    setStatus('getrennt, bitte Seite neu laden');
+                });
 
                 await room.connect(data.url, data.token);
+                window.KRHostAudioRoom = room;
+                if (window.KRHostAudioShare) window.KRHostAudioShare.setRoom(room);
                 setStatus('');
                 await restoreMedia();
                 drawCams();
@@ -1169,6 +1092,7 @@
             micBtn.textContent = micOn ? '🎤 Stumm schalten' : '🔇 Mikrofon an';
             micBtn.classList.toggle('active', micOn);
         }
+        document.addEventListener('kr-media-state-changed', syncButtons);
         camBtn.addEventListener('click', async () => {
             if (!room) return;
             try {
