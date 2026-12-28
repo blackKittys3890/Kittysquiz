@@ -111,8 +111,8 @@ if ($action === 'start') {
 if ($action === 'mark') {
     if (!$isHost) lms_fail(403, 'host_only');
     $answer = trim((string)($_POST['answer'] ?? ''));
-    if ($answer === '' || mb_strlen($answer, 'UTF-8') > 200) lms_fail(400, 'answer');
     $correct = (string)($_POST['correct'] ?? '') === '1';
+    if (!$correct && ($answer === '' || mb_strlen($answer, 'UTF-8') > 200)) lms_fail(400, 'answer');
 
     db()->beginTransaction();
     $game = lms_q('SELECT * FROM kr_lms_game WHERE room_id = ? FOR UPDATE', [$roomId])->fetch();
@@ -128,7 +128,21 @@ if ($action === 'mark') {
         [$roomId, $round['scope'], $entityId])->fetch();
     if (!$entity || (int)$entity['hearts'] <= 0) lms_fail(409, 'entity_out');
 
-    $item = $correct ? lms_find_term((int)$game['category_id'], $answer) : null;
+    $item = null;
+    if ($correct) {
+        $itemId = filter_var($_POST['item_id'] ?? null, FILTER_VALIDATE_INT);
+        $item = $itemId
+            ? lms_q('SELECT id, question, image_url FROM kr_questions WHERE id = ? AND category_id = ?',
+                [$itemId, (int)$game['category_id']])->fetch()
+            : lms_find_term((int)$game['category_id'], $answer);
+    }
+    if ($correct && !$item) lms_fail(400, 'solution');
+    if ($correct) $answer = (string)$item['question'];
+    if (mb_strlen($answer, 'UTF-8') > 200) lms_fail(400, 'answer');
+    if ($correct && lms_q('SELECT 1 FROM kr_lms_turns WHERE room_id = ? AND item_id = ? AND correct = 1',
+        [$roomId, $item['id']])->fetchColumn()) {
+        lms_fail(409, 'term_used');
+    }
     $imageUrl = $item && $item['image_url'] !== '' ? $item['image_url'] : null;
     $turnNo = (int)$game['turn_no'];
     $teamIdForLog = $entity['team_id'] === null ? 0 : (int)$entity['team_id'];
@@ -358,12 +372,13 @@ if ($isHost) {
 }
 
 $terms = [];
+$solutionCatalog = [];
 if ($phase !== 'idle' && !empty($game['category_id'])) {
     $revealedIds = array_fill_keys(array_map('strval', lms_q(
         'SELECT DISTINCT item_id FROM kr_lms_turns WHERE room_id = ? AND correct = 1 AND item_id IS NOT NULL',
         [$roomId]
     )->fetchAll(PDO::FETCH_COLUMN)), true);
-    foreach (lms_q('SELECT id, question, image_url FROM kr_questions WHERE category_id = ? ORDER BY id',
+    foreach (lms_q('SELECT id, question, answer, image_url FROM kr_questions WHERE category_id = ? ORDER BY id',
         [(int)$game['category_id']])->fetchAll() as $term) {
         $revealed = isset($revealedIds[(string)$term['id']]);
         $terms[] = [
@@ -372,6 +387,15 @@ if ($phase !== 'idle' && !empty($game['category_id'])) {
             'question' => $revealed ? (string)$term['question'] : null,
             'image_url' => $revealed && !empty($term['image_url']) ? (string)$term['image_url'] : null,
         ];
+        if ($isHost) {
+            $solutionCatalog[] = [
+                'id' => (int)$term['id'],
+                'question' => (string)$term['question'],
+                'aliases' => array_values(array_filter(array_map('trim', explode(',', (string)$term['answer'])))),
+                'image_url' => !empty($term['image_url']) ? (string)$term['image_url'] : null,
+                'revealed' => $revealed,
+            ];
+        }
     }
 }
 
@@ -390,6 +414,7 @@ echo json_encode([
     'players' => $playerRows,
     'categories' => $categories,
     'terms' => $terms,
+    'solutions' => $isHost ? $solutionCatalog : [],
     'scoreboards' => $scoreboards,
     'last' => $game['last_answer'] === null ? null : [
         'name' => $lastName,
