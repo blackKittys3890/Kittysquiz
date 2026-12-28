@@ -6,7 +6,7 @@
     <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= htmlspecialchars(t('board.titel', ['code' => $code])) ?> – <?= APP_NAME ?></title>
-    <link rel="stylesheet" href="/css/board.css?v=3">
+    <link rel="stylesheet" href="/css/board.css?v=4">
     <link rel="stylesheet" href="/css/theme.css?v=1">
 <?php echo prefs_script_tag(); ?>
 </head>
