@@ -3,6 +3,7 @@
 // Admin-Seite: Benutzer suchen und die Rolle „Lehrer“ vergeben oder entziehen.
 // Lehrer bekommen automatisch das Lehrer-Badge (nicht selbst wählbar).
 // Neu: Link zum Löschantrag und unten die Konten, die zur Löschung vorgemerkt sind.
+require_once dirname(__DIR__) . '/errors_lib.php';
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
 require_once dirname(__DIR__) . '/auth.php';

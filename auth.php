@@ -1,5 +1,6 @@
 <?php
 // Version 1.24
+require_once __DIR__ . '/errors_lib.php';
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/coins_lib.php';
@@ -87,6 +88,34 @@ function auth_is_admin(): bool
     $st = db()->prepare('SELECT 1 FROM kr_admins WHERE user_key = ?');
     $st->execute([(string)$u['id']]);
     return (bool)$st->fetchColumn();
+}
+
+function auth_can_view_php_errors(): bool
+{
+    $currentKey = (string)($_SESSION['discord_user']['id'] ?? '');
+    $realUser = $_SESSION['dev_return'] ?? $_SESSION['discord_user'] ?? null;
+    $realKey = is_array($realUser) ? (string)($realUser['id'] ?? '') : '';
+    if ($currentKey === '' && $realKey === '') return false;
+
+    $currentKey = $currentKey !== '' ? $currentKey : $realKey;
+    $realKey = $realKey !== '' ? $realKey : $currentKey;
+
+    try {
+        $st = db()->prepare("SELECT EXISTS (
+            SELECT 1 FROM kr_admins WHERE user_key IN (?, ?)
+            UNION ALL
+            SELECT 1 FROM kr_roles WHERE user_key = ? AND role = 'developer'
+        )");
+        $st->execute([$currentKey, $realKey, $realKey]);
+        return (bool)$st->fetchColumn();
+    } catch (Throwable $e) {
+        error_log('PHP error visibility check failed: ' . $e->getMessage());
+        return false;
+    }
+}
+
+if (function_exists('kr_errors_set_display')) {
+    kr_errors_set_display(auth_can_view_php_errors());
 }
 
 function kr_room_hosts_ensure(): void
