@@ -40,6 +40,7 @@ $bereiche = [
         ['/admin/badges_eigene.php', '🎖️', 'Eigene Abzeichen', 'Abzeichen selbst anlegen', $admin],
         ['/admin/creators.php', '⭐', 'Creator', 'Creator anlegen, Code vergeben, Status', $admin],
         ['/admin/admin_modes.php', '⚙️', 'Modi verwalten', 'Modi ein- und ausschalten, Tester-Schalter', $admin],
+        ['/admin/mode_covers.php', '🖼️', 'Spielmodus-Cover', 'Cover für die Modi hochladen', $admin],
         ['/admin/packs.php', '🎁', 'Packs', 'Lobby-Packs mit Modi und Kategorien', $admin],
         ['/admin/rollen_uebernahme.php', '🔄', 'Discord-Rollen übernehmen', 'Rollen aus Discord einlesen', $admin],
         ['/updates/updates_admin.php', '📣', 'Updates schreiben', 'Blog-Einträge und Discord-Meldung', $admin],

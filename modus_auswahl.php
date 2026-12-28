@@ -61,11 +61,16 @@ $modi = [
     'codenames' => 'Codenames',
 ];
 
-// Bild pro Modus: liegt unter assets/modes/<schlüssel>.(png|jpg|jpeg|webp), sonst eine Farbkachel
+// Admin-Uploads haben Vorrang vor den eingebauten Standard-Covern.
 function modus_bild(string $key): ?string {
+    if (!preg_match('/^[a-z0-9_]+$/', $key)) return null;
     foreach (['png', 'jpg', 'jpeg', 'webp'] as $ext) {
+        $hochgeladen = __DIR__ . '/uploads/mode_covers/' . $key . '.' . $ext;
+        if (is_file($hochgeladen)) {
+            return '/uploads/mode_covers/' . $key . '.' . $ext . '?v=' . (int)filemtime($hochgeladen);
+        }
         $datei = __DIR__ . '/assets/modes/' . $key . '.' . $ext;
-        if (is_file($datei)) return '/assets/modes/' . $key . '.' . $ext;
+        if (is_file($datei)) return '/assets/modes/' . $key . '.' . $ext . '?v=' . (int)filemtime($datei);
     }
     return null;
 }
