@@ -261,13 +261,22 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
 
         function renderTermBoard() {
             const board = $('termBoard');
-            if (!board) return;
+            if (!board || !state) return;
             board.innerHTML = '';
             const terms = state.terms || [];
             if (!terms.length) {
                 board.textContent = 'Für diese Kategorie sind keine Begriffe verfügbar.';
                 return;
             }
+            const gap = 8;
+            const minimumTileWidth = 58;
+            const columns = Math.min(
+                terms.length,
+                Math.ceil(Math.sqrt(terms.length)),
+                Math.max(1, Math.floor((board.clientWidth + gap) / (minimumTileWidth + gap)))
+            );
+            const tileWidth = Math.min(240, Math.floor((board.clientWidth - gap * (columns - 1)) / columns));
+            board.style.gridTemplateColumns = `repeat(${columns}, minmax(0, ${tileWidth}px))`;
             terms.forEach(term => {
                 const card = document.createElement('div');
                 card.className = 'term-card' + (term.revealed ? ' revealed' : '');
@@ -603,6 +612,7 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
                 $('lkStatus').textContent = 'Audio konnte nicht gestartet werden: ' + error.message;
             });
         });
+        window.addEventListener('resize', renderTermBoard);
 
         function render() {
             if (setupScope === null) setupScope = state.scope || 'team';
