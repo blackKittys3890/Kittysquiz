@@ -60,9 +60,12 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
         .teams { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
         .team { border: 2px solid rgba(255,255,255,.18); border-radius: 12px; padding: 12px; }
         .team.current { border-color: #ffd166; box-shadow: 0 0 0 2px rgba(255,209,102,.2); }
-        .team.out { opacity: .48; filter: grayscale(1); }
+        .team.placed { opacity: .72; }
         .team-name { font-size: 1.15rem; font-weight: 800; }
-        .hearts { color: #ff5674; font-size: 1.5rem; letter-spacing: 3px; }
+        .hearts { color: #ff5674; font-size: 1.1rem; font-weight: 800; }
+        .scores { overflow-x: auto; }
+        .scores table { width: 100%; border-collapse: collapse; }
+        .scores th, .scores td { padding: 8px; border-bottom: 1px solid rgba(255,255,255,.12); text-align: left; }
         .players { display: grid; gap: 8px; }
         .player { display: grid; grid-template-columns: 1fr minmax(150px, 240px); gap: 12px; align-items: center; }
         .player select { width: 100%; }
@@ -85,7 +88,7 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
 
     <main class="wrap">
         <h1>Last Man Standing</h1>
-        <div class="muted">Raum <?= htmlspecialchars($code) ?> · Teams wechseln sich ab. Bei einer falschen Antwort verliert das Team 2 Herzen.</div>
+        <div class="muted" id="gameDescription">Raum <?= htmlspecialchars($code) ?></div>
         <section class="card" id="statusCard" aria-live="polite"></section>
         <section class="card" id="gameCard" hidden></section>
         <section class="card" id="setupCard" hidden></section>
@@ -95,7 +98,6 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
     <script>
     (() => {
         const code = <?= json_encode($code) ?>;
-        const myId = <?= json_encode($me) ?>;
         const isHost = <?= json_encode($isHost) ?>;
         const API = '/modes/last_man_standing/lms_api.php?code=' + encodeURIComponent(code);
         const $ = id => document.getElementById(id);
@@ -106,15 +108,20 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
         let busy = false;
         let draftAnswer = '';
         let draftTurn = '';
+        let setupScope = null;
+        let setupHearts = null;
+        let setupCategory = '';
 
         function errorText(error) {
             const messages = {
                 category: 'Bitte wähle eine gültige Last-Man-Standing-Kategorie.',
                 no_terms: 'Diese Kategorie enthält noch keine Begriffe.',
-                teams: 'Mindestens zwei Teams brauchen aktive Spieler. Weise die Spieler zuerst Teams zu.',
+                teams: 'Für Team-Leben müssen mindestens zwei Teams aktive Spieler haben.',
+                players: 'Für Spieler-Leben müssen mindestens zwei Spieler aktiv sein.',
+                settings: 'Wähle Team oder Spieler und setze die Herzen auf eine Zahl von 1 bis 100.',
                 stale_turn: 'Der Zug hat sich inzwischen geändert. Der Spielstand wurde aktualisiert.',
                 no_turn: 'Gerade ist kein Zug offen.',
-                team_out: 'Dieses Team ist bereits ausgeschieden.',
+                entity_out: 'Dieser Teilnehmer hat bereits 0 Herzen und setzt aus.',
                 running: 'Das Spiel läuft bereits.',
             };
             return messages[error.message] || error.message;
@@ -128,31 +135,86 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
             return result;
         }
 
-        function hearts(count) {
-            if (count === null) return 'Noch nicht gestartet';
-            return '<span class="hearts">' + '♥'.repeat(count) + '♡'.repeat(Math.max(0, 2 - count)) + '</span>';
+        function candidateEntities(scope) {
+            if (scope === 'team') return state.teams;
+            const playerScores = new Map((state.scoreboards.player || []).map(score => [String(score.id), Number(score.total_points)]));
+            return state.players.filter(player => !player.is_host).map(player => ({
+                id: player.id,
+                name: player.name,
+                color: '#7b2ff7',
+                members: 1,
+                hearts: null,
+                total_points: playerScores.get(String(player.id)) || 0,
+            }));
         }
 
-        function renderTeams() {
-            const list = $('teamList');
+        function entitiesForDisplay(scope) {
+            return state.phase === 'idle' ? candidateEntities(scope) : state.entities;
+        }
+
+        function renderEntities(scope) {
+            const list = $('entityList');
             if (!list) return;
-            list.innerHTML = state.teams.map(team => {
-                const out = team.hearts !== null && team.hearts <= 0;
-                return '<div class="team' + (team.is_current ? ' current' : '') + (out ? ' out' : '') + '" style="border-color:' + escapeHtml(team.color) + '">' +
-                    '<div class="team-name">' + escapeHtml(team.name) + '</div>' +
-                    '<div>' + hearts(team.hearts) + '</div>' +
-                    '<div class="muted">' + team.members + ' aktive Spieler</div></div>';
-            }).join('') || '<p>Noch keine Teams im Raum.</p>';
+            const entities = entitiesForDisplay(scope);
+            const initialHearts = state.phase === 'idle'
+                ? (Number(setupHearts) || Number(state.hearts_per_entity) || 2)
+                : Number(state.hearts_per_entity);
+            list.innerHTML = entities.map(entity => {
+                const placed = entity.hearts === 0;
+                const heartText = entity.hearts === null
+                    ? 'Startet mit ' + initialHearts + ' ♥'
+                    : entity.hearts + ' / ' + initialHearts + ' ♥';
+                const placement = entity.round_points === null || entity.round_points === undefined
+                    ? (entity.zero_order ? 'Platz ' + entity.zero_order + ' vorgemerkt' : '')
+                    : 'Runde: +' + entity.round_points + ' Punkte';
+                return '<div class="team' + (entity.is_current ? ' current' : '') + (placed ? ' placed' : '') +
+                    '" style="border-color:' + escapeHtml(entity.color || '#7b2ff7') + '">' +
+                    '<div class="team-name">' + escapeHtml(entity.name) + '</div>' +
+                    '<div class="hearts">' + escapeHtml(heartText) + '</div>' +
+                    '<div class="muted">Gesamt: ' + Number(entity.total_points || 0) + ' Punkte' +
+                    (placement ? ' · ' + escapeHtml(placement) : '') + '</div>' +
+                    (scope === 'team' ? '<div class="muted">' + Number(entity.members || 0) + ' aktive Spieler</div>' : '') +
+                    (placed ? '<div class="muted">Setzt ab jetzt aus</div>' : '') + '</div>';
+            }).join('') || '<p>Noch keine Teilnehmer verfügbar.</p>';
+        }
+
+        function renderScoreboard(scope) {
+            const list = $('scoreboard');
+            if (!list) return;
+            const scores = state.scoreboards[scope] || [];
+            const roundPlaces = new Map((state.phase === 'idle' ? [] : state.entities)
+                .filter(entity => entity.round_points !== null && entity.round_points !== undefined)
+                .map(entity => [String(entity.id), Number(entity.round_points)]));
+            list.innerHTML = '<h3>Gesamtpunkte (' + (scope === 'team' ? 'Teams' : 'Spieler') + ')</h3>' +
+                (scores.length ? '<table><thead><tr><th>Teilnehmer</th><th>Rundenpunkte</th><th>Gesamt</th></tr></thead><tbody>' +
+                    scores.map(score => '<tr><td>' + escapeHtml(score.name) + '</td><td>' +
+                        (roundPlaces.has(String(score.id)) ? roundPlaces.get(String(score.id)) : '–') +
+                        '</td><td><strong>' + Number(score.total_points) + '</strong></td></tr>').join('') +
+                    '</tbody></table>' : '<p class="muted">Noch keine Punkte. Die Rundenergebnisse werden hier addiert.</p>');
         }
 
         function renderPlayers() {
             const list = $('playerList');
-            if (!list || !isHost || state.phase !== 'idle' || !state.players.length) return;
+            if (!list || !isHost || state.phase !== 'idle') return;
+            const heading = $('participantHeading');
+            if (heading) heading.textContent = setupScope === 'team' ? 'Spieler den Teams zuordnen' : 'Aktive Einzelspieler';
+            if (setupScope === 'player') {
+                const participants = state.players.filter(player => !player.is_host);
+                list.innerHTML = participants.length
+                    ? '<p class="muted">Im Spielermodus ist jede aktive Person außer dem Host ein eigener Teilnehmer; der Host moderiert.</p>' +
+                        participants.map(player => '<div>' + escapeHtml(player.name) + '</div>').join('')
+                    : '<p class="muted">Warte auf aktive Spieler.</p>';
+                return;
+            }
+            if (!state.players.length) {
+                list.innerHTML = '<p class="muted">Warte auf Spieler im Raum.</p>';
+                return;
+            }
             list.innerHTML = state.players.map(player => {
                 const name = escapeHtml(player.name) + (player.is_host ? ' (Host)' : '');
                 if (player.is_host) return '<div class="player"><span>' + name + '</span><span class="muted">Host spielt nicht in einem Team.</span></div>';
                 const options = ['<option value="">Kein Team</option>'].concat(state.teams.map(team =>
-                    '<option value="' + team.id + '"' + (player.team_id === team.id ? ' selected' : '') + '>' + escapeHtml(team.name) + '</option>'
+                    '<option value="' + escapeHtml(team.id) + '"' + (player.team_id === Number(team.id) ? ' selected' : '') + '>' + escapeHtml(team.name) + '</option>'
                 )).join('');
                 return '<label class="player"><span>' + name + '</span><select data-player="' + escapeHtml(player.id) + '">' + options + '</select></label>';
             }).join('');
@@ -172,13 +234,36 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
             }));
         }
 
+        function updateSetupView() {
+            if (!state || state.phase !== 'idle') return;
+            renderEntities(setupScope);
+            renderScoreboard(setupScope);
+            renderPlayers();
+            const info = $('modeInfo');
+            if (info) {
+                info.textContent = setupScope === 'team'
+                    ? 'Teams wechseln sich ab; ein Fehler kostet 2 Herzen. Bei 0 setzt das Team aus und erhält Punkte für seinen Platz.'
+                    : 'Jede aktive Person spielt einzeln; ein Fehler kostet 2 Herzen. Bei 0 setzt sie aus und erhält Punkte für ihren Platz.';
+            }
+            $('gameDescription').textContent = 'Raum ' + code + ' · ' +
+                (setupScope === 'team' ? 'Teammodus' : 'Spielermodus') +
+                ' · ' + (Number(setupHearts) || Number(state.hearts_per_entity) || 2) + ' Herzen je ' +
+                (setupScope === 'team' ? 'Team' : 'Spieler') + ' · falsche Antwort: −2 Herzen';
+        }
+
         function render() {
             const oldInput = $('answerInput');
             const inputHadFocus = oldInput && document.activeElement === oldInput;
             const selectionStart = oldInput ? oldInput.selectionStart : null;
             const selectionEnd = oldInput ? oldInput.selectionEnd : null;
             if (oldInput) draftAnswer = oldInput.value;
-            const activeTurn = state.phase === 'playing' ? state.turn_no + ':' + state.current_team_id : '';
+            if ($('scopeSelect')) setupScope = $('scopeSelect').value;
+            if ($('heartCount')) setupHearts = $('heartCount').value;
+            if ($('categorySelect')) setupCategory = $('categorySelect').value;
+            if (setupScope === null) setupScope = state.scope || 'team';
+            if (setupHearts === null) setupHearts = String(state.hearts_per_entity || 2);
+
+            const activeTurn = state.phase === 'playing' ? state.turn_no + ':' + state.current_entity_id : '';
             if (draftTurn !== activeTurn) {
                 draftTurn = activeTurn;
                 draftAnswer = '';
@@ -187,46 +272,82 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
             const status = $('statusCard');
             const game = $('gameCard');
             const setup = $('setupCard');
-            status.innerHTML = '<div class="teams" id="teamList"></div>';
-            renderTeams();
+            status.innerHTML = '<div class="teams" id="entityList"></div><div class="scores" id="scoreboard"></div>';
+            const displayScope = state.phase === 'idle' ? setupScope : state.scope;
+            renderEntities(displayScope);
+            renderScoreboard(displayScope);
             setup.hidden = state.phase !== 'idle';
             game.hidden = state.phase === 'idle';
+            $('gameDescription').textContent = 'Raum ' + code + ' · ' +
+                (displayScope === 'team' ? 'Teammodus' : 'Spielermodus') +
+                ' · ' + state.hearts_per_entity + ' Herzen je ' +
+                (displayScope === 'team' ? 'Team' : 'Spieler') + ' · falsche Antwort: −2 Herzen';
 
             if (state.phase === 'idle') {
                 if (isHost) {
                     const categoryOptions = ['<option value="">Kategorie auswählen …</option>'].concat(state.categories.map(category =>
-                        '<option value="' + category.id + '"' + (Number(category.terms) < 1 ? ' disabled' : '') + '>' + escapeHtml(category.name) + ' (' + category.terms + ' Begriffe)</option>'
+                        '<option value="' + category.id + '"' + (String(category.id) === setupCategory ? ' selected' : '') +
+                            (Number(category.terms) < 1 ? ' disabled' : '') + '>' + escapeHtml(category.name) + ' (' + category.terms + ' Begriffe)</option>'
                     )).join('');
                     const hasTerms = state.categories.some(category => Number(category.terms) > 0);
-                    setup.innerHTML = '<h2>Spiel vorbereiten</h2><p>Jedes Team startet mit 2 Herzen. Eine falsche Antwort kostet 2 Herzen.</p>' +
+                    setup.innerHTML = '<h2>Spiel vorbereiten</h2>' +
+                        '<div class="setup-row"><label>Wertung für <select id="scopeSelect">' +
+                            '<option value="team"' + (setupScope === 'team' ? ' selected' : '') + '>Teams</option>' +
+                            '<option value="player"' + (setupScope === 'player' ? ' selected' : '') + '>Spieler einzeln</option>' +
+                        '</select></label><label>Herzen je Teilnehmer <input id="heartCount" type="number" min="1" max="100" value="' + escapeHtml(setupHearts) + '"></label></div>' +
+                        '<p id="modeInfo" class="muted"></p>' +
                         '<div class="setup-row"><select id="categorySelect">' + categoryOptions + '</select>' +
                         '<button class="btn" id="startGame" type="button" ' + (hasTerms ? '' : 'disabled') + '>Spiel starten</button>' +
                         '<a class="btn grey" href="/shared/fragen/fragen.php?modus=last_man_standing">Begriffe &amp; Bilder verwalten</a></div>' +
-                        '<h3>Spieler den Teams zuordnen</h3><div class="players" id="playerList"></div>' +
-                        '<p class="muted">Zum Start müssen mindestens zwei Teams aktive Spieler haben. Weise Spieler hier einem Team zu. Teamnamen kannst du vor dem Spiel im Hostmenü ändern: kurz zum Punkte-Board wechseln, Namen anpassen und danach Last Man Standing wieder auswählen.</p>';
-                    renderPlayers();
-                    const start = $('startGame');
-                    if (start) start.addEventListener('click', async () => {
+                        '<h3 id="participantHeading"></h3><div class="players" id="playerList"></div>' +
+                        '<p class="muted">Bei 0 Herzen setzt der Teilnehmer aus, wird aber nicht aus der Wertung entfernt. Wer zuerst 0 erreicht, bekommt 1 Punkt, danach 2 usw.; der letzte aktive Teilnehmer erhält die höchste Platzpunktzahl. Die Punkte werden über mehrere Runden addiert.</p>' +
+                        '<button class="btn grey" id="resetScores" type="button">Gesamtpunkte zurücksetzen</button>';
+                    $('scopeSelect').addEventListener('change', () => {
+                        setupScope = $('scopeSelect').value;
+                        updateSetupView();
+                    });
+                    $('heartCount').addEventListener('input', () => { setupHearts = $('heartCount').value; });
+                    $('categorySelect').addEventListener('change', () => { setupCategory = $('categorySelect').value; });
+                    $('startGame').addEventListener('click', async () => {
                         const categoryId = $('categorySelect').value;
                         if (!categoryId) { $('message').textContent = 'Bitte zuerst eine Kategorie wählen.'; return; }
-                        await run(() => call('start', { category_id: categoryId }));
+                        await run(() => call('start', {
+                            category_id: categoryId,
+                            scope: setupScope,
+                            hearts_per_entity: setupHearts
+                        }));
                     });
+                    $('resetScores').addEventListener('click', async () => {
+                        if (window.confirm('Alle Last-Man-Standing-Gesamtpunkte dieses Raums zurücksetzen?')) {
+                            await run(() => call('reset_scores'));
+                        }
+                    });
+                    updateSetupView();
                 } else {
-                    setup.innerHTML = '<h2>Warte auf den Host</h2><p>Der Host stellt die Teams zusammen und startet die Runde.</p>';
+                    setup.innerHTML = '<h2>Warte auf den Host</h2><p>Der Host stellt die Runde ein und startet das Spiel.</p>';
                 }
                 return;
             }
 
             if (state.phase === 'finished') {
-                game.innerHTML = '<h2>🏆 ' + escapeHtml(state.winner || 'Kein Gewinner') + ' gewinnt!</h2>' +
+                game.innerHTML = '<h2>🏆 ' + escapeHtml(state.winner || 'Runde beendet') + '</h2>' +
+                    '<p>' + (state.winner
+                        ? 'Letzter aktiver Teilnehmer: +' + state.round_size + ' Punkte.'
+                        : 'Alle Teilnehmer haben 0 Herzen erreicht.') + '</p>' +
                     '<p>Letzter Begriff: ' + escapeHtml(state.last ? state.last.answer : '–') + '</p>' +
-                    (isHost ? '<button class="btn" id="resetGame" type="button">Neues Spiel vorbereiten</button>' : '');
+                    (isHost ? '<button class="btn" id="resetGame" type="button">Nächste Runde vorbereiten</button> ' +
+                        '<button class="btn grey" id="resetFinishedScores" type="button">Gesamtpunkte zurücksetzen</button>' : '');
                 $('resetGame')?.addEventListener('click', () => run(() => call('reset')));
+                $('resetFinishedScores')?.addEventListener('click', async () => {
+                    if (window.confirm('Alle Last-Man-Standing-Gesamtpunkte dieses Raums zurücksetzen?')) {
+                        await run(() => call('reset_scores'));
+                    }
+                });
             } else {
-                const current = state.teams.find(team => team.id === state.current_team_id);
+                const current = state.entities.find(entity => entity.id === state.current_entity_id);
                 let lastHtml = '';
                 if (state.last) {
-                    lastHtml = '<section class="card"><div class="muted">' + escapeHtml(state.last.team || 'Team') + ' · ' +
+                    lastHtml = '<section class="card"><div class="muted">' + escapeHtml(state.last.name || 'Teilnehmer') + ' · ' +
                         (state.last.correct ? '✅ richtig' : '❌ falsch') + '</div><div class="last-answer">' + escapeHtml(state.last.answer) + '</div>' +
                         (state.last.image_url && state.last.correct ? '<img class="answer-image" src="' + escapeHtml(state.last.image_url) + '" alt="' + escapeHtml(state.last.answer) + '">' : '') + '</section>';
                 }
@@ -237,7 +358,7 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
                         '<button class="btn good" type="button" data-correct="1">Richtig</button>' +
                         '<button class="btn bad" type="button" data-correct="0">Falsch (−2 ♥)</button></div></div>' : '<p>Wartet, bis der Host den genannten Begriff bewertet.</p>') +
                     lastHtml +
-                    (isHost ? '<button class="btn grey" id="resetGame" type="button">Spiel zurücksetzen</button>' : '');
+                    (isHost ? '<button class="btn grey" id="resetGame" type="button">Runde zurücksetzen</button>' : '');
                 const form = $('answerForm');
                 const answerInput = $('answerInput');
                 if (answerInput) {
@@ -253,7 +374,7 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
                         answer: $('answerInput').value.trim(),
                         correct: button.dataset.correct,
                         turn_no: String(state.turn_no),
-                        team_id: String(state.current_team_id)
+                        entity_id: String(state.current_entity_id)
                     }))
                 ));
                 $('resetGame')?.addEventListener('click', () => run(() => call('reset')));

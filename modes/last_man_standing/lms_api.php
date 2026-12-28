@@ -26,6 +26,7 @@ lms_schema();
 lms_q('UPDATE kr_room_players SET last_seen = NOW() WHERE room_id = ? AND discord_id = ?', [$roomId, $me]);
 ensureTeams($roomId);
 $game = lms_game($roomId);
+$round = lms_round_state($roomId, $game);
 $action = (string)($_REQUEST['action'] ?? 'state');
 
 if ($action !== 'state' && $_SERVER['REQUEST_METHOD'] !== 'POST') lms_fail(405, 'post');
@@ -33,8 +34,15 @@ if ($action !== 'state' && $_SERVER['REQUEST_METHOD'] !== 'POST') lms_fail(405, 
 if ($action === 'start') {
     if (!$isHost) lms_fail(403, 'host_only');
 
+    $scope = (string)($_POST['scope'] ?? 'team');
+    $hearts = filter_var($_POST['hearts_per_entity'] ?? null, FILTER_VALIDATE_INT);
+    if (!in_array($scope, ['team', 'player'], true) || $hearts === false || $hearts < 1 || $hearts > 100) {
+        lms_fail(400, 'settings');
+    }
+
     db()->beginTransaction();
     $game = lms_q('SELECT * FROM kr_lms_game WHERE room_id = ? FOR UPDATE', [$roomId])->fetch();
+    $round = lms_q('SELECT * FROM kr_lms_round_state WHERE room_id = ? FOR UPDATE', [$roomId])->fetch();
     if (!in_array($game['phase'], ['idle', 'finished'], true)) lms_fail(409, 'running');
 
     $categoryId = (int)($_POST['category_id'] ?? 0);
@@ -45,24 +53,56 @@ if ($action === 'start') {
     if ((int)lms_q('SELECT COUNT(*) FROM kr_questions WHERE category_id = ?', [$categoryId])->fetchColumn() < 1) {
         lms_fail(400, 'no_terms');
     }
-    $teams = lms_q("SELECT t.id
-        FROM kr_teams t
-        JOIN kr_room_players p ON p.room_id = t.room_id AND p.team_id = t.id
-            AND p.last_seen > NOW() - INTERVAL 30 SECOND
-        WHERE t.room_id = ?
-        GROUP BY t.id
-        ORDER BY MIN(t.sort), t.id", [$roomId])->fetchAll(PDO::FETCH_COLUMN);
-    $teamIds = array_map('intval', $teams);
-    if (count($teamIds) < 2) lms_fail(400, 'teams');
+
+    if ($scope === 'team') {
+        $participants = lms_q('SELECT t.id, t.name, t.color, COUNT(DISTINCT p.discord_id) AS members
+            FROM kr_teams t
+            JOIN kr_room_players p ON p.room_id = t.room_id AND p.team_id = t.id
+                AND p.discord_id <> ? AND p.last_seen > NOW() - INTERVAL 30 SECOND
+            WHERE t.room_id = ?
+            GROUP BY t.id, t.name, t.color, t.sort
+            ORDER BY t.sort, t.id', [$hostId, $roomId])->fetchAll();
+    } else {
+        $participants = lms_q('SELECT discord_id AS id, username AS name, team_id
+            FROM kr_room_players
+            WHERE room_id = ? AND discord_id <> ? AND last_seen > NOW() - INTERVAL 30 SECOND
+            ORDER BY joined_at, username', [$roomId, $hostId])->fetchAll();
+    }
+    if (count($participants) < 2) lms_fail(400, $scope === 'team' ? 'teams' : 'players');
 
     lms_q('DELETE FROM kr_lms_turns WHERE room_id = ?', [$roomId]);
     lms_q('DELETE FROM kr_lms_teams WHERE room_id = ?', [$roomId]);
-    $insertTeam = db()->prepare('INSERT INTO kr_lms_teams (room_id, team_id, hearts, turn_order) VALUES (?, ?, 2, ?)');
-    foreach ($teamIds as $index => $teamId) $insertTeam->execute([$roomId, $teamId, $index]);
+    lms_q('DELETE FROM kr_lms_round_entities WHERE room_id = ?', [$roomId]);
+    $insertEntry = db()->prepare('INSERT INTO kr_lms_round_entities
+        (room_id, scope, entity_id, team_id, display_name, hearts, turn_order)
+        VALUES (?, ?, ?, ?, ?, ?, ?)');
+    $insertScore = db()->prepare('INSERT INTO kr_lms_scores
+        (room_id, scope, entity_id, display_name, total_points)
+        VALUES (?, ?, ?, ?, 0)
+        ON DUPLICATE KEY UPDATE display_name = VALUES(display_name)');
+    $insertLegacyTeam = db()->prepare('INSERT INTO kr_lms_teams (room_id, team_id, hearts, turn_order) VALUES (?, ?, ?, ?)');
+    $entityIds = [];
+    foreach ($participants as $index => $participant) {
+        $entityId = (string)$participant['id'];
+        $teamId = $scope === 'team' ? (int)$participant['id'] : (isset($participant['team_id']) ? (int)$participant['team_id'] : null);
+        $name = (string)$participant['name'];
+        $insertEntry->execute([$roomId, $scope, $entityId, $teamId ?: null, $name, $hearts, $index]);
+        $insertScore->execute([$roomId, $scope, $entityId, $name]);
+        if ($scope === 'team') {
+            $insertLegacyTeam->execute([$roomId, $teamId, $hearts, $index]);
+        }
+        $entityIds[] = $entityId;
+    }
+
+    $initialTeamId = $scope === 'team' ? (int)$entityIds[0] : null;
+    lms_q('UPDATE kr_lms_round_state SET scope = ?, hearts_per_entity = ?, current_entity_id = ?,
+        last_entity_id = NULL, winner_entity_id = NULL, round_entity_count = ?, next_zero_order = 1,
+        scored_at = NULL WHERE room_id = ?',
+        [$scope, $hearts, $entityIds[0], count($entityIds), $roomId]);
     lms_q("UPDATE kr_lms_game SET phase = 'playing', category_id = ?, current_team_id = ?,
         turn_no = 1, last_team_id = NULL, last_answer = NULL, last_correct = NULL,
         last_image_url = NULL, winner_team_id = NULL WHERE room_id = ?",
-        [$categoryId, $teamIds[0], $roomId]);
+        [$categoryId, $initialTeamId, $roomId]);
     db()->commit();
     echo json_encode(['ok' => true]);
     exit;
@@ -76,48 +116,87 @@ if ($action === 'mark') {
 
     db()->beginTransaction();
     $game = lms_q('SELECT * FROM kr_lms_game WHERE room_id = ? FOR UPDATE', [$roomId])->fetch();
-    if ($game['phase'] !== 'playing' || empty($game['current_team_id'])) lms_fail(409, 'no_turn');
+    $round = lms_q('SELECT * FROM kr_lms_round_state WHERE room_id = ? FOR UPDATE', [$roomId])->fetch();
+    if ($game['phase'] !== 'playing' || empty($round['current_entity_id'])) lms_fail(409, 'no_turn');
+    $entityId = (string)$round['current_entity_id'];
     if ((int)($_POST['turn_no'] ?? 0) !== (int)$game['turn_no']
-        || (int)($_POST['team_id'] ?? 0) !== (int)$game['current_team_id']) {
+        || (string)($_POST['entity_id'] ?? '') !== $entityId) {
         lms_fail(409, 'stale_turn');
     }
-    $teamId = (int)$game['current_team_id'];
-    $team = lms_q('SELECT hearts FROM kr_lms_teams WHERE room_id = ? AND team_id = ? FOR UPDATE', [$roomId, $teamId])->fetch();
-    if (!$team || (int)$team['hearts'] <= 0) lms_fail(409, 'team_out');
+    $entity = lms_q('SELECT * FROM kr_lms_round_entities
+        WHERE room_id = ? AND scope = ? AND entity_id = ? FOR UPDATE',
+        [$roomId, $round['scope'], $entityId])->fetch();
+    if (!$entity || (int)$entity['hearts'] <= 0) lms_fail(409, 'entity_out');
 
     $item = $correct ? lms_find_term((int)$game['category_id'], $answer) : null;
     $imageUrl = $item && $item['image_url'] !== '' ? $item['image_url'] : null;
     $turnNo = (int)$game['turn_no'];
-    lms_q('INSERT INTO kr_lms_turns (room_id, turn_no, team_id, answer, correct, item_id, image_url)
-        VALUES (?, ?, ?, ?, ?, ?, ?)',
-        [$roomId, $turnNo, $teamId, $answer, $correct ? 1 : 0, $item['id'] ?? null, $imageUrl]);
+    $teamIdForLog = $entity['team_id'] === null ? 0 : (int)$entity['team_id'];
+    lms_q('INSERT INTO kr_lms_turns (room_id, turn_no, team_id, participant_id, answer, correct, item_id, image_url)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+        [$roomId, $turnNo, $teamIdForLog, $entityId, $answer, $correct ? 1 : 0, $item['id'] ?? null, $imageUrl]);
 
     if (!$correct) {
-        lms_q('UPDATE kr_lms_teams SET hearts = GREATEST(hearts - 2, 0) WHERE room_id = ? AND team_id = ?', [$roomId, $teamId]);
-    }
-
-    $alive = lms_q('SELECT team_id FROM kr_lms_teams WHERE room_id = ? AND hearts > 0 ORDER BY team_id', [$roomId])->fetchAll(PDO::FETCH_COLUMN);
-    $allTeams = lms_q('SELECT team_id FROM kr_lms_teams WHERE room_id = ? ORDER BY turn_order, team_id', [$roomId])->fetchAll(PDO::FETCH_COLUMN);
-    $alive = array_map('intval', $alive);
-    $allTeams = array_map('intval', $allTeams);
-    $winnerId = count($alive) === 1 ? $alive[0] : null;
-    $nextId = $winnerId;
-    if ($winnerId === null) {
-        $currentIndex = array_search($teamId, $allTeams, true);
-        for ($offset = 1; $offset <= count($allTeams); $offset++) {
-            $candidate = $allTeams[(($currentIndex === false ? 0 : $currentIndex) + $offset) % count($allTeams)];
-            if (in_array($candidate, $alive, true)) {
-                $nextId = $candidate;
-                break;
-            }
+        $remainingHearts = max(0, (int)$entity['hearts'] - 2);
+        if ($remainingHearts === 0) {
+            $zeroOrder = (int)$round['next_zero_order'];
+            lms_q('UPDATE kr_lms_round_entities SET hearts = 0, zero_order = ?, round_points = ?
+                WHERE room_id = ? AND scope = ? AND entity_id = ?',
+                [$zeroOrder, $zeroOrder, $roomId, $round['scope'], $entityId]);
+            lms_q('UPDATE kr_lms_scores SET total_points = total_points + ?
+                WHERE room_id = ? AND scope = ? AND entity_id = ?',
+                [$zeroOrder, $roomId, $round['scope'], $entityId]);
+            lms_q('UPDATE kr_lms_round_state SET next_zero_order = next_zero_order + 1 WHERE room_id = ?', [$roomId]);
+        } else {
+            lms_q('UPDATE kr_lms_round_entities SET hearts = ? WHERE room_id = ? AND scope = ? AND entity_id = ?',
+                [$remainingHearts, $roomId, $round['scope'], $entityId]);
         }
     }
 
+    $alive = lms_q('SELECT entity_id, team_id, turn_order FROM kr_lms_round_entities
+        WHERE room_id = ? AND scope = ? AND hearts > 0 ORDER BY turn_order, entity_id',
+        [$roomId, $round['scope']])->fetchAll();
+    $winnerId = null;
+    $nextEntityId = null;
+    $nextTeamId = null;
+    $phase = 'playing';
+    if (count($alive) === 1) {
+        $winnerId = (string)$alive[0]['entity_id'];
+        lms_q('UPDATE kr_lms_round_entities SET round_points = ?
+            WHERE room_id = ? AND scope = ? AND entity_id = ?',
+            [(int)$round['round_entity_count'], $roomId, $round['scope'], $winnerId]);
+        $phase = 'finished';
+        lms_award_round_points($roomId, (string)$round['scope']);
+    } elseif (count($alive) === 0) {
+        $phase = 'finished';
+        lms_award_round_points($roomId, (string)$round['scope']);
+    } else {
+        $allEntities = lms_q('SELECT entity_id, team_id FROM kr_lms_round_entities
+            WHERE room_id = ? AND scope = ? ORDER BY turn_order, entity_id',
+            [$roomId, $round['scope']])->fetchAll();
+        $allIds = array_map(static function (array $row): string { return (string)$row['entity_id']; }, $allEntities);
+        $currentIndex = array_search($entityId, $allIds, true);
+        if ($currentIndex === false) lms_fail(500, 'turn_rotation');
+        for ($offset = 1; $offset <= count($allEntities); $offset++) {
+            $candidate = $allEntities[($currentIndex + $offset) % count($allEntities)];
+            if (in_array((string)$candidate['entity_id'], array_column($alive, 'entity_id'), true)) {
+                $nextEntityId = (string)$candidate['entity_id'];
+                $nextTeamId = $candidate['team_id'] === null ? null : (int)$candidate['team_id'];
+                break;
+            }
+        }
+        if ($nextEntityId === null) lms_fail(500, 'turn_rotation');
+    }
+
+    $lastTeamId = $round['scope'] === 'team' ? (int)$entity['team_id'] : null;
+    $winnerTeamId = $winnerId !== null && $round['scope'] === 'team' ? (int)$alive[0]['team_id'] : null;
+    lms_q('UPDATE kr_lms_round_state SET current_entity_id = ?, last_entity_id = ?, winner_entity_id = ?
+        WHERE room_id = ?', [$nextEntityId, $entityId, $winnerId, $roomId]);
     lms_q('UPDATE kr_lms_game SET phase = ?, current_team_id = ?, turn_no = ?,
         last_team_id = ?, last_answer = ?, last_correct = ?, last_image_url = ?, winner_team_id = ?
         WHERE room_id = ?',
-        [$winnerId === null ? 'playing' : 'finished', $nextId, $turnNo + 1,
-         $teamId, $answer, $correct ? 1 : 0, $imageUrl, $winnerId, $roomId]);
+        [$phase, $phase === 'playing' && $round['scope'] === 'team' ? $nextTeamId : null, $turnNo + 1,
+         $lastTeamId, $answer, $correct ? 1 : 0, $imageUrl, $winnerTeamId, $roomId]);
     db()->commit();
     echo json_encode(['ok' => true]);
     exit;
@@ -128,9 +207,24 @@ if ($action === 'reset') {
     db()->beginTransaction();
     lms_q('DELETE FROM kr_lms_turns WHERE room_id = ?', [$roomId]);
     lms_q('DELETE FROM kr_lms_teams WHERE room_id = ?', [$roomId]);
+    lms_q('DELETE FROM kr_lms_round_entities WHERE room_id = ?', [$roomId]);
     lms_q("UPDATE kr_lms_game SET phase = 'idle', category_id = NULL, current_team_id = NULL,
         turn_no = 0, last_team_id = NULL, last_answer = NULL, last_correct = NULL,
         last_image_url = NULL, winner_team_id = NULL WHERE room_id = ?", [$roomId]);
+    lms_q('UPDATE kr_lms_round_state SET current_entity_id = NULL, last_entity_id = NULL,
+        winner_entity_id = NULL, round_entity_count = 0, next_zero_order = 1, scored_at = NULL
+        WHERE room_id = ?', [$roomId]);
+    db()->commit();
+    echo json_encode(['ok' => true]);
+    exit;
+}
+
+if ($action === 'reset_scores') {
+    if (!$isHost) lms_fail(403, 'host_only');
+    db()->beginTransaction();
+    $game = lms_q('SELECT phase FROM kr_lms_game WHERE room_id = ? FOR UPDATE', [$roomId])->fetch();
+    if (!in_array($game['phase'], ['idle', 'finished'], true)) lms_fail(409, 'running');
+    lms_q('DELETE FROM kr_lms_scores WHERE room_id = ?', [$roomId]);
     db()->commit();
     echo json_encode(['ok' => true]);
     exit;
@@ -139,27 +233,16 @@ if ($action === 'reset') {
 if ($action !== 'state') lms_fail(400, 'action');
 
 $game = lms_game($roomId);
-$teams = lms_q('SELECT t.id, t.name, t.color, COUNT(p.discord_id) AS members,
-        s.hearts
+$round = lms_round_state($roomId, $game);
+$scope = (string)$round['scope'];
+$phase = (string)$game['phase'];
+$teamRows = lms_q('SELECT t.id, t.name, t.color, t.sort, COUNT(DISTINCT p.discord_id) AS members
     FROM kr_teams t
     LEFT JOIN kr_room_players p ON p.room_id = t.room_id AND p.team_id = t.id
-        AND p.last_seen > NOW() - INTERVAL 30 SECOND
-    LEFT JOIN kr_lms_teams s ON s.room_id = t.room_id AND s.team_id = t.id
+        AND p.discord_id <> ? AND p.last_seen > NOW() - INTERVAL 30 SECOND
     WHERE t.room_id = ?
-    GROUP BY t.id, t.name, t.color, t.sort, s.hearts
-    ORDER BY t.sort, t.id', [$roomId])->fetchAll();
-$teamRows = [];
-foreach ($teams as $team) {
-    $teamRows[] = [
-        'id' => (int)$team['id'],
-        'name' => (string)$team['name'],
-        'color' => (string)$team['color'],
-        'members' => (int)$team['members'],
-        'hearts' => $team['hearts'] === null ? null : (int)$team['hearts'],
-        'is_current' => (int)$team['id'] === (int)$game['current_team_id'],
-    ];
-}
-
+    GROUP BY t.id, t.name, t.color, t.sort
+    ORDER BY t.sort, t.id', [$hostId, $roomId])->fetchAll();
 $players = lms_q('SELECT discord_id, username, team_id FROM kr_room_players
     WHERE room_id = ? AND last_seen > NOW() - INTERVAL 30 SECOND ORDER BY joined_at, username', [$roomId])->fetchAll();
 $playerRows = [];
@@ -172,17 +255,97 @@ foreach ($players as $player) {
     ];
 }
 
+$scoreboards = [
+    'team' => lms_q('SELECT entity_id AS id, display_name AS name, total_points
+        FROM kr_lms_scores WHERE room_id = ? AND scope = \'team\' ORDER BY total_points DESC, display_name',
+        [$roomId])->fetchAll(),
+    'player' => lms_q('SELECT entity_id AS id, display_name AS name, total_points
+        FROM kr_lms_scores WHERE room_id = ? AND scope = \'player\' ORDER BY total_points DESC, display_name',
+        [$roomId])->fetchAll(),
+];
+$scoreMaps = ['team' => [], 'player' => []];
+foreach (['team', 'player'] as $scoreScope) {
+    foreach ($scoreboards[$scoreScope] as $score) {
+        $scoreMaps[$scoreScope][(string)$score['id']] = (int)$score['total_points'];
+    }
+}
+
+$teams = [];
+foreach ($teamRows as $team) {
+    $teamId = (int)$team['id'];
+    $teams[] = [
+        'id' => (string)$teamId,
+        'team_id' => $teamId,
+        'name' => (string)$team['name'],
+        'color' => (string)$team['color'],
+        'members' => (int)$team['members'],
+        'hearts' => null,
+        'total_points' => $scoreMaps['team'][(string)$teamId] ?? 0,
+    ];
+}
+
+$entries = lms_q('SELECT e.entity_id, e.team_id, e.display_name, e.hearts, e.turn_order,
+        e.zero_order, e.round_points, s.total_points
+    FROM kr_lms_round_entities e
+    LEFT JOIN kr_lms_scores s ON s.room_id = e.room_id AND s.scope = e.scope AND s.entity_id = e.entity_id
+    WHERE e.room_id = ? AND e.scope = ? ORDER BY e.turn_order, e.entity_id', [$roomId, $scope])->fetchAll();
+$entityRows = [];
+foreach ($entries as $entry) {
+    $teamId = $entry['team_id'] === null ? null : (int)$entry['team_id'];
+    $teamInfo = null;
+    if ($teamId !== null) {
+        foreach ($teamRows as $team) {
+            if ((int)$team['id'] === $teamId) {
+                $teamInfo = $team;
+                break;
+            }
+        }
+    }
+    $entityRows[] = [
+        'id' => (string)$entry['entity_id'],
+        'team_id' => $teamId,
+        'name' => (string)$entry['display_name'],
+        'color' => $scope === 'team' && $teamInfo ? (string)$teamInfo['color'] : '#7b2ff7',
+        'members' => $scope === 'team' && $teamInfo ? (int)$teamInfo['members'] : 1,
+        'hearts' => (int)$entry['hearts'],
+        'zero_order' => $entry['zero_order'] === null ? null : (int)$entry['zero_order'],
+        'round_points' => $entry['round_points'] === null ? null : (int)$entry['round_points'],
+        'total_points' => (int)($entry['total_points'] ?? 0),
+        'is_current' => (string)$entry['entity_id'] === (string)$round['current_entity_id'],
+    ];
+}
+
+if ($phase === 'idle' && $scope === 'player') {
+    $entities = [];
+    foreach ($playerRows as $player) {
+        if ($player['is_host']) continue;
+        $entities[] = [
+            'id' => $player['id'],
+            'team_id' => $player['team_id'],
+            'name' => $player['name'],
+            'color' => '#7b2ff7',
+            'members' => 1,
+            'hearts' => null,
+            'total_points' => $scoreMaps['player'][$player['id']] ?? 0,
+        ];
+    }
+} else {
+    $entities = $phase === 'idle' ? $teams : $entityRows;
+}
+
 $categoryName = null;
 if (!empty($game['category_id'])) {
     $categoryName = lms_q('SELECT name FROM kr_categories WHERE id = ?', [(int)$game['category_id']])->fetchColumn() ?: null;
 }
-$lastTeamName = null;
-if (!empty($game['last_team_id'])) {
-    $lastTeamName = lms_q('SELECT name FROM kr_teams WHERE id = ? AND room_id = ?', [(int)$game['last_team_id'], $roomId])->fetchColumn() ?: null;
+$lastName = null;
+if (!empty($round['last_entity_id'])) {
+    $lastName = lms_q('SELECT display_name FROM kr_lms_round_entities
+        WHERE room_id = ? AND scope = ? AND entity_id = ?', [$roomId, $scope, $round['last_entity_id']])->fetchColumn() ?: null;
 }
 $winnerName = null;
-if (!empty($game['winner_team_id'])) {
-    $winnerName = lms_q('SELECT name FROM kr_teams WHERE id = ? AND room_id = ?', [(int)$game['winner_team_id'], $roomId])->fetchColumn() ?: null;
+if (!empty($round['winner_entity_id'])) {
+    $winnerName = lms_q('SELECT display_name FROM kr_lms_round_entities
+        WHERE room_id = ? AND scope = ? AND entity_id = ?', [$roomId, $scope, $round['winner_entity_id']])->fetchColumn() ?: null;
 }
 
 $categories = [];
@@ -197,15 +360,20 @@ if ($isHost) {
 echo json_encode([
     'ok' => true,
     'is_host' => $isHost,
-    'phase' => (string)$game['phase'],
+    'phase' => $phase,
+    'scope' => $scope,
+    'hearts_per_entity' => (int)$round['hearts_per_entity'],
+    'round_size' => (int)$round['round_entity_count'],
+    'current_entity_id' => $round['current_entity_id'] === null ? null : (string)$round['current_entity_id'],
     'category' => $categoryName,
-    'current_team_id' => $game['current_team_id'] === null ? null : (int)$game['current_team_id'],
     'turn_no' => (int)$game['turn_no'],
-    'teams' => $teamRows,
+    'teams' => $teams,
+    'entities' => $entities,
     'players' => $playerRows,
     'categories' => $categories,
+    'scoreboards' => $scoreboards,
     'last' => $game['last_answer'] === null ? null : [
-        'team' => $lastTeamName,
+        'name' => $lastName,
         'answer' => (string)$game['last_answer'],
         'correct' => (bool)$game['last_correct'],
         'image_url' => $game['last_image_url'] ? (string)$game['last_image_url'] : null,
