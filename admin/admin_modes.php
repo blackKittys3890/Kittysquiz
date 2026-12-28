@@ -5,6 +5,7 @@ require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/db.php';
 require_once dirname(__DIR__) . '/auth.php';
 require_once dirname(__DIR__) . '/mode_release_lib.php';
+require_once dirname(__DIR__) . '/modes/host_settings_lib.php';
 
 $user = $_SESSION['discord_user'] ?? null;
 if (!$user) { header('Location: /index.php'); exit; }
@@ -13,29 +14,7 @@ if (!auth_is_admin()) {
     exit('Kein Zugriff. <a href="/team.php">Team-Funktionen</a>');
 }
 
-$modes = [
-    'points' => 'Punkte-Board',
-    'hearts' => 'Der Dümmste Fliegt',
-    'eingestuhlt' => 'Eingeschult',
-    'dumm_drauf' => 'Hau drauf',
-        'werwolf' => 'Werwolf',
-        'stadt_land_fluss' => 'Stadt Land Fluss',
-        'montagsmaler' => 'Montagsmaler',
-    'wuerde_eher' => 'Wer würde eher…?',
-    'zwei_wahrheiten' => '2 Wahrheiten, 1 Lüge',
-    'kategorien_bombe' => 'Kategorien-Bombe',
-    'imposter' => 'Imposter-Wortspiel',
-    'stadt_land_luege' => 'Stadt, Land, Lüge',
-    'schaetz_imposter' => 'Schätz-Imposter',
-    'meinungs_imposter' => 'Meinungs-Imposter',
-    'emoji_erklaerer' => 'Emoji-Erklärer',
-    'stille_post' => 'Stille Post Extrem',
-    'speed_kopie' => 'Speed-Kopie',
-    'codenames' => 'Codenames',
-    'schnellmodus' => 'Schnellmodus (Punkte-Board)',
-    'aktivitaet' => 'Activity-Raum',
-    'higher_lower' => 'Höher oder Tiefer',
-];
+$modes = hs_mode_labels();
 
 $msg = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
