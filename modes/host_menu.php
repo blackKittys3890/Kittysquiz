@@ -38,6 +38,7 @@ $hmMmApi    = '/modes/montagsmaler/mm_api.php?code=' . urlencode($code);
 $hmDefs     = hs_defs();
 $hmIsOwner  = (string)$room['host_id'] === (string)($_SESSION['discord_user']['id'] ?? '');
 $hmControlFrame = ($_GET['host_control_frame'] ?? '') === '1';
+$hmInControlPage = basename($_SERVER['SCRIPT_NAME'] ?? '') === 'host_control.php';
 
 // Eine Zeile mit Eingabe, Wirkung und Speichern-Knopf
 $hmRow = function (string $key, array $def) use ($hmSaved) {
@@ -167,6 +168,8 @@ $hmRow = function (string $key, array $def) use ($hmSaved) {
     const ov = document.getElementById('hmOverlay');
     const api = <?= json_encode($hmApi) ?>;
     const current = <?= json_encode($hmCurrent) ?>;
+    const inControlPage = <?= $hmInControlPage ? 'true' : 'false' ?>;
+    const roomCode = <?= json_encode($code) ?>;
     const TX = <?= json_encode(t_gruppe('hm.')) ?>;
 
     async function post(data) {
@@ -245,7 +248,8 @@ $hmRow = function (string $key, array $def) use ($hmSaved) {
         const name = modeSel.options[modeSel.selectedIndex].text;
         if (!confirm(TX.bestaetigen_modus.replace('{name}', name))) return;
         const res = await post({ action: 'switch_mode', switch_mode: modeSel.value });
-        if (res.ok) window.location.href = res.redirect; else alert(res.error || TX.fehler);
+        if (res.ok) window.location.href = inControlPage ? '/modes/host_control.php?code=' + encodeURIComponent(roomCode) : res.redirect;
+        else alert(res.error || TX.fehler);
     });
 
     const teams = document.getElementById('hmTeamsBtn');
@@ -310,7 +314,8 @@ $hmRow = function (string $key, array $def) use ($hmSaved) {
     if (boardBtn) boardBtn.addEventListener('click', async () => {
         if (!confirm(TX.bestaetigen_board)) return;
         const res = await post({ action: 'switch_mode', switch_mode: 'points' });
-        if (res.ok) window.location.href = res.redirect; else alert(res.error || TX.fehler);
+        if (res.ok) window.location.href = inControlPage ? '/modes/host_control.php?code=' + encodeURIComponent(roomCode) : res.redirect;
+        else alert(res.error || TX.fehler);
     });
 })();
 </script>

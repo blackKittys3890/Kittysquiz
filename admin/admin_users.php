@@ -1,5 +1,5 @@
 <?php
-// Version 1.2
+// Version 1.3
 // Admin-Seite: Benutzer suchen und die Rolle „Lehrer“ vergeben oder entziehen.
 // Lehrer bekommen automatisch das Lehrer-Badge (nicht selbst wählbar).
 // Neu: Link zum Löschantrag und unten die Konten, die zur Löschung vorgemerkt sind.
@@ -22,34 +22,94 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         db()->prepare('UPDATE kr_profiles SET is_teacher = ? WHERE user_key = ?')->execute([$on, $key]);
         $_SESSION['admin_users_msg'] = $on ? 'Als Lehrer gesetzt.' : 'Lehrer-Rolle entzogen.';
     }
-    header('Location: /admin/admin_users.php?' . http_build_query(['q' => (string)($_POST['q'] ?? '')]));
+    header('Location: /admin/admin_users.php?' . http_build_query([
+        'q' => (string)($_POST['q'] ?? ''),
+        'inaktiv' => (int)($_POST['inaktiv'] ?? 0),
+        'page' => (int)($_POST['page'] ?? 1),
+    ]));
     exit;
 }
 
 $msg = (string)($_SESSION['admin_users_msg'] ?? '');
 unset($_SESSION['admin_users_msg']);
 
-// Suche nach Anzeigename oder @-Name
+// Suche über Profile, lokale Konten und verknüpfte Login-Kennungen.
 $q = trim((string)($_GET['q'] ?? ''));
-// Filter: nur Benutzer, die seit X Tagen nicht in der Lobby waren (oder nie)
 $inactive = (int)($_GET['inaktiv'] ?? 0);
+$inactive = in_array($inactive, [30, 90], true) ? $inactive : 0;
+$requestedPage = max(1, (int)($_GET['page'] ?? 1));
+$pageSize = 50;
 
-$sql = 'SELECT user_key, display_name, handle, is_teacher, last_seen_at FROM kr_profiles';
-$params = [];
+$directorySql = "
+    SELECT
+        p.user_key,
+        p.display_name,
+        p.handle,
+        p.is_teacher,
+        p.last_seen_at,
+        1 AS has_profile,
+        COALESCE((
+            SELECT GROUP_CONCAT(DISTINCT l.login_key ORDER BY l.login_key SEPARATOR ', ')
+            FROM kr_links l
+            WHERE l.profile_key = p.user_key
+        ), '') AS linked_logins,
+        COALESCE((
+            SELECT GROUP_CONCAT(DISTINCT u.username ORDER BY u.username SEPARATOR ', ')
+            FROM kr_users u
+            WHERE CONCAT('local_', u.id) = p.user_key
+               OR EXISTS (
+                    SELECT 1 FROM kr_links l
+                    WHERE l.profile_key = p.user_key AND l.login_key = CONCAT('local_', u.id)
+               )
+        ), '') AS local_usernames
+    FROM kr_profiles p
+    UNION ALL
+    SELECT
+        orphan.user_key,
+        COALESCE(GROUP_CONCAT(DISTINCT u.username ORDER BY u.username SEPARATOR ', '), orphan.user_key) AS display_name,
+        COALESCE(GROUP_CONCAT(DISTINCT u.username ORDER BY u.username SEPARATOR ', '), orphan.user_key) AS handle,
+        0 AS is_teacher,
+        NULL AS last_seen_at,
+        0 AS has_profile,
+        COALESCE(GROUP_CONCAT(DISTINCT l.login_key ORDER BY l.login_key SEPARATOR ', '), '') AS linked_logins,
+        COALESCE(GROUP_CONCAT(DISTINCT u.username ORDER BY u.username SEPARATOR ', '), '') AS local_usernames
+    FROM (
+        SELECT l.profile_key AS user_key
+        FROM kr_links l
+        LEFT JOIN kr_profiles p ON p.user_key = l.profile_key
+        WHERE p.user_key IS NULL
+        UNION
+        SELECT COALESCE(l.profile_key, CONCAT('local_', u.id)) AS user_key
+        FROM kr_users u
+        LEFT JOIN kr_links l ON l.login_key = CONCAT('local_', u.id)
+        LEFT JOIN kr_profiles p ON p.user_key = COALESCE(l.profile_key, CONCAT('local_', u.id))
+        WHERE p.user_key IS NULL
+    ) AS orphan
+    LEFT JOIN kr_links l ON l.profile_key = orphan.user_key
+    LEFT JOIN kr_users u ON l.login_key = CONCAT('local_', u.id) OR CONCAT('local_', u.id) = orphan.user_key
+    GROUP BY orphan.user_key
+";
+
 $where = [];
+$params = [];
 if ($q !== '') {
     $like = '%' . addcslashes($q, '%_\\') . '%';
-    $where[] = '(display_name LIKE ? OR handle LIKE ?)';
-    $params[] = $like;
-    $params[] = $like;
+    $where[] = '(user_key LIKE ? OR display_name LIKE ? OR handle LIKE ? OR linked_logins LIKE ? OR local_usernames LIKE ?)';
+    array_push($params, $like, $like, $like, $like, $like);
 }
 if ($inactive > 0) {
     $where[] = '(last_seen_at IS NULL OR last_seen_at < NOW() - INTERVAL ' . $inactive . ' DAY)';
 }
-if ($where) {
-    $sql .= ' WHERE ' . implode(' AND ', $where);
-}
-$sql .= ' ORDER BY display_name LIMIT 100';
+$filterSql = $where ? ' WHERE ' . implode(' AND ', $where) : '';
+$count = db()->prepare('SELECT COUNT(*) FROM (' . $directorySql . ') AS directory' . $filterSql);
+$count->execute($params);
+$totalUsers = (int)$count->fetchColumn();
+$totalPages = max(1, (int)ceil($totalUsers / $pageSize));
+$page = min($requestedPage, $totalPages);
+$offset = ($page - 1) * $pageSize;
+
+$sql = 'SELECT * FROM (' . $directorySql . ') AS directory' . $filterSql . ' ORDER BY display_name, user_key LIMIT ' . $pageSize . ' OFFSET ?';
+$params[] = $offset;
 $st = db()->prepare($sql);
 $st->execute($params);
 $rows = $st->fetchAll();
@@ -86,7 +146,7 @@ try {
     <section class="card">
         <h2>Suchen</h2>
         <form method="get" class="join-row">
-            <input type="text" name="q" value="<?= htmlspecialchars($q) ?>" placeholder="Name oder @benutzername">
+            <input type="text" name="q" value="<?= htmlspecialchars($q) ?>" placeholder="Name, @Benutzername oder Kennung (z. B. local_11)">
             <select name="inaktiv">
                 <option value="0" <?= $inactive === 0 ? 'selected' : '' ?>>alle</option>
                 <option value="30" <?= $inactive === 30 ? 'selected' : '' ?>>seit 30 Tagen inaktiv</option>
@@ -98,7 +158,7 @@ try {
     </section>
 
     <section class="card">
-        <h2>Benutzer</h2>
+        <h2>Benutzer (<?= number_format($totalUsers, 0, ',', '.') ?>)</h2>
         <?php if (!$rows): ?>
             <p class="muted">Keine Benutzer gefunden.</p>
         <?php endif; ?>
@@ -106,18 +166,41 @@ try {
             <form method="post" class="room" style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:8px;">
                 <input type="hidden" name="user_key" value="<?= htmlspecialchars((string)$r['user_key']) ?>">
                 <input type="hidden" name="q" value="<?= htmlspecialchars($q) ?>">
+                <input type="hidden" name="inaktiv" value="<?= $inactive ?>">
+                <input type="hidden" name="page" value="<?= $page ?>">
                 <div>
                     <strong><?= htmlspecialchars($r['display_name'] ?: 'Spieler') ?></strong>
                     <?php if (!empty($r['handle'])): ?><span class="muted">@<?= htmlspecialchars((string)$r['handle']) ?></span><?php endif; ?>
-                    <div class="muted" style="font-size:13px;">zuletzt in der Lobby: <?= !empty($r['last_seen_at']) ? htmlspecialchars(date('d.m.Y H:i', strtotime((string)$r['last_seen_at']))) : 'nie' ?></div>
+                    <div class="muted" style="font-size:13px;">Kennung: <code><?= htmlspecialchars((string)$r['user_key']) ?></code>
+                        <?php if (!empty($r['linked_logins'])): ?> · verbundene Logins: <code><?= htmlspecialchars((string)$r['linked_logins']) ?></code><?php endif; ?>
+                        <?php if (!empty($r['local_usernames'])): ?> · lokaler Benutzername: <?= htmlspecialchars((string)$r['local_usernames']) ?><?php endif; ?>
+                    </div>
+                    <div class="muted" style="font-size:13px;">zuletzt in der Lobby:
+                        <?= empty($r['has_profile']) ? 'nicht erfasst (kein Profil)' : (!empty($r['last_seen_at']) ? htmlspecialchars(date('d.m.Y H:i', strtotime((string)$r['last_seen_at']))) : 'nie') ?>
+                    </div>
                 </div>
                 <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-                    <label><input type="checkbox" name="teacher" value="1" <?= !empty($r['is_teacher']) ? 'checked' : '' ?>> Lehrer</label>
-                    <button type="submit" class="btn btn-small">Speichern</button>
+                    <?php if (!empty($r['has_profile'])): ?>
+                        <label><input type="checkbox" name="teacher" value="1" <?= !empty($r['is_teacher']) ? 'checked' : '' ?>> Lehrer</label>
+                        <button type="submit" class="btn btn-small">Speichern</button>
+                    <?php else: ?>
+                        <span class="muted">Noch kein Profil</span>
+                    <?php endif; ?>
                     <a class="btn btn-ghost btn-small" href="/admin/admin_loeschantraege.php?q=<?= urlencode((string)($r['display_name'] ?: '')) ?>">Löschantrag</a>
                 </div>
             </form>
         <?php endforeach; ?>
+        <?php if ($totalPages > 1): ?>
+            <nav aria-label="Benutzerseiten" style="display:flex;gap:12px;align-items:center;justify-content:center;margin-top:16px;">
+                <?php if ($page > 1): ?>
+                    <a class="btn btn-ghost btn-small" href="?<?= http_build_query(['q' => $q, 'inaktiv' => $inactive, 'page' => $page - 1]) ?>">Zurück</a>
+                <?php endif; ?>
+                <span class="muted">Seite <?= $page ?> von <?= $totalPages ?></span>
+                <?php if ($page < $totalPages): ?>
+                    <a class="btn btn-ghost btn-small" href="?<?= http_build_query(['q' => $q, 'inaktiv' => $inactive, 'page' => $page + 1]) ?>">Weiter</a>
+                <?php endif; ?>
+            </nav>
+        <?php endif; ?>
     </section>
 
     <section class="card">
@@ -138,4 +221,4 @@ try {
 </div>
 </body>
 </html>
-<!-- Version 1.2 -->
+<!-- Version 1.3 -->

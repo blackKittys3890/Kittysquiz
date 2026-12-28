@@ -143,6 +143,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
+    if ($action === 'open_question_by_id') {
+        if (!$isHost) fail(403, 'host');
+        $slot = (int)($_POST['slot'] ?? -1);
+        $questionId = (int)($_POST['question_id'] ?? 0);
+        if ($slot < 0 || $slot > 5 || $questionId < 1) fail(400, 'input');
+        $slot += $roundOff;
+
+        if (q('SELECT 1 FROM kr_active WHERE room_id = ?', [$rid])->fetch()) fail(409, 'busy');
+        $categoryId = q('SELECT category_id FROM kr_board WHERE room_id = ? AND slot = ?', [$rid, $slot])->fetchColumn();
+        if (!$categoryId) fail(400, 'slot');
+        $question = q('SELECT id, points FROM kr_questions WHERE id = ? AND category_id = ?', [$questionId, $categoryId])->fetch();
+        if (!$question) fail(400, 'question');
+        $points = (int)$question['points'];
+        $allowedPoints = (int)$room['board_round'] === 2 ? [200, 400, 600, 1000] : [100, 200, 300, 500];
+        if (!in_array($points, $allowedPoints, true)) fail(400, 'question');
+        if (q('SELECT 1 FROM kr_played WHERE room_id = ? AND slot = ? AND points = ?', [$rid, $slot, $points])->fetch()) {
+            fail(409, 'played');
+        }
+
+        hs_apply_pending($rid);
+        q('INSERT INTO kr_active (room_id, slot, points, question_id, revealed, buzz_open, timer_used, timer_paused, tried) VALUES (?, ?, ?, ?, 0, 0, 0, 0, \'\')',
+            [$rid, $slot, $points, $questionId]);
+        echo json_encode(['ok' => true]);
+        exit;
+    }
+
     // --- Frage wieder freigeben (Unplay) ---
     if ($action === 'unplay') {
         if (!$isHost) fail(403, 'host');
@@ -355,6 +381,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     fail(400, 'action');
 }
 
+    if (($_GET['action'] ?? '') === 'question_pool') {
+        if (!$isHost) fail(403, 'host');
+        $questions = q('
+            SELECT b.slot - ? AS slot, b.category_id, c.name AS category, q.id, q.points, q.question
+            FROM kr_board b
+            JOIN kr_categories c ON c.id = b.category_id
+            JOIN kr_questions q ON q.category_id = b.category_id
+            WHERE b.room_id = ? AND b.slot BETWEEN ? AND ?
+            ORDER BY b.slot, q.points, q.id
+        ', [$roundOff, $rid, $roundOff, $roundOff + 5])->fetchAll();
+        echo json_encode(['questions' => $questions], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
 // ---------- GET Status ----------
 $round = (int)$room['board_round'] === 2 ? 2 : 1;
 
@@ -415,7 +455,7 @@ if ($active) {
         'points' => (int)$active['points'],
         'base' => (int)$active['points'],
         'category' => $active['category'],
-        'question' => $active['question'],
+        'question' => ($isHost || (bool)$active['revealed']) ? $active['question'] : null,
         'answer' => $isHost ? $active['answer'] : null,
         'image_url' => $active['image_url'],
         'spotify_url' => $active['spotify_url'] ?? null,
