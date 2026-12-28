@@ -19,7 +19,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mode'])) {
         $upd->execute([$newMode, $code]);
         if ($newMode === 'schnellmodus') { db()->prepare('UPDATE kr_rooms SET board_round = 1 WHERE code = ?')->execute([$code]); }
 
-        $ziel = hs_mode_urls()[$newMode] . '?code=' . urlencode($code);
+        $ziel = basename($_SERVER['SCRIPT_NAME'] ?? '') === 'host_control.php'
+            ? '/modes/host_control.php?code=' . urlencode($code)
+            : hs_mode_urls()[$newMode] . '?code=' . urlencode($code);
         if (!headers_sent()) {
             header('Location: ' . $ziel);
             exit;
@@ -194,7 +196,7 @@ $aktuellName = $modi[$currentMode] ?? $modi['points'];
     .mode-kachel .countdown { position: absolute; left: 0; right: 0; bottom: 30px; text-align: center; font-size: 12px; font-weight: bold; color: #fff; background: rgba(0,0,0,.65); padding: 2px 4px; }
 </style>
 
-<form method="POST" class="mode-switch-box" id="modeForm">
+<form method="POST" class="mode-switch-box<?= basename($_SERVER['SCRIPT_NAME'] ?? '') === 'host_control.php' ? ' host-control-mode' : '' ?>" id="modeForm">
     <span style="font-size:14px; color:#fff;"><?= htmlspecialchars(t('modus.label')) ?></span>
     <input type="hidden" name="switch_mode" id="modeWert" value="">
     <button type="button" class="mode-open" id="modeOeffnen" aria-haspopup="dialog" aria-controls="modeOverlay">

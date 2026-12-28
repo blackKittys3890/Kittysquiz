@@ -8,12 +8,13 @@ require_once __DIR__ . '/host_settings_lib.php';
 $user = $_SESSION['discord_user'] ?? null;
 if (!$user) { header('Location: /index.php'); exit; }
 $code = strtoupper((string)($_GET['code'] ?? ''));
-$room = hs_q('SELECT id, host_id, mode FROM kr_rooms WHERE code = ?', [$code])->fetch();
+$room = hs_q('SELECT id, code, host_id, mode FROM kr_rooms WHERE code = ?', [$code])->fetch();
 if (!$room) { http_response_code(404); exit('Raum nicht gefunden.'); }
 if (!kr_room_is_host((int)$room['id'], (string)$user['id'], (string)$room['host_id'])) {
     http_response_code(403);
     exit('Nur Hosts können die Steuerseite öffnen.');
 }
+$isHost = true;
 
 $modeUrl = hs_mode_urls()[$room['mode']] ?? hs_mode_urls()['points'];
 $displayUrl = $modeUrl . '?code=' . urlencode($code) . '&host_display=1';
@@ -32,6 +33,9 @@ $pageTitle = t($isBoard ? 'hm.fragensteuerung' : 'hm.steuerung_titel', ['code' =
         header { display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: #24183a; }
         header h1 { margin: 0; font-size: 18px; flex: 1; }
         header a { color: #fff; background: #6d28d9; padding: 8px 12px; border-radius: 8px; text-decoration: none; font-weight: 700; }
+        .mode-switch-box.host-control-mode { position: static; z-index: auto; background: transparent; padding: 0; border: 0; box-shadow: none; }
+        .mode-switch-box.host-control-mode > span { font-size: 12px; white-space: nowrap; }
+        .mode-switch-box.host-control-mode button.mode-open { background: #6d28d9; padding: 8px 12px; border-radius: 8px; white-space: nowrap; }
         iframe { width: 100%; height: calc(100% - 52px); border: 0; }
         .board-control { max-width: 1440px; margin: 0 auto; padding: 18px; }
         .hint { margin: 0 0 14px; color: #c8bddc; }
@@ -61,6 +65,8 @@ $pageTitle = t($isBoard ? 'hm.fragensteuerung' : 'hm.steuerung_titel', ['code' =
             header { padding: 10px; }
             header h1 { font-size: 15px; }
             header a { padding: 7px 8px; font-size: 13px; }
+            .mode-switch-box.host-control-mode > span { display: none; }
+            .mode-switch-box.host-control-mode button.mode-open { padding: 7px 8px; font-size: 13px; }
             .board-control { padding: 12px; }
         }
     </style>
@@ -68,6 +74,7 @@ $pageTitle = t($isBoard ? 'hm.fragensteuerung' : 'hm.steuerung_titel', ['code' =
 <body>
     <header>
         <h1><?= htmlspecialchars($pageTitle) ?></h1>
+        <?php require dirname(__DIR__) . '/modus_auswahl.php'; ?>
         <a href="<?= htmlspecialchars($displayUrl, ENT_QUOTES) ?>" target="_blank" rel="noopener"><?= t('hm.spielfeld_oeffnen') ?></a>
     </header>
     <?php if ($isBoard): ?>
