@@ -59,15 +59,7 @@ if ($aktion === 'start') {
     if (!in_array($phase, ['lobby', 'auswertung'], true)) slf_fail(409, 'running');
 
     // Kategorien: Liste (JSON-Array oder Zeilen), 1 bis 12 Stück, je höchstens 30 Zeichen
-    $roh = $_POST['kategorien'] ?? '';
-    $liste = json_decode((string)$roh, true);
-    if (!is_array($liste)) $liste = preg_split('/[\r\n,]+/', (string)$roh);
-    $kat = [];
-    foreach ($liste as $k) {
-        $k = trim((string)$k);
-        if ($k === '' || mb_strlen($k, 'UTF-8') > 30 || in_array(mb_strtolower($k, 'UTF-8'), array_map(fn($x) => mb_strtolower($x, 'UTF-8'), $kat), true)) continue;
-        $kat[] = $k;
-    }
+    $kat = slf_kat_parsen((string)($_POST['kategorien'] ?? ''));
     if (count($kat) < 1) slf_fail(400, 'kategorien');
     if (count($kat) > SLF_MAX_KAT) slf_fail(400, 'zu_viele_kategorien');
 
@@ -153,6 +145,26 @@ if ($aktion === 'vorschlag_annehmen' || $aktion === 'vorschlag_ablehnen') {
     slf_ok();
 }
 
+if ($aktion === 'kategorien_speichern') {
+    // Host hält die Kategorien für die nächste Runde fest, damit alle in der Lobby sie sehen
+    if (!$isHost) slf_fail(403, 'host_only');
+    if (!in_array($phase, ['lobby', 'auswertung'], true)) slf_fail(409, 'running');
+    $kat = slf_kat_parsen((string)($_POST['kategorien'] ?? ''));
+    if (count($kat) > SLF_MAX_KAT) slf_fail(400, 'zu_viele_kategorien');
+    slf_q('UPDATE kr_slf_game SET kategorien = ? WHERE room_id = ?',
+        [$kat ? json_encode($kat, JSON_UNESCAPED_UNICODE) : null, $roomId]);
+    slf_ok();
+}
+
+if ($aktion === 'abbrechen') {
+    // Host bricht die laufende Runde ab: zurück zum Startbildschirm, die Kategorien bleiben stehen
+    if (!$isHost) slf_fail(403, 'host_only');
+    if ($phase === 'lobby') slf_fail(409, 'lobby');
+    slf_q("UPDATE kr_slf_game SET phase = 'lobby', buchstabe = NULL,
+           stopp_am = NULL, ende_am = NULL WHERE room_id = ?", [$roomId]);
+    slf_ok();
+}
+
 if ($aktion !== 'state') slf_fail(400, 'action');
 
 // ---------- Status ----------
@@ -175,7 +187,7 @@ if (in_array($g['phase'], ['abstimmung', 'auswertung'], true)) {
             COALESCE(SUM(CASE WHEN s.wert = -1 THEN 1 ELSE 0 END), 0) AS down,
             MAX(CASE WHEN s.discord_id = ? THEN s.wert ELSE 0 END) AS meine_stimme
         FROM kr_slf_antworten a
-        LEFT JOIN kr_room_players r ON r.room_id = a.room_id AND r.discord_id = a.discord_id
+        LEFT JOIN kr_room_players r ON r.room_id = a.room_id AND r.discord_id COLLATE utf8mb4_unicode_ci = a.discord_id COLLATE utf8mb4_unicode_ci
         LEFT JOIN kr_slf_stimmen s ON s.antwort_id = a.id
         WHERE a.room_id = ? AND a.runde = ?
         GROUP BY a.id, a.kat_index, a.discord_id, a.antwort, a.gueltig, a.punkte, r.username
@@ -194,9 +206,9 @@ if (in_array($g['phase'], ['abstimmung', 'auswertung'], true)) {
     ], $antworten);
 }
 
-$punkte = slf_q('SELECT r.discord_id, r.username, COALESCE(p.punkte, 0) AS punkte
+$punkte = slf_q('SELECT r.discord_id, r.username, r.avatar, COALESCE(p.punkte, 0) AS punkte
     FROM kr_room_players r
-    LEFT JOIN kr_slf_punkte p ON p.room_id = r.room_id AND p.discord_id = r.discord_id
+    LEFT JOIN kr_slf_punkte p ON p.room_id = r.room_id AND p.discord_id COLLATE utf8mb4_unicode_ci = r.discord_id COLLATE utf8mb4_unicode_ci
     WHERE r.room_id = ? AND r.last_seen > NOW() - INTERVAL 10 SECOND
     ORDER BY punkte DESC, r.username', [$roomId])->fetchAll();
 
@@ -213,6 +225,7 @@ slf_ok([
     'antworten' => $antworten,
     'punkte' => array_map(fn($p) => [
         'name' => $p['username'] ?: 'Spieler',
+        'avatar' => kr_avatar((string)$p['discord_id'], $p['avatar']),
         'punkte' => (int)$p['punkte'],
         'eigene' => (string)$p['discord_id'] === $me,
     ], $punkte),

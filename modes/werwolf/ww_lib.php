@@ -40,7 +40,7 @@ function ww_spieler(int $roomId): array
     $st = db()->prepare('
         SELECT w.discord_id, w.rolle, w.lebt, w.hexe_heil, w.hexe_gift, p.username, p.avatar
         FROM kr_ww_players w
-        JOIN kr_room_players p ON p.room_id = w.room_id AND p.discord_id = w.discord_id
+        JOIN kr_room_players p ON p.room_id = w.room_id AND p.discord_id COLLATE utf8mb4_unicode_ci = w.discord_id COLLATE utf8mb4_unicode_ci
         WHERE w.room_id = ?
         ORDER BY p.joined_at, w.discord_id
     ');

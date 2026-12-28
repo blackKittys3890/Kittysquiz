@@ -1,4 +1,4 @@
-// Version 1.4 – Activity-Raum (Client). Status alle 2 Sekunden, Kamera und Mikro über LiveKit (wie im Board).
+// Version 1.5 – Activity-Raum (Client). Status alle 2 Sekunden, Kamera und Mikro über LiveKit (wie im Board).
 (function () {
     const API = '/modes/aktivitaet/raum_api.php';
     const $ = (id) => document.getElementById(id);
@@ -310,7 +310,7 @@
             $('rdInfo').textContent = RD_HOST ? 'Starte die erste Runde.' : 'Warte, bis der Gastgeber eine Runde startet.';
         } else {
             $('rdRunde').textContent = 'Runde ' + r.nr + ' · Zeichnet: ' + r.zeichner_name;
-            $('rdBegriff').textContent = r.begriff ? r.begriff : (r.beendet ? '' : '??? (nur der Zeichnende sieht den Begriff)');
+            $('rdBegriff').textContent = r.begriff ? r.begriff : (r.beendet ? '' : '??? (nur die Person, die gerade dran ist, sieht den Begriff)');
             $('rdTabu').textContent = r.tabu && r.tabu.length ? 'Verboten: ' + r.tabu.join(', ') : '';
             zeigeZeit(r.restzeit, r.beendet);
             if (r.ich_zeichne && !r.beendet) {

@@ -79,7 +79,7 @@ td, th { padding:6px; border-bottom:1px solid rgba(255,255,255,.1); }
 </head>
 <body>
 <div class="wrap">
-    <p><a href="/lobby.php">← Lobby</a></p>
+    <p><a class="btn btn-ghost btn-small" href="/lobby.php">← Zur Lobby</a></p>
     <h1>Lehrer-Rückblick</h1>
     <p class="small">Vollständige Ergebnisse deiner Räume. Die Schüler sehen nur die Top-3-Ansicht.</p>
 

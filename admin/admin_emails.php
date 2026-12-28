@@ -8,7 +8,7 @@ require_once dirname(__DIR__) . '/auth.php';
 
 $user = $_SESSION['discord_user'] ?? null;
 if (!$user) { header('Location: /index.php'); exit; }
-if (!auth_is_admin()) { http_response_code(403); exit('Kein Zugriff. <a href="/lobby.php">Zur Lobby</a>'); }
+if (!auth_is_admin()) { http_response_code(403); exit('Kein Zugriff. <a href="/team.php">Team-Funktionen</a>'); }
 
 if (empty($_SESSION['em_csrf'])) { $_SESSION['em_csrf'] = bin2hex(random_bytes(16)); }
 $csrf = $_SESSION['em_csrf'];
@@ -64,7 +64,7 @@ if ($q !== '') {
     $st = db()->prepare(
         'SELECT e.user_key, e.email, p.display_name
            FROM kr_emails e
-           LEFT JOIN kr_profiles p ON p.user_key = e.user_key
+           LEFT JOIN kr_profiles p ON p.user_key COLLATE utf8mb4_unicode_ci = e.user_key COLLATE utf8mb4_unicode_ci
           WHERE e.email LIKE ? OR e.user_key LIKE ? OR p.display_name LIKE ?
           ORDER BY e.email LIMIT 100');
     $st->execute([$like, $like, $like]);
@@ -96,7 +96,7 @@ function em_h($s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF
 </head>
 <body>
 <div class="wrap">
-    <p><a href="/admin/index.php">← Admin-Übersicht</a></p>
+    <p><a href="/team.php">← Team-Funktionen</a></p>
     <h1>E-Mails verwalten</h1>
     <p class="muted">Suche nach E-Mail, Name oder Schlüssel. Du kannst eine E-Mail vom Konto lösen oder auf ein anderes Konto übertragen.</p>
 

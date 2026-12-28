@@ -273,7 +273,7 @@ $shareUrl = KS_BASE_URL . '/verfuegbarkeit.php?p=' . urlencode((string)($poll['c
     </style>
 </head>
 <body>
-    <p><a href="lobby.php">← Lobby</a></p>
+    <p><a class="btn btn-ghost btn-small" href="lobby.php">← Zur Lobby</a></p>
     <h1>Verfügbarkeit</h1>
 
     <?php if ($msg): ?><p class="msg<?= $code !== '' && !$poll ? ' fehler' : '' ?>"><?= htmlspecialchars($msg) ?></p><?php endif; ?>

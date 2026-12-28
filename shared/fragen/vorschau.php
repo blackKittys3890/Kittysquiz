@@ -60,7 +60,7 @@ $shareUrl = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'kittysquiz.app') . '/shared/
         <p class="muted">Der Link ist vielleicht falsch oder die Kategorie wurde gelöscht.</p>
         <p><a href="/index.php">← Startseite</a></p>
     <?php else: ?>
-        <p><a href="/lobby.php">← Zur Lobby</a></p>
+        <p><a class="btn btn-ghost btn-small" href="/lobby.php">← Zur Lobby</a></p>
         <h1><?= vp_h($cat['name']) ?></h1>
         <p class="muted"><?= (int)$cat['qcount'] ?> Fragen. Antworten werden hier nicht gezeigt.</p>
 

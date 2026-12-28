@@ -151,7 +151,7 @@ function mm_woerter(int $roomId, string $sprache): array {
 // Spieler mit Team, feste Reihenfolge für die Maler-Rotation
 function mm_spieler(int $roomId): array {
     $alle = mm_q('SELECT discord_id, username, team_id, last_seen > NOW() - INTERVAL 10 SECOND AS online
-        FROM kr_room_players WHERE room_id = ? AND team_id IS NOT NULL ORDER BY discord_id', [$roomId])->fetchAll();
+        FROM kr_room_players WHERE room_id = ? AND team_id IS NOT NULL AND last_seen > NOW() - INTERVAL 10 SECOND ORDER BY discord_id', [$roomId])->fetchAll();
     // Bots malen nie, also nicht in der Malerreihenfolge
     return array_values(array_filter($alle, fn($s) => !mm_ist_bot((string)$s['discord_id'])));
 }

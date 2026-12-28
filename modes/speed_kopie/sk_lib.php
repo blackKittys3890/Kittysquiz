@@ -58,7 +58,7 @@ function sk_token(int $rid, int $runde, string $discordId): string {
 
 function sk_spieler(int $roomId): array {
     return sk_q("SELECT discord_id, username FROM kr_room_players
-        WHERE room_id = ? AND (discord_id LIKE 'bot\\_%' OR last_seen > NOW() - INTERVAL 60 SECOND)
+        WHERE room_id = ? AND (discord_id LIKE 'bot\\_%' OR last_seen > NOW() - INTERVAL 10 SECOND)
         ORDER BY username", [$roomId])->fetchAll();
 }
 

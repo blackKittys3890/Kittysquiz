@@ -1,6 +1,8 @@
 <?php
 // Version 1.1
 // 2 Wahrheiten, 1 Lüge: Schnittstelle für Eingabe, Vorstellen, Abstimmen und Auswertung.
+ini_set('display_errors', '0');
+header('Content-Type: application/json; charset=utf-8');
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -142,6 +144,15 @@ if ($aktion === 'start') {
     zwl_ok();
 }
 
+if ($aktion === 'abbrechen') {
+    if (!$isHost) zwl_fail(403, 'host_only');
+    zwl_q("UPDATE kr_zwl_game SET phase = 'eingabe', runde = 0, erzaehler = NULL WHERE room_id = ?", [$roomId]);
+    zwl_q('UPDATE kr_zwl_eingaben SET gespielt = 0 WHERE room_id = ?', [$roomId]);
+    zwl_q('DELETE FROM kr_zwl_stimmen WHERE room_id = ?', [$roomId]);
+    zwl_q('DELETE FROM kr_zwl_punkte WHERE room_id = ?', [$roomId]);
+    zwl_ok();
+}
+
 if ($aktion === 'oeffnen') {
     if ($g['phase'] !== 'vorstellen') zwl_fail(409, 'nicht_vorstellen');
     if (!$isHost && (string)$g['erzaehler'] !== $me) zwl_fail(403, 'nur_erzaehler_oder_host');
@@ -218,7 +229,7 @@ if ($g['phase'] === 'abstimmung' || $g['phase'] === 'auswertung') {
 }
 
 $punkte = zwl_q('SELECT p.discord_id, p.punkte, r.username FROM kr_zwl_punkte p
-    LEFT JOIN kr_room_players r ON r.room_id = p.room_id AND r.discord_id = p.discord_id
+    LEFT JOIN kr_room_players r ON r.room_id = p.room_id AND r.discord_id COLLATE utf8mb4_unicode_ci = p.discord_id COLLATE utf8mb4_unicode_ci
     WHERE p.room_id = ? ORDER BY p.punkte DESC, r.username', [$roomId])->fetchAll();
 
 zwl_ok([

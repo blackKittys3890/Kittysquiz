@@ -10,7 +10,7 @@ $user = $_SESSION['discord_user'] ?? null;
 if (!$user) { header('Location: /index.php'); exit; }
 if (!auth_is_admin()) {
     http_response_code(403);
-    exit('Kein Zugriff. <a href="/lobby.php">Zur Lobby</a>');
+    exit('Kein Zugriff. <a href="/team.php">Team-Funktionen</a>');
 }
 pack_schema();
 
@@ -89,6 +89,7 @@ $liste = db()->query('SELECT id, name, aktiv, sort FROM kr_packs ORDER BY sort, 
 <!DOCTYPE html>
 <html lang="de">
 <head>
+    <link rel="icon" href="/icon.ico">
     <meta charset="UTF-8">
     <title>Packs verwalten – KittysQuiz</title>
     <link rel="stylesheet" href="/css/base.css?v=1.4">

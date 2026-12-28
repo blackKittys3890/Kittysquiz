@@ -103,6 +103,7 @@ $lang = kr_lang();
         <p>
             Mit einem Creator-Code speichern wir, welchen Creator Sie unterstützen, damit das Creator-Badge angezeigt werden kann.
             Creator, die ihr Badge gestalten, speichern wir mit ihrem Anzeigenamen, ihrer Gestaltung und ggf. dem hochgeladenen Bild.
+            Creator können außerdem Links zu ihren Kanälen (YouTube, Twitch, TikTok, Instagram), eine Kurzbeschreibung auf Deutsch und Englisch sowie ihre Content-Sprache auf ihrer Creator-Seite hinterlegen. Diese Angaben werden auf der Social-Seite angezeigt. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.
             Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.
         </p>
 
@@ -416,8 +417,8 @@ $lang = kr_lang();
         <h2>23a. Datenauskunft</h2>
         <p>
             Im Profil können Sie eine Kopie Ihrer gespeicherten Daten anfordern. Wir schicken Ihnen einen Link an die
-            hinterlegte E-Mail-Adresse. Über den Link (24 Stunden gültig, höchstens eine Anfrage pro Tag) laden Sie eine
-            JSON-Datei herunter. Geheime Angaben wie Passwort-Hashes oder KI-Schlüssel sind nicht enthalten, bei KI-Schlüsseln
+            hinterlegte E-Mail-Adresse. Über den Link (24 Stunden gültig, höchstens eine Anfrage pro Tag) sehen Sie Ihre Daten auf einer Seite
+            und können sie zusätzlich als JSON-Datei herunterladen. Geheime Angaben wie Passwort-Hashes oder KI-Schlüssel sind nicht enthalten, bei KI-Schlüsseln
             nennen wir nur deren Anzahl. Rechtsgrundlage ist Art. 15 und 20 DSGVO.
         </p>
 
@@ -451,7 +452,7 @@ $lang = kr_lang();
             Emoji-Erklärer, Stille Post) sind hier noch nicht beschrieben. Ihre Angaben ergänzen wir, bevor sie live gehen.
         </p>
         <p>
-            <strong>Letztes Update:</strong> 20. Dezember 2026 um 22:30 Uhr</p>
+            <strong>Letztes Update:</strong> 23. Dezember 2026 um 02:10 Uhr</p>
 <?php endif; ?>
     </div>
 </body>

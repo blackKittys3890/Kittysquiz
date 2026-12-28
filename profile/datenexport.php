@@ -71,7 +71,7 @@ function datenexport_daten(string $key): array
     return $daten;
 }
 
-// Download-Modus: ?t=TOKEN liefert die JSON-Datei
+// Anzeige und Download: ?t=TOKEN zeigt die Daten, ?t=TOKEN&format=json liefert die JSON-Datei
 if (isset($_GET['t'])) {
     datenexport_schema();
     $hash = hash('sha256', (string)$_GET['t']);
@@ -88,10 +88,44 @@ if (isset($_GET['t'])) {
         'hinweis' => 'Zeitangaben sind in Berliner Zeit gespeichert.',
         'daten' => datenexport_daten((string)$zeile['user_key']),
     ];
-    header('Content-Type: application/json; charset=utf-8');
-    header('Content-Disposition: attachment; filename="kittysquiz-daten-' . date('Ymd') . '.json"');
     header('Cache-Control: no-store, private');
     header('Referrer-Policy: no-referrer');
+    if (($_GET['format'] ?? '') !== 'json') {
+        $h = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
+        $tokenQuery = 't=' . rawurlencode((string)$_GET['t']);
+        header('Content-Type: text/html; charset=utf-8');
+        echo '<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Meine Daten – KittysQuiz</title><link rel="stylesheet" href="/css/base.css?v=1.7"></head><body><div class="page">';
+        echo '<section class="card"><h1>Deine Daten</h1>';
+        echo '<p class="muted">Stand: ' . $h($daten['erstellt_am']) . ' · ' . $h($daten['hinweis']) . '</p>';
+        echo '<p><a class="btn btn-small" href="/profile/datenexport.php?' . $h($tokenQuery) . '&amp;format=json">Als JSON-Datei herunterladen</a></p>';
+        echo '</section>';
+        foreach ($daten['daten'] as $tabelle => $zeilen) {
+            if (!is_array($zeilen)) {
+                echo '<section class="card"><h2>' . $h($tabelle) . '</h2><p>' . $h($zeilen) . '</p></section>';
+                continue;
+            }
+            echo '<section class="card"><h2>' . $h($tabelle) . '</h2>';
+            if (!$zeilen) {
+                echo '<p class="muted">Keine Einträge.</p>';
+            } else {
+                $spalten = array_keys($zeilen[0]);
+                echo '<div style="overflow-x:auto"><table><thead><tr>';
+                foreach ($spalten as $sp) echo '<th>' . $h($sp) . '</th>';
+                echo '</tr></thead><tbody>';
+                foreach ($zeilen as $z) {
+                    echo '<tr>';
+                    foreach ($spalten as $sp) echo '<td>' . $h($z[$sp] ?? '') . '</td>';
+                    echo '</tr>';
+                }
+                echo '</tbody></table></div>';
+            }
+            echo '</section>';
+        }
+        echo '</div></body></html>';
+        exit;
+    }
+    header('Content-Type: application/json; charset=utf-8');
+    header('Content-Disposition: attachment; filename="kittysquiz-daten-' . date('Ymd') . '.json"');
     echo json_encode($daten, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PARTIAL_OUTPUT_ON_ERROR);
     exit;
 }
@@ -130,7 +164,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $name = (string)($user['name'] ?? $user['username'] ?? '');
         $text = "Hallo" . ($name !== '' ? " $name" : '') . ",\n\n"
               . "du hast bei KittysQuiz eine Kopie deiner gespeicherten Daten angefordert.\n\n"
-              . "Hier kannst du sie als JSON-Datei herunterladen:\n$url\n\n"
+              . "Hier kannst du sie ansehen und als JSON-Datei herunterladen:\n$url\n\n"
               . "Der Link ist " . DATENEXPORT_GUELTIG_STUNDEN . " Stunden gültig. Gib ihn bitte nicht weiter, denn er gibt Zugriff auf deine Daten.\n\n"
               . "Hast du diese Anfrage nicht gestellt, kannst du diese Mail ignorieren. Fragen? https://kittysquiz.app/kontakt.php\n";
         if (send_app_mail($email, 'Deine Daten bei KittysQuiz', $text)) {

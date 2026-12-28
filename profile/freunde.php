@@ -254,7 +254,7 @@ unset($r);
 <div class="page">
     <header class="topbar">
         <div class="brand">Freunde</div>
-        <a class="btn btn-ghost btn-small" href="/lobby.php">Zur Lobby</a>
+        <a class="btn btn-ghost btn-small" href="/lobby.php">← Zur Lobby</a>
     </header>
 
     <?php if ($msg): ?><div class="card msg" style="margin-bottom:18px;"><?= htmlspecialchars($msg) ?></div><?php endif; ?>

@@ -69,7 +69,7 @@ ol li { margin:4px 0; }
 </head>
 <body>
 <div class="wrap">
-    <p><a href="/lobby.php">← Lobby</a> · <a href="/profile/index.php">Mein Profil</a></p>
+    <p><a class="btn btn-ghost btn-small" href="/lobby.php">← Zur Lobby</a> · <a href="/profile/index.php">Mein Profil</a></p>
     <h1>API-Schlüssel</h1>
     <p class="muted">Hinterlege hier deine eigenen Schlüssel der KI-Anbieter. Sie werden verschlüsselt gespeichert und nur auf dem Server für deine Anfragen genutzt. Die Abrechnung läuft über dein Konto beim jeweiligen Anbieter. Der vollständige Schlüssel wird danach nicht mehr angezeigt.</p>
 

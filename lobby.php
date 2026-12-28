@@ -48,13 +48,41 @@ if (!empty($me) && !is_guest()) {
 // Gastdaten aufräumen: Gäste ohne Aktivität seit 6 Stunden werden aus den Räumen entfernt
 db()->prepare("DELETE FROM kr_room_players WHERE LEFT(discord_id, 6) = 'guest_' AND last_seen < NOW() - INTERVAL 6 HOUR")->execute();
 
+// Eigenen Raum-Code dürfen nur Admins und Devs festlegen
+$darfEigenenCode = false;
+if (!$gast && !empty($user['id'])) {
+    $darfEigenenCode = auth_is_admin();
+    if (!$darfEigenenCode) {
+        $rc = db()->prepare("SELECT 1 FROM kr_roles WHERE user_key = ? AND role = 'developer'");
+        $rc->execute([(string)$user['id']]);
+        $darfEigenenCode = (bool)$rc->fetchColumn();
+    }
+}
+$codeFehler = '';
+
 // Raum erstellen
 if (!$gast && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'create') {
     $code = strtoupper(substr(str_shuffle('ABCDEFGHJKLMNPQRSTUVWXYZ23456789'), 0, 6));
-    db()->prepare('INSERT INTO kr_rooms (code, host_id) VALUES (?, ?)')->execute([$code, $me]);
-    achievement_check_rooms($me);
-    header('Location: /modes/board/board.php?code=' . $code);
-    exit;
+    $eigen = strtoupper(trim((string)($_POST['eigener_code'] ?? '')));
+    if ($eigen !== '' && $darfEigenenCode) {
+        if (!preg_match('/^[A-Z0-9]{4,8}$/', $eigen)) {
+            $codeFehler = t('lobby.eigener_code_format');
+        } else {
+            $vorhanden = db()->prepare('SELECT 1 FROM kr_rooms WHERE code = ?');
+            $vorhanden->execute([$eigen]);
+            if ($vorhanden->fetchColumn()) {
+                $codeFehler = t('lobby.eigener_code_belegt');
+            } else {
+                $code = $eigen;
+            }
+        }
+    }
+    if ($codeFehler === '') {
+        db()->prepare('INSERT INTO kr_rooms (code, host_id) VALUES (?, ?)')->execute([$code, $me]);
+        achievement_check_rooms($me);
+        header('Location: /modes/board/board.php?code=' . $code);
+        exit;
+    }
 }
 
 // Räume laden, bei denen der Host dabei ist
@@ -67,7 +95,7 @@ $notes = [];
 $friendList = [];
 try {
     $st = db()->prepare('SELECT k.requester, p.display_name, p.handle FROM kr_friends k
-                         LEFT JOIN kr_profiles p ON p.user_key = k.requester
+                         LEFT JOIN kr_profiles p ON p.user_key COLLATE utf8mb4_unicode_ci = k.requester COLLATE utf8mb4_unicode_ci
                          WHERE (k.user_a = ? OR k.user_b = ?) AND k.status = ? AND k.requester <> ?
                          ORDER BY k.id DESC LIMIT 20');
     $st->execute([$me, $me, 'pending', $me]);
@@ -79,7 +107,7 @@ try {
     // Raum-Einladungen von Freunden
     $st = db()->prepare('SELECT i.room_code, r.mode, p.display_name FROM kr_room_invites i
                          JOIN kr_rooms r ON r.code = i.room_code
-                         LEFT JOIN kr_profiles p ON p.user_key = i.from_key
+                         LEFT JOIN kr_profiles p ON p.user_key COLLATE utf8mb4_unicode_ci = i.from_key COLLATE utf8mb4_unicode_ci
                          WHERE i.to_key = ? ORDER BY i.id DESC LIMIT 10');
     $st->execute([$me]);
     $pages = ['points' => '/modes/board/board.php', 'hearts' => '/modes/herzen/herzen.php',
@@ -271,6 +299,28 @@ if ($prefs && !$prefs['gefragt']): ?>
         </div>
     </header>
     <div class="kr-drawer-back" id="krDrawerBack" hidden></div>
+<?php
+require_once __DIR__ . '/meldungen_lib.php';
+$istDev = false;
+if ($user && !$gast) {
+    try {
+        $rs = db()->prepare("SELECT 1 FROM kr_roles WHERE user_key = ? AND role = 'developer'");
+        $rs->execute([(string)$user['id']]);
+        $istDev = (bool)$rs->fetchColumn();
+    } catch (Throwable $e) {
+        $istDev = false;
+    }
+}
+$istAdmin = auth_is_admin();
+$darfPruefen = meldung_darf_pruefen();
+$istTeam = $istDev || $istAdmin || $darfPruefen;
+$hatLokal = false;
+if ($user && !$gast) {
+    $stL = db()->prepare("SELECT 1 FROM kr_links WHERE profile_key = ? AND login_key LIKE 'local_%'");
+    $stL->execute([(string)$user['id']]);
+    $hatLokal = (bool)$stL->fetchColumn();
+}
+?>
     <aside class="kr-drawer" id="krDrawer" aria-label="Menü">
         <?php $bubbleInDrawer = true; require_once __DIR__ . '/profile_bubble.php'; ?>
         <div class="drawer-head"><strong><?= APP_NAME ?></strong><button type="button" class="kr-collapse" id="krCollapse" aria-label="<?= kr_lang() === 'en' ? 'Collapse menu' : 'Menü einklappen' ?>" title="<?= kr_lang() === 'en' ? 'Collapse menu' : 'Menü einklappen' ?>">⇤</button><button type="button" class="drawer-close" id="krDrawerClose" aria-label="<?= kr_lang() === 'en' ? 'Close' : 'Schließen' ?>">×</button></div>
@@ -294,12 +344,30 @@ if ($prefs && !$prefs['gefragt']): ?>
             <a class="drawer-link" href="/couch/index.php"><span>🛋️</span><?= kr_lang() === 'en' ? 'Couch games' : 'Couch-Spiele' ?></a>
             <a class="drawer-link drawer-shop" href="/shop.php"><span>🪙</span>Shop<?= ($user && !$gast) ? ' · ' . (int)coins_stand((string)$user['id']) . ' Coins' : '' ?></a>
         </div>
+<?php if ($isTeacher): ?>
+        <div class="drawer-title"><?= kr_lang() === 'en' ? 'Teacher' : 'Lehrer' ?></div>
+        <div class="drawer-group">
+            <a class="drawer-link" href="/lehrer.php"><span>🎓</span><?= kr_lang() === 'en' ? 'Teacher tools' : 'Lehrer-Funktionen' ?></a>
+        </div>
+<?php endif; ?>
+<?php if ($istTeam): ?>
+        <div class="drawer-title">Team</div>
+        <div class="drawer-group">
+            <a class="drawer-link" href="/team.php"><span>🛡️</span>Team-Funktionen</a>
+        </div>
+<?php endif; ?>
         <div class="drawer-title">Content Creator</div>
         <div class="drawer-group">
-            <a class="drawer-link" href="/social.php" target="_blank" rel="noopener"><span>💬</span>Unser Social Team</a>
+            <a class="drawer-link" href="/social.php?lang=<?= kr_lang() ?>" target="_blank" rel="noopener"><span>💬</span><?= kr_lang() === 'en' ? 'Our social team' : 'Unser Social Team' ?></a>
         </div>
         <div class="drawer-title"><?= kr_lang() === 'en' ? 'Account' : 'Konto' ?></div>
         <div class="drawer-group">
+            <?php if ($user && !$gast): ?>
+                <a class="drawer-link" href="/melden.php"><span>🚩</span><?= htmlspecialchars(t('lobby.melden')) ?></a>
+            <?php endif; ?>
+            <?php if ($hatLokal || str_starts_with((string)$me, 'local_')): ?>
+                <a class="drawer-link" href="/2fa_setup.php"><span>🔐</span><?= kr_lang() === 'en' ? 'Two-factor settings' : '2FA-Einstellungen' ?></a>
+            <?php endif; ?>
             <a class="drawer-link" href="logout.php"><span>🚪</span><?= htmlspecialchars(t('lobby.abmelden')) ?></a>
         </div>
     </aside>
@@ -386,6 +454,12 @@ if ($prefs && !$prefs['gefragt']): ?>
             <h2><?= htmlspecialchars(t('lobby.neuer_raum')) ?></h2>
             <form method="post">
                 <input type="hidden" name="action" value="create">
+                <?php if ($darfEigenenCode): ?>
+                    <input type="text" name="eigener_code" maxlength="8" placeholder="<?= htmlspecialchars(t('lobby.eigener_code_platz')) ?>" style="margin-bottom:8px">
+                <?php endif; ?>
+                <?php if ($codeFehler !== ''): ?>
+                    <div style="color:#c0392b; margin-bottom:8px"><?= htmlspecialchars($codeFehler) ?></div>
+                <?php endif; ?>
                 <button type="submit" class="btn btn-block"><?= htmlspecialchars(t('lobby.raum_gruenden')) ?></button>
             </form>
             <hr class="raum-trenner">
@@ -444,51 +518,8 @@ if ($prefs && !$prefs['gefragt']): ?>
 
     </div>
 
-    <h2 class="menu-title"><?= htmlspecialchars(t('lobby.menue')) ?></h2>
-    <nav class="nav-grid">
-        <?php if (str_starts_with((string)$me, 'local_')): ?>
-            <a class="nav-tile" href="/2fa_setup.php"><span class="nav-icon">🔐</span><?= htmlspecialchars(t('lobby.zwei_fa')) ?></a>
-        <?php endif; ?>
-        <?php if ($isTeacher): ?>
-            <h3 class="menu-sub"><?= htmlspecialchars(t('lobby.spielmodi')) ?></h3>
-            <a class="nav-tile" href="/modes/quiz/quiz.php"><span class="nav-icon">🎯</span>Quiz-Duell (Lehrer)</a>
-            <a class="nav-tile" href="/modes/mathe_fussball/mathe_fussball.php"><span class="nav-icon">⚽</span>Mathe-Fußball (Lehrer)</a>
-            <a class="nav-tile" href="/modes/bibel_fussball/bibel_fussball.php"><span class="nav-icon">📖</span>Bibelfußball (Lehrer)</a>
-            <h3 class="menu-sub"><?= htmlspecialchars(t('lobby.lehrer_werkzeuge')) ?></h3>
-            <a class="nav-tile" href="/gast_link.php"><span class="nav-icon">🔗</span><?= htmlspecialchars(t('lobby.gast_link')) ?></a>
-            <a class="nav-tile" href="/modes/rueckblick/rueckblick.php"><span class="nav-icon">📊</span><?= htmlspecialchars(t('lobby.lehrer_rueckblick')) ?></a>
-        <?php endif; ?>
-        <?php
-        // Entwickler (Rolle developer) sehen den Entwickler-Bereich, Admins sehen zusätzlich die Team-Funktionen
-        $istDev = false;
-        if ($user && !$gast) {
-            try {
-                $rs = db()->prepare("SELECT 1 FROM kr_roles WHERE user_key = ? AND role = 'developer'");
-                $rs->execute([(string)$user['id']]);
-                $istDev = (bool)$rs->fetchColumn();
-            } catch (Throwable $e) {
-                // Lobby darf wegen der Rollen-Prüfung nie ausfallen
-                $istDev = false;
-            }
-        }
-        ?>
-        <?php if ($istDev || auth_is_admin()): ?>
-            <a class="nav-tile" href="/dev.php"><span class="nav-icon">🧪</span><?= htmlspecialchars(t('lobby.dev')) ?></a>
-        <?php endif; ?>
-        <?php if ($user && !$gast): ?>
-            <a class="nav-tile" href="/melden.php"><span class="nav-icon">🚩</span><?= htmlspecialchars(t('lobby.melden')) ?></a>
-        <?php endif; ?>
-        <?php require_once __DIR__ . '/meldungen_lib.php'; ?>
-        <?php if (meldung_darf_pruefen()): ?>
-            <a class="nav-tile" href="/admin/admin_meldungen.php"><span class="nav-icon">🛡️</span><?= htmlspecialchars(t('lobby.meldungen')) ?></a>
-        <?php endif; ?>
-        <?php if (auth_is_admin()): ?>
-            <a class="nav-tile" href="/admin/index.php"><span class="nav-icon">🛠️</span><?= htmlspecialchars(t('lobby.admin')) ?></a>
-        <?php endif; ?>
-    </nav>
 </div>
 
-<?php if ($user && !$gast): ?><p style="text-align:center;"><a href="/shop.php">Shop · <?= (int)coins_stand((string)$user['id']) ?> Coins</a></p><?php endif; ?>
 <footer class="site-footer"><a href="/impressum.php">Impressum</a> · <a href="/datenschutz.php"><?= htmlspecialchars(t('lobby.datenschutz')) ?></a> · <a href="https://whydonate.com/fundraising/kittysquiz" target="_blank" rel="noopener">❤️ <?= htmlspecialchars(t('lobby.unterstuetzen')) ?></a></footer>
 
 <script>

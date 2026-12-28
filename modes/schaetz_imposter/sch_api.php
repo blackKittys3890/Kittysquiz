@@ -1,5 +1,5 @@
 <?php
-// Version 1.4
+// Version 1.5
 // Schätz-Imposter: JSON-Schnittstelle für Start, Schätzen, Abstimmung und Auswertung.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
@@ -32,15 +32,25 @@ function sch_zustand(int $rid, string $me, bool $isHost): array {
     $frage = null;
     $loesung = null;
     $bereich = null;
+    $frage2 = null;
+    $ichImp = $ich !== null && (int)$ich['imposter'] === 1;
     if ((int)$g['frage_idx'] >= 0 && $phase !== 'aus') {
         [$text, $zahl, $einheit] = sch_fragen()[(int)$g['frage_idx']];
         $frage = ['text' => $text, 'einheit' => $einheit];
         // Die Crew kennt nur einen Bereich, die exakte Lösung gibt es erst nach der Runde
-        $ichImp = $ich !== null && (int)$ich['imposter'] === 1;
         if ($phase === 'ende') {
             $loesung = $zahl;
         } elseif (!$ichImp) {
             $bereich = sch_bereich($rid, $runde, (int)$g['frage_idx'], (float)$zahl);
+        }
+        // Variante 2: der Imposter sieht seine eigene Frage, nach der Runde beide Lösungen
+        if ((int)$g['variante'] === 2 && (int)$g['frage2_idx'] >= 0) {
+            [$t2, $z2, $e2] = sch_fragen()[(int)$g['frage2_idx']];
+            if ($phase === 'ende') {
+                $frage2 = ['text' => $t2, 'einheit' => $e2, 'loesung' => $z2];
+            } elseif ($ichImp) {
+                $frage = ['text' => $t2, 'einheit' => $e2, 'andere' => true];
+            }
         }
     }
 
@@ -73,6 +83,8 @@ function sch_zustand(int $rid, string $me, bool $isHost): array {
         'phase' => $phase,
         'runde' => $runde,
         'frage' => $frage,
+        'frage2' => $frage2,
+        'variante' => (int)$g['variante'],
         'loesung' => $loesung,
         'bereich' => $bereich,
         'ich_imposter' => $ich !== null && (int)$ich['imposter'] === 1,
@@ -151,6 +163,13 @@ switch ($action) {
         if (!$isHost) sch_fehler('nur_host');
         if ($phase !== 'abstimmung') sch_fehler('nicht_abstimmung');
         sch_auszaehlen($rid);
+        sch_out(['ok' => true]);
+
+    case 'variante':
+        if (!$isHost) sch_fehler('nur_host');
+        if (!in_array($phase, ['aus', 'ende'], true)) sch_fehler('running');
+        $v = (int)($_POST['variante'] ?? 1) === 2 ? 2 : 1;
+        sch_q('UPDATE kr_sch_game SET variante = ? WHERE room_id = ?', [$v, $rid]);
         sch_out(['ok' => true]);
 
     case 'state':

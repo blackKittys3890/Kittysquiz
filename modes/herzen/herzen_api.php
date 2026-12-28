@@ -34,7 +34,7 @@ function players(int $roomId): array
         SELECT h.discord_id, h.hearts, h.joker_used, h.eliminated,
                p.username, p.avatar, p.decoration, p.premium
         FROM kr_hearts_players h
-        JOIN kr_room_players p ON p.room_id = h.room_id AND p.discord_id = h.discord_id
+        JOIN kr_room_players p ON p.room_id = h.room_id AND p.discord_id COLLATE utf8mb4_unicode_ci = h.discord_id COLLATE utf8mb4_unicode_ci
         WHERE h.room_id = ?
         ORDER BY p.joined_at, p.discord_id
     ', [$roomId])->fetchAll();
@@ -158,7 +158,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         q('
             INSERT INTO kr_hearts_players (room_id, discord_id, hearts)
             SELECT room_id, discord_id, ? FROM kr_room_players
-            WHERE room_id = ? AND discord_id <> ?
+            WHERE room_id = ? AND discord_id <> ? AND last_seen > NOW() - INTERVAL 10 SECOND
         ', [hs_value($roomId, 'startleben', 3), $roomId, $hostId]);
 
         $alive = alivePlayers($roomId);

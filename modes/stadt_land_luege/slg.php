@@ -112,6 +112,17 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
             <div id="endeText" style="white-space:pre-line"></div>
         </div>
 
+        <div class="karte" id="lostopfKarte">
+            <div class="titel"><?= t('slg.lostopf_titel') ?></div>
+            <div class="hinweis"><?= t('slg.lostopf_hinweis') ?></div>
+            <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap">
+                <input type="text" id="lostopfInput" maxlength="60" class="input" style="flex:1; min-width:160px" placeholder="<?= t('slg.lostopf_platzhalter') ?>">
+                <button class="btn" id="lostopfAdd" type="button"><?= t('slg.lostopf_add') ?></button>
+            </div>
+            <div class="status" id="lostopfStatus"></div>
+            <div id="lostopfListe" style="margin-top:8px"></div>
+        </div>
+
         <div class="karte" id="hostKarte" style="display:<?= $isHost ? '' : 'none' ?>">
             <div style="display:flex; gap:8px; flex-wrap:wrap">
                 <button class="btn" id="startBtn" type="button"></button>
@@ -165,8 +176,35 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
             return Math.max(0, (S.ende_ms - (Date.now() + offset)) / 1000);
         }
 
+        function renderLostopf() {
+            const box = $('lostopfListe');
+            const liste = (S.lostopf || []).map((e) => e.kategorie + '|' + e.name + '|' + e.eigene).join(';');
+            if (box.dataset.liste === liste) return;
+            box.dataset.liste = liste;
+            box.innerHTML = '';
+            if (!S.lostopf || !S.lostopf.length) {
+                box.innerHTML = '<div class="hinweis">' + esc(TX.lostopf_leer) + '</div>';
+                return;
+            }
+            S.lostopf.forEach((e) => {
+                const zeile = document.createElement('div');
+                zeile.className = 'zeile' + (e.eigene ? ' eigene' : '');
+                zeile.innerHTML = '<span>' + esc(e.kategorie) + ' <small>(' + esc(e.name) + ')</small></span>';
+                if (e.eigene) {
+                    const x = document.createElement('button');
+                    x.className = 'btn';
+                    x.type = 'button';
+                    x.textContent = '✕';
+                    x.dataset.kat = e.kategorie;
+                    zeile.appendChild(x);
+                }
+                box.appendChild(zeile);
+            });
+        }
+
         function render() {
             $('buchstabe').textContent = S.buchstabe || '?';
+            renderLostopf();
             const titel = { aus: TX.aus_titel, schreiben: TX.schreiben_titel, abstimmung: TX.abstimm_titel, ende: TX.ende_titel }[S.phase] || '';
             $('infoTitel').textContent = titel;
             $('infoText').textContent = {
@@ -277,6 +315,21 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
             $('endeText').textContent = text;
         }
 
+        $('lostopfAdd').addEventListener('click', async () => {
+            const text = $('lostopfInput').value.trim();
+            if (!text) return;
+            const r = await call('lostopf_add', { kategorie: text });
+            $('lostopfStatus').textContent = r.ok ? '' : fehlerText(r);
+            if (r.ok) $('lostopfInput').value = '';
+            refresh();
+        });
+        $('lostopfListe').addEventListener('click', async (ev) => {
+            const btn = ev.target.closest('button[data-kat]');
+            if (!btn) return;
+            const r = await call('lostopf_del', { kategorie: btn.dataset.kat });
+            $('lostopfStatus').textContent = r.ok ? '' : fehlerText(r);
+            refresh();
+        });
         $('startBtn').addEventListener('click', async () => {
             const r = await call('start');
             $('hostStatus').textContent = r.ok ? '' : fehlerText(r);

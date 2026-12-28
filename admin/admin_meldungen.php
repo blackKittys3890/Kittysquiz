@@ -71,7 +71,7 @@ $liste = $st->fetchAll(PDO::FETCH_ASSOC);
 </head>
 <body>
 <div class="wrap">
-    <p><a href="/lobby.php">← Zur Lobby</a></p>
+    <p><a href="/team.php">← Team-Funktionen</a></p>
     <h1>Meldungen</h1>
     <p class="muted">Meldungen werden nach 30 Tagen automatisch gelöscht. Ton und Bild von Sprach- und Videoräumen werden nie gespeichert.</p>
     <p class="tabs">

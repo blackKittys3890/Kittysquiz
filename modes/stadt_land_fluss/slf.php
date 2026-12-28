@@ -84,6 +84,7 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
         .kat-titel { font-weight: bold; color: #f5a623; margin-top: 14px; }
         table.punkte { width: 100%; border-collapse: collapse; }
         table.punkte td { padding: 6px 4px; border-bottom: 1px solid #3b2a6b; }
+        img.lobby-av { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; vertical-align: middle; margin-right: 8px; }
         .hinweis { color: #bcb3d6; font-size: 14px; }
         .status { font-size: 13px; color: #8ef59a; min-height: 16px; }
     </style>
@@ -108,6 +109,11 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
                 <div class="hinweis" id="rundeText"></div>
             </div>
             <div id="aktionen"></div>
+        </div>
+
+        <div class="karte" id="kategorienKarte" style="display:none">
+            <div class="kat-titel"><?= t('slf.kat_liste') ?></div>
+            <div id="kategorienListe" class="hinweis" style="font-size:16px; color:#fff"></div>
         </div>
 
         <?php if ($isHost): ?>
@@ -155,7 +161,7 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
         </div>
 
         <div class="karte">
-            <div class="kat-titel"><?= t('slf.punkte') ?></div>
+            <div class="kat-titel"><?= $isHost ? t('slf.lobby') : t('slf.punkte') ?></div>
             <table class="punkte" id="punkteTabelle"></table>
         </div>
     </div>
@@ -171,6 +177,8 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
     let lastRunde = -1;
     let stoppEndeLokal = 0;
     let saveTimer = null;
+    let katTimer = null;
+    let katGeaendert = false;
     const eingaben = {};
 
     const $ = (id) => document.getElementById(id);
@@ -239,12 +247,33 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
             $('countdown').textContent = '';
         }
 
+        // Kategorien für alle sichtbar, sobald sie gesetzt sind
+        $('kategorienKarte').style.display = S.kategorien.length ? '' : 'none';
+        $('kategorienListe').textContent = S.kategorien.join(' · ');
+
         // Host-Bereich
         if (ME_HOST) {
-            $('startBtn').disabled = !['lobby', 'auswertung'].includes(S.phase);
-            $('hostPanel').style.display = ['lobby', 'auswertung'].includes(S.phase) ? '' : 'none';
+            const laeuft = !['lobby', 'auswertung'].includes(S.phase);
+            $('startBtn').disabled = laeuft;
+            $('katInput').disabled = laeuft;
+            if (!katGeaendert && $('katInput').value === '' && S.kategorien.length) {
+                $('katInput').value = S.kategorien.join('\n');
+            }
             const aktion = $('aktionen');
             aktion.innerHTML = '';
+            if (S.phase !== 'lobby') {
+                const ab = document.createElement('button');
+                ab.className = 'btn rot';
+                ab.type = 'button';
+                ab.textContent = TX.abbrechen;
+                ab.addEventListener('click', async () => {
+                    if (!confirm(TX.abbrechen_frage)) return;
+                    const r = await call('abbrechen');
+                    if (!r.ok) alert(r.error);
+                    refresh();
+                });
+                aktion.appendChild(ab);
+            }
             if (S.phase === 'abstimmung') {
                 const b = document.createElement('button');
                 b.className = 'btn gold';
@@ -359,7 +388,8 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
         t.innerHTML = '';
         (S.punkte || []).forEach((p) => {
             const tr = document.createElement('tr');
-            tr.innerHTML = '<td>' + esc(p.name) + (p.eigene ? ' ' + TX.du : '') + '</td><td style="text-align:right"><b>' + p.punkte + '</b></td>';
+            const bild = p.avatar ? '<img class="lobby-av" src="' + esc(p.avatar) + '" alt="">' : '';
+            tr.innerHTML = '<td>' + bild + esc(p.name) + (p.eigene ? ' ' + TX.du : '') + '</td><td style="text-align:right"><b>' + p.punkte + '</b></td>';
             t.appendChild(tr);
         });
     }
@@ -406,7 +436,11 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
                 ja.className = 'btn small'; ja.type = 'button'; ja.textContent = VORSCHLAG_TX.annehmen;
                 ja.addEventListener('click', async () => {
                     const k = $('katInput');
-                    if (k) k.value = (k.value.trim() ? k.value.trimEnd() + '\n' : '') + v.text;
+                    if (k) {
+                        k.value = (k.value.trim() ? k.value.trimEnd() + '\n' : '') + v.text;
+                        katGeaendert = true;
+                        await kategorienSpeichern();
+                    }
                     await call('vorschlag_annehmen', { id: v.id });
                     refresh();
                 });
@@ -438,12 +472,25 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
         refresh();
     });
 
+    // Host: Kategorien speichern (für alle in der Lobby sichtbar)
+    async function kategorienSpeichern() {
+        const r = await call('kategorien_speichern', { kategorien: $('katInput').value });
+        $('hostStatus').textContent = r.ok ? TX.gespeichert : (TX.fehler + ': ' + (r.error || '?'));
+        return r.ok;
+    }
+
     if (ME_HOST && $('startBtn')) {
+        $('katInput').addEventListener('input', () => {
+            katGeaendert = true;
+            clearTimeout(katTimer);
+            katTimer = setTimeout(kategorienSpeichern, 700);
+        });
+        $('katInput').addEventListener('blur', kategorienSpeichern);
         $('startBtn').addEventListener('click', async () => {
+            clearTimeout(katTimer);
             const r = await call('start', { kategorien: $('katInput').value });
             $('hostStatus').textContent = r.ok ? TX.gestartet
                 : (r.error === 'running' ? TX.laeuft : TX.fehler + ': ' + (r.error || '?'));
-            if (r.ok) $('katInput').value = '';
             refresh();
         });
     }

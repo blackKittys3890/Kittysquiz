@@ -18,7 +18,7 @@ function sk_zustand(int $rid, string $me, bool $isHost): array {
 
     $namen = [];
     foreach (sk_q("SELECT t.discord_id, COALESCE(p.username, t.discord_id) AS name FROM kr_sk_teilnehmer t
-        LEFT JOIN kr_room_players p ON p.room_id = t.room_id AND p.discord_id = t.discord_id
+        LEFT JOIN kr_room_players p ON p.room_id = t.room_id AND p.discord_id COLLATE utf8mb4_unicode_ci = t.discord_id COLLATE utf8mb4_unicode_ci
         WHERE t.room_id = ? AND t.runde = ?", [$rid, $runde])->fetchAll() as $r) {
         $namen[(string)$r['discord_id']] = (string)$r['name'];
     }

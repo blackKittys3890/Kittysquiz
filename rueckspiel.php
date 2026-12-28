@@ -31,7 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $teamIds->execute([$rid]);
     $teamIds = array_map('intval', $teamIds->fetchAll(PDO::FETCH_COLUMN));
     if ($teamIds) {
-        $players = db()->prepare('SELECT discord_id FROM kr_room_players WHERE room_id = ? AND discord_id <> ?');
+        $players = db()->prepare('SELECT discord_id FROM kr_room_players WHERE room_id = ? AND discord_id <> ? AND last_seen > NOW() - INTERVAL 10 SECOND');
         $players->execute([$rid, $hostId]);
         $players = $players->fetchAll(PDO::FETCH_COLUMN);
         shuffle($players);

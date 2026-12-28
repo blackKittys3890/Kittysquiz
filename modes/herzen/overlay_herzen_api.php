@@ -39,7 +39,7 @@ $stmt = db()->prepare('
     SELECT h.discord_id, h.hearts, h.joker_used, h.eliminated,
            p.username, p.avatar, p.decoration, p.premium
     FROM kr_hearts_players h
-    JOIN kr_room_players p ON p.room_id = h.room_id AND p.discord_id = h.discord_id
+    JOIN kr_room_players p ON p.room_id = h.room_id AND p.discord_id COLLATE utf8mb4_unicode_ci = h.discord_id COLLATE utf8mb4_unicode_ci
     WHERE h.room_id = ?
     ORDER BY p.joined_at, p.discord_id
 ');

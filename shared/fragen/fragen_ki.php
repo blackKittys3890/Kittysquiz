@@ -1,8 +1,9 @@
 <?php
-// Version 1.5
+// Version 1.7
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/api_keys_lib.php';
 require_once dirname(__DIR__, 2) . '/db.php';
+require_once dirname(__DIR__, 2) . '/auth.php';
 require_once __DIR__ . '/fragen_tools.php';
 
 $user = $_SESSION['discord_user'] ?? null;
@@ -16,7 +17,26 @@ $draft = $_SESSION['ki_draft'] ?? null;   // { kategorie, fragen: [ {punkte, fra
 // Anfrage an den gewählten KI-Anbieter mit dem Key des Kontos. Gibt eine Liste von Fragen zurück oder wirft eine Exception.
 const KI_MIN_FRAGEN_PRO_KATEGORIE = 3;
 
-function ki_generate(string $kategorie, int $anzahl, array $punkte, string $stil, string $provider, string $apiKey): array
+// Server-Schlüssel aus config.php (KI_SERVER_KEYS = ['groq' => '...']), wenn ein Konto keinen eigenen Key hat
+function ki_server_key(string $provider): string
+{
+    if (!defined('KI_SERVER_KEYS') || !is_array(KI_SERVER_KEYS)) return '';
+    return (string)(KI_SERVER_KEYS[$provider] ?? '');
+}
+
+// Modi, für die die KI Fragen schreiben kann
+const KI_MODI = ['quiz' => 'Quiz-Duell', 'punkte' => 'Punkte-Spielfeld', 'higher_lower' => 'Höher oder tiefer', 'aktivitaet' => 'Activity-Modus', 'eingestuhlt' => 'Eingeschult'];
+
+// Was die KI je Modus liefern soll
+const KI_MODUS_ANWEISUNG = [
+    'quiz' => 'Modus Quiz-Duell: normale Quizfragen mit kurzer, eindeutiger Antwort.',
+    'punkte' => 'Modus Punkte-Spielfeld: normale Quizfragen mit kurzer, eindeutiger Antwort. Höhere Punktwerte dürfen schwerer sein.',
+    'aktivitaet' => 'Modus Activity: Die Antwort ist ein Begriff, den man zeichnen, pantomimisch darstellen oder beschreiben kann (ein Hauptwort oder kurzer Begriff, keine Sätze). Die Frage ist ein kurzer Hinweis zur Kategorie und darf den Begriff nicht nennen. Keine Begriffe, die man nur mit Schrift erklären kann.',
+    'higher_lower' => 'Modus Höher oder tiefer: Die Frage ist der Name eines Motivs (z. B. ein Ort, Tier oder Bauwerk). Die Antwort ist eine einzelne ganze Zahl von 1 bis 1000 ohne Einheit, die man vergleichen kann (z. B. Einwohnerzahl oder Höhe in Metern). Die Punkte sind fest, daher immer 100 angeben.',
+    'eingestuhlt' => 'Modus Eingeschult: Die Kategorie heißt genau „Kl. X · Fach“ (X ist eine Klassenstufe von 1 bis 13, z. B. „Kl. 5 · Mathe“). Die Fragen passen zum Schulstoff dieser Klasse. Nur die angegebenen Punktwerte verwenden.',
+];
+
+function ki_generate(string $kategorie, int $anzahl, array $punkte, string $stil, string $provider, string $apiKey, string $modus = 'quiz'): array
 {
     if ($apiKey === '' || !ak_is_ki_provider($provider)) {
         throw new RuntimeException('Kein gültiger KI-Schlüssel gewählt. Trage deinen Key unter Profil → API-Schlüssel ein.');
@@ -24,11 +44,13 @@ function ki_generate(string $kategorie, int $anzahl, array $punkte, string $stil
     $pkt = implode(', ', $punkte);
     $auto = trim($kategorie) === '';
     $system = 'Du schreibst Quizfragen auf Deutsch. Antworte ausschließlich mit gültigem JSON, ohne Erklärtext, ohne Markdown. '
+        . KI_MODUS_ANWEISUNG[$modus] . ' '
         . ($auto
             ? 'Format: [{"kategorie": "...", "punkte": 100, "frage": "...", "antwort": "..."}, ...]. Wähle selbst passende, abwechslungsreiche Kategorien mit kurzen Namen (höchstens 40 Zeichen), das Feld "kategorie" ist Pflicht. '
             : 'Format: [{"punkte": 100, "frage": "...", "antwort": "..."}, ...]. ')
         . 'Antworten kurz und eindeutig.';
     $user = ($auto ? "Kategorie: frei wählen (passend zum Stil)\n" : "Kategorie: $kategorie\n")
+        . "Modus: " . KI_MODI[$modus] . "\n"
         . "Anzahl Fragen: $anzahl\nPunktwerte (verteilen): $pkt\n"
         . ($stil !== '' ? "Stil/Hinweise: $stil\n" : '')
         . 'Die Fragen müssen faktisch korrekt sein. Keine Fragen mit mehreren richtigen Antworten.'
@@ -53,11 +75,14 @@ function ki_generate(string $kategorie, int $anzahl, array $punkte, string $stil
     $out = [];
     foreach ($list as $item) {
         if (!isset($item['frage'], $item['antwort'])) continue;
+        $antwort = trim((string)$item['antwort']);
+        // Höher oder tiefer: Antwort muss eine Zahl von 1 bis 1000 sein, Punkte sind fest
+        if ($modus === 'higher_lower' && (!ctype_digit($antwort) || (int)$antwort < 1 || (int)$antwort > 1000)) continue;
         $out[] = [
             'kategorie' => mb_substr(trim((string)($item['kategorie'] ?? '')) ?: $kategorie, 0, 100),
-            'punkte' => (int)($item['punkte'] ?? 100),
+            'punkte' => $modus === 'higher_lower' ? 100 : (int)($item['punkte'] ?? 100),
             'frage'  => trim((string)$item['frage']),
-            'antwort' => trim((string)$item['antwort']),
+            'antwort' => $antwort,
         ];
     }
     if ($auto) {
@@ -80,19 +105,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $punkte = array_values(array_filter(array_map('intval', $_POST['punkte'] ?? []), fn($p) => $p >= 1 && $p <= 1000));
         $stil = trim($_POST['stil'] ?? '');
         $auto = isset($_POST['auto_kategorie']);
+        $modus = (string)($_POST['modus'] ?? 'quiz');
+        if (!isset(kr_modi_fuer_kategorien(KI_MODI)[$modus])) $modus = 'quiz';
         if ($auto) $kat = '';
         if ($auto && $anzahl < KI_MIN_FRAGEN_PRO_KATEGORIE) {
             $msg = 'Mit KI-Kategorien brauchst du mindestens ' . KI_MIN_FRAGEN_PRO_KATEGORIE . ' Fragen.';
         } elseif (!$auto && ($kat === '' || mb_strlen($kat) > 100)) {
             $msg = 'Bitte eine Kategorie angeben (1 bis 100 Zeichen) oder die KI Kategorien vorschlagen lassen.';
+        } elseif (!$auto && $modus === 'eingestuhlt' && !preg_match('/^Kl\. ([1-9]|1[0-3]) · .+$/u', $kat)) {
+            $msg = 'Beim Modus Eingeschult heißt die Kategorie „Kl. 5 · Mathe“ (Klasse 1 bis 13).';
+        } elseif ($modus === 'higher_lower') {
+            $punkte = [100];
         } elseif (!$punkte) {
             $msg = 'Bitte mindestens einen Punktwert wählen.';
-        } else {
+        }
+        if ($msg === '' && $punkte) {
             try {
                 $prov = (string)($_POST['provider'] ?? '');
-                $key = ak_is_ki_provider($prov) ? ak_get($me, $prov) : null;
-                $fragen = ki_generate($kat, $anzahl, $punkte, $stil, $prov, (string)$key);
-                $_SESSION['ki_draft'] = ['kategorie' => $kat !== '' ? $kat : 'Von der KI vorgeschlagen', 'fragen' => $fragen];
+                // Eigener Key zuerst, sonst der Server-Schlüssel aus der config
+                $key = ak_is_ki_provider($prov) ? (ak_get($me, $prov) ?: ki_server_key($prov)) : null;
+                $fragen = ki_generate($kat, $anzahl, $punkte, $stil, $prov, (string)$key, $modus);
+                $_SESSION['ki_draft'] = ['kategorie' => $kat !== '' ? $kat : 'Von der KI vorgeschlagen', 'modus' => $modus, 'fragen' => $fragen];
                 $draft = $_SESSION['ki_draft'];
                 $msg = count($fragen) ? '' : 'Die KI hat keine brauchbaren Fragen geliefert. Bitte nochmal versuchen.';
             } catch (Throwable $e) {
@@ -114,7 +147,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 '_zeile' => $i + 1,
             ];
         }
-        $res = ft_save(db(), $me, $records);
+        $modus = isset(KI_MODI[$draft['modus'] ?? '']) ? $draft['modus'] : 'quiz';
+        $res = ft_save(db(), $me, $records, $modus);
         $msg = $res['added'] . ' Fragen gespeichert, ' . $res['skipped'] . ' schon vorhanden.'
             . ($res['errors'] ? ' Fehler: ' . implode(' ', $res['errors']) : '');
         unset($_SESSION['ki_draft']);
@@ -133,6 +167,12 @@ try {
     }
 } catch (Throwable $e) {
     $kiProviders = [];
+}
+// Anbieter mit Server-Schlüssel, auch wenn das Konto keinen eigenen hat
+foreach (AK_PROVIDERS as $pid => $_info) {
+    if (ak_is_ki_provider($pid) && !isset($kiProviders[$pid]) && ki_server_key($pid) !== '') {
+        $kiProviders[$pid] = 'Server';
+    }
 }
 ?>
 <!DOCTYPE html>
@@ -159,7 +199,7 @@ try {
     </style>
 </head>
 <body>
-    <p><a href="/lobby.php">← Lobby</a> · <a href="fragen_import.php">Datei hochladen</a> · <a href="fragen.php">Fragen verwalten</a></p>
+    <p><a class="btn btn-ghost btn-small" href="/lobby.php">← Zur Lobby</a> · <a href="fragen_import.php">Datei hochladen</a> · <a href="fragen.php">Fragen verwalten</a></p>
     <h1>Fragen mit KI erstellen</h1>
     <?php if (!$kiProviders): ?>
         <p class="err">Du hast noch keinen KI-Schlüssel hinterlegt. <a href="/profile/api_keys.php">Jetzt unter Profil → API-Schlüssel eintragen</a>.</p>
@@ -170,10 +210,17 @@ try {
     <div class="panel">
         <form method="post">
             <input type="hidden" name="action" value="generate">
+            <label>Spielmodus (für welchen Modus die Fragen sind)
+                <select name="modus" style="width:100%;padding:10px;margin-top:6px;border:none;border-radius:8px;background:#3b2a6b;color:#fff;font:inherit">
+                    <?php foreach (kr_modi_fuer_kategorien(KI_MODI) as $mid => $mlabel): ?>
+                        <option value="<?= $mid ?>"><?= htmlspecialchars($mlabel) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
             <label>KI-Anbieter
                 <select name="provider" <?= $kiProviders ? '' : 'disabled' ?> style="width:100%;padding:10px;margin-top:6px;border:none;border-radius:8px;background:#3b2a6b;color:#fff;font:inherit">
                     <?php foreach ($kiProviders as $pid => $hint): ?>
-                        <option value="<?= htmlspecialchars($pid) ?>"><?= htmlspecialchars(AK_PROVIDERS[$pid]['label']) ?> (•••• <?= htmlspecialchars($hint) ?>)</option>
+                        <option value="<?= htmlspecialchars($pid) ?>"><?= htmlspecialchars(AK_PROVIDERS[$pid]['label']) ?> <?= $hint === 'Server' ? '(Server-Schlüssel)' : '(•••• ' . htmlspecialchars($hint) . ')' ?></option>
                     <?php endforeach; ?>
                 </select>
             </label>
@@ -205,7 +252,7 @@ try {
 
     <?php if ($draft && $draft['fragen']): ?>
         <div class="panel">
-            <h2>Entwurf für „<?= htmlspecialchars($draft['kategorie']) ?>“</h2>
+            <h2>Entwurf für „<?= htmlspecialchars($draft['kategorie']) ?>“ <span class="muted">[<?= htmlspecialchars(KI_MODI[$draft['modus'] ?? 'quiz'] ?? 'Quiz-Duell') ?>]</span></h2>
             <form method="post">
                 <input type="hidden" name="action" value="save">
                 <table>

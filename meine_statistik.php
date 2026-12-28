@@ -76,7 +76,7 @@ $boardVerlauf = $st->fetch() ?: ['zuege' => 0, 'bestzug' => 0];
     </style>
 </head>
 <body>
-    <p style="max-width:720px;margin:0 auto"><a href="/lobby.php">← Zur Lobby</a> · <a href="/erfolge.php">🏆 Erfolge</a></p>
+    <p style="max-width:720px;margin:0 auto"><a class="btn btn-ghost btn-small" href="/lobby.php">← Zur Lobby</a> · <a href="/erfolge.php">🏆 Erfolge</a></p>
     <div class="card">
         <h2>📊 Meine Statistik</h2>
         <p class="muted">Quiz-Duell. Gezählt werden nur Antworten, die du angemeldet gegeben hast.</p>

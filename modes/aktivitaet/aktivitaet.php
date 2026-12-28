@@ -30,7 +30,7 @@ $modi = ['zeichnen' => 'Zeichnen', 'pantomime' => 'Pantomime', 'beschreiben' => 
     <link rel="stylesheet" href="/css/aktivitaet.css?v=1">
 </head>
 <body>
-    <p><a href="/lobby.php">← Zur Lobby</a></p>
+    <p><a class="btn btn-ghost btn-small" href="/lobby.php">← Zur Lobby</a></p>
     <h1>Activity-Modus</h1>
     <form method="get" class="akt-modus">
         <?php foreach ($modi as $k => $label): ?>

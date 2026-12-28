@@ -242,9 +242,13 @@ if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mod
 
         function renderEnde() {
             let text = S.frage && S.frage.stanz ? TX.haltung_war.replace('{stanz}', S.frage.stanz) + '\n' : '';
-            text += TX.imposter_war.replace('{namen}', S.aufloesung.join(', ')) + '\n';
-            text += S.gewinner === 'crew' ? TX.crew_gewinnt : TX.imposter_gewinnt;
-            if (S.gefangen) text += '\n' + TX.gefangen.replace('{name}', S.gefangen);
+            if (S.gewinner === 'weiter') {
+                text += TX.weiter_text.replace('{name}', S.gefangen || '');
+            } else {
+                text += TX.imposter_war.replace('{namen}', S.aufloesung.join(', ')) + '\n';
+                text += S.gewinner === 'crew' ? TX.crew_gewinnt : TX.imposter_gewinnt;
+                if (S.gefangen) text += '\n' + TX.gefangen.replace('{name}', S.gefangen);
+            }
             $('endeText').textContent = text;
         }
 

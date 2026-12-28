@@ -67,13 +67,14 @@ unset($_SESSION['bb_flash']);
 <!DOCTYPE html>
 <html lang="de">
 <head>
+    <link rel="icon" href="/icon.ico">
     <meta charset="UTF-8">
     <title>Abzeichen-Bilder – KittysQuiz</title>
     <link rel="stylesheet" href="/css/base.css?v=1.4">
 </head>
 <body>
 <div class="page">
-    <p><a href="/admin/index.php">← Admin</a></p>
+    <p><a href="/team.php">← Team-Funktionen</a></p>
     <h1>Abzeichen-Bilder</h1>
     <?php if ($flash): ?><p><strong><?= $h($flash) ?></strong></p><?php endif; ?>
     <p>Hier ersetzt du das Bild jedes Abzeichens. PNG, JPG oder WebP, höchstens 300 KB und 512 × 512 Pixel.</p>

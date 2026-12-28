@@ -1,6 +1,5 @@
-// Version 3.1
-// Gemeinsame Kamera und Mikrofon für alle Spielmodi über LiveKit (wie Eingeschult).
-// Benötigt vorher: <script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.js"></script>
+// Version 2.1
+// Gemeinsame Kamera-, Mikrofon- und Spielerlogik für raum.php und board.php
 const KRCams = (() => {
     const LK = window.LivekitClient;
     const IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
@@ -155,8 +154,7 @@ const KRCams = (() => {
         showsVideo,
         trackFor,
         createVideo,
-        isCamOn,
-        redraw,
-        getRoom: () => room,
+        isCamOn: () => !!camStream,
     };
 })();
+// Version 2.1

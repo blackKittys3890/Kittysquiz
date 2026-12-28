@@ -17,7 +17,7 @@ function mei_zustand(int $rid, string $me, bool $isHost): array {
     $runde = (int)$g['runde'];
     $spieler = mei_q("SELECT ro.discord_id, ro.imposter, ro.wert, COALESCE(p.username, ro.discord_id) AS name
         FROM kr_mei_rollen ro
-        LEFT JOIN kr_room_players p ON p.room_id = ro.room_id AND p.discord_id = ro.discord_id
+        LEFT JOIN kr_room_players p ON p.room_id = ro.room_id AND p.discord_id COLLATE utf8mb4_unicode_ci = ro.discord_id COLLATE utf8mb4_unicode_ci
         WHERE ro.room_id = ? ORDER BY name", [$rid])->fetchAll();
     $ich = null;
     foreach ($spieler as $s) if ((string)$s['discord_id'] === $me) $ich = $s;
@@ -49,7 +49,8 @@ function mei_zustand(int $rid, string $me, bool $isHost): array {
     }
 
     $aufloesung = [];
-    if ($phase === 'ende') {
+    // Bei „weiter“ bleibt der Imposter noch geheim
+    if ($phase === 'ende' && $g['gewinner'] !== 'weiter') {
         foreach ($spieler as $s) if ((int)$s['imposter'] === 1) $aufloesung[] = (string)$s['name'];
     }
     $gefangenName = null;

@@ -198,7 +198,7 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
             .stage .qbox { height: 170px; min-height: 0; margin: 0; padding: 10px 16px; font-size: 20px; border-width: 8px; }
             .hostTile { height: 170px; min-height: 0; padding: 30px 8px 14px; }
             .hostBar button { padding: 2px 8px; font-size: 12px; }
-            .hostBody video { width: auto; height: 100%; max-height: 118px; aspect-ratio: 16 / 9; }
+            .hostBody video { width: auto; height: 100%; aspect-ratio: 16 / 9; }
             .signWrap .sign { font-size: 20px; }
             #controls .btn, #schildBox .btn, #padBox .btn, #sayBox .btn { padding: 5px 10px; font-size: 13px; margin: 2px; }
             .pad { width: min(340px, 90%); margin: 4px 0; }
@@ -235,7 +235,7 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
         /* Host-Kachel: Kamera groß, Antwort klein oben rechts, Klick tauscht */
         .hostTile { position: relative; overflow: visible; padding: 8px !important; }
         .hostBody { position: absolute; inset: 8px 8px 20px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0; gap: 4px; }
-        .hostBody video { width: 100%; height: 100%; max-height: none; aspect-ratio: auto; object-fit: cover; border-radius: 12px; }
+        .hostBody video { width: auto; height: 100%; max-width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; }
         .hostBody .av { width: 80px; height: 80px; }
         .hostSmall { position: absolute; top: 12px; right: 12px; width: 34%; aspect-ratio: 4 / 3; background: #fff; border: 3px solid #111; border-radius: 6px; overflow: hidden; cursor: pointer; z-index: 3; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 8px rgba(0,0,0,.4); }
         .hostSmall video { width: 100%; height: 100%; object-fit: cover; }
@@ -254,14 +254,16 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
         .swapBox video, .swapMain video { height: 100%; object-fit: cover; }
         .swapBox canvas, .swapBox img { width: 100%; height: 100%; object-fit: contain; margin: 0; }
         .swapBox .ans { font-size: 12px; color: #111; padding: 4px; margin: 0; }
-        /* Host: gleiches kleines 16:9-Format, Spielerkarten bleiben sichtbar */
+        /* Host: 16:9-Kamera etwas größer, Tafel und Host-Kachel bleiben gleich hoch, Spielerkarten bleiben sichtbar */
         @media (min-width: 761px) {
             .playersWrap { min-height: 200px; }
-            .stage .qbox, .hostTile { height: 140px; }
+            .stage .qbox, .hostTile { height: 280px; }
             .pad { width: min(260px, 90%); }
         }
-        .hostBody video { width: 78%; height: auto; max-height: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+        .hostBody video { width: auto; height: 100%; max-width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
         .swapMain > .pcam16 { width: 78%; height: auto; max-height: 100%; aspect-ratio: 16 / 9; margin: 0 auto; }
+        /* Hochkant-Kameras (Handy, 9:16) bleiben ganz sichtbar und werden nicht beschnitten */
+        .hostBody video.portrait, .pcam16 video.portrait { width: auto; height: 100%; max-width: 100%; aspect-ratio: 9 / 16; object-fit: contain; display: block; margin: 0 auto; }
         /* Spicken: Zeichnung neben dem eigenen Feld, Anzeige auf der Karte */
         .padRow { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
         .padCol { flex: 0 1 auto; }
@@ -302,6 +304,11 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
         <div class="signWrap"><h1 class="sign">Eingeschult!</h1></div>
     </div>
 
+    <div id="camZoom" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.85); z-index:999; align-items:center; justify-content:center; flex-direction:column; padding:16px; box-sizing:border-box;">
+        <div id="camZoomName" style="color:#fff; font-size:20px; margin-bottom:10px"></div>
+        <div id="camZoomBox" style="background:#000; border-radius:12px; overflow:hidden; width:min(90vw, 142vh); aspect-ratio:16 / 9"></div>
+        <button id="camZoomClose" class="btn" type="button" style="margin-top:12px">Schließen</button>
+    </div>
     <div id="controls" class="chalk"></div>
     <div id="schildBox" class="chalk" style="display:none;margin-top:12px">
         <div id="schildInfo" class="sm"></div>
@@ -432,6 +439,8 @@ function draw() {
     } else {
         $('info').textContent = '';
     }
+    // Host: Hinweis, wenn Plätze mangels Fragen übersprungen wurden
+    if (S.hinweis) $('info').textContent += (($('info').textContent ? ' · ' : '') + S.hinweis);
 
     $('timer').textContent = S.phase === 'ask' && S.secondsLeft !== null ? S.secondsLeft + ' s' : '';
 
@@ -548,6 +557,8 @@ const PLAYER_COLORS = ['#3b6fe0', '#e03b3b', '#f08a24', '#8b4fd6', '#f2c230', '#
 
 // ---------- Namensschild malen (Lobby) ----------
 let schildCv = null, schildCtx = null, schildDown = false, schildLast = null, schildTarget = null, schildKey = null;
+// Pro Spieler merken, ob gerade gemalt wird (true) oder das gespeicherte Schild nur angezeigt wird (false)
+const schildEdit = {};
 let schildUndo = [];
 
 // Vor jedem Strich den Stand merken, damit man zurückgehen kann
@@ -610,9 +621,14 @@ function drawSchild() {
     const mine = target === myId;
     const other = S.players.find(p => p.id === target);
     const gespeichert = mine ? (isHost ? S.hostSchild : (S.me && S.me.schild)) : (other && other.schild);
+    // Gespeichert: nur Text und "Neu malen", das Malfeld ist ausgeblendet
+    const malen = schildEdit[target] !== undefined ? schildEdit[target] : !gespeichert;
     const info = $('schildInfo');
-    info.textContent = (mine ? 'Dein Namensschild' : 'Namensschild von ' + (other ? other.name : '?')) +
-        (gespeichert ? ' (gespeichert, neu malen zum Ändern)' : ' (noch nicht gemalt)');
+    const name = mine ? 'Dein Namensschild' : 'Namensschild von ' + (other ? other.name : '?');
+    info.textContent = malen
+        ? name + (gespeichert ? ' (wird geändert)' : ' (noch nicht gemalt)')
+        : name + ' (gespeichert)';
+    $('schildPad').style.display = malen ? '' : 'none';
 
     const btns = $('schildBtns');
     btns.innerHTML = '';
@@ -622,10 +638,16 @@ function drawSchild() {
             btns.append(btn(p.name + (p.schild ? ' ✓' : ''), p.schild ? '' : 'gold', () => { schildTarget = p.id; drawSchild(); }));
         }
     }
-    btns.append(btn('↶ Zurück', '', () => schildBack()));
-    btns.append(btn('Speichern', 'green', () => {
-        api('schild', { data: schildCv.toDataURL('image/png'), for: String(target) });
-    }));
+    if (malen) {
+        btns.append(btn('↶ Zurück', '', () => schildBack()));
+        btns.append(btn('Speichern', 'green', () => {
+            schildEdit[target] = false;
+            api('schild', { data: schildCv.toDataURL('image/png'), for: String(target) });
+            drawSchild();
+        }));
+    } else {
+        btns.append(btn('Neu malen', '', () => { schildEdit[target] = true; drawSchild(); }));
+    }
 }
 
 // ---------- Lehrkraft-Kachel: Kamera oder Antwort ----------
@@ -648,6 +670,7 @@ function hostCamEl(track) {
     v.playsInline = true;
     v.muted = true;
     v.style.transform = 'scaleX(-1)';
+    v.addEventListener('loadedmetadata', () => v.classList.toggle('portrait', v.videoHeight > v.videoWidth));
     hostVideo = { sid: track.sid, el: v, track };
     return v;
 }
@@ -699,6 +722,40 @@ function camContent() {
     return el('div', 'sm', 'Keine Kamera');
 }
 
+// ---------- Host: Kamera eines Spielers groß ansehen ----------
+let zoomTrack = null, zoomEl = null;
+function closeZoom() {
+    if (zoomTrack && zoomEl) { try { zoomTrack.detach(zoomEl); } catch (e) {} }
+    zoomTrack = null;
+    zoomEl = null;
+    $('camZoomBox').innerHTML = '';
+    $('camZoom').style.display = 'none';
+}
+function openZoom(id, name) {
+    const track = mediaFor(id).track;
+    if (!track) return;
+    closeZoom();
+    const v = track.attach();
+    v.playsInline = true;
+    v.muted = true;
+    v.autoplay = true;
+    v.style.cssText = 'width:100%; height:100%; object-fit:contain; display:block';
+    v.addEventListener('loadedmetadata', () => {
+        const hoch = v.videoHeight > v.videoWidth;
+        const box = $('camZoomBox');
+        box.style.aspectRatio = hoch ? '9 / 16' : '16 / 9';
+        box.style.width = hoch ? 'min(45vh, 90vw)' : 'min(90vw, 142vh)';
+    });
+    $('camZoomBox').append(v);
+    $('camZoomName').textContent = name;
+    $('camZoom').style.display = 'flex';
+    zoomTrack = track;
+    zoomEl = v;
+}
+$('camZoomClose').addEventListener('click', closeZoom);
+$('camZoom').addEventListener('click', (e) => { if (e.target === $('camZoom')) closeZoom(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeZoom(); });
+
 // Strg+Z (Cmd+Z am Mac) macht den letzten Strich am Namensschild rückgängig
 document.addEventListener('keydown', (e) => {
     if (!((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z')) return;
@@ -731,6 +788,11 @@ function drawPlayers() {
             const cam = el('div', 'pcam16');
             cam.append(vid);
             camEl = cam;
+            // Host: Klick auf eine Kamera zeigt sie groß an
+            if (isHost) {
+                cam.style.cursor = 'zoom-in';
+                cam.addEventListener('click', () => openZoom(p.id, p.name));
+            }
             if (ans) {
                 const sw = !!cardSwap[p.id];
                 const main = el('div', 'swapMain');
@@ -1031,6 +1093,7 @@ function videoFor(id, track, mirror) {
     v.playsInline = true;
     v.muted = true;
     v.style.transform = mirror ? 'scaleX(-1)' : '';
+    v.addEventListener('loadedmetadata', () => v.classList.toggle('portrait', v.videoHeight > v.videoWidth));
     videoCache.set(id, { sid: track.sid, el: v, track });
     return v;
 }
@@ -1068,6 +1131,8 @@ function syncCamButtons() {
 
 function drawCams() {
     syncCamButtons();
+    // Kamera-Videos sitzen in den Spielerkarten und der Lehrkraft-Kachel, deshalb dort neu zeichnen
+    if (S) { drawHostTile(); drawPlayers(); }
     arena.innerHTML = '';
     return;
     const sig = JSON.stringify(roomPlayers.map(p => {
@@ -1089,7 +1154,8 @@ async function refreshRoomPlayers() {
         const res = await fetch('/api/players.php?code=' + encodeURIComponent(code), { cache: 'no-store' });
         if (res.ok) roomPlayers = await res.json();
     } catch (e) {}
-    drawCams();
+    // Nur die Knöpfe aktualisieren, die Karten nicht alle 2 Sekunden neu zeichnen
+    syncCamButtons();
     setTimeout(refreshRoomPlayers, 2000);
 }
 

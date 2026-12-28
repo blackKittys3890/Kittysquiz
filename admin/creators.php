@@ -10,7 +10,7 @@ $user = $_SESSION['discord_user'] ?? null;
 if (!$user) { header('Location: /index.php'); exit; }
 if (!auth_is_admin()) {
     http_response_code(403);
-    exit('Kein Zugriff. <a href="/lobby.php">Zur Lobby</a>');
+    exit('Kein Zugriff. <a href="/team.php">Team-Funktionen</a>');
 }
 
 $meldung = '';
@@ -56,6 +56,7 @@ $liste = db()->query('SELECT c.*, (SELECT COUNT(*) FROM kr_creator_support s WHE
 <!DOCTYPE html>
 <html lang="de">
 <head>
+    <link rel="icon" href="/icon.ico">
     <meta charset="UTF-8">
     <title>Creator verwalten – KittysQuiz</title>
     <link rel="stylesheet" href="/css/base.css?v=1.4">

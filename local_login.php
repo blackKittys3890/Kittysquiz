@@ -52,7 +52,7 @@ if (!empty($row['totp_secret'])) {
 
 session_regenerate_id(true);
 $user = [
-    'id'         => 'local_' . $row['id'],
+    'id'         => canonical_key('local_' . $row['id']),
     'name'       => $row['username'],
     'username'   => $row['username'],
     'avatar'     => $row['avatar'],

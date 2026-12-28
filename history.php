@@ -44,7 +44,7 @@ $rows = $stmt->fetchAll();
     </style>
 </head>
 <body>
-    <p><a href="lobby.php">← Lobby</a></p>
+    <p><a class="btn btn-ghost btn-small" href="lobby.php">← Zur Lobby</a></p>
     <h1>Historie deiner Spiele</h1>
 
     <?php if (!$rows): ?>

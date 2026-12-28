@@ -46,6 +46,7 @@ if ($offen) $html .= '</ul>';
 <!DOCTYPE html>
 <html lang="de">
 <head>
+    <link rel="icon" href="/icon.ico">
     <meta charset="UTF-8">
     <meta name="robots" content="noindex, nofollow">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -64,7 +65,7 @@ if ($offen) $html .= '</ul>';
 </head>
 <body>
 <div class="wrap">
-    <p><a href="/lobby.php">← Zur Lobby</a> · <small>Stand: Datei TODO.md</small></p>
+    <p><a class="btn btn-ghost btn-small" href="/lobby.php">← Zur Lobby</a> · <small>Stand: Datei TODO.md</small></p>
     <?= $html ?>
 </div>
 </body>

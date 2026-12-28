@@ -1,5 +1,5 @@
 <?php
-// Version 1.1
+// Version 1.2
 // Stadt, Land, Lüge: Schnittstelle für Start, Antworten, Fertig, Abstimmung und Status.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
@@ -44,6 +44,19 @@ slg_pruefe($roomId);
 $g = slg_q('SELECT * FROM kr_slg_game WHERE room_id = ?', [$roomId])->fetch();
 $aktiv = slg_spieler($roomId);
 $aktivIds = array_map(fn($p) => (string)$p['discord_id'], $aktiv);
+
+if ($aktion === 'lostopf_add') {
+    $text = mb_substr(trim((string)($_POST['kategorie'] ?? '')), 0, 60, 'UTF-8');
+    if ($text === '') slg_fail(400, 'kat');
+    slg_q('INSERT IGNORE INTO kr_slg_lostopf (room_id, discord_id, kategorie) VALUES (?, ?, ?)', [$roomId, $me, $text]);
+    slg_ok();
+}
+
+if ($aktion === 'lostopf_del') {
+    $text = (string)($_POST['kategorie'] ?? '');
+    slg_q('DELETE FROM kr_slg_lostopf WHERE room_id = ? AND discord_id = ? AND kategorie = ?', [$roomId, $me, $text]);
+    slg_ok();
+}
 
 if ($aktion === 'start') {
     if (!$isHost) slg_fail(403, 'host_only');
@@ -167,4 +180,9 @@ slg_ok([
     'gewinner' => $g['gewinner'],
     'aufloesung' => $aufloesung,
     'isHost' => $isHost,
+    'lostopf' => array_map(fn($r) => [
+        'kategorie' => (string)$r['kategorie'],
+        'name' => $namen[(string)$r['discord_id']] ?? 'Spieler',
+        'eigene' => (string)$r['discord_id'] === $me,
+    ], slg_q('SELECT discord_id, kategorie FROM kr_slg_lostopf WHERE room_id = ? ORDER BY kategorie, discord_id', [$roomId])->fetchAll()),
 ]);

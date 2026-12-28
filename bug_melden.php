@@ -54,7 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body>
 <div class="card">
-    <p><a href="/lobby.php">← Zur Lobby</a></p>
+    <p><a class="btn btn-ghost btn-small" href="/lobby.php">← Zur Lobby</a></p>
     <h1>Fehler melden</h1>
     <p class="muted">Beschreib möglichst genau, was du gemacht hast und was passiert ist. Raumcode und Seite helfen beim Nachvollziehen.</p>
     <?php if ($msg): ?><p class="flash"><?= bm_h($msg) ?></p><?php endif; ?>

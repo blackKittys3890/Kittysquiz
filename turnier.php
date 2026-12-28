@@ -165,7 +165,7 @@ $isOwner = $tour && (string)$tour['owner_key'] === $me;
 </head>
 <body>
 <div class="card">
-    <p><a href="/lobby.php">← Zur Lobby</a><?= $tour ? ' · <a href="/turnier.php">Alle Turniere</a>' : '' ?></p>
+    <p><a class="btn btn-ghost btn-small" href="/lobby.php">← Zur Lobby</a><?= $tour ? ' · <a href="/turnier.php">Alle Turniere</a>' : '' ?></p>
     <h1>Turnier</h1>
     <?php if ($flash): ?><p class="flash"><?= tu_h($flash) ?></p><?php endif; ?>
 

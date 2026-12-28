@@ -92,7 +92,7 @@ if ($rows) {
     </style>
 </head>
 <body>
-    <p><a href="/lobby.php">← Zur Lobby</a> · <a href="/admin/admin_users.php">Admin-Nutzer</a></p>
+    <p><a href="/team.php">← Team-Funktionen</a> · <a href="/admin/admin_users.php">Admin-Nutzer</a></p>
     <h1>Abzeichen verwalten</h1>
     <?php if ($flash): ?><p class="msg"><?= bv_h($flash) ?></p><?php endif; ?>
 

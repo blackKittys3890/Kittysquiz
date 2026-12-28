@@ -11,7 +11,7 @@ $user = $_SESSION['discord_user'] ?? null;
 if (!$user) { header('Location: /index.php'); exit; }
 if (!auth_is_admin()) {
     http_response_code(403);
-    exit('Kein Zugriff. <a href="/lobby.php">Zur Lobby</a>');
+    exit('Kein Zugriff. <a href="/team.php">Team-Funktionen</a>');
 }
 
 if (empty($_SESSION['rollen_uebernahme_csrf'])) {
@@ -54,6 +54,7 @@ $csrf = $_SESSION['rollen_uebernahme_csrf'];
 <!DOCTYPE html>
 <html lang="de">
 <head>
+    <link rel="icon" href="/icon.ico">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Discord-Rollen übernehmen</title>
@@ -76,6 +77,6 @@ $csrf = $_SESSION['rollen_uebernahme_csrf'];
         <button type="submit" style="padding:10px 16px;background:#fdecea;">Aufträge zurücksetzen und neu einreihen</button>
     </form>
     <p class="muted" style="color:#666;font-size:14px;">Zurücksetzen löscht alle Aufträge und den Stand. Danach werden alle Rollen für alle Konten neu eingereiht, auch wenn sie schon stimmen. Der Bot prüft jeden Eintrag bei Discord und ändert nur, was nicht passt.</p>
-    <p style="margin-top:24px;"><a href="/admin/admin_users.php">Zurück zur Benutzerverwaltung</a></p>
+    <p style="margin-top:24px;"><a href="/team.php">Zurück zu den Team-Funktionen</a></p>
 </body>
 </html>

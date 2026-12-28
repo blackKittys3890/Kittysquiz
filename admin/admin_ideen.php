@@ -9,7 +9,7 @@ $user = $_SESSION['discord_user'] ?? null;
 if (!$user) { header('Location: /index.php'); exit; }
 if (!auth_is_admin()) {
     http_response_code(403);
-    exit('Kein Zugriff. <a href="/lobby.php">Zur Lobby</a>');
+    exit('Kein Zugriff. <a href="/team.php">Team-Funktionen</a>');
 }
 
 $msg = '';
@@ -62,7 +62,7 @@ $status_colors = [
 <div class="page">
     <header class="topbar">
         <div class="brand">Ideen verwalten</div>
-        <a class="btn btn-ghost btn-small" href="/lobby.php">Zur Lobby</a>
+        <a class="btn btn-ghost btn-small" href="/team.php">Team-Funktionen</a>
     </header>
 
     <?php if ($msg): ?><div class="card msg" style="margin-bottom:18px;"><?= htmlspecialchars($msg) ?></div><?php endif; ?>

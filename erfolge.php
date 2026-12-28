@@ -42,7 +42,7 @@ function er_h($s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF
     </style>
 </head>
 <body>
-    <p style="max-width:720px;margin:0 auto"><a href="/lobby.php">← Zur Lobby</a> · <a href="/advent.php">🎄 Adventskalender</a> · <a href="/meine_statistik.php">📊 Meine Statistik</a></p>
+    <p style="max-width:720px;margin:0 auto"><a class="btn btn-ghost btn-small" href="/lobby.php">← Zur Lobby</a> · <a href="/advent.php">🎄 Adventskalender</a> · <a href="/meine_statistik.php">📊 Meine Statistik</a></p>
     <div class="card">
         <h2>🏆 Achievements</h2>
         <?php foreach (ACHIEVEMENTS as $code => $a):

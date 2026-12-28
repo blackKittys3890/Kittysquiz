@@ -89,7 +89,7 @@ function we_fragen(): array {
 // Spieler, die gerade aktiv sind (Anwesenheit der letzten 60 Sekunden), Bots immer dabei
 function we_spieler(int $roomId): array {
     return we_q("SELECT discord_id, username FROM kr_room_players
-        WHERE room_id = ? AND (discord_id LIKE 'bot\\_%' OR last_seen > NOW() - INTERVAL 60 SECOND)
+        WHERE room_id = ? AND (discord_id LIKE 'bot\\_%' OR last_seen > NOW() - INTERVAL 10 SECOND)
         ORDER BY username", [$roomId])->fetchAll();
 }
 

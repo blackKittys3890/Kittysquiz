@@ -111,7 +111,7 @@ function imp_treffer(string $tipp, string $wort): bool {
 // Aktive Spieler (ohne Bots)
 function imp_spieler(int $roomId): array {
     return imp_q("SELECT discord_id, username FROM kr_room_players
-        WHERE room_id = ? AND last_seen > NOW() - INTERVAL 60 SECOND AND discord_id NOT LIKE 'bot\\_%'
+        WHERE room_id = ? AND last_seen > NOW() - INTERVAL 10 SECOND AND discord_id NOT LIKE 'bot\\_%'
         ORDER BY username", [$roomId])->fetchAll();
 }
 

@@ -57,6 +57,14 @@ function slf_schema(): void {
         erstellt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         KEY idx_room_status (room_id, status)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    // Die Tabellen brauchen dieselbe Sortierung wie die kr_-Tabellen, sonst scheitern JOINs mit Fehler 1267
+    foreach (['kr_slf_game', 'kr_slf_antworten', 'kr_slf_stimmen', 'kr_slf_punkte', 'kr_slf_vorschlaege'] as $tab) {
+        $st = db()->prepare("SELECT TABLE_COLLATION FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?");
+        $st->execute([$tab]);
+        if ($st->fetchColumn() !== 'utf8mb4_unicode_ci') {
+            db()->exec("ALTER TABLE `$tab` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+        }
+    }
     $fertig = true;
 }
 
@@ -77,6 +85,19 @@ function slf_kategorien(array $g): array {
     return is_array($k) ? $k : [];
 }
 
+// Eingabe des Hosts in eine Liste umwandeln: JSON-Array oder Zeilen/Kommas, ohne Dubletten
+function slf_kat_parsen(string $roh): array {
+    $liste = json_decode($roh, true);
+    if (!is_array($liste)) $liste = preg_split('/[\r\n,]+/', $roh);
+    $kat = [];
+    foreach ($liste as $k) {
+        $k = trim((string)$k);
+        if ($k === '' || mb_strlen($k, 'UTF-8') > 30 || in_array(mb_strtolower($k, 'UTF-8'), array_map(fn($x) => mb_strtolower($x, 'UTF-8'), $kat), true)) continue;
+        $kat[] = $k;
+    }
+    return $kat;
+}
+
 // Vergleichsform einer Antwort: Groß/Klein und Leerzeichen egal
 function slf_norm(string $text): string {
     return mb_strtolower(trim(preg_replace('/\s+/u', ' ', $text)), 'UTF-8');
@@ -91,12 +112,12 @@ function slf_startet_mit(string $antwort, string $buchstabe): bool {
 // Haben alle anwesenden Spieler alle fremden Antworten bewertet?
 function slf_alle_gestimmt(int $roomId, int $runde): bool {
     $gesamt = (int)slf_q('SELECT COUNT(*) FROM kr_room_players p
-        JOIN kr_slf_antworten a ON a.room_id = p.room_id AND a.runde = ? AND a.discord_id <> p.discord_id
+        JOIN kr_slf_antworten a ON a.room_id = p.room_id AND a.runde = ? AND a.discord_id COLLATE utf8mb4_unicode_ci <> p.discord_id COLLATE utf8mb4_unicode_ci
         WHERE p.room_id = ? AND p.last_seen > NOW() - INTERVAL 10 SECOND', [$runde, $roomId])->fetchColumn();
     if ($gesamt === 0) return false;
     $abgegeben = (int)slf_q('SELECT COUNT(*) FROM kr_slf_stimmen s
         JOIN kr_slf_antworten a ON a.id = s.antwort_id
-        JOIN kr_room_players p ON p.room_id = a.room_id AND p.discord_id = s.discord_id
+        JOIN kr_room_players p ON p.room_id = a.room_id AND p.discord_id COLLATE utf8mb4_unicode_ci = s.discord_id COLLATE utf8mb4_unicode_ci
         WHERE a.room_id = ? AND a.runde = ? AND a.discord_id <> s.discord_id
           AND p.last_seen > NOW() - INTERVAL 10 SECOND', [$roomId, $runde])->fetchColumn();
     return $abgegeben >= $gesamt;

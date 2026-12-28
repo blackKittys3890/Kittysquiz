@@ -66,11 +66,32 @@ function startRound(int $rid, int $round, string $mode): void {
     hs_apply_pending($rid);
     $g = ['mode' => $mode, 'round_no' => $round];
     $qid = pickQuestion($rid, $g);
+    $hinweis = null;
+    if (!$qid && $mode === 'class') {
+        // Für diesen Platz gibt es keine Frage: die nächsten Plätze durchgehen und dem Host Bescheid sagen
+        $start = $round;
+        for ($r = $round + 1; $r <= EI_MAX_CLASS * EI_ROUNDS_CLASS && !$qid; $r++) {
+            $g['round_no'] = $r;
+            $qid = pickQuestion($rid, $g);
+            if ($qid) $round = $r;
+        }
+        if ($qid) {
+            $von = classInfo($start);
+            $bis = classInfo($round);
+            $hinweis = 'Keine Frage für Kl. ' . $von['class'] . ' · ' . $von['fach'] . ' (' . $von['punkte'] . ') – übersprungen, weiter mit Kl. '
+                . $bis['class'] . ' · ' . $bis['fach'] . ' (' . $bis['punkte'] . ').';
+        }
+    }
     if (!$qid) fail(400, 'noquestion');
+    static $hinweisSpalte = false;
+    if (!$hinweisSpalte) {
+        q('ALTER TABLE kr_ei_game ADD COLUMN IF NOT EXISTS hinweis VARCHAR(200) NULL');
+        $hinweisSpalte = true;
+    }
     q('DELETE FROM kr_ei_strokes WHERE room_id = ?', [$rid]);
     q('INSERT INTO kr_ei_used (room_id, question_id) VALUES (?, ?)', [$rid, $qid]);
-    q('UPDATE kr_ei_game SET phase = \'ask\', cam_reveal = 1, mode = ?, round_no = ?, question_id = ?, deadline = NOW() + INTERVAL ' . ($mode === 'rapid' ? 10 : EI_TIME) . ' SECOND WHERE room_id = ?',
-      [$mode, $round, $qid, $rid]);
+    q('UPDATE kr_ei_game SET phase = \'ask\', cam_reveal = 1, mode = ?, round_no = ?, question_id = ?, hinweis = ?, deadline = NOW() + INTERVAL ' . ($mode === 'rapid' ? 10 : EI_TIME) . ' SECOND WHERE room_id = ?',
+      [$mode, $round, $qid, $hinweis, $rid]);
 }
 
 // Heartbeat: eigenen Eintrag als aktiv markieren (Eingestuhlt-Seite ruft diese API regelmäßig ab)
@@ -273,7 +294,7 @@ if ($phase === 'lobby') {
 } else {
     $rows = q('SELECT p.discord_id, p.lives, p.sixes, p.joker, p.out, p.points, r.username, r.avatar, r.decoration, r.premium
                FROM kr_ei_players p
-               JOIN kr_room_players r ON r.room_id = p.room_id AND r.discord_id = p.discord_id
+               JOIN kr_room_players r ON r.room_id = p.room_id AND r.discord_id COLLATE utf8mb4_unicode_ci = p.discord_id COLLATE utf8mb4_unicode_ci
                WHERE p.room_id = ? ORDER BY r.joined_at, p.discord_id', [$rid])->fetchAll();
 }
 
@@ -295,16 +316,16 @@ foreach (q('SELECT target_id FROM kr_ei_spies WHERE room_id = ? AND round_no = ?
 
 $suspect = [];
 foreach (q('SELECT s.spy_id, a.answer AS spied, b.answer AS own FROM kr_ei_spies s
-            JOIN kr_ei_answers a ON a.room_id = s.room_id AND a.round_no = s.round_no AND a.discord_id = s.target_id
-            JOIN kr_ei_answers b ON b.room_id = s.room_id AND b.round_no = s.round_no AND b.discord_id = s.spy_id
+            JOIN kr_ei_answers a ON a.room_id = s.room_id AND a.round_no = s.round_no AND a.discord_id COLLATE utf8mb4_unicode_ci = s.target_id COLLATE utf8mb4_unicode_ci
+            JOIN kr_ei_answers b ON b.room_id = s.room_id AND b.round_no = s.round_no AND b.discord_id COLLATE utf8mb4_unicode_ci = s.spy_id COLLATE utf8mb4_unicode_ci
             WHERE s.room_id = ? AND s.round_no = ?', [$rid, $round])->fetchAll() as $x) {
     if (norm($x['spied']) === norm($x['own'])) $suspect[$x['spy_id']] = true;
 }
 
 $penalty = [];
 foreach (q('SELECT s.spy_id FROM kr_ei_spies s
-            JOIN kr_ei_answers a ON a.room_id = s.room_id AND a.round_no = s.round_no AND a.discord_id = s.target_id
-            JOIN kr_ei_answers b ON b.room_id = s.room_id AND b.round_no = s.round_no AND b.discord_id = s.spy_id
+            JOIN kr_ei_answers a ON a.room_id = s.room_id AND a.round_no = s.round_no AND a.discord_id COLLATE utf8mb4_unicode_ci = s.target_id COLLATE utf8mb4_unicode_ci
+            JOIN kr_ei_answers b ON b.room_id = s.room_id AND b.round_no = s.round_no AND b.discord_id COLLATE utf8mb4_unicode_ci = s.spy_id COLLATE utf8mb4_unicode_ci
             WHERE s.room_id = ? AND s.round_no = ? AND a.correct = 0 AND b.correct = 0', [$rid, $round])->fetchAll(PDO::FETCH_COLUMN) as $sid) {
     $penalty[$sid] = true;
 }
@@ -312,7 +333,7 @@ foreach (q('SELECT s.spy_id FROM kr_ei_spies s
 // Wer bei wem abschaut (für alle sichtbar)
 $spyOn = [];
 foreach (q('SELECT s.spy_id, r.username FROM kr_ei_spies s
-            JOIN kr_room_players r ON r.room_id = s.room_id AND r.discord_id = s.target_id
+            JOIN kr_room_players r ON r.room_id = s.room_id AND r.discord_id COLLATE utf8mb4_unicode_ci = s.target_id COLLATE utf8mb4_unicode_ci
             WHERE s.room_id = ? AND s.round_no = ?', [$rid, $round])->fetchAll() as $x) {
     $spyOn[$x['spy_id']][] = $x['username'];
 }
@@ -375,6 +396,7 @@ echo json_encode([
     'class'       => $info['class'] ?? null,
     'fach'        => $info['fach'] ?? null,
     'punkte'      => $info['punkte'] ?? null,
+    'hinweis'     => $isHost ? ($g['hinweis'] ?? null) : null,
     'rapidTotal'  => EI_RAPID_Q,
     'secondsLeft' => $secondsLeft,
     'question'    => $question,

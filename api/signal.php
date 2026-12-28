@@ -32,6 +32,17 @@ if (!$m->fetchColumn()) {
     exit;
 }
 
+// Tabelle für Signale bei Bedarf anlegen (fehlte auf dem Server und führte zu 500)
+db()->exec("CREATE TABLE IF NOT EXISTS kr_signals (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    room_id INT NOT NULL,
+    from_id VARCHAR(32) NOT NULL,
+    to_id VARCHAR(32) NOT NULL,
+    payload TEXT NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_room_to (room_id, to_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
 // Alte Signale aufräumen
 db()->exec('DELETE FROM kr_signals WHERE created_at < NOW() - INTERVAL 1 MINUTE');
 

@@ -52,7 +52,7 @@ $link = 'https://kittysquiz.app/gast.php?code=' . urlencode((string)$room['code'
 <div class="page">
     <header class="topbar">
         <div class="brand">Gast-Link</div>
-        <a class="btn btn-ghost btn-small" href="/lobby.php">Zur Lobby</a>
+        <a class="btn btn-ghost btn-small" href="/lobby.php">← Zur Lobby</a>
     </header>
     <section class="card" style="max-width:560px;margin:0 auto;">
         <h2>Raum <?= htmlspecialchars((string)$room['code']) ?></h2>

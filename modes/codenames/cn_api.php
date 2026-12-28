@@ -64,7 +64,10 @@ if ($aktion === 'team') {
 
 if ($aktion === 'start') {
     if ($g['phase'] !== 'teams' && $g['phase'] !== 'ende') cn_fail(409, 'running');
-    $spieler = cn_q("SELECT discord_id, team FROM kr_cn_spieler WHERE room_id = ? AND team IN ('rot','blau') AND discord_id IN (SELECT discord_id FROM kr_room_players WHERE room_id = ? AND (discord_id LIKE 'bot\\_%' OR last_seen > NOW() - INTERVAL 60 SECOND))", [$roomId, $roomId])->fetchAll();
+    // Join mit COLLATE auf beiden Seiten, sonst SQL-Fehler 1267 (unterschiedliche Sortierung)
+    $spieler = cn_q("SELECT p.discord_id, p.team FROM kr_cn_spieler p
+        JOIN kr_room_players rp ON rp.room_id = p.room_id AND p.discord_id COLLATE utf8mb4_unicode_ci = rp.discord_id COLLATE utf8mb4_unicode_ci
+        WHERE p.room_id = ? AND p.team IN ('rot','blau') AND (rp.discord_id LIKE 'bot\\_%' OR rp.last_seen > NOW() - INTERVAL 10 SECOND)", [$roomId])->fetchAll();
     $rot = array_values(array_filter($spieler, fn($s) => $s['team'] === 'rot'));
     $blau = array_values(array_filter($spieler, fn($s) => $s['team'] === 'blau'));
     if (count($rot) < 2 || count($blau) < 2) cn_fail(409, 'zu_wenige');
@@ -141,10 +144,12 @@ if ($aktion === 'zug_beenden') {
 if ($aktion !== 'state') cn_fail(400, 'aktion');
 
 // Zustand für die Seite
-$spieler = cn_q('SELECT p.discord_id, p.team, p.meister, COALESCE(rp.username, p.discord_id) AS name
-    FROM kr_cn_spieler p
-    LEFT JOIN kr_room_players rp ON rp.room_id = p.room_id AND p.discord_id COLLATE utf8mb4_unicode_ci = rp.discord_id
-    WHERE p.room_id = ? ORDER BY name', [$roomId])->fetchAll();
+// Alle, die gerade in der Lobby sind (aktiv in den letzten 10 Sekunden); Team kommt aus kr_cn_spieler, falls schon gewählt
+$spieler = cn_q("SELECT rp.discord_id, COALESCE(p.team, '') AS team, COALESCE(p.meister, 0) AS meister, COALESCE(rp.username, rp.discord_id) AS name
+    FROM kr_room_players rp
+    LEFT JOIN kr_cn_spieler p ON p.room_id = rp.room_id AND p.discord_id COLLATE utf8mb4_unicode_ci = rp.discord_id COLLATE utf8mb4_unicode_ci
+    WHERE rp.room_id = ? AND (rp.discord_id LIKE 'bot\\_%' OR rp.last_seen > NOW() - INTERVAL 10 SECOND)
+    ORDER BY name", [$roomId])->fetchAll();
 
 $karten = [];
 foreach (cn_q('SELECT pos, wort, farbe, aufgedeckt FROM kr_cn_karten WHERE room_id = ? ORDER BY pos', [$roomId])->fetchAll() as $k) {

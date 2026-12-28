@@ -8,11 +8,24 @@ require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/totp.php';
 
 $user = $_SESSION['discord_user'] ?? null;
-if (!$user || !str_starts_with((string)$user['id'], 'local_')) {
+if (!$user) {
     header('Location: lobby.php');
     exit;
 }
-$uid = (int)substr((string)$user['id'], 6);
+$sessKey = (string)$user['id'];
+if (str_starts_with($sessKey, 'local_')) {
+    $uid = (int)substr($sessKey, 6);
+} else {
+    // Discord-Konto mit verknüpftem lokalen Login: 2FA gehört zum lokalen Login
+    $stL = db()->prepare("SELECT login_key FROM kr_links WHERE profile_key = ? AND login_key LIKE 'local_%' LIMIT 1");
+    $stL->execute([$sessKey]);
+    $lk = (string)$stL->fetchColumn();
+    if ($lk === '') {
+        header('Location: lobby.php');
+        exit;
+    }
+    $uid = (int)substr($lk, 6);
+}
 
 $st = db()->prepare('SELECT username, totp_secret FROM kr_users WHERE id = ?');
 $st->execute([$uid]);
@@ -105,7 +118,7 @@ $name = (string)($row['username'] ?? 'Konto');
                 <p><button class="btn" type="submit">2FA einrichten</button></p>
             </form>
         <?php endif; ?>
-        <p><a href="lobby.php">Zurück zur Lobby</a></p>
+        <p><a class="btn btn-ghost btn-small" href="lobby.php">← Zur Lobby</a></p>
     </section>
 </div>
 </body>
