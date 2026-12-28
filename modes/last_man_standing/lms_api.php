@@ -31,6 +31,34 @@ $action = (string)($_REQUEST['action'] ?? 'state');
 
 if ($action !== 'state' && $_SERVER['REQUEST_METHOD'] !== 'POST') lms_fail(405, 'post');
 
+if ($action === 'assign_team') {
+    if (!$isHost) lms_fail(403, 'host_only');
+
+    $targetId = trim((string)($_POST['discord_id'] ?? ''));
+    $teamId = filter_var($_POST['team_id'] ?? null, FILTER_VALIDATE_INT);
+    if ($targetId === '' || $targetId === $hostId) lms_fail(400, 'player');
+    if ($teamId === false || $teamId < 0) lms_fail(400, 'team');
+    if ($teamId !== 0 && !in_array($teamId, teamIds($roomId), true)) lms_fail(400, 'team');
+
+    db()->beginTransaction();
+    $lockedGame = lms_q('SELECT phase FROM kr_lms_game WHERE room_id = ? FOR UPDATE', [$roomId])->fetch();
+    if (!$lockedGame || $lockedGame['phase'] === 'playing') {
+        db()->rollBack();
+        lms_fail(409, 'running');
+    }
+    $isMember = lms_q('SELECT 1 FROM kr_room_players WHERE room_id = ? AND discord_id = ?',
+        [$roomId, $targetId])->fetchColumn();
+    if (!$isMember) {
+        db()->rollBack();
+        lms_fail(404, 'player');
+    }
+    lms_q('UPDATE kr_room_players SET team_id = ? WHERE room_id = ? AND discord_id = ?',
+        [$teamId ?: null, $roomId, $targetId]);
+    db()->commit();
+    echo json_encode(['ok' => true]);
+    exit;
+}
+
 if ($action === 'start') {
     if (!$isHost) lms_fail(403, 'host_only');
 

@@ -98,6 +98,11 @@ $pageTitle = $isLms
         .lms-control-page .lms-console-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
         .lms-control-page .lms-turn-meta { color: #c4c0b7; }
         .lms-control-page .lms-turn-meta strong { color: #f2b34e; }
+        .lms-control-page .lms-audio-share { display: grid; gap: 8px; margin-bottom: 20px; padding: 14px; border: 1px solid #45464a; border-radius: 12px; background: #191a1d; }
+        .lms-control-page .lms-audio-share-row { display: flex; flex-wrap: wrap; gap: 8px; }
+        .lms-control-page .lms-audio-share select { flex: 1 1 220px; min-width: 0; padding: 11px 12px; border: 1px solid #55565a; border-radius: 9px; background: #141518; color: #fff; }
+        .lms-control-page .lms-audio-share .lms-btn.is-on { background: #15803d; color: #fff; }
+        .lms-control-page .lms-audio-share-status { min-height: 1.5em; color: #f2b34e; }
         .lms-control-page .lms-picker { margin-top: 20px; }
         .lms-control-page .lms-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-top: 12px; }
         .lms-control-page .lms-solution { display: grid; grid-template-rows: 100px auto; overflow: hidden; padding: 0; border: 1px solid #45464a; border-radius: 10px; background: #17181a; color: #fff; text-align: left; cursor: pointer; }
@@ -128,6 +133,16 @@ $pageTitle = $isLms
     </style>
 </head>
 <body class="<?= $isLms ? 'lms-control-page' : '' ?>">
+    <?php if ($isLms): ?>
+    <script>
+    window.KRHostAudioShareConfig = {
+        code: <?= json_encode($code) ?>,
+        isHost: true,
+        usePageRoom: false
+    };
+    </script>
+    <script src="/js/host-audio-share.js?v=1" defer></script>
+    <?php endif; ?>
     <header>
         <h1><?= htmlspecialchars($pageTitle) ?></h1>
         <?php require dirname(__DIR__) . '/modus_auswahl.php'; ?>
@@ -379,6 +394,19 @@ $pageTitle = $isLms
             <p class="lms-display-note">Das Spielfeld und die Host-Kamera bleiben im ursprünglichen Spiel-Tab aktiv.</p>
         </aside>
         <section class="lms-console">
+            <section class="lms-audio-share">
+                <div>
+                    <div class="lms-eyebrow">Ton an Mitspieler teilen</div>
+                    <div class="lms-display-note">Tab-/Systemton oder einen Audioeingang auswählen. Beim Tab-Teilen im Browserdialog „Ton teilen“ aktivieren.</div>
+                </div>
+                <div class="lms-audio-share-row">
+                    <select id="hmAudioSource" aria-label="Audioquelle">
+                        <option value="">Tab-/Systemton (beim Start auswählen)</option>
+                    </select>
+                    <button id="hmAudioBtn" class="lms-btn secondary" type="button" disabled>🔊 Ton für alle teilen</button>
+                </div>
+                <div id="hmAudioStatus" class="lms-audio-share-status" role="status" aria-live="polite"></div>
+            </section>
             <div class="lms-console-top">
                 <div>
                     <div class="lms-eyebrow">Zugsteuerung</div>
@@ -461,6 +489,8 @@ $pageTitle = $isLms
                 stale_turn: 'Der Zug hat inzwischen gewechselt. Der Status wurde aktualisiert.',
                 no_turn: 'Aktuell ist kein Zug offen.',
                 running: 'Die Runde läuft bereits.',
+                team: 'Bitte ein gültiges Team auswählen.',
+                player: 'Der Spieler ist nicht mehr in diesem Raum.',
                 host_only: 'Nur der Host kann diese Aktion ausführen.'
             };
             return messages[code] || ('Aktion fehlgeschlagen: ' + code);
@@ -544,31 +574,6 @@ $pageTitle = $isLms
                 form.append(scopeLabel, heartsLabel, categoryLabel);
                 setupPanel.append(title, form);
 
-                const assignmentsHeading = el('div', 'lms-eyebrow', 'Teamzuordnung');
-                const assignments = el('div', 'lms-assignment');
-                const players = (state.players || []).filter(player => !player.is_host);
-                if (!players.length) assignments.append(el('div', 'lms-display-note', 'Warte auf Teilnehmende im Spiel-Tab.'));
-                for (const player of players) {
-                    const row = el('div', 'lms-assignment-row');
-                    row.append(el('span', '', player.name));
-                    const team = document.createElement('select');
-                    team.setAttribute('aria-label', 'Team für ' + player.name);
-                    team.append(new Option('Kein Team', '0'));
-                    for (const item of state.teams || []) team.append(new Option(item.name, String(item.team_id)));
-                    team.value = player.team_id === null ? '0' : String(player.team_id);
-                    team.addEventListener('change', async () => {
-                        try {
-                            await post('', { discord_id: player.id, team_id: team.value }, '/modes/board/team.php');
-                            notice.textContent = 'Teamzuordnung gespeichert.';
-                            await refresh();
-                        } catch (error) {
-                            notice.textContent = errorMessage(error.message || 'team');
-                        }
-                    });
-                    row.append(team);
-                    assignments.append(row);
-                }
-                setupPanel.append(assignmentsHeading, assignments);
                 const actions = el('div', 'lms-setup-actions');
                 const start = el('button', 'lms-btn', 'Runde starten');
                 start.type = 'button';
@@ -604,6 +609,31 @@ $pageTitle = $isLms
                 });
                 actions.append(next, reset);
                 setupPanel.append(actions);
+            }
+
+            if (state.phase === 'playing') {
+                setupPanel.append(el('div', 'lms-display-note', 'Teams können während einer laufenden Runde nicht geändert werden. Nach Rundenende kannst du sie für die nächste Runde anpassen.'));
+            } else {
+                const assignmentsHeading = el('div', 'lms-eyebrow', 'Teamzuordnung');
+                const assignments = el('div', 'lms-assignment');
+                const players = (state.players || []).filter(player => !player.is_host);
+                if (!players.length) assignments.append(el('div', 'lms-display-note', 'Warte auf Teilnehmende im Spiel-Tab.'));
+                for (const player of players) {
+                    const row = el('div', 'lms-assignment-row');
+                    row.append(el('span', '', player.name));
+                    const team = document.createElement('select');
+                    team.setAttribute('aria-label', 'Team für ' + player.name);
+                    team.append(new Option('Kein Team', '0'));
+                    for (const item of state.teams || []) team.append(new Option(item.name, String(item.team_id)));
+                    team.value = player.team_id === null ? '0' : String(player.team_id);
+                    team.addEventListener('change', () => run(async () => {
+                        await post('assign_team', { discord_id: player.id, team_id: team.value });
+                        notice.textContent = 'Teamzuordnung gespeichert.';
+                    }));
+                    row.append(team);
+                    assignments.append(row);
+                }
+                setupPanel.append(assignmentsHeading, assignments);
             }
         }
 
