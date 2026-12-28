@@ -137,7 +137,7 @@ if ($action === 'mark') {
         [$roomId, $turnNo, $teamIdForLog, $entityId, $answer, $correct ? 1 : 0, $item['id'] ?? null, $imageUrl]);
 
     if (!$correct) {
-        $remainingHearts = max(0, (int)$entity['hearts'] - 2);
+        $remainingHearts = max(0, (int)$entity['hearts'] - 1);
         if ($remainingHearts === 0) {
             $zeroOrder = (int)$round['next_zero_order'];
             lms_q('UPDATE kr_lms_round_entities SET hearts = 0, zero_order = ?, round_points = ?

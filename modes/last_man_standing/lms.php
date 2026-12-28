@@ -1,5 +1,5 @@
 <?php
-// Last Man Standing: Teams nennen Begriffe zu einer Oberkategorie, falsche Antwort kostet zwei Herzen.
+// Last Man Standing: Teams nennen Begriffe zu einer Oberkategorie, falsche Antwort kostet ein Herz.
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -44,25 +44,51 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
     <title>Last Man Standing – <?= htmlspecialchars($code) ?> · <?= APP_NAME ?></title>
     <link rel="stylesheet" href="/css/theme.css?v=1">
     <style>
-        body { margin: 0; padding: 18px; background: #1f1438; color: #f5f0ff; font-family: system-ui, sans-serif; }
-        .wrap { max-width: 1050px; margin: 88px auto 40px; }
-        h1 { margin: 0 0 6px; }
-        .muted { opacity: .75; }
-        .card { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); border-radius: 16px; padding: 18px; margin: 14px 0; }
-        .btn { border: 0; border-radius: 10px; padding: 11px 16px; color: #fff; background: #7b2ff7; font-weight: 800; cursor: pointer; }
+        :root { color-scheme: dark; }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; padding: 14px; color: #f5f0ff; font-family: system-ui, sans-serif;
+            background-color: #101116;
+            background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+        .wrap { width: min(1500px, 100%); margin: 84px auto 26px; }
+        .lms-layout { display: grid; grid-template-columns: minmax(230px, 290px) minmax(0, 1fr); gap: 14px; align-items: start; }
+        .lms-sidebar, .lms-stage { min-width: 0; }
+        .lms-sidebar {
+            padding: 18px; border: 1px solid rgba(255,255,255,.1); border-radius: 18px;
+            background: linear-gradient(160deg, rgba(14,17,25,.98), rgba(20,14,34,.96)); box-shadow: 0 12px 32px rgba(0,0,0,.32);
+        }
+        .lms-brand { margin: 0 0 18px; font-size: clamp(2.2rem, 4vw, 3.2rem); font-weight: 1000; line-height: .82; letter-spacing: -.07em; text-transform: uppercase; }
+        .lms-brand span { color: #26d9f2; }
+        .sidebar-stats { display: grid; gap: 10px; margin: 14px 0 20px; }
+        .turn-stamp { color: #63e4f2; font-size: .85rem; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+        .turn-number { display: block; color: #fff; font-size: 2.4rem; line-height: 1; letter-spacing: -.04em; }
+        .turn-focus { font-size: 1.15rem; font-weight: 850; }
+        .alive-count { color: #bfc7d6; font-size: 1.2rem; font-weight: 800; }
+        .alive-count strong { color: #26d9f2; font-size: 1.8rem; }
+        .sidebar-label, .camera-title { margin: 18px 0 8px; color: #a7b2c7; font-size: .75rem; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+        .camera-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 10px; }
+        .lk-status { min-height: 1.3em; margin-top: 8px; color: #a7b2c7; font-size: .8rem; overflow-wrap: anywhere; }
+        .lms-stage { padding: 16px; border: 1px solid rgba(255,255,255,.1); border-radius: 18px; background: rgba(11,13,20,.78); box-shadow: 0 12px 32px rgba(0,0,0,.28); }
+        .stage-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 0 4px 12px; border-bottom: 1px solid rgba(255,255,255,.1); }
+        .stage-heading h2 { margin: 0; font-size: 1rem; }
+        .muted { color: #bfc7d6; opacity: .78; }
+        .card { background: linear-gradient(150deg, rgba(37,34,52,.96), rgba(19,20,29,.97)); border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 16px; margin: 12px 0; }
+        .btn { border: 0; border-radius: 10px; padding: 11px 14px; color: #fff; background: #7b2ff7; font-weight: 800; cursor: pointer; }
         .btn:disabled { opacity: .45; cursor: not-allowed; }
         .btn.good { background: #168a54; }
         .btn.bad { background: #bd2849; }
         .btn.grey { background: #494258; }
-        select, input { box-sizing: border-box; border: 0; border-radius: 8px; padding: 10px; font: inherit; }
+        select, input { box-sizing: border-box; border: 1px solid rgba(255,255,255,.14); border-radius: 8px; padding: 10px; color: #f5f0ff; background: #242333; font: inherit; }
         .setup-row, .judge-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
         .setup-row select { flex: 1 1 240px; }
-        .teams { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
-        .team { border: 2px solid rgba(255,255,255,.18); border-radius: 12px; padding: 12px; }
-        .team.current { border-color: #ffd166; box-shadow: 0 0 0 2px rgba(255,209,102,.2); }
-        .team.placed { opacity: .72; }
-        .team-name { font-size: 1.15rem; font-weight: 800; }
-        .hearts { color: #ff5674; font-size: 1.1rem; font-weight: 800; }
+        .teams { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+        .team { min-height: 126px; border: 2px solid rgba(38,217,242,.5); border-radius: 12px; padding: 12px; background: linear-gradient(145deg, rgba(19,35,48,.85), rgba(15,18,28,.94)); box-shadow: inset 0 0 18px rgba(38,217,242,.06); }
+        .team.current { border-color: #ffd166; box-shadow: 0 0 18px rgba(255,209,102,.22); }
+        .team.placed { opacity: .62; filter: grayscale(.55); }
+        .team-name { margin-bottom: 8px; font-size: 1.15rem; font-weight: 900; overflow-wrap: anywhere; }
+        .hearts { color: #ff5674; font-size: 1.1rem; font-weight: 900; }
         .scores { overflow-x: auto; }
         .scores table { width: 100%; border-collapse: collapse; }
         .scores th, .scores td { padding: 8px; border-bottom: 1px solid rgba(255,255,255,.12); text-align: left; }
@@ -73,11 +99,35 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
         .last-answer { font-size: 1.2rem; font-weight: 800; }
         .answer-image { display: block; max-width: min(100%, 520px); max-height: 420px; object-fit: contain; border-radius: 12px; margin: 14px auto 0; background: #100a1d; }
         .status { min-height: 1.4em; color: #ffd166; margin-top: 10px; }
-        @media (max-width: 600px) {
-            body { padding: 12px; }
+        .camera-dock { margin-top: 12px; padding: 12px; border: 1px solid rgba(255,255,255,.12); border-radius: 16px; background: rgba(10,12,18,.9); }
+        .camera-dock h2 { display: inline; margin: 0; font-size: 1rem; }
+        .camera-heading { display: flex; align-items: center; gap: 10px; margin: 0 2px 10px; }
+        .camera-heading .camera-title { margin: 0; color: #63e4f2; }
+        .camera-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+        .camera-card { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border: 2px solid #26d9f2; border-radius: 12px; background: #171923; }
+        .camera-card.host { border-color: #ffd166; }
+        .camera-feed { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(circle at top, #30314a, #11131b); }
+        .camera-feed video { width: 100%; height: 100%; object-fit: cover; }
+        .camera-avatar { width: 28%; aspect-ratio: 1; border-radius: 50%; object-fit: cover; }
+        .camera-name { position: absolute; left: 8px; bottom: 8px; max-width: calc(100% - 44px); padding: 4px 10px; border-radius: 16px; background: rgba(10,12,18,.82); color: #fff; font-size: .82rem; font-weight: 850; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .camera-live { position: absolute; top: 8px; right: 8px; padding: 3px 7px; border-radius: 12px; background: rgba(0,0,0,.65); color: #c4c9d4; font-size: .7rem; font-weight: 900; }
+        .camera-live.on { background: #168a54; color: #fff; }
+        @media (max-width: 900px) {
+            .lms-layout { grid-template-columns: minmax(190px, 230px) minmax(0, 1fr); }
+            .lms-sidebar, .lms-stage { padding: 12px; }
+            .camera-grid { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+        }
+        @media (max-width: 650px) {
+            body { padding: 10px; }
             .wrap { margin-top: 86px; }
+            .lms-layout { grid-template-columns: 1fr; }
+            .lms-brand { font-size: 2.5rem; }
+            .sidebar-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .host-camera-block { display: grid; gap: 10px; }
             .player { grid-template-columns: 1fr; gap: 4px; }
             .judge-row .btn { flex: 1 1 42%; }
+            .teams { grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); }
+            .camera-grid { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
         }
     </style>
 </head>
@@ -87,18 +137,49 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
     <?php require dirname(__DIR__) . '/../modus_auswahl.php'; ?>
 
     <main class="wrap">
-        <h1>Last Man Standing</h1>
-        <div class="muted" id="gameDescription">Raum <?= htmlspecialchars($code) ?></div>
-        <section class="card" id="statusCard" aria-live="polite"></section>
-        <section class="card" id="gameCard" hidden></section>
-        <section class="card" id="setupCard" hidden></section>
-        <div class="status" id="message" role="status"></div>
+        <div class="lms-layout">
+            <aside class="lms-sidebar">
+                <h1 class="lms-brand">Last Man<br><span>Standing</span></h1>
+                <div class="sidebar-stats" id="sidebarStats"></div>
+                <div class="host-camera-block">
+                    <div>
+                        <div class="camera-title">Host-Kamera</div>
+                        <div id="hostCamera"></div>
+                    </div>
+                    <div>
+                        <div class="camera-title">Deine Geräte</div>
+                        <div class="camera-controls">
+                            <button class="btn grey" id="camBtn" type="button">Kamera an</button>
+                            <button class="btn grey" id="micBtn" type="button">Mikro an</button>
+                        </div>
+                        <div class="lk-status" id="lkStatus" role="status"></div>
+                    </div>
+                </div>
+            </aside>
+            <section class="lms-stage">
+                <div class="stage-heading">
+                    <span class="muted">RAUM <?= htmlspecialchars($code) ?></span>
+                    <h2 id="gameDescription">Last Man Standing</h2>
+                </div>
+                <section class="card" id="statusCard" aria-live="polite"></section>
+                <section class="card" id="gameCard" hidden></section>
+                <section class="card" id="setupCard" hidden></section>
+                <div class="status" id="message" role="status"></div>
+            </section>
+        </div>
+        <section class="camera-dock">
+            <div class="camera-heading"><span class="camera-title">LIVE</span><h2>Spielerkameras</h2></div>
+            <div class="camera-grid" id="playerCameras"></div>
+        </section>
     </main>
 
+    <script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.js"></script>
     <script>
     (() => {
         const code = <?= json_encode($code) ?>;
         const isHost = <?= json_encode($isHost) ?>;
+        const myId = <?= json_encode($me) ?>;
+        const LK = window.LivekitClient;
         const API = '/modes/last_man_standing/lms_api.php?code=' + encodeURIComponent(code);
         const $ = id => document.getElementById(id);
         const escapeHtml = value => String(value).replace(/[&<>"']/g, ch => ({
@@ -111,6 +192,10 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
         let setupScope = null;
         let setupHearts = null;
         let setupCategory = '';
+        let cameraPlayers = [];
+        let liveRoom = null;
+        const cameraVideos = new Map();
+        const audioElements = new Map();
 
         function errorText(error) {
             const messages = {
@@ -150,6 +235,24 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
 
         function entitiesForDisplay(scope) {
             return state.phase === 'idle' ? candidateEntities(scope) : state.entities;
+        }
+
+        function renderSidebar() {
+            const entities = entitiesForDisplay(setupScope || state.scope || 'team');
+            const activeCount = state.phase === 'idle'
+                ? entities.length
+                : entities.filter(entity => Number(entity.hearts) > 0).length;
+            const totalCount = state.phase === 'idle' ? entities.length : Number(state.round_size);
+            const current = state.phase === 'playing'
+                ? state.entities.find(entity => entity.id === state.current_entity_id)
+                : null;
+            const phaseLabel = state.phase === 'playing' ? 'TURN' : state.phase === 'finished' ? 'RUNDE ENDE' : 'BEREIT';
+            $('sidebarStats').innerHTML =
+                '<div><div class="turn-stamp">' + phaseLabel + '</div><span class="turn-number">' + Number(state.turn_no || 0) + '</span></div>' +
+                '<div><div class="sidebar-label">Kategorie</div><div class="turn-focus">' + escapeHtml(state.category || 'Warte auf den Host') + '</div></div>' +
+                '<div><div class="sidebar-label">Am Zug</div><div class="turn-focus">' + escapeHtml(current ? current.name : (state.phase === 'finished' ? state.winner || 'Runde beendet' : '–')) + '</div></div>' +
+                '<div><div class="sidebar-label">' + (state.phase === 'idle' ? 'Teilnehmer' : 'Aktiv') + '</div><div class="alive-count"><strong>' +
+                    activeCount + '</strong> / ' + totalCount + '</div></div>';
         }
 
         function renderEntities(scope) {
@@ -192,6 +295,225 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
                         '</td><td><strong>' + Number(score.total_points) + '</strong></td></tr>').join('') +
                     '</tbody></table>' : '<p class="muted">Noch keine Punkte. Die Rundenergebnisse werden hier addiert.</p>');
         }
+
+        function cameraTrackFor(player) {
+            if (!liveRoom || !LK) return null;
+            const participant = player.discord_id === myId
+                ? liveRoom.localParticipant
+                : liveRoom.remoteParticipants.get(player.discord_id);
+            if (!participant) return null;
+            const publication = participant.getTrackPublication(LK.Track.Source.Camera);
+            return publication && publication.track && !publication.isMuted ? publication.track : null;
+        }
+
+        function cameraVideoFor(player, track) {
+            const cached = cameraVideos.get(player.discord_id);
+            if (!track) {
+                if (cached) {
+                    cached.track.detach(cached.element);
+                    cameraVideos.delete(player.discord_id);
+                }
+                return null;
+            }
+            if (cached && cached.sid === track.sid) {
+                cached.element.style.transform = player.discord_id === myId ? 'scaleX(-1)' : '';
+                return cached.element;
+            }
+            if (cached) cached.track.detach(cached.element);
+            const element = track.attach();
+            element.playsInline = true;
+            element.muted = true;
+            element.style.width = '100%';
+            element.style.height = '100%';
+            element.style.objectFit = 'cover';
+            element.style.transform = player.discord_id === myId ? 'scaleX(-1)' : '';
+            cameraVideos.set(player.discord_id, { sid: track.sid, track, element });
+            return element;
+        }
+
+        function buildCameraCard(player) {
+            const track = cameraTrackFor(player);
+            const card = document.createElement('div');
+            card.className = 'camera-card' + (player.is_host ? ' host' : '');
+            if (player.team_color && !player.is_host) card.style.borderColor = player.team_color;
+
+            const feed = document.createElement('div');
+            feed.className = 'camera-feed';
+            const video = cameraVideoFor(player, track);
+            if (video) {
+                feed.append(video);
+            } else if (player.avatar_url) {
+                const avatar = document.createElement('img');
+                avatar.className = 'camera-avatar';
+                avatar.src = player.avatar_url;
+                avatar.alt = '';
+                feed.append(avatar);
+            } else {
+                const initials = document.createElement('span');
+                initials.className = 'camera-avatar';
+                initials.textContent = (player.username || '?').trim().slice(0, 1).toUpperCase();
+                initials.style.cssText = 'display:grid;place-items:center;background:#3b2a6b;font-size:1.6rem;font-weight:900;';
+                feed.append(initials);
+            }
+            card.append(feed);
+
+            const badge = document.createElement('span');
+            badge.className = 'camera-live' + (track ? ' on' : '');
+            badge.textContent = track ? 'LIVE' : 'OFF';
+            card.append(badge);
+
+            const name = document.createElement('span');
+            name.className = 'camera-name';
+            name.textContent = (player.is_host ? 'Host · ' : '') + player.username;
+            card.append(name);
+            return card;
+        }
+
+        function drawCameras() {
+            const host = cameraPlayers.find(player => player.is_host);
+            const hostCamera = $('hostCamera');
+            const playersCamera = $('playerCameras');
+            hostCamera.innerHTML = '';
+            playersCamera.innerHTML = '';
+            if (host) hostCamera.append(buildCameraCard(host));
+            else hostCamera.textContent = 'Host-Kamera wird geladen …';
+
+            const participants = cameraPlayers.filter(player => !player.is_host);
+            participants.forEach(player => playersCamera.append(buildCameraCard(player)));
+            if (!participants.length) {
+                const empty = document.createElement('p');
+                empty.className = 'muted';
+                empty.textContent = 'Warte auf Spieler im Raum.';
+                playersCamera.append(empty);
+            }
+
+            const local = liveRoom ? liveRoom.localParticipant : null;
+            $('camBtn').disabled = !local;
+            $('micBtn').disabled = !local;
+            $('camBtn').textContent = local && local.isCameraEnabled ? 'Kamera aus' : 'Kamera an';
+            $('micBtn').textContent = local && local.isMicrophoneEnabled ? 'Mikro aus' : 'Mikro an';
+
+            const activeIds = new Set(cameraPlayers.map(player => player.discord_id));
+            for (const [id, cached] of cameraVideos) {
+                if (!activeIds.has(id)) {
+                    cached.track.detach(cached.element);
+                    cameraVideos.delete(id);
+                }
+            }
+        }
+
+        async function refreshCameraPlayers() {
+            try {
+                const response = await fetch('/api/players.php?code=' + encodeURIComponent(code), {
+                    cache: 'no-store', credentials: 'same-origin'
+                });
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                const players = await response.json();
+                if (!Array.isArray(players)) throw new Error('Ungültige Spielerliste');
+                cameraPlayers = players;
+                drawCameras();
+            } catch (error) {
+                $('lkStatus').textContent = 'Kameraliste nicht erreichbar: ' + error.message;
+            } finally {
+                setTimeout(refreshCameraPlayers, 2000);
+            }
+        }
+
+        function savedDeviceFlag(key) {
+            try { return localStorage.getItem(key) === '1'; }
+            catch (error) { return false; }
+        }
+
+        function saveDeviceFlag(key, value) {
+            try { localStorage.setItem(key, value ? '1' : '0'); }
+            catch (error) { $('lkStatus').textContent = 'Geräteeinstellung konnte nicht gespeichert werden.'; }
+        }
+
+        async function connectLiveKit() {
+            if (!LK) {
+                $('lkStatus').textContent = 'LiveKit konnte nicht geladen werden.';
+                return;
+            }
+            try {
+                const response = await fetch('/api/livekit_token.php?code=' + encodeURIComponent(code), {
+                    cache: 'no-store', credentials: 'same-origin'
+                });
+                const data = await response.json();
+                if (!response.ok || !data.token || !data.url) throw new Error(data.error || 'Kein Kamerazugang');
+
+                liveRoom = new LK.Room({ adaptiveStream: true, dynacast: true });
+                const events = LK.RoomEvent;
+                for (const event of [events.ParticipantConnected, events.ParticipantDisconnected, events.TrackMuted,
+                    events.TrackUnmuted, events.LocalTrackPublished, events.LocalTrackUnpublished]) {
+                    liveRoom.on(event, drawCameras);
+                }
+                liveRoom.on(events.TrackSubscribed, (track, publication, participant) => {
+                    if (track.kind === 'audio') {
+                        const audio = track.attach();
+                        audio.autoplay = true;
+                        audio.style.display = 'none';
+                        document.body.append(audio);
+                        audioElements.set(participant.identity, audio);
+                    }
+                    drawCameras();
+                });
+                liveRoom.on(events.TrackUnsubscribed, (track, publication, participant) => {
+                    if (track.kind === 'audio') audioElements.delete(participant.identity);
+                    track.detach().forEach(element => element.remove());
+                    drawCameras();
+                });
+                liveRoom.on(events.Reconnecting, () => { $('lkStatus').textContent = 'Kameraverbindung wird wiederhergestellt …'; });
+                liveRoom.on(events.Reconnected, () => { $('lkStatus').textContent = ''; drawCameras(); });
+                liveRoom.on(events.Disconnected, () => { $('lkStatus').textContent = 'Kameraverbindung getrennt.'; });
+
+                await liveRoom.connect(data.url, data.token);
+                $('lkStatus').textContent = '';
+                if (savedDeviceFlag('kr_cam')) {
+                    try { await liveRoom.localParticipant.setCameraEnabled(true); }
+                    catch (error) { $('lkStatus').textContent = 'Kamera konnte nicht gestartet werden: ' + error.message; }
+                }
+                if (savedDeviceFlag('kr_mic')) {
+                    try { await liveRoom.localParticipant.setMicrophoneEnabled(true); }
+                    catch (error) { $('lkStatus').textContent = 'Mikrofon konnte nicht gestartet werden: ' + error.message; }
+                }
+                drawCameras();
+            } catch (error) {
+                const detail = error.message;
+                if (liveRoom) liveRoom.disconnect();
+                liveRoom = null;
+                drawCameras();
+                $('lkStatus').textContent = 'Kameraverbindung fehlgeschlagen: ' + detail;
+                setTimeout(connectLiveKit, 6000);
+            }
+        }
+
+        $('camBtn').addEventListener('click', async () => {
+            if (!liveRoom) return;
+            const enabled = !liveRoom.localParticipant.isCameraEnabled;
+            try {
+                await liveRoom.localParticipant.setCameraEnabled(enabled);
+                saveDeviceFlag('kr_cam', enabled);
+                drawCameras();
+            } catch (error) {
+                $('lkStatus').textContent = 'Kamera konnte nicht geändert werden: ' + error.message;
+            }
+        });
+        $('micBtn').addEventListener('click', async () => {
+            if (!liveRoom) return;
+            const enabled = !liveRoom.localParticipant.isMicrophoneEnabled;
+            try {
+                await liveRoom.localParticipant.setMicrophoneEnabled(enabled);
+                saveDeviceFlag('kr_mic', enabled);
+                drawCameras();
+            } catch (error) {
+                $('lkStatus').textContent = 'Mikrofon konnte nicht geändert werden: ' + error.message;
+            }
+        });
+        document.addEventListener('click', () => {
+            if (liveRoom) liveRoom.startAudio().catch(error => {
+                $('lkStatus').textContent = 'Audio konnte nicht gestartet werden: ' + error.message;
+            });
+        });
 
         function renderPlayers() {
             const list = $('playerList');
@@ -236,19 +558,20 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
 
         function updateSetupView() {
             if (!state || state.phase !== 'idle') return;
+            renderSidebar();
             renderEntities(setupScope);
             renderScoreboard(setupScope);
             renderPlayers();
             const info = $('modeInfo');
             if (info) {
                 info.textContent = setupScope === 'team'
-                    ? 'Teams wechseln sich ab; ein Fehler kostet 2 Herzen. Bei 0 setzt das Team aus und erhält Punkte für seinen Platz.'
-                    : 'Jede aktive Person spielt einzeln; ein Fehler kostet 2 Herzen. Bei 0 setzt sie aus und erhält Punkte für ihren Platz.';
+                    ? 'Teams wechseln sich ab; ein Fehler kostet 1 Herz. Bei 0 setzt das Team aus und erhält Punkte für seinen Platz.'
+                    : 'Jede aktive Person spielt einzeln; ein Fehler kostet 1 Herz. Bei 0 setzt sie aus und erhält Punkte für ihren Platz.';
             }
             $('gameDescription').textContent = 'Raum ' + code + ' · ' +
                 (setupScope === 'team' ? 'Teammodus' : 'Spielermodus') +
                 ' · ' + (Number(setupHearts) || Number(state.hearts_per_entity) || 2) + ' Herzen je ' +
-                (setupScope === 'team' ? 'Team' : 'Spieler') + ' · falsche Antwort: −2 Herzen';
+                (setupScope === 'team' ? 'Team' : 'Spieler') + ' · falsche Antwort: −1 Herz';
         }
 
         function render() {
@@ -262,6 +585,7 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
             if ($('categorySelect')) setupCategory = $('categorySelect').value;
             if (setupScope === null) setupScope = state.scope || 'team';
             if (setupHearts === null) setupHearts = String(state.hearts_per_entity || 2);
+            renderSidebar();
 
             const activeTurn = state.phase === 'playing' ? state.turn_no + ':' + state.current_entity_id : '';
             if (draftTurn !== activeTurn) {
@@ -281,7 +605,7 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
             $('gameDescription').textContent = 'Raum ' + code + ' · ' +
                 (displayScope === 'team' ? 'Teammodus' : 'Spielermodus') +
                 ' · ' + state.hearts_per_entity + ' Herzen je ' +
-                (displayScope === 'team' ? 'Team' : 'Spieler') + ' · falsche Antwort: −2 Herzen';
+                (displayScope === 'team' ? 'Team' : 'Spieler') + ' · falsche Antwort: −1 Herz';
 
             if (state.phase === 'idle') {
                 if (isHost) {
@@ -356,7 +680,7 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
                     '<p class="muted">Nennt einen passenden Begriff. Der Host trägt ihn ein und bewertet ihn.</p>' +
                     (isHost ? '<div id="answerForm"><div class="judge-row"><input id="answerInput" maxlength="200" placeholder="Genannter Begriff" style="flex:1 1 260px">' +
                         '<button class="btn good" type="button" data-correct="1">Richtig</button>' +
-                        '<button class="btn bad" type="button" data-correct="0">Falsch (−2 ♥)</button></div></div>' : '<p>Wartet, bis der Host den genannten Begriff bewertet.</p>') +
+                        '<button class="btn bad" type="button" data-correct="0">Falsch (−1 ♥)</button></div></div>' : '<p>Wartet, bis der Host den genannten Begriff bewertet.</p>') +
                     lastHtml +
                     (isHost ? '<button class="btn grey" id="resetGame" type="button">Runde zurücksetzen</button>' : '');
                 const form = $('answerForm');
@@ -403,7 +727,13 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
         }
 
         refresh();
+        refreshCameraPlayers();
+        connectLiveKit();
         setInterval(refresh, 2000);
+        window.addEventListener('beforeunload', () => {
+            if (liveRoom) liveRoom.disconnect();
+            for (const audio of audioElements.values()) audio.remove();
+        });
     })();
     </script>
     <?= mode_redirect_script('last_man_standing') ?>
