@@ -170,6 +170,14 @@ if ($action === 'mark') {
     $alive = lms_q('SELECT entity_id, team_id, turn_order FROM kr_lms_round_entities
         WHERE room_id = ? AND scope = ? AND hearts > 0 ORDER BY turn_order, entity_id',
         [$roomId, $round['scope']])->fetchAll();
+    $allTermsRevealed = false;
+    if ($correct) {
+        $termCount = (int)lms_q('SELECT COUNT(*) FROM kr_questions WHERE category_id = ?',
+            [(int)$game['category_id']])->fetchColumn();
+        $revealedCount = (int)lms_q('SELECT COUNT(DISTINCT item_id) FROM kr_lms_turns
+            WHERE room_id = ? AND correct = 1 AND item_id IS NOT NULL', [$roomId])->fetchColumn();
+        $allTermsRevealed = $termCount > 0 && $revealedCount >= $termCount;
+    }
     $winnerId = null;
     $nextEntityId = null;
     $nextTeamId = null;
@@ -182,6 +190,13 @@ if ($action === 'mark') {
         $phase = 'finished';
         lms_award_round_points($roomId, (string)$round['scope']);
     } elseif (count($alive) === 0) {
+        $phase = 'finished';
+        lms_award_round_points($roomId, (string)$round['scope']);
+    } elseif ($allTermsRevealed) {
+        $winnerId = $entityId;
+        lms_q('UPDATE kr_lms_round_entities SET round_points = ?
+            WHERE room_id = ? AND scope = ? AND entity_id = ?',
+            [(int)$round['round_entity_count'], $roomId, $round['scope'], $winnerId]);
         $phase = 'finished';
         lms_award_round_points($roomId, (string)$round['scope']);
     } else {
@@ -203,7 +218,9 @@ if ($action === 'mark') {
     }
 
     $lastTeamId = $round['scope'] === 'team' ? (int)$entity['team_id'] : null;
-    $winnerTeamId = $winnerId !== null && $round['scope'] === 'team' ? (int)$alive[0]['team_id'] : null;
+    $winnerTeamId = $winnerId === null || $round['scope'] !== 'team'
+        ? null
+        : ((string)$winnerId === $entityId ? (int)$entity['team_id'] : (int)$alive[0]['team_id']);
     lms_q('UPDATE kr_lms_round_state SET current_entity_id = ?, last_entity_id = ?, winner_entity_id = ?
         WHERE room_id = ?', [$nextEntityId, $entityId, $winnerId, $roomId]);
     lms_q('UPDATE kr_lms_game SET phase = ?, current_team_id = ?, turn_no = ?,

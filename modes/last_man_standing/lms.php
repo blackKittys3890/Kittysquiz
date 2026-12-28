@@ -54,8 +54,11 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
         }
         .wrap { width: min(1500px, 100%); margin: 126px auto 26px; padding-bottom: 190px; }
         .lms-topbar { position: fixed; top: 58px; left: max(14px, calc((100vw - 1500px) / 2)); right: max(14px, calc((100vw - 1500px) / 2)); z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 42px; }
+        .lms-identity { display: grid; gap: 4px; }
         .lms-brand { margin: 0; font-size: clamp(1.25rem, 2.4vw, 1.8rem); font-weight: 1000; line-height: .9; letter-spacing: -.06em; text-transform: uppercase; }
         .lms-brand span { color: #26d9f2; }
+        .lms-round-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; color: #bfc7d6; font-size: .78rem; font-weight: 750; }
+        .lms-round-meta[hidden] { display: none; }
         .camera-title { color: #63e4f2; font-size: .9rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
         .camera-controls { display: flex; gap: 7px; }
         .lk-status { min-height: 1.3em; margin-top: 8px; color: #a7b2c7; font-size: .8rem; overflow-wrap: anywhere; }
@@ -138,8 +141,9 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
             body { padding: 10px; }
             .wrap { margin-top: 118px; }
             .wrap { padding-bottom: 156px; }
-            .lms-topbar { top: 58px; left: 10px; right: 10px; align-items: flex-start; }
-            .lms-brand { font-size: 1.15rem; }
+            .lms-topbar { top: 58px; left: 10px; right: 10px; align-items: flex-start; gap: 8px; }
+            .lms-brand { font-size: 1.05rem; }
+            .lms-round-meta { font-size: .68rem; }
             .lms-topbar .camera-controls { gap: 5px; }
             .lms-topbar .btn { padding: 8px 9px; font-size: .78rem; }
             .lk-status { display: none; }
@@ -159,7 +163,13 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
     <?php require dirname(__DIR__) . '/../modus_auswahl.php'; ?>
 
     <header class="lms-topbar">
-        <h1 class="lms-brand">Last Man <span>Standing</span></h1>
+        <div class="lms-identity">
+            <h1 class="lms-brand">Last Man <span>Standing</span></h1>
+            <div class="lms-round-meta" id="lmsRoundMeta" hidden>
+                <span id="lmsCategoryLabel"></span>
+                <span id="lmsTermProgress"></span>
+            </div>
+        </div>
         <div class="camera-controls">
             <button class="btn grey" id="camBtn" type="button">Kamera an</button>
             <button class="btn grey" id="micBtn" type="button">Mikro an</button>
@@ -200,6 +210,9 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
         const escapeHtml = value => String(value).replace(/[&<>"']/g, ch => ({
             '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
         })[ch]);
+        const roundMeta = $('lmsRoundMeta');
+        const categoryLabel = $('lmsCategoryLabel');
+        const termProgress = $('lmsTermProgress');
         let state = null;
         let busy = false;
         let setupScope = null;
@@ -595,6 +608,11 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
             if (setupScope === null) setupScope = state.scope || 'team';
             if (setupHearts === null) setupHearts = String(state.hearts_per_entity || 2);
             document.body.classList.toggle('lms-playing', state.phase === 'playing');
+            const terms = state.terms || [];
+            const revealedCount = terms.filter(term => term.revealed).length;
+            categoryLabel.textContent = state.category || '';
+            termProgress.textContent = terms.length ? revealedCount + ' / ' + terms.length + ' Sachen gesagt' : '';
+            roundMeta.hidden = !state.category;
 
             const status = $('statusCard');
             const game = $('gameCard');
@@ -618,10 +636,13 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
             }
 
             if (state.phase === 'finished') {
+                const allTermsRevealed = terms.length > 0 && terms.every(term => term.revealed);
                 game.innerHTML = '<h2>🏆 ' + escapeHtml(state.winner || 'Runde beendet') + '</h2>' +
-                    '<p>' + (state.winner
-                        ? 'Letzter aktiver Teilnehmer: +' + state.round_size + ' Punkte.'
-                        : 'Alle Teilnehmer haben 0 Herzen erreicht.') + '</p>' +
+                    '<p>' + (allTermsRevealed
+                        ? 'Alle ' + terms.length + ' Sachen gesagt.'
+                        : state.winner
+                            ? 'Letzter aktiver Teilnehmer: +' + state.round_size + ' Punkte.'
+                            : 'Alle Teilnehmer haben 0 Herzen erreicht.') + '</p>' +
                     '<p>Letzter Begriff: ' + escapeHtml(state.last ? state.last.answer : '–') + '</p>' +
                     (isHost ? '<p>Die nächste Runde und Gesamtpunkte verwaltest du im Host-Control.</p>' +
                         '<a class="btn" href="/modes/host_control.php?code=' + encodeURIComponent(code) + '">Host-Control öffnen</a>' : '');
