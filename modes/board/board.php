@@ -146,7 +146,7 @@ const GAST_LINK = <?= json_encode($gastLink) ?>;
     <script>
     (function () {
         const CUR = 'points';
-        const PAGES = { points: '/modes/board/board.php', hearts: '/modes/herzen/herzen.php', dumm_drauf: '/modes/dumm_drauf/dumm_drauf.php', eingestuhlt: '/modes/eingestuhlt/eingestuhlt.php', werwolf: '/modes/werwolf/werwolf.php', stadt_land_fluss: '/modes/stadt_land_fluss/slf.php', montagsmaler: '/modes/montagsmaler/mm.php', wuerde_eher: '/modes/wuerde_eher/wuerde_eher.php', zwei_wahrheiten: '/modes/zwei_wahrheiten/zwl.php', aktivitaet: '/modes/aktivitaet/raum.php', higher_lower: '/modes/higher_lower/raum.php' };
+        const PAGES = { points: '/modes/board/board.php', hearts: '/modes/herzen/herzen.php', last_man_standing: '/modes/last_man_standing/lms.php', dumm_drauf: '/modes/dumm_drauf/dumm_drauf.php', eingestuhlt: '/modes/eingestuhlt/eingestuhlt.php', werwolf: '/modes/werwolf/werwolf.php', stadt_land_fluss: '/modes/stadt_land_fluss/slf.php', montagsmaler: '/modes/montagsmaler/mm.php', wuerde_eher: '/modes/wuerde_eher/wuerde_eher.php', zwei_wahrheiten: '/modes/zwei_wahrheiten/zwl.php', aktivitaet: '/modes/aktivitaet/raum.php', higher_lower: '/modes/higher_lower/raum.php' };
         const code = new URLSearchParams(location.search).get('code') || '';
         const hostDisplay = new URLSearchParams(location.search).get('host_display') === '1';
         const hostControlFrame = new URLSearchParams(location.search).get('host_control_frame') === '1';

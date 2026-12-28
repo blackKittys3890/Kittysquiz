@@ -14,6 +14,7 @@ function ww_mode_seite(string $mode, string $code): string
     $seiten = [
         'points'      => '/modes/board/board.php',
         'hearts'      => '/modes/herzen/herzen.php',
+        'last_man_standing' => '/modes/last_man_standing/lms.php',
         'eingestuhlt' => '/modes/eingestuhlt/eingestuhlt.php',
         'dumm_drauf'  => '/modes/dumm_drauf/dumm_drauf.php',
         'werwolf'     => '/modes/werwolf/werwolf.php',
@@ -33,7 +34,7 @@ $currentMode = $room['mode'] ?? 'points';
 // Modus wechseln (nur Host). Muss vor der Weiterleitung stehen.
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mode'])) {
     $newMode = $_POST['switch_mode'];
-    if ($isHost && in_array($newMode, ['points', 'hearts', 'eingestuhlt', 'dumm_drauf', 'werwolf'], true) && mode_selectable($newMode)) {
+    if ($isHost && in_array($newMode, ['points', 'hearts', 'last_man_standing', 'eingestuhlt', 'dumm_drauf', 'werwolf'], true) && mode_selectable($newMode)) {
         db()->prepare('UPDATE kr_rooms SET mode = ? WHERE code = ?')->execute([$newMode, $code]);
         header('Location: ' . ww_mode_seite($newMode, $code));
         exit;
@@ -459,7 +460,7 @@ db()->prepare('
     // Alle Spieler im Raum folgen dem Moduswechsel des Hosts
     (function () {
         const CUR = 'werwolf';
-        const PAGES = { points: '/modes/board/board.php', hearts: '/modes/herzen/herzen.php', dumm_drauf: '/modes/dumm_drauf/dumm_drauf.php', eingestuhlt: '/modes/eingestuhlt/eingestuhlt.php', werwolf: '/modes/werwolf/werwolf.php', stadt_land_fluss: '/modes/stadt_land_fluss/slf.php', montagsmaler: '/modes/montagsmaler/mm.php', wuerde_eher: '/modes/wuerde_eher/wuerde_eher.php', zwei_wahrheiten: '/modes/zwei_wahrheiten/zwl.php', aktivitaet: '/modes/aktivitaet/raum.php', higher_lower: '/modes/higher_lower/raum.php' };
+        const PAGES = { points: '/modes/board/board.php', hearts: '/modes/herzen/herzen.php', last_man_standing: '/modes/last_man_standing/lms.php', dumm_drauf: '/modes/dumm_drauf/dumm_drauf.php', eingestuhlt: '/modes/eingestuhlt/eingestuhlt.php', werwolf: '/modes/werwolf/werwolf.php', stadt_land_fluss: '/modes/stadt_land_fluss/slf.php', montagsmaler: '/modes/montagsmaler/mm.php', wuerde_eher: '/modes/wuerde_eher/wuerde_eher.php', zwei_wahrheiten: '/modes/zwei_wahrheiten/zwl.php', aktivitaet: '/modes/aktivitaet/raum.php', higher_lower: '/modes/higher_lower/raum.php' };
         const code = new URLSearchParams(location.search).get('code') || '';
         const hostDisplay = new URLSearchParams(location.search).get('host_display') === '1';
         const hostControlFrame = new URLSearchParams(location.search).get('host_control_frame') === '1';

@@ -37,6 +37,7 @@ require_once __DIR__ . '/auth.php';
 $modi = [
     'points' => t('modus.punkte'),
     'hearts' => 'Der Dümmste Fliegt',
+    'last_man_standing' => 'Last Man Standing',
     'eingestuhlt' => 'Eingeschult',
     'schnellmodus' => t('modus.schnell'),
     'dumm_drauf' => 'Hau drauf',

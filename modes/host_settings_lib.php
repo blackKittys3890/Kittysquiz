@@ -46,6 +46,7 @@ function hs_mode_urls(): array {
         'points'       => '/modes/board/board.php',
         'schnellmodus' => '/modes/board/board.php',
         'hearts'       => '/modes/herzen/herzen.php',
+        'last_man_standing' => '/modes/last_man_standing/lms.php',
         'eingestuhlt'  => '/modes/eingestuhlt/eingestuhlt.php',
         'dumm_drauf'   => '/modes/dumm_drauf/dumm_drauf.php',
         'werwolf'      => '/modes/werwolf/werwolf.php',
@@ -71,6 +72,7 @@ function hs_mode_labels(): array {
     return [
         'points'       => 'Punkte-Board',
         'hearts'       => 'Der Dümmste Fliegt',
+        'last_man_standing' => 'Last Man Standing',
         'eingestuhlt'  => 'Eingeschult',
         'schnellmodus' => 'Schnellmodus',
         'dumm_drauf'   => 'Hau drauf',
