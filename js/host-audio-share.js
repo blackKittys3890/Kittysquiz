@@ -5,6 +5,9 @@
     const button = document.getElementById('hmAudioBtn');
     const sourceSelect = document.getElementById('hmAudioSource');
     const status = document.getElementById('hmAudioStatus');
+    const level = document.getElementById('hmAudioLevel');
+    const levelFill = document.getElementById('hmAudioLevelFill');
+    const levelText = document.getElementById('hmAudioLevelText');
     let room = config.usePageRoom ? (window.KRHostAudioRoom || null) : null;
     let standaloneRoom = null;
     let connecting = false;
@@ -12,9 +15,94 @@
     let shareTrack = null;
     let shareStream = null;
     let micWasEnabled = false;
+    let meterContext = null;
+    let meterSource = null;
+    let meterAnalyser = null;
+    let meterGain = null;
+    let meterFrame = 0;
 
     function setStatus(message) {
         if (status) status.textContent = message;
+    }
+
+    function setLevel(value, message) {
+        if (level) {
+            level.setAttribute('aria-valuenow', String(value));
+            level.setAttribute('aria-valuetext', message);
+            level.classList.toggle('has-signal', value >= 6);
+            level.classList.toggle('too-loud', value >= 92);
+        }
+        if (levelFill) levelFill.style.width = value + '%';
+        if (levelText) levelText.textContent = message;
+    }
+
+    function stopMeter(message) {
+        if (meterFrame) cancelAnimationFrame(meterFrame);
+        meterFrame = 0;
+        if (meterSource) meterSource.disconnect();
+        if (meterAnalyser) meterAnalyser.disconnect();
+        if (meterGain) meterGain.disconnect();
+        meterSource = null;
+        meterAnalyser = null;
+        meterGain = null;
+        const context = meterContext;
+        meterContext = null;
+        if (context && context.state !== 'closed') {
+            context.close().catch(error => console.warn('Audiopegel-Messung konnte nicht beendet werden:', error));
+        }
+        setLevel(0, message || 'Pegel wird während der Tonfreigabe angezeigt.');
+    }
+
+    async function startMeter(stream) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext || !level) {
+            setLevel(0, 'Audiopegel-Anzeige wird von diesem Browser nicht unterstützt.');
+            return;
+        }
+
+        try {
+            const context = new AudioContext();
+            meterContext = context;
+            const source = context.createMediaStreamSource(stream);
+            meterSource = source;
+            const analyser = context.createAnalyser();
+            meterAnalyser = analyser;
+            const silentGain = context.createGain();
+            meterGain = silentGain;
+            analyser.fftSize = 512;
+            analyser.smoothingTimeConstant = 0.7;
+            silentGain.gain.value = 0;
+            source.connect(analyser);
+            analyser.connect(silentGain);
+            silentGain.connect(context.destination);
+            await context.resume();
+
+            const samples = new Uint8Array(analyser.fftSize);
+            let lastPaint = 0;
+            const draw = now => {
+                if (meterAnalyser !== analyser) return;
+                analyser.getByteTimeDomainData(samples);
+                let energy = 0;
+                for (let i = 0; i < samples.length; i++) {
+                    const sample = (samples[i] - 128) / 128;
+                    energy += sample * sample;
+                }
+                const rms = Math.sqrt(energy / samples.length);
+                const decibels = 20 * Math.log10(Math.max(rms, 0.00001));
+                const value = Math.round(Math.max(0, Math.min(100, (decibels + 60) * (100 / 54))));
+                if (now - lastPaint >= 100) {
+                    const message = value >= 6
+                        ? 'Pegel: ' + value + '% · Signal erkannt'
+                        : 'Pegel: ' + value + '% · kein Signal';
+                    setLevel(value, message);
+                    lastPaint = now;
+                }
+                meterFrame = requestAnimationFrame(draw);
+            };
+            meterFrame = requestAnimationFrame(draw);
+        } catch (error) {
+            stopMeter('Pegelanzeige nicht verfügbar: ' + error.message);
+        }
     }
 
     function updateButton() {
@@ -147,6 +235,7 @@
         shareTrack = null;
         shareStream = null;
         micWasEnabled = false;
+        stopMeter('Pegel: Tonfreigabe aus.');
 
         if (activeRoom && track) {
             try {
@@ -209,10 +298,12 @@
             const audioTrack = stream.getAudioTracks()[0];
             if (!audioTrack) {
                 stream.getTracks().forEach(mediaTrack => mediaTrack.stop());
+                stopMeter('Pegel: Keine Tonspur empfangen.');
                 setStatus('Keine Tonspur erhalten. Wähle im Freigabedialog einen Tab mit aktiviertem „Ton teilen“.');
                 return;
             }
 
+            await startMeter(stream);
             const participant = room.localParticipant;
             micWasEnabled = !!participant.isMicrophoneEnabled;
             if (micWasEnabled) {
@@ -234,6 +325,7 @@
             updateButton();
         } catch (error) {
             if (stream) stream.getTracks().forEach(mediaTrack => mediaTrack.stop());
+            stopMeter('Pegel: Tonfreigabe nicht aktiv.');
             if (micWasEnabled && room && room.localParticipant && !room.localParticipant.isMicrophoneEnabled) {
                 try {
                     await room.localParticipant.setMicrophoneEnabled(true);

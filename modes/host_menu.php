@@ -48,7 +48,7 @@ window.KRHostAudioShareConfig = {
     usePageRoom: <?= $hmUsesPageRoom ? 'true' : 'false' ?>
 };
 </script>
-<script src="/js/host-audio-share.js?v=1" defer></script>
+<script src="/js/host-audio-share.js?v=2" defer></script>
 <?php
 if (($_GET['host_display'] ?? '') === '1') {
     ?>
@@ -149,6 +149,11 @@ $hmRow = function (string $key, array $def) use ($hmSaved) {
     .hm-audio-row select { flex: 1 1 220px; min-width: 0; }
     .hm-audio-row button.is-on { background: #15803d; }
     .hm-audio-status { min-height: 18px; margin-top: 6px; }
+    .hm-audio-level { display: grid; grid-template-columns: minmax(100px, 1fr) minmax(150px, auto); align-items: center; gap: 8px; margin-top: 8px; color: #bcb3d6; font-size: 12px; }
+    .hm-audio-meter { height: 10px; overflow: hidden; border-radius: 999px; background: #29233a; }
+    .hm-audio-meter-fill { display: block; width: 0; height: 100%; background: #777; transition: width 100ms linear, background-color 100ms linear; }
+    .hm-audio-level.has-signal .hm-audio-meter-fill { background: #34d399; }
+    .hm-audio-level.too-loud .hm-audio-meter-fill { background: #ef4444; }
 </style>
 
 <button class="hm-open" id="hmOpen" type="button"><?= t('hm.oeffnen') ?></button>
@@ -230,6 +235,10 @@ $hmRow = function (string $key, array $def) use ($hmSaved) {
                 <button type="button" id="hmAudioBtn" disabled>🔊 Ton für alle teilen</button>
             </div>
             <div class="hm-hint hm-audio-status" id="hmAudioStatus" role="status" aria-live="polite"></div>
+            <div class="hm-audio-level" id="hmAudioLevel" role="meter" aria-label="Audiopegel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Pegel wird während der Tonfreigabe angezeigt">
+                <span class="hm-audio-meter" aria-hidden="true"><span class="hm-audio-meter-fill" id="hmAudioLevelFill"></span></span>
+                <span id="hmAudioLevelText">Pegel erscheint während der Tonfreigabe.</span>
+            </div>
         </div>
 
         <?php if ($hmDevPanel !== ''): ?>

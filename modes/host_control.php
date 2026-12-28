@@ -103,6 +103,11 @@ $pageTitle = $isLms
         .lms-control-page .lms-audio-share select { flex: 1 1 220px; min-width: 0; padding: 11px 12px; border: 1px solid #55565a; border-radius: 9px; background: #141518; color: #fff; }
         .lms-control-page .lms-audio-share .lms-btn.is-on { background: #15803d; color: #fff; }
         .lms-control-page .lms-audio-share-status { min-height: 1.5em; color: #f2b34e; }
+        .lms-control-page .lms-audio-level { display: grid; grid-template-columns: minmax(100px, 1fr) minmax(150px, auto); align-items: center; gap: 8px; color: #c4c0b7; font-size: 12px; }
+        .lms-control-page .lms-audio-meter { height: 10px; overflow: hidden; border-radius: 999px; background: #303134; }
+        .lms-control-page .lms-audio-meter-fill { display: block; width: 0; height: 100%; background: #777; transition: width 100ms linear, background-color 100ms linear; }
+        .lms-control-page .lms-audio-level.has-signal .lms-audio-meter-fill { background: #34d399; }
+        .lms-control-page .lms-audio-level.too-loud .lms-audio-meter-fill { background: #ef4444; }
         .lms-control-page .lms-picker { margin-top: 20px; }
         .lms-control-page .lms-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-top: 12px; }
         .lms-control-page .lms-solution { display: grid; grid-template-rows: 100px auto; overflow: hidden; padding: 0; border: 1px solid #45464a; border-radius: 10px; background: #17181a; color: #fff; text-align: left; cursor: pointer; }
@@ -141,7 +146,7 @@ $pageTitle = $isLms
         usePageRoom: false
     };
     </script>
-    <script src="/js/host-audio-share.js?v=1" defer></script>
+    <script src="/js/host-audio-share.js?v=2" defer></script>
     <?php endif; ?>
     <header>
         <h1><?= htmlspecialchars($pageTitle) ?></h1>
@@ -406,6 +411,10 @@ $pageTitle = $isLms
                     <button id="hmAudioBtn" class="lms-btn secondary" type="button" disabled>🔊 Ton für alle teilen</button>
                 </div>
                 <div id="hmAudioStatus" class="lms-audio-share-status" role="status" aria-live="polite"></div>
+                <div class="lms-audio-level" id="hmAudioLevel" role="meter" aria-label="Audiopegel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Pegel wird während der Tonfreigabe angezeigt">
+                    <span class="lms-audio-meter" aria-hidden="true"><span class="lms-audio-meter-fill" id="hmAudioLevelFill"></span></span>
+                    <span id="hmAudioLevelText">Pegel erscheint während der Tonfreigabe.</span>
+                </div>
             </section>
             <div class="lms-console-top">
                 <div>
