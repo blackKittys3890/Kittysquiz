@@ -1,4 +1,4 @@
-// Version 1.0
+// Version 1.1
 // Gemeinsame Spielerkacheln für alle Modi: Kamera oder Profilbild, Name, Kamera- und Mikro-Status und ein optionaler Zusatz (z. B. Herzen).
 // Die Seite liefert nur die Spielerliste und den Zusatz. Kamera und Mikro kommen aus KRCams (kr-cams.js).
 // Verwendung: KRTiles.mount({ code, myId, grid: 'players', bar: 'krBar', extra: p => Node|null, tileClass: p => 'klasse' })
@@ -24,6 +24,19 @@ const KRTiles = (() => {
         micBtn.textContent = (m.started && m.enabled) ? '🎤 Mikro aus' : '🎤 Mikro an';
     }
 
+    // Seitenverhältnis an das echte Bild anpassen: Hochformat bleibt hoch, Querformat bleibt breit
+    function fitRatio(video) {
+        if (video._ratioSet) return;
+        video._ratioSet = true;
+        const setIt = () => {
+            if (video.videoWidth && video.videoHeight) {
+                video.style.aspectRatio = video.videoWidth + ' / ' + video.videoHeight;
+            }
+        };
+        if (video.videoWidth) setIt();
+        else video.addEventListener('loadedmetadata', setIt, { once: true });
+    }
+
     function render() {
         if (!cfg) return;
         const grid = document.getElementById(cfg.grid);
@@ -38,9 +51,10 @@ const KRTiles = (() => {
             const cls = ['kr-tile', me ? 'me' : '', p.current ? 'current' : '', p.out ? 'out' : '', cfg.tileClass ? cfg.tileClass(p) : '']
                 .filter(Boolean).join(' ');
             const box = el('div', cls);
-            const video = KRCams.createVideo(p.id, me);
+            const video = KRCams.createVideo(p.id, me, 'tile');
             if (video) {
                 video.className = 'kr-media';
+                fitRatio(video);
                 box.append(video);
             } else {
                 const img = el('img', 'kr-media');
@@ -96,4 +110,4 @@ const KRTiles = (() => {
 
     return { mount, setPlayers, refresh: () => { updateButtons(); render(); } };
 })();
-// Version 1.0
+// Version 1.1

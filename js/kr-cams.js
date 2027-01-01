@@ -1,5 +1,6 @@
-// Version 2.1
-// Gemeinsame Kamera-, Mikrofon- und Spielerlogik für raum.php und board.php
+// Version 3.2
+// Gemeinsame Kamera und Mikrofon für alle Spielmodi über LiveKit (wie Eingeschult).
+// Benötigt vorher: <script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.js"></script>
 const KRCams = (() => {
     const LK = window.LivekitClient;
     const IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
@@ -9,7 +10,7 @@ const KRCams = (() => {
     let onUpdate = () => {};
     let room = null;
     const audioEls = new Map();   // id -> verstecktes <audio>-Element für den Ton dieser Person
-    const videoCache = new Map(); // id -> { sid, el }
+    const videoCache = new Map(); // "id|slot" -> { sid, el }
 
     function participantFor(id) {
         if (!room) return null;
@@ -32,15 +33,17 @@ const KRCams = (() => {
         return cameraTrack(id);
     }
 
-    // Videoelement für eine Kachel. Gleiches Element bleibt erhalten, solange dieselbe Spur läuft.
-    function createVideo(id, mirror) {
+    // Videoelement für eine Kachel. Jede Stelle im Layout (slot) bekommt ihr eigenes Element,
+    // damit dasselbe Bild nicht an zwei Stellen gleichzeitig hängt und sich gegenseitig verschiebt.
+    function createVideo(id, mirror, slot) {
+        const key = id + '|' + (slot || 'default');
         const track = cameraTrack(id);
         if (!track) {
-            const c = videoCache.get(id);
-            if (c) { try { c.track.detach(c.el); } catch (e) {} videoCache.delete(id); }
+            const c = videoCache.get(key);
+            if (c) { try { c.track.detach(c.el); } catch (e) {} videoCache.delete(key); }
             return null;
         }
-        const c = videoCache.get(id);
+        const c = videoCache.get(key);
         if (c && c.sid === track.sid) {
             c.el.style.transform = mirror ? 'scaleX(-1)' : '';
             return c.el;
@@ -50,7 +53,7 @@ const KRCams = (() => {
         v.playsInline = true;
         v.muted = true;
         if (mirror) v.style.transform = 'scaleX(-1)';
-        videoCache.set(id, { sid: track.sid, el: v, track });
+        videoCache.set(key, { sid: track.sid, el: v, track });
         return v;
     }
 
@@ -154,7 +157,8 @@ const KRCams = (() => {
         showsVideo,
         trackFor,
         createVideo,
-        isCamOn: () => !!camStream,
+        isCamOn,
+        redraw,
+        getRoom: () => room,
     };
 })();
-// Version 2.1
