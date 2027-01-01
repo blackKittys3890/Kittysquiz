@@ -1,5 +1,5 @@
 <?php
-// Version 1.62
+// Version 1.63
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -12,14 +12,14 @@ $st = db()->prepare('SELECT id, code, host_id, mode FROM kr_rooms WHERE code = ?
 $st->execute([$code]);
 $room = $st->fetch();
 if (!$room) die('Raum nicht gefunden. <a href="/lobby.php">Zurück</a>');
-$isHost = kr_room_is_host((int)$room['id'], (string)$user['id'], (string)$room['host_id']);
+$isHost = $room['host_id'] === $user['id'];
 $currentMode = $room['mode'] ?? 'points';
 
 // --- MODUS WECHSELN (Muss VOR der Weiterleitung stehen!) ---
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mode'])) {
     $newMode = $_POST['switch_mode'];
     if ($isHost && $newMode === 'werwolf' && mode_selectable('werwolf')) { db()->prepare('UPDATE kr_rooms SET mode = ? WHERE code = ?')->execute(['werwolf', $code]); header('Location: /modes/werwolf/werwolf.php?code=' . $code); exit; }
-    if ($isHost && in_array($newMode, ['points', 'hearts', 'last_man_standing', 'eingestuhlt', 'dumm_drauf', 'werwolf', 'stadt_land_fluss', 'montagsmaler', 'wuerde_eher', 'zwei_wahrheiten', 'kategorien_bombe', 'imposter', 'stadt_land_luege', 'schaetz_imposter', 'meinungs_imposter', 'emoji_erklaerer', 'stille_post', 'speed_kopie'], true) && mode_selectable($newMode)) {
+    if ($isHost && in_array($newMode, ['points', 'hearts', 'eingestuhlt', 'dumm_drauf', 'werwolf', 'stadt_land_fluss', 'montagsmaler', 'wuerde_eher', 'zwei_wahrheiten', 'kategorien_bombe', 'imposter', 'stadt_land_luege', 'schaetz_imposter', 'meinungs_imposter', 'emoji_erklaerer', 'stille_post', 'speed_kopie'], true) && mode_selectable($newMode)) {
         db()->prepare('UPDATE kr_rooms SET mode = ? WHERE code = ?')->execute([$newMode, $code]);
         if ($newMode === 'stadt_land_fluss') { header('Location: /modes/stadt_land_fluss/slf.php?code=' . $code); exit; }
         if ($newMode === 'montagsmaler') { header('Location: /modes/montagsmaler/mm.php?code=' . $code); exit; }
@@ -33,7 +33,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mode'])) {
         if ($newMode === 'emoji_erklaerer') { header('Location: /modes/emoji_erklaerer/emo.php?code=' . $code); exit; }
         if ($newMode === 'stille_post') { header('Location: /modes/stille_post/sp.php?code=' . $code); exit; }
         if ($newMode === 'speed_kopie') { header('Location: /modes/speed_kopie/sk.php?code=' . $code); exit; }
-        if ($newMode === 'last_man_standing') { header('Location: /modes/last_man_standing/lms.php?code=' . $code); exit; }
         if ($newMode === 'points') { header('Location: /modes/board/board.php?code=' . $code); exit; }
         elseif ($newMode === 'hearts') { header('Location: /modes/herzen/herzen.php?code=' . $code); exit; }
         elseif ($newMode === 'dumm_drauf') { header('Location: /modes/dumm_drauf/dumm_drauf.php?code=' . $code); exit; }
@@ -339,6 +338,7 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
 const code = <?= json_encode($code) ?>;
 const isHost = <?= json_encode($isHost) ?>;
 const myId = <?= json_encode($user['id']) ?>;
+const HOST_ID = <?= json_encode((string)$room['host_id']) ?>;
 const HOST_AVATAR = <?= json_encode((string)($host['avatar'] ?? '')) ?>;
 const HOST_NAME = <?= json_encode((string)$host['username']) ?>;
 const IS_TEST = <?= json_encode(!empty($user['test'])) ?>;
@@ -712,7 +712,8 @@ function drawHostTile() {
 }
 
 function camContent() {
-    const video = hostCamEl(mediaFor(myId).track);
+    // Die Lehrkraft-Kachel zeigt immer die Kamera des Hosts (nicht die eigene)
+    const video = hostCamEl(mediaFor(HOST_ID).track);
     if (video) return video;
     if (HOST_AVATAR) {
         const img = el('img', 'av');
@@ -1055,14 +1056,9 @@ const videoCache = new Map();
 function setStatus(text) { $('lkStatus').textContent = text; }
 
 function rememberFlag(name, on) {
-    if (name === 'kr_cam' && window.KRMediaPreferences) {
-        window.KRMediaPreferences.set(name, on);
-        return;
-    }
     try { if (on) sessionStorage.setItem(name, '1'); else sessionStorage.removeItem(name); } catch (e) {}
 }
 function wasFlagOn(name) {
-    if (name === 'kr_cam' && window.KRMediaPreferences && window.KRMediaPreferences.get(name)) return true;
     try { return sessionStorage.getItem(name) === '1'; } catch (e) { return false; }
 }
 
@@ -1166,14 +1162,8 @@ async function refreshRoomPlayers() {
 }
 
 async function restoreMedia() {
-    if (wasFlagOn('kr_cam')) {
-        try { await room.localParticipant.setCameraEnabled(true); }
-        catch (e) { setStatus('Kamera konnte nicht gestartet werden: ' + e.message); }
-    }
-    if (wasFlagOn('kr_mic')) {
-        try { await room.localParticipant.setMicrophoneEnabled(true); }
-        catch (e) { setStatus('Mikrofon konnte nicht gestartet werden: ' + e.message); }
-    }
+    if (wasFlagOn('kr_cam')) await room.localParticipant.setCameraEnabled(true).catch(() => {});
+    if (wasFlagOn('kr_mic')) await room.localParticipant.setMicrophoneEnabled(true).catch(() => {});
 }
 
 async function connectLiveKit() {
@@ -1216,15 +1206,9 @@ async function connectLiveKit() {
         });
         room.on(E.Reconnecting, () => setStatus('Verbindung wird wiederhergestellt …'));
         room.on(E.Reconnected, () => { setStatus(''); drawCams(); });
-        room.on(E.Disconnected, () => {
-            window.KRHostAudioRoom = null;
-            if (window.KRHostAudioShare) window.KRHostAudioShare.setRoom(null);
-            setStatus('getrennt, bitte Seite neu laden');
-        });
+        room.on(E.Disconnected, () => setStatus('getrennt, bitte Seite neu laden'));
 
         await room.connect(data.url, data.token);
-        window.KRHostAudioRoom = room;
-        if (window.KRHostAudioShare) window.KRHostAudioShare.setRoom(room);
         setStatus('');
         await restoreMedia();
         drawCams();
@@ -1358,17 +1342,15 @@ connectLiveKit();
 // Alle Spieler im Raum folgen dem Moduswechsel des Hosts
 (function () {
     const CUR = 'eingestuhlt';
-    const PAGES = { points: '/modes/board/board.php', hearts: '/modes/herzen/herzen.php', last_man_standing: '/modes/last_man_standing/lms.php', dumm_drauf: '/modes/dumm_drauf/dumm_drauf.php', eingestuhlt: '/modes/eingestuhlt/eingestuhlt.php', werwolf: '/modes/werwolf/werwolf.php', stadt_land_fluss: '/modes/stadt_land_fluss/slf.php', montagsmaler: '/modes/montagsmaler/mm.php', wuerde_eher: '/modes/wuerde_eher/wuerde_eher.php', zwei_wahrheiten: '/modes/zwei_wahrheiten/zwl.php', kategorien_bombe: '/modes/kategorien_bombe/kb.php', imposter: '/modes/imposter/imp.php', stadt_land_luege: '/modes/stadt_land_luege/slg.php', schaetz_imposter: '/modes/schaetz_imposter/sch.php', meinungs_imposter: '/modes/meinungs_imposter/mei.php', emoji_erklaerer: '/modes/emoji_erklaerer/emo.php', stille_post: '/modes/stille_post/sp.php', speed_kopie: '/modes/speed_kopie/sk.php', aktivitaet: '/modes/aktivitaet/raum.php', higher_lower: '/modes/higher_lower/raum.php' };
+    const PAGES = { points: '/modes/board/board.php', hearts: '/modes/herzen/herzen.php', dumm_drauf: '/modes/dumm_drauf/dumm_drauf.php', eingestuhlt: '/modes/eingestuhlt/eingestuhlt.php', werwolf: '/modes/werwolf/werwolf.php', stadt_land_fluss: '/modes/stadt_land_fluss/slf.php', montagsmaler: '/modes/montagsmaler/mm.php', wuerde_eher: '/modes/wuerde_eher/wuerde_eher.php', zwei_wahrheiten: '/modes/zwei_wahrheiten/zwl.php', kategorien_bombe: '/modes/kategorien_bombe/kb.php', imposter: '/modes/imposter/imp.php', stadt_land_luege: '/modes/stadt_land_luege/slg.php', schaetz_imposter: '/modes/schaetz_imposter/sch.php', meinungs_imposter: '/modes/meinungs_imposter/mei.php', emoji_erklaerer: '/modes/emoji_erklaerer/emo.php', stille_post: '/modes/stille_post/sp.php', speed_kopie: '/modes/speed_kopie/sk.php', aktivitaet: '/modes/aktivitaet/raum.php', higher_lower: '/modes/higher_lower/raum.php' };
     const code = new URLSearchParams(location.search).get('code') || '';
-    const hostDisplay = new URLSearchParams(location.search).get('host_display') === '1';
-    const hostControlFrame = new URLSearchParams(location.search).get('host_control_frame') === '1';
     async function checkMode() {
         try {
             const res = await fetch('/api/room_mode.php?code=' + encodeURIComponent(code), { cache: 'no-store' });
             if (res.ok) {
                 const j = await res.json();
                 if (j.mode && j.mode !== CUR && PAGES[j.mode]) {
-                    location.href = PAGES[j.mode] + '?code=' + encodeURIComponent(code) + (hostDisplay ? '&host_display=1' : '') + (hostControlFrame ? '&host_control_frame=1' : '');
+                    location.href = PAGES[j.mode] + '?code=' + encodeURIComponent(code);
                     return;
                 }
             }
@@ -1380,7 +1362,8 @@ connectLiveKit();
 </script>
 <script>(function(){try{var c=new URLSearchParams(location.search).get('code');if(c)localStorage.setItem('kr_last_room',JSON.stringify({code:c.toUpperCase(),t:Date.now()}));}catch(e){}})();</script>
 <script src="/js/bigtext.js"></script>
+<?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 <?php require_once dirname(__DIR__) . '/mode_redirect.php'; echo mode_redirect_script('eingestuhlt'); ?>
 </body>
 </html>
-<!-- Version 1.50 -->
+<!-- Version 1.51 -->
