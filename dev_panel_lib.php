@@ -1,7 +1,7 @@
 <?php
 // Version 1.2
-// Developer-Modus: Schalter und Panel in den Modi, um Testkonten mit einem Klick in den eigenen Raum zu holen.
-// Nur für Developer und Admins. Das Panel erscheint nur, wenn der Developer-Modus eingeschaltet ist.
+// Developer-Modus: Testkonten und Umschalter für das Host-Menü.
+// Nur für Developer und Admins; dev_panel() wird ausschließlich im Host-Menü ausgegeben.
 
 function dev_real_key(): string
 {
@@ -72,13 +72,13 @@ function dev_panel(string $code, string $back): string
     $on = dev_mode_on();
     $back = str_starts_with($back, '/') ? $back : '/lobby.php';
 
-    $html = '<div id="devPanel" style="position:fixed;right:10px;bottom:10px;z-index:9999;max-width:320px;max-height:60vh;overflow:auto;background:#111;color:#eee;border:2px solid #ffd23f;border-radius:10px;padding:10px;font:13px system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.5)">';
-    $html .= '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Developer</b>';
-    $html .= '<form method="post" action="/dev_mode.php" style="margin:0">'
+    $html = '<div id="devPanel" class="hm-dev-panel">';
+    $html .= '<div class="hm-dev-toggle"><span>Dev-Modus</span>';
+    $html .= '<form method="post" action="/dev_mode.php">'
         . '<input type="hidden" name="csrf" value="' . dev_h($csrf) . '">'
         . '<input type="hidden" name="back" value="' . dev_h($back) . '">'
         . '<input type="hidden" name="state" value="' . ($on ? 'off' : 'on') . '">'
-        . '<button type="submit" style="background:' . ($on ? '#15803d' : '#444') . ';color:#fff;border:0;border-radius:6px;padding:4px 10px;cursor:pointer">'
+        . '<button type="submit" class="' . ($on ? 'is-on' : '') . '">'
         . ($on ? 'Dev-Modus an' : 'Dev-Modus aus') . '</button></form></div>';
 
     if ($on) {
@@ -91,27 +91,27 @@ function dev_panel(string $code, string $back): string
         $room = $r->fetch();
         $isHost = $room && (string)$room['host_id'] === dev_real_key();
 
-        $html .= '<div style="margin-top:8px">';
+        $html .= '<div class="hm-dev-list">';
         if (!$room) {
-            $html .= '<div>Kein Raum gefunden.</div>';
+            $html .= '<div class="hm-dev-message">Kein Raum gefunden.</div>';
         } elseif (!$isHost) {
-            $html .= '<div>Nur der Host dieses Raums kann Testkonten hinzufügen.</div>';
+            $html .= '<div class="hm-dev-message">Nur der Host dieses Raums kann Testkonten hinzufügen.</div>';
         } elseif (!$tests) {
-            $html .= '<div>Noch keine Testkonten. Lege sie im Developer-Bereich an.</div>';
+            $html .= '<div class="hm-dev-message">Noch keine Testkonten. Lege sie im Developer-Bereich an.</div>';
         } else {
             $in = db()->prepare('SELECT discord_id FROM kr_room_players WHERE room_id = ?');
             $in->execute([(int)$room['id']]);
             $inRoom = array_flip($in->fetchAll(PDO::FETCH_COLUMN));
             foreach ($tests as $t) {
                 $drin = isset($inRoom[$t['user_key']]);
-                $html .= '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin:4px 0">'
+                $html .= '<div class="hm-dev-row">'
                     . '<span>' . dev_h((string)$t['display_name']) . ($drin ? ' ✓' : '') . '</span>'
-                    . '<form method="post" action="/dev_room.php" style="margin:0">'
+                    . '<form method="post" action="/dev_room.php">'
                     . '<input type="hidden" name="csrf" value="' . dev_h($csrf) . '">'
                     . '<input type="hidden" name="code" value="' . dev_h($code) . '">'
                     . '<input type="hidden" name="back" value="' . dev_h($back) . '">'
                     . '<input type="hidden" name="id" value="' . (int)$t['id'] . '">'
-                    . '<button type="submit" name="action" value="' . ($drin ? 'remove' : 'add') . '" style="background:' . ($drin ? '#b91c1c' : '#1d4ed8') . ';color:#fff;border:0;border-radius:6px;padding:3px 8px;cursor:pointer">'
+                    . '<button type="submit" name="action" value="' . ($drin ? 'remove' : 'add') . '" class="' . ($drin ? 'is-remove' : '') . '">'
                     . ($drin ? 'Entfernen' : 'Hinzufügen') . '</button></form></div>';
             }
         }

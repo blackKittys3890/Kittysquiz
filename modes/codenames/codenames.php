@@ -35,7 +35,7 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
     ON DUPLICATE KEY UPDATE username = VALUES(username), avatar = VALUES(avatar), last_seen = NOW()')
     ->execute([$room['id'], $me, $user['name'] ?? ($user['username'] ?? ''), $user['avatar'] ?? null]);
 $codeEsc = htmlspecialchars($code, ENT_QUOTES);
-$isHost = (string)$room['host_id'] === $me;
+$isHost = kr_room_is_host((int)$room['id'], (string)$me, (string)$room['host_id']);
 
 // Host-Schalter: Modus wechseln, Host-Menü (Spielmodus-Optionen)
 if ($isHost && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mode'])) {

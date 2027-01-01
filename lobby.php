@@ -111,6 +111,7 @@ try {
                          WHERE i.to_key = ? ORDER BY i.id DESC LIMIT 10');
     $st->execute([$me]);
     $pages = ['points' => '/modes/board/board.php', 'hearts' => '/modes/herzen/herzen.php',
+              'last_man_standing' => '/modes/last_man_standing/lms.php',
               'eingestuhlt' => '/modes/eingestuhlt/eingestuhlt.php', 'dumm_drauf' => '/modes/dumm_drauf/dumm_drauf.php',
               'aktivitaet' => '/modes/aktivitaet/raum.php', 'higher_lower' => '/modes/higher_lower/raum.php', 'werwolf' => '/modes/werwolf/werwolf.php', 'stadt_land_fluss' => '/modes/stadt_land_fluss/slf.php', 'montagsmaler' => '/modes/montagsmaler/mm.php', 'wuerde_eher' => '/modes/wuerde_eher/wuerde_eher.php', 'zwei_wahrheiten' => '/modes/zwei_wahrheiten/zwl.php', 'kategorien_bombe' => '/modes/kategorien_bombe/kb.php', 'imposter' => '/modes/imposter/imp.php', 'stadt_land_luege' => '/modes/stadt_land_luege/slg.php', 'schaetz_imposter' => '/modes/schaetz_imposter/sch.php', 'meinungs_imposter' => '/modes/meinungs_imposter/mei.php', 'emoji_erklaerer' => '/modes/emoji_erklaerer/emo.php', 'stille_post' => '/modes/stille_post/sp.php', 'speed_kopie' => '/modes/speed_kopie/sk.php', 'codenames' => '/modes/codenames/codenames.php'];
     foreach ($st->fetchAll() as $inv) {
@@ -527,6 +528,7 @@ if ($user && !$gast) {
     const PAGES = {
         points: '/modes/board/board.php',
         hearts: '/modes/herzen/herzen.php',
+        last_man_standing: '/modes/last_man_standing/lms.php',
         eingestuhlt: '/modes/eingestuhlt/eingestuhlt.php',
         dumm_drauf: '/modes/dumm_drauf/dumm_drauf.php',
         werwolf: '/modes/werwolf/werwolf.php',
@@ -536,8 +538,8 @@ if ($user && !$gast) {
         codenames: '/modes/codenames/codenames.php',
         montagsmaler: '/modes/montagsmaler/mm.php',
         wuerde_eher: '/modes/wuerde_eher/wuerde_eher.php',
-        zwei_wahrheiten: '/modes/zwei_wahrheiten/zwl.php'
-        zwei_wahrheiten: '/modes/kategorien_bombe/kb.php'
+        zwei_wahrheiten: '/modes/zwei_wahrheiten/zwl.php',
+        kategorien_bombe: '/modes/kategorien_bombe/kb.php'
     };
     const box = document.getElementById('rejoin');
     let data = null;

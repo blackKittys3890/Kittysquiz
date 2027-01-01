@@ -1,4 +1,4 @@
-// Version 1.5 – Activity-Raum (Client). Status alle 2 Sekunden, Kamera und Mikro über LiveKit (wie im Board).
+// Version 1.6 – Activity-Raum (Client). Status alle 2 Sekunden, Kamera und Mikro über LiveKit (wie im Board).
 (function () {
     const API = '/modes/aktivitaet/raum_api.php';
     const $ = (id) => document.getElementById(id);
@@ -90,9 +90,23 @@
             });
             room.on(E.DataReceived, (payload, teilnehmer) => boardEmpfang(payload, teilnehmer));
             room.on(E.ParticipantConnected, () => boardVollSenden());
-            room.on(E.Disconnected, () => { room = null; setTimeout(verbinden, 6000); });
+            room.on(E.Disconnected, () => {
+                room = null;
+                window.KRHostAudioRoom = null;
+                if (window.KRHostAudioShare) window.KRHostAudioShare.setRoom(null);
+                setTimeout(verbinden, 6000);
+            });
 
             await room.connect(data.url, data.token);
+            window.KRHostAudioRoom = room;
+            if (window.KRHostAudioShare) window.KRHostAudioShare.setRoom(room);
+            if (window.KRMediaPreferences && window.KRMediaPreferences.get('kr_cam')) {
+                try {
+                    await room.localParticipant.setCameraEnabled(true);
+                } catch (e) {
+                    console.error('Kamera konnte nach dem Moduswechsel nicht gestartet werden:', e);
+                }
+            }
             neuZeichnen();
         } catch (e) {
             console.error('LiveKit-Verbindung:', e);
@@ -119,7 +133,10 @@
         camBtn.id = 'rdKamBtn';
         camBtn.addEventListener('click', async () => {
             if (!room) return;
-            try { await room.localParticipant.setCameraEnabled(!room.localParticipant.isCameraEnabled); }
+            try {
+                await room.localParticipant.setCameraEnabled(!room.localParticipant.isCameraEnabled);
+                if (window.KRMediaPreferences) window.KRMediaPreferences.set('kr_cam', room.localParticipant.isCameraEnabled);
+            }
             catch (e) { alert('Kamera konnte nicht gestartet werden: ' + e.message); }
             neuZeichnen();
         });

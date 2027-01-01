@@ -1,5 +1,4 @@
 <?php
-// Version 1.10
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 // modus_auswahl.php
@@ -20,7 +19,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mode'])) {
         $upd->execute([$newMode, $code]);
         if ($newMode === 'schnellmodus') { db()->prepare('UPDATE kr_rooms SET board_round = 1 WHERE code = ?')->execute([$code]); }
 
-        $ziel = hs_mode_urls()[$newMode] . '?code=' . urlencode($code);
+        $ziel = basename($_SERVER['SCRIPT_NAME'] ?? '') === 'host_control.php'
+            ? '/modes/host_control.php?code=' . urlencode($code)
+            : hs_mode_urls()[$newMode] . '?code=' . urlencode($code);
         if (!headers_sent()) {
             header('Location: ' . $ziel);
             exit;
@@ -38,6 +39,7 @@ require_once __DIR__ . '/auth.php';
 $modi = [
     'points' => t('modus.punkte'),
     'hearts' => 'Der Dümmste Fliegt',
+    'last_man_standing' => 'Last Man Standing',
     'eingestuhlt' => 'Eingeschult',
     'schnellmodus' => t('modus.schnell'),
     'dumm_drauf' => 'Hau drauf',
@@ -59,11 +61,16 @@ $modi = [
     'codenames' => 'Codenames',
 ];
 
-// Bild pro Modus: liegt unter assets/modes/<schlüssel>.(png|jpg|jpeg|webp), sonst eine Farbkachel
+// Admin-Uploads haben Vorrang vor den eingebauten Standard-Covern.
 function modus_bild(string $key): ?string {
+    if (!preg_match('/^[a-z0-9_]+$/', $key)) return null;
     foreach (['png', 'jpg', 'jpeg', 'webp'] as $ext) {
+        $hochgeladen = __DIR__ . '/uploads/mode_covers/' . $key . '.' . $ext;
+        if (is_file($hochgeladen)) {
+            return '/uploads/mode_covers/' . $key . '.' . $ext . '?v=' . (int)filemtime($hochgeladen);
+        }
         $datei = __DIR__ . '/assets/modes/' . $key . '.' . $ext;
-        if (is_file($datei)) return '/assets/modes/' . $key . '.' . $ext;
+        if (is_file($datei)) return '/assets/modes/' . $key . '.' . $ext . '?v=' . (int)filemtime($datei);
     }
     return null;
 }
@@ -194,7 +201,7 @@ $aktuellName = $modi[$currentMode] ?? $modi['points'];
     .mode-kachel .countdown { position: absolute; left: 0; right: 0; bottom: 30px; text-align: center; font-size: 12px; font-weight: bold; color: #fff; background: rgba(0,0,0,.65); padding: 2px 4px; }
 </style>
 
-<form method="POST" class="mode-switch-box" id="modeForm">
+<form method="POST" class="mode-switch-box<?= basename($_SERVER['SCRIPT_NAME'] ?? '') === 'host_control.php' ? ' host-control-mode' : '' ?>" id="modeForm">
     <span style="font-size:14px; color:#fff;"><?= htmlspecialchars(t('modus.label')) ?></span>
     <input type="hidden" name="switch_mode" id="modeWert" value="">
     <button type="button" class="mode-open" id="modeOeffnen" aria-haspopup="dialog" aria-controls="modeOverlay">
@@ -276,4 +283,3 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 </script>
-<!-- Version 1.10 -->

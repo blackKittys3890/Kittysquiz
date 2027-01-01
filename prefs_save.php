@@ -1,6 +1,6 @@
 <?php
 // Version 1.0
-// Speichert die Kontoeinstellungen (Farbenblind-Modus, Vorlesen) aus der Abfrage nach dem Anmelden und dem Einstellungs-Tab.
+// Speichert die Kontoeinstellungen aus der Abfrage nach dem Anmelden und dem Einstellungs-Tab.
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/prefs_lib.php';
 
@@ -16,7 +16,19 @@ if (!hash_equals(prefs_csrf(), $csrf)) {
     exit;
 }
 
-prefs_set((string)$user['id'], isset($_POST['farbenblind']), isset($_POST['vorlesen']));
+$userKey = (string)$user['id'];
+$prefs = prefs_get($userKey);
+$boardSize = $prefs['board_size'];
+if (array_key_exists('board_size', $_POST)) {
+    $postedBoardSize = (string)$_POST['board_size'];
+    if (!in_array($postedBoardSize, ['auto', 'compact', 'large'], true)) {
+        http_response_code(400);
+        exit('Ungültige Board-Größe.');
+    }
+    $boardSize = $postedBoardSize;
+}
+
+prefs_set($userKey, isset($_POST['farbenblind']), isset($_POST['vorlesen']), $boardSize);
 
 // Rücksprung nur auf zwei bekannte Ziele, sonst die Lobby
 $ziel = (string)($_POST['zurueck'] ?? '');

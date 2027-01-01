@@ -69,9 +69,7 @@ function slg_kategorie_auswahl(int $roomId): array {
         // Zu wenig im Topf: der Rest wird aus dem Standardpool aufgefüllt
         $rest = array_values(array_diff(slg_kategorien(), $pool));
         shuffle($rest);
-        $auswahl = array_merge($pool, array_slice($rest, 0, 5 - count($pool)));
-        shuffle($auswahl);
-        return $auswahl;
+        $pool = array_merge($pool, array_slice($rest, 0, 60));
     }
     $benutzt = array_map(fn($r) => (string)$r['kategorie'],
         slg_q('SELECT kategorie FROM kr_slg_benutzt WHERE room_id = ?', [$roomId])->fetchAll());

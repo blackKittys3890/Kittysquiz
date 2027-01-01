@@ -28,7 +28,7 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
     VALUES (?, ?, ?, ?, NULL, NOW())
     ON DUPLICATE KEY UPDATE username = VALUES(username), avatar = VALUES(avatar), last_seen = NOW()')
     ->execute([$room['id'], $me, $user['name'] ?? ($user['username'] ?? ''), $user['avatar'] ?? null]);
-$isHost = (string)$room['host_id'] === $me;
+$isHost = kr_room_is_host((int)$room['id'], (string)$me, (string)$room['host_id']);
 $codeEsc = htmlspecialchars($code, ENT_QUOTES);
 
 require_once dirname(__DIR__) . '/host_settings_lib.php';

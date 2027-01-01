@@ -14,6 +14,7 @@ function ww_mode_seite(string $mode, string $code): string
     $seiten = [
         'points'      => '/modes/board/board.php',
         'hearts'      => '/modes/herzen/herzen.php',
+        'last_man_standing' => '/modes/last_man_standing/lms.php',
         'eingestuhlt' => '/modes/eingestuhlt/eingestuhlt.php',
         'dumm_drauf'  => '/modes/dumm_drauf/dumm_drauf.php',
         'werwolf'     => '/modes/werwolf/werwolf.php',
@@ -26,14 +27,14 @@ $st = db()->prepare('SELECT id, code, host_id, mode FROM kr_rooms WHERE code = ?
 $st->execute([$code]);
 $room = $st->fetch();
 if (!$room) { require_once __DIR__ . '/../../seo_lib.php'; ks_not_found('Raum nicht gefunden. <a href="/lobby.php">Zurück</a>'); }
-$isHost = (string)$room['host_id'] === (string)$user['id'];
+$isHost = kr_room_is_host((int)$room['id'], (string)$user['id'], (string)$room['host_id']);
 $roomId = (int)$room['id'];
 $currentMode = $room['mode'] ?? 'points';
 
 // Modus wechseln (nur Host). Muss vor der Weiterleitung stehen.
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mode'])) {
     $newMode = $_POST['switch_mode'];
-    if ($isHost && in_array($newMode, ['points', 'hearts', 'eingestuhlt', 'dumm_drauf', 'werwolf'], true) && mode_selectable($newMode)) {
+    if ($isHost && in_array($newMode, ['points', 'hearts', 'last_man_standing', 'eingestuhlt', 'dumm_drauf', 'werwolf'], true) && mode_selectable($newMode)) {
         db()->prepare('UPDATE kr_rooms SET mode = ? WHERE code = ?')->execute([$newMode, $code]);
         header('Location: ' . ww_mode_seite($newMode, $code));
         exit;
@@ -100,7 +101,7 @@ db()->prepare('
     <div class="kr-tiles" id="players"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.js"></script>
-    <script src="/js/kr-cams.js?v=3"></script>
+    <script src="/js/kr-cams.js?v=4"></script>
     <script src="/js/kr-tiles.js?v=1"></script>
     <script>
         const code = <?= json_encode($code) ?>;
@@ -459,15 +460,17 @@ db()->prepare('
     // Alle Spieler im Raum folgen dem Moduswechsel des Hosts
     (function () {
         const CUR = 'werwolf';
-        const PAGES = { points: '/modes/board/board.php', hearts: '/modes/herzen/herzen.php', dumm_drauf: '/modes/dumm_drauf/dumm_drauf.php', eingestuhlt: '/modes/eingestuhlt/eingestuhlt.php', werwolf: '/modes/werwolf/werwolf.php', stadt_land_fluss: '/modes/stadt_land_fluss/slf.php', montagsmaler: '/modes/montagsmaler/mm.php', wuerde_eher: '/modes/wuerde_eher/wuerde_eher.php', zwei_wahrheiten: '/modes/zwei_wahrheiten/zwl.php', aktivitaet: '/modes/aktivitaet/raum.php', higher_lower: '/modes/higher_lower/raum.php' };
+        const PAGES = { points: '/modes/board/board.php', hearts: '/modes/herzen/herzen.php', last_man_standing: '/modes/last_man_standing/lms.php', dumm_drauf: '/modes/dumm_drauf/dumm_drauf.php', eingestuhlt: '/modes/eingestuhlt/eingestuhlt.php', werwolf: '/modes/werwolf/werwolf.php', stadt_land_fluss: '/modes/stadt_land_fluss/slf.php', montagsmaler: '/modes/montagsmaler/mm.php', wuerde_eher: '/modes/wuerde_eher/wuerde_eher.php', zwei_wahrheiten: '/modes/zwei_wahrheiten/zwl.php', aktivitaet: '/modes/aktivitaet/raum.php', higher_lower: '/modes/higher_lower/raum.php' };
         const code = new URLSearchParams(location.search).get('code') || '';
+        const hostDisplay = new URLSearchParams(location.search).get('host_display') === '1';
+        const hostControlFrame = new URLSearchParams(location.search).get('host_control_frame') === '1';
         async function checkMode() {
             try {
                 const res = await fetch('/api/room_mode.php?code=' + encodeURIComponent(code), { cache: 'no-store' });
                 if (res.ok) {
                     const j = await res.json();
                     if (j.mode && j.mode !== CUR && PAGES[j.mode]) {
-                        location.href = PAGES[j.mode] + '?code=' + encodeURIComponent(code);
+                        location.href = PAGES[j.mode] + '?code=' + encodeURIComponent(code) + (hostDisplay ? '&host_display=1' : '') + (hostControlFrame ? '&host_control_frame=1' : '');
                         return;
                     }
                 }
@@ -479,7 +482,6 @@ db()->prepare('
     </script>
     <script>(function(){try{var c=new URLSearchParams(location.search).get('code');if(c)localStorage.setItem('kr_last_room',JSON.stringify({code:c.toUpperCase(),t:Date.now()}));}catch(e){}})();</script>
     <script src="/js/bigtext.js"></script>
-    <?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 <?php require_once dirname(__DIR__) . '/mode_redirect.php'; echo mode_redirect_script('werwolf'); ?>
 </body>
 </html>

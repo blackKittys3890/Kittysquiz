@@ -816,6 +816,13 @@ $email = auth_email_for($key);
                 <input type="hidden" name="zurueck" value="/profile/index.php#einstellungen">
                 <label><input type="checkbox" name="farbenblind" <?= $prefsP['farbenblind'] ? 'checked' : '' ?>> <?= htmlspecialchars(t('prefs.farbenblind')) ?></label>
                 <label><input type="checkbox" name="vorlesen" <?= $prefsP['vorlesen'] ? 'checked' : '' ?>> <?= htmlspecialchars(t('prefs.vorlesen')) ?></label>
+                <label for="boardSize"><?= htmlspecialchars(t('prefs.board_size')) ?>
+                    <select id="boardSize" name="board_size">
+                        <option value="auto" <?= $prefsP['board_size'] === 'auto' ? 'selected' : '' ?>><?= htmlspecialchars(t('prefs.board_auto')) ?></option>
+                        <option value="compact" <?= $prefsP['board_size'] === 'compact' ? 'selected' : '' ?>><?= htmlspecialchars(t('prefs.board_compact')) ?></option>
+                        <option value="large" <?= $prefsP['board_size'] === 'large' ? 'selected' : '' ?>><?= htmlspecialchars(t('prefs.board_large')) ?></option>
+                    </select>
+                </label>
                 <button type="submit" class="btn btn-block"><?= htmlspecialchars(t('prefs.speichern')) ?></button>
             </form>
             <?php

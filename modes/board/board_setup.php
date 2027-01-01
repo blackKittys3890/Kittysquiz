@@ -20,7 +20,7 @@ $stmt->execute([$code]);
 $room = $stmt->fetch();
 if (!$room) die('Raum nicht gefunden. <a href="/lobby.php">Zurück</a>');
 $roomId = (int)$room['id'];
-$isHost = $room['host_id'] === $user['id'];
+$isHost = kr_room_is_host((int)$room['id'], (string)$user['id'], (string)$room['host_id']);
 $isGuest = !empty($user['guest']);
 // Gast-Link mit Geheimschlüssel: nur dieser Link lässt Gäste ins Board
 $gastLink = !empty($room['guest_token'])
@@ -47,6 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['switch_mode'])) {
         if ($newMode === 'speed_kopie') { header('Location: /modes/speed_kopie/sk.php?code=' . $code); exit; }
         if ($newMode === 'schnellmodus') { db()->prepare('UPDATE kr_rooms SET board_round = 1 WHERE code = ?')->execute([$code]); }
         if ($newMode === 'hearts') { header('Location: /modes/herzen/herzen.php?code=' . $code); exit; }
+        if ($newMode === 'last_man_standing') { header('Location: /modes/last_man_standing/lms.php?code=' . $code); exit; }
         elseif ($newMode === 'eingestuhlt') { header('Location: /modes/eingestuhlt/eingestuhlt.php?code=' . $code); exit; }
         elseif ($newMode === 'dumm_drauf') { header('Location: /modes/dumm_drauf/dumm_drauf.php?code=' . $code); exit; }
         else { header('Location: /modes/board/board.php?code=' . $code); exit; }
@@ -67,6 +68,7 @@ if ($currentMode === 'emoji_erklaerer') { header('Location: /modes/emoji_erklaer
 if ($currentMode === 'stille_post') { header('Location: /modes/stille_post/sp.php?code=' . $code); exit; }
 if ($currentMode === 'speed_kopie') { header('Location: /modes/speed_kopie/sk.php?code=' . $code); exit; }
 if ($currentMode === 'hearts') { header('Location: /modes/herzen/herzen.php?code=' . urlencode($code)); exit; }
+if ($currentMode === 'last_man_standing') { header('Location: /modes/last_man_standing/lms.php?code=' . urlencode($code)); exit; }
 elseif ($currentMode === 'eingestuhlt') { header('Location: /modes/eingestuhlt/eingestuhlt.php?code=' . urlencode($code)); exit; }
 elseif ($currentMode === 'dumm_drauf') { header('Location: /modes/dumm_drauf/dumm_drauf.php?code=' . urlencode($code)); exit; }
 

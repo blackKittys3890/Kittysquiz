@@ -6,7 +6,7 @@
     <link rel="icon" href="/icon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= htmlspecialchars(t('board.titel', ['code' => $code])) ?> – <?= APP_NAME ?></title>
-    <link rel="stylesheet" href="/css/board.css?v=2">
+    <link rel="stylesheet" href="/css/board.css?v=4">
     <link rel="stylesheet" href="/css/theme.css?v=1">
 <?php echo prefs_script_tag(); ?>
 </head>
@@ -46,28 +46,6 @@
     <?php endif; ?>
 
     <div class="turnBar" id="turnBar"></div>
-    <div class="boardInfo" id="boardInfo"></div>
-
-    <div class="boardWrap"><div class="board" id="board"></div></div>
-
-    <div class="camBar">
-        <button class="btn camBtn" id="camBtn" type="button"><?= htmlspecialchars(t('board.kamera')) ?></button>
-        <button class="btn camBtn" id="micBtn" type="button"><?= htmlspecialchars(t('board.mikro')) ?></button>
-        <button class="btn camBtn" id="fullBtn" type="button">Full Mute</button>
-        <button class="btn camBtn" id="shareAudioBtn" type="button" style="display:none">🔊 <?= htmlspecialchars(t('board.song_teilen')) ?></button>
-        <select id="shareSrc" title="<?= htmlspecialchars(t('board.audioquelle')) ?>" style="display:none;max-width:260px;padding:6px;border-radius:8px;background:#3b2a6b;color:#fff;border:none;">
-            <option value=""><?= htmlspecialchars(t('board.tab_audio')) ?></option>
-        </select>
-        <span class="lkStatus" id="lkStatus"></span>
-    </div>
-
-    <div class="arena" id="arena"></div>
-
-    <div class="zoom" id="zoom">
-        <div class="zoomBox" id="zoomBox"></div>
-        <button class="btn grey" id="zoomClose" type="button">✕ <?= htmlspecialchars(t('board.schliessen')) ?></button>
-    </div>
-
     <div class="question" id="questionOverlay">
         <div class="qbox">
             <div class="qCategory" id="qCategory"></div>
@@ -81,6 +59,23 @@
             <div class="qButtons" id="qButtons" style="display:none"></div>
             <div class="qWait" id="qWait"><?= htmlspecialchars(t('board.warte')) ?></div>
         </div>
+    </div>
+    <div class="boardInfo" id="boardInfo"></div>
+
+    <div class="boardWrap"><div class="board" id="board"></div></div>
+
+    <div class="camBar">
+        <button class="btn camBtn" id="camBtn" type="button"><?= htmlspecialchars(t('board.kamera')) ?></button>
+        <button class="btn camBtn" id="micBtn" type="button"><?= htmlspecialchars(t('board.mikro')) ?></button>
+        <button class="btn camBtn" id="fullBtn" type="button">Full Mute</button>
+        <span class="lkStatus" id="lkStatus"></span>
+    </div>
+
+    <div class="arena" id="arena"></div>
+
+    <div class="zoom" id="zoom">
+        <div class="zoomBox" id="zoomBox"></div>
+        <button class="btn grey" id="zoomClose" type="button">✕ <?= htmlspecialchars(t('board.schliessen')) ?></button>
     </div>
 
     <div class="image-zoom" id="imageZoom" onclick="closeImageZoom()">
@@ -142,20 +137,22 @@
         const IS_TEST = <?= json_encode(!empty($user['test'])) ?>;
 const GAST_LINK = <?= json_encode($gastLink) ?>;
 </script>
-<script src="/js/board.js?v=3"></script>
+<script src="/js/board.js?v=5"></script>
     <script src="/js/effects.js"></script>
     <script>
     (function () {
         const CUR = 'points';
-        const PAGES = { points: '/modes/board/board.php', hearts: '/modes/herzen/herzen.php', dumm_drauf: '/modes/dumm_drauf/dumm_drauf.php', eingestuhlt: '/modes/eingestuhlt/eingestuhlt.php', werwolf: '/modes/werwolf/werwolf.php', stadt_land_fluss: '/modes/stadt_land_fluss/slf.php', montagsmaler: '/modes/montagsmaler/mm.php', wuerde_eher: '/modes/wuerde_eher/wuerde_eher.php', zwei_wahrheiten: '/modes/zwei_wahrheiten/zwl.php', aktivitaet: '/modes/aktivitaet/raum.php', higher_lower: '/modes/higher_lower/raum.php' };
+        const PAGES = { points: '/modes/board/board.php', hearts: '/modes/herzen/herzen.php', last_man_standing: '/modes/last_man_standing/lms.php', dumm_drauf: '/modes/dumm_drauf/dumm_drauf.php', eingestuhlt: '/modes/eingestuhlt/eingestuhlt.php', werwolf: '/modes/werwolf/werwolf.php', stadt_land_fluss: '/modes/stadt_land_fluss/slf.php', montagsmaler: '/modes/montagsmaler/mm.php', wuerde_eher: '/modes/wuerde_eher/wuerde_eher.php', zwei_wahrheiten: '/modes/zwei_wahrheiten/zwl.php', aktivitaet: '/modes/aktivitaet/raum.php', higher_lower: '/modes/higher_lower/raum.php' };
         const code = new URLSearchParams(location.search).get('code') || '';
+        const hostDisplay = new URLSearchParams(location.search).get('host_display') === '1';
+        const hostControlFrame = new URLSearchParams(location.search).get('host_control_frame') === '1';
         async function checkMode() {
             try {
                 const res = await fetch('/api/room_mode.php?code=' + encodeURIComponent(code), { cache: 'no-store' });
                 if (res.ok) {
                     const j = await res.json();
                     if (j.mode && j.mode !== CUR && PAGES[j.mode]) {
-                        location.href = PAGES[j.mode] + '?code=' + encodeURIComponent(code);
+                        location.href = PAGES[j.mode] + '?code=' + encodeURIComponent(code) + (hostDisplay ? '&host_display=1' : '') + (hostControlFrame ? '&host_control_frame=1' : '');
                         return;
                     }
                 }
@@ -166,7 +163,6 @@ const GAST_LINK = <?= json_encode($gastLink) ?>;
     })();
     </script>
 <script src="/js/bigtext.js"></script>
-<?php require_once dirname(__DIR__, 2) . '/dev_panel_lib.php'; echo dev_panel(strtoupper($_GET['code'] ?? ''), $_SERVER['REQUEST_URI'] ?? '/'); ?>
 <?php require_once dirname(__DIR__) . '/mode_redirect.php'; echo mode_redirect_script('points'); ?>
 </body>
 </html>

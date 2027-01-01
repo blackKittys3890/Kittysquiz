@@ -49,9 +49,10 @@ $binMeister = (bool)$ich['meister'];
 $andere = fn(string $t): string => $t === 'rot' ? 'blau' : 'rot';
 
 // Zug weitergeben
-$zugWechseln = function () use ($roomId, $g, $andere): void {
-    cn_q("UPDATE kr_cn_game SET am_zug = ?, zug_phase = 'hinweis', rest_versuche = 0, hinweis_wort = NULL, hinweis_zahl = NULL WHERE room_id = ?",
-        [$andere($g['am_zug']), $roomId]);
+$zugWechseln = function (string $amZug) use ($roomId, $andere): void {
+    cn_q("UPDATE kr_cn_game SET am_zug = ?, zug_phase = 'hinweis', rest_versuche = 0, hinweis_wort = NULL, hinweis_zahl = NULL
+        WHERE room_id = ? AND am_zug = ? AND zug_phase = 'raten'",
+        [$andere($amZug), $roomId, $amZug]);
 };
 
 if ($aktion === 'team') {
@@ -105,39 +106,65 @@ if ($aktion === 'aufdecken') {
     if ($g['phase'] !== 'spiel' || $g['zug_phase'] !== 'raten') cn_fail(409, 'falsche_phase');
     if ($binMeister || $meinTeam !== $g['am_zug']) cn_fail(403, 'nur_team_am_zug');
     $pos = (int)($_POST['pos'] ?? -1);
-    $karte = cn_q('SELECT farbe, aufgedeckt FROM kr_cn_karten WHERE room_id = ? AND pos = ?', [$roomId, $pos])->fetch();
-    if (!$karte) cn_fail(400, 'pos');
-    if ((int)$karte['aufgedeckt'] === 1) cn_fail(409, 'schon_offen');
 
-    cn_q('UPDATE kr_cn_karten SET aufgedeckt = 1 WHERE room_id = ? AND pos = ?', [$roomId, $pos]);
-    $farbe = (string)$karte['farbe'];
-
-    // Gewinn prüfen
-    $alle = cn_q('SELECT farbe, aufgedeckt FROM kr_cn_karten WHERE room_id = ?', [$roomId])->fetchAll();
-    $feldStatus = array_map(fn($r) => ['farbe' => $r['farbe'], 'aufgedeckt' => (bool)$r['aufgedeckt']], $alle);
-    $sieger = cn_gewinner($feldStatus, (string)$g['am_zug'], $farbe);
-    if ($sieger !== null) {
-        cn_q("UPDATE kr_cn_game SET phase = 'ende', zug_phase = 'hinweis', gewinner = ? WHERE room_id = ?", [$sieger, $roomId]);
-        cn_ok();
-    }
-
-    if ($farbe !== $g['am_zug']) {
-        $zugWechseln();                       // falsche Farbe oder neutral oder Gegner: Zug vorbei
-    } else {
-        $rest = (int)$g['rest_versuche'] - 1;
-        if ($rest <= 0) {
-            $zugWechseln();
-        } else {
-            cn_q('UPDATE kr_cn_game SET rest_versuche = ? WHERE room_id = ?', [$rest, $roomId]);
+    $db = db();
+    $db->beginTransaction();
+    try {
+        $karte = cn_q('SELECT farbe, aufgedeckt FROM kr_cn_karten WHERE room_id = ? AND pos = ? FOR UPDATE', [$roomId, $pos])->fetch();
+        if (!$karte) {
+            $db->rollBack();
+            cn_fail(400, 'pos');
         }
+        if ((int)$karte['aufgedeckt'] === 1) {
+            $db->rollBack();
+            cn_fail(409, 'schon_offen');
+        }
+
+        $g = cn_q('SELECT * FROM kr_cn_game WHERE room_id = ? FOR UPDATE', [$roomId])->fetch();
+        if (!$g || $g['phase'] !== 'spiel' || $g['zug_phase'] !== 'raten') {
+            $db->rollBack();
+            cn_fail(409, 'falsche_phase');
+        }
+        if ($meinTeam !== $g['am_zug']) {
+            $db->rollBack();
+            cn_fail(409, 'zug_geaendert');
+        }
+
+        cn_q('UPDATE kr_cn_karten SET aufgedeckt = 1 WHERE room_id = ? AND pos = ? AND aufgedeckt = 0', [$roomId, $pos]);
+        $farbe = (string)$karte['farbe'];
+
+        // Gewinn prüfen
+        $alle = cn_q('SELECT farbe, aufgedeckt FROM kr_cn_karten WHERE room_id = ?', [$roomId])->fetchAll();
+        $feldStatus = array_map(fn($r) => ['farbe' => $r['farbe'], 'aufgedeckt' => (bool)$r['aufgedeckt']], $alle);
+        $sieger = cn_gewinner($feldStatus, (string)$g['am_zug'], $farbe);
+        if ($sieger !== null) {
+            cn_q("UPDATE kr_cn_game SET phase = 'ende', zug_phase = 'hinweis', gewinner = ? WHERE room_id = ?", [$sieger, $roomId]);
+            $db->commit();
+            cn_ok();
+        }
+
+        if ($farbe !== $g['am_zug']) {
+            $zugWechseln((string)$g['am_zug']);       // falsche Farbe oder neutral oder Gegner: Zug vorbei
+        } else {
+            $rest = (int)$g['rest_versuche'] - 1;
+            if ($rest <= 0) {
+                $zugWechseln((string)$g['am_zug']);
+            } else {
+                cn_q('UPDATE kr_cn_game SET rest_versuche = ? WHERE room_id = ?', [$rest, $roomId]);
+            }
+        }
+        $db->commit();
+        cn_ok();
+    } catch (Throwable $e) {
+        if ($db->inTransaction()) $db->rollBack();
+        throw $e;
     }
-    cn_ok();
 }
 
 if ($aktion === 'zug_beenden') {
     if ($g['phase'] !== 'spiel' || $g['zug_phase'] !== 'raten') cn_fail(409, 'falsche_phase');
     if ($binMeister || $meinTeam !== $g['am_zug']) cn_fail(403, 'nur_team_am_zug');
-    $zugWechseln();
+    $zugWechseln((string)$g['am_zug']);
     cn_ok();
 }
 

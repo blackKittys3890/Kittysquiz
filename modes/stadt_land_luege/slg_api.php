@@ -28,7 +28,7 @@ $code = strtoupper(trim((string)($_REQUEST['code'] ?? '')));
 $room = slg_q('SELECT id, host_id FROM kr_rooms WHERE code = ?', [$code])->fetch();
 if (!$room) slg_fail(404, 'room');
 $roomId = (int)$room['id'];
-$isHost = (string)$room['host_id'] === $me;
+$isHost = kr_room_is_host((int)$room['id'], (string)$me, (string)$room['host_id']);
 
 $mitglied = slg_q('SELECT 1 FROM kr_room_players WHERE room_id = ? AND discord_id = ?', [$roomId, $me])->fetchColumn();
 if (!$isHost && !$mitglied) slg_fail(403, 'not_member');
@@ -67,6 +67,8 @@ if ($aktion === 'start') {
 
 if ($aktion === 'speichern') {
     if ($g['phase'] !== 'schreiben') slg_fail(409, 'nicht_schreiben');
+    $rolle = slg_q('SELECT 1 FROM kr_slg_rollen WHERE room_id = ? AND discord_id = ?', [$roomId, $me])->fetchColumn();
+    if (!$rolle) slg_fail(403, 'not_in_round');
     $idx = (int)($_POST['kat'] ?? -1);
     if ($idx < 0 || $idx > 4) slg_fail(400, 'kat');
     $text = mb_substr(trim((string)($_POST['antwort'] ?? '')), 0, 60, 'UTF-8');
@@ -81,6 +83,8 @@ if ($aktion === 'speichern') {
 
 if ($aktion === 'fertig') {
     if ($g['phase'] !== 'schreiben') slg_fail(409, 'nicht_schreiben');
+    $rolle = slg_q('SELECT 1 FROM kr_slg_rollen WHERE room_id = ? AND discord_id = ?', [$roomId, $me])->fetchColumn();
+    if (!$rolle) slg_fail(403, 'not_in_round');
     slg_q('UPDATE kr_slg_rollen SET fertig = 1 WHERE room_id = ? AND discord_id = ?', [$roomId, $me]);
     // Der erste Fertige startet den 15-Sekunden-Countdown
     slg_q("UPDATE kr_slg_game SET ende_ms = FLOOR(UNIX_TIMESTAMP(NOW(3)) * 1000) + 15000 WHERE room_id = ? AND phase = 'schreiben' AND ende_ms = 0", [$roomId]);
@@ -97,6 +101,8 @@ if ($aktion === 'abstimmung') {
 
 if ($aktion === 'vote') {
     if ($g['phase'] !== 'abstimmung') slg_fail(409, 'nicht_abstimmung');
+    $rolle = slg_q('SELECT 1 FROM kr_slg_rollen WHERE room_id = ? AND discord_id = ?', [$roomId, $me])->fetchColumn();
+    if (!$rolle) slg_fail(403, 'not_in_round');
     $ziel = (string)($_POST['ziel'] ?? '');
     if ($ziel === '' || $ziel === $me || !in_array($ziel, $aktivIds, true)) slg_fail(400, 'ziel');
     slg_q('INSERT INTO kr_slg_stimmen (room_id, runde, waehler, ziel) VALUES (?, ?, ?, ?)

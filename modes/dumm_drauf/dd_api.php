@@ -17,7 +17,7 @@ $st->execute([$code]);
 $room = $st->fetch();
 if (!$room) { http_response_code(404); echo json_encode(['error' => 'room']); exit; }
 $rid    = (int)$room['id'];
-$isHost = $room['host_id'] === $me;
+$isHost = kr_room_is_host((int)$room['id'], (string)$me, (string)$room['host_id']);
 
 function q(string $sql, array $p = []): PDOStatement { $s = db()->prepare($sql); $s->execute($p); return $s; }
 function fail(int $c, string $e): void { http_response_code($c); echo json_encode(['error' => $e]); exit; }

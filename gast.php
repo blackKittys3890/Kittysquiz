@@ -8,6 +8,7 @@ require_once __DIR__ . '/auth.php';
 $pages = [
     'points'      => '/modes/board/board.php',
     'hearts'      => '/modes/herzen/herzen.php',
+    'last_man_standing' => '/modes/last_man_standing/lms.php',
     'eingestuhlt' => '/modes/eingestuhlt/eingestuhlt.php',
     'dumm_drauf'  => '/modes/dumm_drauf/dumm_drauf.php',
     'werwolf'     => '/modes/werwolf/werwolf.php',

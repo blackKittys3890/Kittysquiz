@@ -33,7 +33,7 @@ function mode_label(string $m): string
 
 function mode_page(string $m): string
 {
-    return ['points' => '/modes/board/board.php', 'hearts' => '/modes/herzen/herzen.php', 'eingestuhlt' => '/modes/eingestuhlt/eingestuhlt.php', 'dumm_drauf' => '/modes/dumm_drauf/dumm_drauf.php', 'werwolf' => '/modes/werwolf/werwolf.php', 'higher_lower' => '/modes/higher_lower/raum.php', 'aktivitaet' => '/modes/aktivitaet/raum.php'][$m] ?? '/modes/board/board.php';
+    return ['points' => '/modes/board/board.php', 'hearts' => '/modes/herzen/herzen.php', 'last_man_standing' => '/modes/last_man_standing/lms.php', 'eingestuhlt' => '/modes/eingestuhlt/eingestuhlt.php', 'dumm_drauf' => '/modes/dumm_drauf/dumm_drauf.php', 'werwolf' => '/modes/werwolf/werwolf.php', 'higher_lower' => '/modes/higher_lower/raum.php', 'aktivitaet' => '/modes/aktivitaet/raum.php'][$m] ?? '/modes/board/board.php';
 }
 
 // Raum, in dem ich gerade bin, sonst mein letzter eigener Raum

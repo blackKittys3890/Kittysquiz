@@ -11,7 +11,7 @@ if (!$user) {
 }
 $me = $user['id'];
 // Modi: welcher Spielmodus die Kategorie nutzt
-const MODI_AUSWAHL = ['quiz' => 'Quiz-Duell', 'punkte' => 'Punkte-Spielfeld', 'higher_lower' => 'Höher oder tiefer', 'aktivitaet' => 'Activity-Modus', 'eingestuhlt' => 'Eingeschult'];
+const MODI_AUSWAHL = ['quiz' => 'Quiz-Duell', 'punkte' => 'Punkte-Spielfeld', 'higher_lower' => 'Höher oder tiefer', 'aktivitaet' => 'Activity-Modus', 'eingestuhlt' => 'Eingeschult', 'last_man_standing' => 'Last Man Standing'];
 // Kurzer Hinweis je Modus, damit klar ist, welche Felder er braucht
 const MODUS_HINWEIS = [
     'quiz' => 'Quiz-Duell: Frage mit Punktwert und Antwort. Spotify-Link ist optional.',
@@ -19,6 +19,7 @@ const MODUS_HINWEIS = [
     'higher_lower' => 'Höher oder tiefer: Name des Motivs und die Herzen als Zahl (1 bis 1000). Die Punkte sind fest.',
     'aktivitaet' => 'Activity-Modus: Begriff und Antwort eintragen. Die Tabu-Wörter darf man beim Beschreiben nicht nennen.',
     'eingestuhlt' => 'Eingeschult: Kategorie heißt „Kl. 5 · Mathe“ (Klasse 1 bis 13). Schwierigkeit 100, 200 oder 300.',
+    'last_man_standing' => 'Last Man Standing: Jeder Eintrag ist ein Begriff. Lade für eine Bildanzeige ein Bild hoch; alternative Schreibweisen kannst du kommasepariert eintragen.',
 ];
 // Fragepaket-Tags (feste Auswahl)
 const PAKET_TAGS = ['schwer' => 'Schwer', 'schnellrunde' => 'Schnellrunde', 'mathe' => 'Mathe', 'fussball' => 'Fußball'];
@@ -93,7 +94,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $owner = $katZeile['owner_id'] ?? false;
         $katModus = $katZeile['modus'] ?? 'quiz';
         // Höher oder tiefer: Name = Frage, Herzen = Antwort (Zahl), Punkte fest
-        if ($katModus === 'higher_lower') {
+        if (in_array($katModus, ['higher_lower', 'last_man_standing'], true)) {
             $points = 100;
         }
 
@@ -105,7 +106,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             flash('Bitte die Herzen als Zahl zwischen 1 und 1000 eingeben.');
         } elseif ($katModus === 'eingestuhlt' && !in_array($points, [100, 200, 300], true)) {
             flash('Eingeschult: Schwierigkeit 100, 200 oder 300.');
-        } elseif (!in_array($points, $allowedPoints, true) || $question === '' || $answer === '') {
+        } elseif (!in_array($points, $allowedPoints, true) || $question === '' || $katModus !== 'last_man_standing' && $answer === '') {
             flash('Bitte Punktwert, Frage und Antwort ausfüllen.');
         } else {
             $imageUrl = null;
@@ -113,7 +114,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Bild-Upload verarbeiten
             if (isset($_FILES['image']) && $_FILES['image']['error'] === UPLOAD_ERR_OK) {
                 $ext = strtolower(pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION));
-                if (in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp', 'mp3', 'wav', 'ogg', 'm4a', 'mp4', 'webm'])) {
+                $imageExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+                $allowedExtensions = $katModus === 'last_man_standing'
+                    ? $imageExtensions
+                    : array_merge($imageExtensions, ['mp3', 'wav', 'ogg', 'm4a', 'mp4', 'webm']);
+                if (in_array($ext, $allowedExtensions, true)) {
                     $uploadDir = dirname(__DIR__, 2) . '/uploads';
                     if (!is_dir($uploadDir)) mkdir($uploadDir, 0777, true);
                     $filename = 'q_' . uniqid() . '.' . $ext;
@@ -352,7 +357,9 @@ $katModusF = $selected['modus'] ?? 'quiz';
         <div class="panel">
             <h2>Fragen: <?= htmlspecialchars($selected['name']) ?></h2>
             <?php if ($isOwner): ?>
+                <?php if ($katModusF !== 'last_man_standing'): ?>
                 <a class="ki-btn" href="fragen_ki.php?kategorie=<?= urlencode($selected['name']) ?>">KI-Fragen für „<?= htmlspecialchars($selected['name']) ?>“ generieren</a>
+                <?php endif; ?>
             <?php endif; ?>
             <?php if ($isOwner): ?>
                 <form method="post" class="inline">
@@ -388,7 +395,7 @@ $katModusF = $selected['modus'] ?? 'quiz';
                         <input type="hidden" name="action" value="edit_question">
                         <input type="hidden" name="cat" value="<?= (int)$selected['id'] ?>">
                         <input type="hidden" name="qid" value="<?= (int)$editQ['id'] ?>">
-                        <?php if (!(($selected['modus'] ?? 'quiz') === 'higher_lower')): ?>
+                        <?php if (!in_array($selected['modus'] ?? 'quiz', ['higher_lower', 'last_man_standing'], true)): ?>
                         <label>Punkte
                             <select name="points" required>
                                 <?php foreach ([100, 200, 300, 400, 500, 600, 1000] as $p): ?>
@@ -397,11 +404,11 @@ $katModusF = $selected['modus'] ?? 'quiz';
                             </select>
                         </label>
                         <?php endif; ?>
-                        <label><?= (($selected['modus'] ?? 'quiz') === 'higher_lower') ? 'Name des Motivs' : 'Frage' ?>
+                        <label><?= in_array($selected['modus'] ?? 'quiz', ['higher_lower', 'last_man_standing'], true) ? (($selected['modus'] ?? '') === 'last_man_standing' ? 'Begriff' : 'Name des Motivs') : 'Frage' ?>
                             <textarea name="question" required><?= htmlspecialchars($editQ['question']) ?></textarea>
                         </label>
-                        <label><?= (($selected['modus'] ?? 'quiz') === 'higher_lower') ? 'Herzen (Zahl, 1 bis 1000)' : 'Antwort' ?>
-                            <textarea name="answer" required><?= htmlspecialchars($editQ['answer']) ?></textarea>
+                        <label><?= (($selected['modus'] ?? 'quiz') === 'higher_lower') ? 'Herzen (Zahl, 1 bis 1000)' : (($selected['modus'] ?? '') === 'last_man_standing' ? 'Alternative Schreibweisen (optional, kommasepariert)' : 'Antwort') ?>
+                            <textarea name="answer" <?= $katModusF === 'last_man_standing' ? '' : 'required' ?>><?= htmlspecialchars($editQ['answer']) ?></textarea>
                         </label>
                         <?php if ($katModusF === 'aktivitaet'): ?>
                         <label>Tabu-Wörter für den Activity-Modus (optional, durch Komma getrennt)
@@ -413,11 +420,11 @@ $katModusF = $selected['modus'] ?? 'quiz';
                             <input type="url" name="spotify_url" value="<?= htmlspecialchars($editQ['spotify_url'] ?? '') ?>" placeholder="https://open.spotify.com/track/...">
                         </label>
                         <?php endif; ?>
-                        <label>Bild (optional)
+                        <label><?= $katModusF === 'last_man_standing' ? 'Bild (wird nach richtiger Antwort angezeigt)' : 'Bild (optional)' ?>
                             <?php if ($editQ['image_url']): ?>
                                 <?= mediaThumb($editQ['image_url']) ?>
                             <?php endif; ?>
-                            <input type="file" name="image" accept="image/*,audio/*,video/*">
+                            <input type="file" name="image" accept="<?= $katModusF === 'last_man_standing' ? 'image/*' : 'image/*,audio/*,video/*' ?>">
                         </label>
                         <button type="submit">Speichern</button>
                         <a href="?cat=<?= (int)$selected['id'] ?>" class="muted" style="margin-left:10px;">Abbrechen</a>
@@ -428,7 +435,7 @@ $katModusF = $selected['modus'] ?? 'quiz';
                     <form method="post" enctype="multipart/form-data">
                         <input type="hidden" name="action" value="add_question">
                         <input type="hidden" name="cat" value="<?= (int)$selected['id'] ?>">
-                        <?php if (!(($selected['modus'] ?? 'quiz') === 'higher_lower')): ?>
+                        <?php if (!in_array($selected['modus'] ?? 'quiz', ['higher_lower', 'last_man_standing'], true)): ?>
                         <label>Punkte
                             <select name="points" required>
                                 <?php foreach ([100, 200, 300, 400, 500, 600, 1000] as $p): ?>
@@ -437,11 +444,11 @@ $katModusF = $selected['modus'] ?? 'quiz';
                             </select>
                         </label>
                         <?php endif; ?>
-                        <label><?= (($selected['modus'] ?? 'quiz') === 'higher_lower') ? 'Name des Motivs' : 'Frage' ?>
+                        <label><?= in_array($selected['modus'] ?? 'quiz', ['higher_lower', 'last_man_standing'], true) ? (($selected['modus'] ?? '') === 'last_man_standing' ? 'Begriff' : 'Name des Motivs') : 'Frage' ?>
                             <textarea name="question" required></textarea>
                         </label>
-                        <label><?= (($selected['modus'] ?? 'quiz') === 'higher_lower') ? 'Herzen (Zahl, 1 bis 1000)' : 'Antwort' ?>
-                            <textarea name="answer" required></textarea>
+                        <label><?= (($selected['modus'] ?? 'quiz') === 'higher_lower') ? 'Herzen (Zahl, 1 bis 1000)' : (($selected['modus'] ?? '') === 'last_man_standing' ? 'Alternative Schreibweisen (optional, kommasepariert)' : 'Antwort') ?>
+                            <textarea name="answer" <?= $katModusF === 'last_man_standing' ? '' : 'required' ?>></textarea>
                         </label>
                         <?php if ($katModusF === 'aktivitaet'): ?>
                         <label>Tabu-Wörter für den Activity-Modus (optional, durch Komma getrennt)
@@ -453,8 +460,8 @@ $katModusF = $selected['modus'] ?? 'quiz';
                             <input type="url" name="spotify_url" placeholder="https://open.spotify.com/track/...">
                         </label>
                         <?php endif; ?>
-                        <label>Bild (optional)
-                            <input type="file" name="image" accept="image/*,audio/*,video/*">
+                        <label><?= $katModusF === 'last_man_standing' ? 'Bild (wird nach richtiger Antwort angezeigt)' : 'Bild (optional)' ?>
+                            <input type="file" name="image" accept="<?= $katModusF === 'last_man_standing' ? 'image/*' : 'image/*,audio/*,video/*' ?>">
                         </label>
                         <button type="submit">Frage hinzufügen</button>
                     </form>
@@ -464,19 +471,19 @@ $katModusF = $selected['modus'] ?? 'quiz';
             <?php endif; ?>
 
             <table>
-                <tr><th>Punkte</th><th>Frage</th><th>Antwort</th><th>Bild</th><th></th></tr>
+                <tr><th><?= $katModusF === 'last_man_standing' ? 'Begriff' : 'Punkte' ?></th><th><?= $katModusF === 'last_man_standing' ? 'Alternative Schreibweisen' : 'Frage' ?></th><th><?= $katModusF === 'last_man_standing' ? 'Bild' : 'Antwort' ?></th><?php if ($katModusF !== 'last_man_standing'): ?><th>Bild</th><?php endif; ?><th></th></tr>
                 <?php foreach ($questions as $q): ?>
                     <tr>
-                        <td><?= (int)$q['points'] ?></td>
+                        <?php if ($katModusF !== 'last_man_standing'): ?><td><?= (int)$q['points'] ?></td><?php endif; ?>
                         <td><?= nl2br(htmlspecialchars($q['question'])) ?>
                             <?php if (!empty($q['spotify_url'])): ?><div class="muted">🎵 Spotify-Song</div><?php endif; ?>
                         </td>
                         <td><?= nl2br(htmlspecialchars($q['answer'])) ?></td>
-                        <td>
-                            <?php if (!empty($q['image_url'])): ?>
-                                <?= mediaThumb($q['image_url']) ?>
-                            <?php endif; ?>
-                        </td>
+                        <?php if ($katModusF === 'last_man_standing'): ?>
+                            <td><?php if (!empty($q['image_url'])): ?><?= mediaThumb($q['image_url']) ?><?php else: ?>–<?php endif; ?></td>
+                        <?php else: ?>
+                            <td><?php if (!empty($q['image_url'])): ?><?= mediaThumb($q['image_url']) ?><?php endif; ?></td>
+                        <?php endif; ?>
                         <td>
                             <?php if ($isOwner): ?>
                                 <div class="actions">

@@ -30,7 +30,7 @@ db()->prepare('INSERT INTO kr_room_players (room_id, discord_id, username, avata
     VALUES (?, ?, ?, ?, NULL, NOW())
     ON DUPLICATE KEY UPDATE username = VALUES(username), avatar = VALUES(avatar), last_seen = NOW()')
     ->execute([$room['id'], $me, $user['name'] ?? ($user['username'] ?? ''), $user['avatar'] ?? null]);
-$isHost = (string)$room['host_id'] === $me;
+$isHost = kr_room_is_host((int)$room['id'], (string)$me, (string)$room['host_id']);
 ?>
 <!DOCTYPE html>
 <html lang="de">
@@ -85,7 +85,7 @@ $isHost = (string)$room['host_id'] === $me;
         const RD_ME = <?= json_encode($me) ?>;
     </script>
     <script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.js"></script>
-    <script src="/js/aktivitaet_raum.js?v=7"></script>
+    <script src="/js/aktivitaet_raum.js?v=8"></script>
 </body>
 </html>
 <!-- Version 1.4 -->

@@ -11,6 +11,18 @@ function hs_q(string $sql, array $p = []): PDOStatement {
     return $s;
 }
 
+function hs_ensure_hosts_table(): void {
+    kr_room_hosts_ensure();
+}
+
+function hs_hosts(int $roomId): array {
+    hs_ensure_hosts_table();
+    return hs_q('SELECT h.discord_id, p.username
+        FROM kr_room_hosts h
+        LEFT JOIN kr_room_players p ON p.room_id = h.room_id AND p.discord_id = h.discord_id
+        WHERE h.room_id = ? ORDER BY p.username, h.discord_id', [$roomId])->fetchAll();
+}
+
 function hs_defs(): array {
     return [
         'zeit_frage'  => ['label' => t('hs.zeit_frage'), 'unit' => t('hs.sekunden'), 'min' => 5, 'max' => 120],
@@ -34,6 +46,7 @@ function hs_mode_urls(): array {
         'points'       => '/modes/board/board.php',
         'schnellmodus' => '/modes/board/board.php',
         'hearts'       => '/modes/herzen/herzen.php',
+        'last_man_standing' => '/modes/last_man_standing/lms.php',
         'eingestuhlt'  => '/modes/eingestuhlt/eingestuhlt.php',
         'dumm_drauf'   => '/modes/dumm_drauf/dumm_drauf.php',
         'werwolf'      => '/modes/werwolf/werwolf.php',
@@ -59,6 +72,7 @@ function hs_mode_labels(): array {
     return [
         'points'       => 'Punkte-Board',
         'hearts'       => 'Der Dümmste Fliegt',
+        'last_man_standing' => 'Last Man Standing',
         'eingestuhlt'  => 'Eingeschult',
         'schnellmodus' => 'Schnellmodus',
         'dumm_drauf'   => 'Hau drauf',
