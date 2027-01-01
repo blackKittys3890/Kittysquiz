@@ -1,5 +1,5 @@
 <?php
-// Version 1.63
+// Version 1.64
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/db.php';
 require_once dirname(__DIR__, 2) . '/auth.php';
@@ -138,6 +138,8 @@ $host = $hostSt->fetch() ?: ['username' => 'Lehrkraft', 'avatar' => ''];
         .players { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 18px; }
         @media (max-width: 760px) { .stage { grid-template-columns: 1fr 1fr; } .signWrap { display: none; } .players { grid-template-columns: repeat(2, 1fr); } }
         @media (max-width: 480px) { .stage { grid-template-columns: 1fr; } .stage .qbox, .hostTile { grid-column: auto; } .players { grid-template-columns: 1fr 1fr; } }
+        /* Handy: der gelbe Schwamm wird ausgeblendet (auf dem PC bleibt er) */
+        @media (max-width: 760px) { .schwamm { display: none !important; } }
         .playersWrap { position: relative; margin-top: 18px; }
         .playersWrap .players { margin-top: 0; }
         .ruler { position: absolute; left: -30px; width: calc(100% + 60px); height: 70px; bottom: 4px; transform: rotate(-2.5deg); z-index: 0; pointer-events: none; filter: drop-shadow(0 4px 6px rgba(0,0,0,.35)); }
@@ -1366,4 +1368,4 @@ connectLiveKit();
 <?php require_once dirname(__DIR__) . '/mode_redirect.php'; echo mode_redirect_script('eingestuhlt'); ?>
 </body>
 </html>
-<!-- Version 1.51 -->
+<!-- Version 1.52 -->
